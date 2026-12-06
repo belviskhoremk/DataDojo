@@ -339,7 +339,7 @@ Each `content/usecases/<id>.yaml` has: title, story, stakeholder, questions (fro
 - **FSRS** for cards and exercises. Outcome to rating: first-try solve without hints = Good (Easy if fast), solved with hints or retries = Hard, gave up or opened the solution = Again. Self-graded items use the user's rating.
 - **Mastery** per skill and language: New, Learning, Practiced, Mastered. Mastered needs success on at least 3 distinct items without hints, across at least 2 days, with no recent failure.
 - **Frontier**: skills whose prerequisites are at least Practiced and that are not Mastered.
-- **Daily session** (`src/planner/session.ts`, pure function, seeded RNG, fully unit tested): due reviews, a warm-up, frontier items weighted by active goal tracks and by "this week in class" (from the course calendar in Settings), one translate or SQL item, one thinking item (choose, interpret, critique). Respect the session length. Always offer a 10 minute minimum session.
+- **Daily session** (`src/planner/session.ts`, pure function, seeded RNG, fully unit tested): due reviews, a warm-up, frontier items weighted by active goal tracks and by optional focus weeks (Settings: modules to practise more in a given week, for example from a course the learner follows; empty by default), one translate or SQL item, one thinking item (choose, interpret, critique). Respect the session length. Always offer a 10 minute minimum session.
 - **Weekly planner**: from goals, targets and progress, proposes the week's lab(s) and project milestone. The weekly review (3 questions: what went well, what was hard, focus next week) adjusts the weights.
 - Store every attempt (item id, timestamp, code, check results, hints used, duration). All progress views are computed from attempts.
 

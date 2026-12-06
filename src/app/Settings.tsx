@@ -97,8 +97,8 @@ export function SettingsPage() {
       </section>
 
       <section className="panel space-y-3 p-4">
-        <h2 className="font-semibold">Course calendar</h2>
-        <p className="muted text-sm">Tell the planner what is taught in class each week. Items from those modules get more weight that week.</p>
+        <h2 className="font-semibold">Focus weeks (optional)</h2>
+        <p className="muted text-sm">Pick weeks when you want extra practice on certain modules: a course you follow, an interview you prepare, or a plan of your own. Exercises from those modules get more weight in that week's daily plan. Leave it empty to let the planner follow your goals and progress alone.</p>
         <ul className="space-y-1 text-sm">
           {[...s.courseCalendar].sort((a, b) => a.weekStart.localeCompare(b.weekStart)).map((w) => (
             <li key={w.weekStart} className="flex items-center gap-2">
@@ -117,7 +117,7 @@ export function SettingsPage() {
             <input type="date" className="input mt-1" value={newWeek.weekStart} onChange={(e) => setNewWeek({ ...newWeek, weekStart: weekStart(new Date(e.target.value).getTime() + 43_200_000) })} />
           </label>
           <label className="min-w-48">
-            Lecture (fills the modules)
+            Fill from a course (optional)
             <select
               className="input mt-1"
               value=""
@@ -126,7 +126,7 @@ export function SettingsPage() {
                 if (l) setNewWeek({ ...newWeek, modules: l.modules, note: l.title });
               }}
             >
-              <option value="">Choose a lecture...</option>
+              <option value="">Choose a course topic...</option>
               {[c.curriculum.course, ...c.curriculum.other_courses]
                 .flatMap((x) => x.lectures.map((l) => ({ l, course: x.title })))
                 .map(({ l, course }, i) => (

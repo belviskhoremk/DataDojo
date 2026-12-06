@@ -40,7 +40,7 @@ describe("suggestReview", () => {
     expect(s.week.passRate).toBe(0.5);
   });
 
-  it("focuses weak exam modules first, then the course calendar, then weak spots, at most three", () => {
+  it("focuses weak exam modules first, then focus weeks, then weak spots, at most three", () => {
     const s = suggestReview(
       input({
         exams: [

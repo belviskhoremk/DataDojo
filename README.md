@@ -247,7 +247,7 @@ Every exercise has progressive hints, a full solution, an explanation of **why**
 ## 7. Features
 
 ### Today
-A generated plan for the day, built from: due reviews, your goal tracks, your weak spots, what was taught in class this week, and the next lab or project milestone. Default 30 minutes; a 10 minute minimum version is always available.
+A generated plan for the day, built from: due reviews, your goal tracks, your weak spots, the modules you chose to focus on this week (optional, for example a course you follow), and the next lab or project milestone. Default 30 minutes; a 10 minute minimum version is always available.
 
 ### Goals and plan
 - Goal tracks with milestones and target dates.
@@ -283,7 +283,7 @@ Timed mixed sets without hints. Filters: course modules only, or interview topic
 Streak, activity heatmap, mastery per module and language, weak spots, coverage of course lectures and book chapters, labs and projects completed.
 
 ### Settings and data
-Session length, language balance, active goal tracks, course calendar. Export and import all progress as JSON. Optional AI tutor (off by default, your own API key) for hints and feedback on written answers; the app works fully without it.
+Session length, language balance, active goal tracks, optional focus weeks (modules to practise more in a given week, filled by hand or from a course topic). Export and import all progress as JSON. Optional AI tutor (off by default, your own API key) for hints and feedback on written answers; the app works fully without it.
 
 ---
 

@@ -34,7 +34,7 @@ export interface ReviewInput {
   activeTracks: string[];
   trackWeights: Record<string, number>;
   defaultWeights: Record<string, number>;
-  /** Modules on the course calendar for the week being planned. */
+  /** Focus-week modules for the week being planned. */
   plannedWeekModules: string[];
   exams: { title: string; date: string; modules: string[] }[];
   milestones: ReviewMilestone[];
@@ -88,7 +88,7 @@ export function suggestReview(inp: ReviewInput): ReviewSuggestion {
   const passRate = recent.length ? recent.filter(clean).length / recent.length : null;
   const notes: string[] = [];
 
-  // Focus: exams first, then the course calendar, then weak spots, at most MAX_FOCUS modules.
+  // Focus: exams first, then focus weeks, then weak spots, at most MAX_FOCUS modules.
   const focus: FocusSuggestion[] = [];
   const addFocus = (module: string, reason: string) => {
     if (focus.length < MAX_FOCUS && !focus.some((f) => f.module === module)) focus.push({ module, reason });
@@ -104,7 +104,7 @@ export function suggestReview(inp: ReviewInput): ReviewSuggestion {
       if ((inp.moduleScores.get(m) ?? 0) < 0.75) addFocus(m, `${e.title} in ${e.days} day${e.days === 1 ? "" : "s"}`);
     }
   }
-  for (const m of inp.plannedWeekModules) addFocus(m, "On the course calendar for the week");
+  for (const m of inp.plannedWeekModules) addFocus(m, "One of your focus modules for the week");
   const byModule = new Map<string, { n: number; failed: number }>();
   for (const a of recent) {
     if (!a.module) continue;

@@ -83,7 +83,7 @@ export function SemesterView({ milestones, openProjects }: { milestones: (Review
                 <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
                   {course && (
                     <span>
-                      <span className="muted text-xs">Class: </span>
+                      <span className="muted text-xs">Focus: </span>
                       {course.modules.map((m) => c.byId.module.get(m)?.title ?? m).join(", ")}
                     </span>
                   )}

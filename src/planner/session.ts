@@ -43,7 +43,7 @@ export interface SessionInput {
   history: Map<string, PlanHistory>;
   activeTracks: string[];
   trackWeights: Record<string, number>;
-  /** Modules taught in class this week (course calendar). */
+  /** Modules the learner chose to focus on this week (focus weeks in Settings). */
   weekModules: string[];
   /** Modules chosen in the weekly review. */
   focusModules: string[];
@@ -285,7 +285,7 @@ export function generateSession(inp: SessionInput): SessionPlan {
       examDaysOf(next) !== undefined
         ? examReason(next, "")
         : inp.weekModules.includes(next.module)
-          ? `This week in class (${next.module})`
+          ? `Your focus this week (${next.module})`
           : inp.focusModules.includes(next.module)
             ? `Your focus this week (${next.module})`
             : next.skills.some((s) => front.has(s))
