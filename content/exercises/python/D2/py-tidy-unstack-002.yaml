@@ -1,0 +1,41 @@
+id: py-tidy-unstack-002
+title: Unstack a grouped mean
+language: python
+type: write
+module: D2
+skills:
+- tidy.stack_unstack
+- group.summarise
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- pandas
+datasets:
+- penguins
+prompt: |
+  Compute the mean body mass by species and sex, then reshape it into `table`: one row per species (the
+  index) and one column per sex (`female`, `male`).
+setup: |
+  import pandas as pd
+  penguins = pd.read_csv("/data/penguins/penguins.csv")
+starter: |
+  table = penguins.groupby(["species", "sex"])["body_mass_g"].mean()
+solution: |
+  table = penguins.groupby(["species", "sex"])["body_mass_g"].mean().unstack("sex")
+checks:
+- kind: compare_object
+  name: table
+  options:
+    tolerance: 1.0e-06
+hints:
+- A group by on two keys returns a Series with a two-level index. `unstack(level)` moves one level to the columns.
+explanation: |
+  `unstack` moves an index level to the columns; `stack` does the reverse. They are pivots on the index,
+  which is why they appear right after a multi-key group by. Rows with missing `sex` are dropped by the
+  group by (its default `dropna=True`).
+other_language:
+  r: |
+    table <- penguins |> filter(!is.na(sex)) |> summarise(m = mean(body_mass_g, na.rm = TRUE), .by = c(species, sex)) |>
+      pivot_wider(names_from = sex, values_from = m)

@@ -1,0 +1,31 @@
+id: db-tx-limits-002
+title: Scale up or scale out?
+type: choose
+language: sql
+module: DB4
+skills:
+- tx.limits
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+  - 'Chapter 1: Intro to NoSQL'
+prompt: |
+  Which statement about scaling a database is correct?
+choices:
+- text: Scaling up (a bigger server) is simple but bounded; scaling out (more servers) is open-ended but makes joins and transactions
+    across machines expensive.
+  correct: true
+  why: This trade-off drives the design of NoSQL and distributed SQL systems.
+- text: Scaling out is always cheaper and simpler.
+  correct: false
+  why: It adds partitioning, replication and distributed coordination.
+- text: Read replicas scale writes.
+  correct: false
+  why: Replicas spread reads; every write still goes to the primary.
+explanation: |
+  Replication helps reads and availability; partitioning (sharding) helps writes and data size. Each comes with
+  consistency questions treated in the NoSQL chapters.

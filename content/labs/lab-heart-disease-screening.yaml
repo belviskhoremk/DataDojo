@@ -1,0 +1,256 @@
+id: lab-heart-disease-screening
+title: An honest heart disease risk model
+usecase: heart-disease-risk
+language: python
+tracks: [B, C]
+modules: [S5, S6, D8, T2, T6]
+skills: [ml.split, ml.pipelines, ml.leakage, ml.cv, ml.metrics, ml.calibration, model.logistic]
+estimated_minutes: 75
+datasets: [heart-disease]
+packages: [pandas, numpy, scikit-learn, matplotlib]
+context: |
+  A cardiology research group asks whether a transparent model built from routine measurements can rank
+  patients by their risk of angiographic heart disease well enough to deserve further study. They care
+  about honesty more than a high score: no leakage, a clear estimate of performance, and a plain account
+  of what the model cannot do.
+
+  The data are the classic Cleveland subset (303 patients, collected in the 1980s). You will set up a
+  leak-free scikit-learn Pipeline, estimate performance with cross-validation, check it once on a held-out
+  test set, and interpret the result.
+steps:
+  - id: s1
+    title: Load and look at the target
+    task: |
+      Read `/data/heart-disease/cleveland.csv` into `heart`. Store the share of patients with disease
+      (`disease == 1`) in `prevalence`. Create `X` with all columns except `num` and `disease`, and `y` as
+      the `disease` column.
+    hints:
+      - "`num` is the original 0 to 4 severity score; `disease` is `num > 0`. Keeping `num` in `X` would leak the answer."
+    explanation: |
+      About 46% of these patients have disease. That is far above the prevalence in a general population,
+      because these are patients referred for angiography. Any risk score learned here applies to similar
+      referred patients, not to screening the public.
+    starter: |
+      import numpy as np
+      import pandas as pd
+      heart = pd.read_csv("/data/heart-disease/cleveland.csv")
+      prevalence = None
+      X = heart
+      y = heart["disease"]
+    solution: |
+      import numpy as np
+      import pandas as pd
+      heart = pd.read_csv("/data/heart-disease/cleveland.csv")
+      prevalence = float(heart["disease"].mean())
+      X = heart.drop(columns=["num", "disease"])
+      y = heart["disease"]
+    checks:
+      - kind: compare_object
+        name: prevalence
+        options: { tolerance: 1.0e-9 }
+      - kind: columns
+        name: X
+        columns: [age, sex, cp, trestbps, chol, fbs, restecg, thalach, exang, oldpeak, slope, ca, thal]
+      - kind: custom
+        name: no leakage from num
+        code: |
+          passed = "num" not in user.X.columns and "disease" not in user.X.columns
+          message = "The target and its source are excluded from X." if passed else "Drop `num` and `disease` from X: `num` encodes the answer."
+  - id: s2
+    title: Split before anything else
+    task: |
+      Split into `X_train`, `X_test`, `y_train`, `y_test` with 25% for testing, stratified on `y`, with
+      `random_state=42`.
+    hints:
+      - "`train_test_split(X, y, test_size=0.25, stratify=y, random_state=42)`."
+    explanation: |
+      The test set is locked away until the very end. Every choice (imputation, scaling, features, model)
+      is made using the training data only, otherwise the test score is optimistic.
+    starter: |
+      from sklearn.model_selection import train_test_split
+      X_train = X_test = y_train = y_test = None
+    solution: |
+      from sklearn.model_selection import train_test_split
+      X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, stratify=y, random_state=42)
+    checks:
+      - kind: compare_object
+        name: X_train
+      - kind: compare_object
+        name: y_test
+  - id: s3
+    title: A leak-free pipeline
+    task: |
+      Build `model`, a Pipeline that:
+
+      - imputes the most frequent value and one-hot encodes the categorical columns
+        `cp`, `restecg`, `slope`, `thal`, `ca` (with `handle_unknown="ignore"`),
+      - imputes the median and standardises the other columns,
+      - fits a `LogisticRegression(max_iter=1000)`.
+
+      Use `make_column_transformer` and `make_pipeline`. Do not fit anything outside the pipeline.
+    hints:
+      - "Each column group gets its own small pipeline: imputer then encoder or scaler."
+      - "The final model is `make_pipeline(preprocessor, LogisticRegression(max_iter=1000))`."
+    explanation: |
+      Putting imputation and scaling inside the pipeline means they are re-fitted on each training fold, so
+      the validation folds never influence the preprocessing. Scaling the whole dataset first is a small but
+      real leak.
+    starter: |
+      from sklearn.linear_model import LogisticRegression
+      model = LogisticRegression()
+    solution: |
+      from sklearn.compose import make_column_transformer
+      from sklearn.impute import SimpleImputer
+      from sklearn.linear_model import LogisticRegression
+      from sklearn.pipeline import make_pipeline
+      from sklearn.preprocessing import OneHotEncoder, StandardScaler
+
+      categorical = ["cp", "restecg", "slope", "thal", "ca"]
+      numeric = [c for c in X.columns if c not in categorical]
+      preprocess = make_column_transformer(
+          (make_pipeline(SimpleImputer(strategy="most_frequent"), OneHotEncoder(handle_unknown="ignore")), categorical),
+          (make_pipeline(SimpleImputer(strategy="median"), StandardScaler()), numeric),
+      )
+      model = make_pipeline(preprocess, LogisticRegression(max_iter=1000))
+    checks:
+      - kind: custom
+        name: pipeline structure
+        code: |
+          from sklearn.pipeline import Pipeline
+          from sklearn.compose import ColumnTransformer
+          m = user.model
+          ok_pipe = isinstance(m, Pipeline) and type(m.steps[-1][1]).__name__ == "LogisticRegression"
+          ok_pre = ok_pipe and isinstance(m.steps[0][1], ColumnTransformer)
+          text = repr(m)
+          ok_parts = all(k in text for k in ["SimpleImputer", "OneHotEncoder", "StandardScaler"])
+          passed = ok_pipe and ok_pre and ok_parts
+          message = ("Preprocessing and model are in one pipeline." if passed else
+                     "`model` must be a Pipeline ending in LogisticRegression." if not ok_pipe else
+                     "Start the pipeline with a ColumnTransformer for the preprocessing." if not ok_pre else
+                     "Include imputers, a OneHotEncoder and a StandardScaler inside the pipeline.")
+      - kind: code_avoids
+        pattern: "fit_transform\\(\\s*X"
+        message: "Do not fit preprocessing on the data outside the pipeline; let the pipeline do it."
+  - id: s4
+    title: Cross-validated performance
+    task: |
+      Estimate ROC AUC with 5-fold stratified cross-validation on the training set
+      (`StratifiedKFold(5, shuffle=True, random_state=42)`). Store the fold scores in `cv_auc` (an array)
+      and their mean in `cv_mean`.
+    hints:
+      - "`cross_val_score(model, X_train, y_train, cv=..., scoring=\"roc_auc\")`."
+    explanation: |
+      The mean AUC is about 0.90 with a fold-to-fold standard deviation around 0.04. With only about 45
+      patients per fold, a single split could easily be off by 0.05: report the spread, not just the mean.
+    starter: |
+      cv_auc = None
+      cv_mean = None
+    solution: |
+      from sklearn.model_selection import StratifiedKFold, cross_val_score
+      cv_auc = cross_val_score(model, X_train, y_train, cv=StratifiedKFold(5, shuffle=True, random_state=42),
+                               scoring="roc_auc")
+      cv_mean = float(cv_auc.mean())
+    checks:
+      - kind: value_range
+        name: cv_mean
+        min: 0.85
+        max: 0.94
+  - id: s5
+    title: One look at the test set
+    task: |
+      Fit `model` on the full training set, predict probabilities for `X_test` and store them in
+      `p_test`. Store the test ROC AUC in `test_auc` and the Brier score in `test_brier`.
+    hints:
+      - "`model.predict_proba(X_test)[:, 1]` gives the probability of disease."
+    explanation: |
+      The test AUC (about 0.94 here) is a single, noisy estimate from 76 patients; it agrees with
+      cross-validation within its uncertainty. The Brier score measures probability accuracy: 0.25 is what
+      a constant 50% prediction would get here.
+    starter: |
+      p_test = None
+      test_auc = None
+      test_brier = None
+    solution: |
+      from sklearn.metrics import brier_score_loss, roc_auc_score
+      model.fit(X_train, y_train)
+      p_test = model.predict_proba(X_test)[:, 1]
+      test_auc = float(roc_auc_score(y_test, p_test))
+      test_brier = float(brier_score_loss(y_test, p_test))
+    checks:
+      - kind: value_range
+        name: test_auc
+        min: 0.88
+        max: 0.98
+      - kind: value_range
+        name: test_brier
+        min: 0.05
+        max: 0.15
+  - id: s6
+    title: Thresholds are decisions
+    task: |
+      For thresholds 0.2, 0.5 and 0.8, compute the sensitivity (share of diseased patients flagged) and the
+      specificity (share of healthy patients not flagged) on the test set. Store them in `thresholds`, a
+      DataFrame with columns `threshold`, `sensitivity`, `specificity`.
+    hints:
+      - "Flag = `p_test >= t`. Sensitivity = flagged among `y_test == 1`; specificity = not flagged among `y_test == 0`."
+    explanation: |
+      A low threshold misses fewer patients but flags more healthy ones. The right threshold depends on the
+      cost of each mistake, which is a clinical decision, not a modelling one.
+    starter: |
+      thresholds = None
+    solution: |
+      yt = y_test.to_numpy()
+      rows = []
+      for t in [0.2, 0.5, 0.8]:
+          flag = p_test >= t
+          rows.append({"threshold": t, "sensitivity": float(flag[yt == 1].mean()),
+                       "specificity": float((~flag)[yt == 0].mean())})
+      thresholds = pd.DataFrame(rows)
+    checks:
+      - kind: columns
+        name: thresholds
+        columns: [threshold, sensitivity, specificity]
+      - kind: compare_object
+        name: thresholds
+        options: { tolerance: 1.0e-9 }
+  - id: q1
+    type: interpret
+    title: What can the group claim?
+    question: |
+      Cross-validated AUC is about 0.90. Which claim is justified?
+    choices:
+      - text: "Among patients like these (referred, 1980s, one centre), the model ranks a diseased patient above a healthy one about 90% of the time; it needs external validation before any clinical use."
+        correct: true
+        why: "AUC is a ranking measure on this population; transportability is unknown."
+      - text: "The model diagnoses heart disease with 90% accuracy."
+        correct: false
+        why: "AUC is not accuracy, and accuracy depends on the threshold and the prevalence."
+      - text: "The model can be used to screen the general population."
+        correct: false
+        why: "The training population was referred for angiography, with a much higher prevalence."
+  - id: q2
+    type: choose
+    title: Spot the leak
+    question: |
+      A colleague reports a cross-validated AUC of 0.99. Which practice most likely explains it?
+    choices:
+      - text: "They kept `num` (the severity score the target is derived from) as a feature."
+        correct: true
+        why: "A feature that encodes the target makes the task trivial: classic target leakage."
+      - text: "They scaled features inside the pipeline."
+        correct: false
+        why: "That is the correct, leak-free practice."
+      - text: "They used stratified folds."
+        correct: false
+        why: "Stratification keeps class balance per fold; it does not inflate scores."
+conclusion_prompt: |
+  Write 3 to 5 sentences for the research group: how well the model ranks patients, how sure you are,
+  what the threshold choice means, and the main limits.
+model_conclusion: |
+  A logistic regression on 13 routine measurements ranks patients well: cross-validated ROC AUC is about
+  0.90 (folds range roughly from 0.85 to 0.95), and a single held-out test set gives a similar result. The
+  probabilities are reasonably accurate (Brier score about 0.09 versus 0.25 for a constant guess), and the
+  threshold sets the trade-off between missed patients and false alarms, which is a clinical choice. All
+  preprocessing is inside the pipeline, so the estimate is free of leakage. The data are small, old,
+  single-centre and from referred patients, so the model needs validation on recent data from other
+  hospitals before anyone relies on it.

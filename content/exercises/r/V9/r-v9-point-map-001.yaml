@@ -1,0 +1,71 @@
+id: r-v9-point-map-001
+title: A map of destinations
+language: r
+type: write
+module: V9
+skills:
+- viz.maps
+- viz.honest_area
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 6
+beyond_course: true
+packages:
+- dplyr
+- readr
+- ggplot2
+- sf
+datasets:
+- flights-sample
+prompt: |
+  `dests` is an sf object of destination airports in the contiguous United States with the number of
+  flights from New York (`n`). Make `p`: a `geom_sf()` point map with point **area** proportional to `n`
+  (`scale_size_area()`), projected to a conic projection for the US (`coord_sf(crs = 5070)`, NAD83 /
+  Conus Albers), and a title that states the finding.
+setup: |
+  library(dplyr)
+  library(ggplot2)
+  library(sf)
+  flights <- readr::read_csv("/data/flights-sample/flights.csv", show_col_types = FALSE)
+  airports <- readr::read_csv("/data/flights-sample/airports.csv", show_col_types = FALSE)
+  dests <- flights |> count(dest, name = "n") |>
+    inner_join(airports, by = c("dest" = "faa")) |>
+    filter(lon > -130, lat > 24) |>
+    st_as_sf(coords = c("lon", "lat"), crs = 4326)
+starter: |
+  p <- ggplot(dests) + geom_sf()
+solution: |
+  p <- ggplot(dests) +
+    geom_sf(aes(size = n), alpha = 0.6, colour = "#0072B2") +
+    scale_size_area(max_size = 10, name = "Flights") +
+    coord_sf(crs = 5070) +
+    labs(title = "The busiest routes from New York go to Atlanta, Chicago, Boston, Florida and California")
+checks:
+- kind: plot
+  object: p
+  expect:
+    labels:
+    - title
+- kind: custom
+  name: sf layer, area scale, projection
+  code: |
+    p <- user$p
+    has_sf <- any(vapply(p$layers, function(l) inherits(l$geom, "GeomSf"), logical(1)))
+    sz <- p$scales$get_scales("size")
+    area <- !is.null(sz) && isTRUE(all.equal(sz$rescaler(c(0, 5, 10), from = c(2, 10)), c(0, 0.5, 1)))
+    crs_ok <- inherits(p$coordinates, "CoordSf") && isTRUE(sf::st_crs(p$coordinates$crs)$epsg == 5070)
+    passed <- has_sf && area && crs_ok
+    message <- if (passed) "Projected point map with area-true sizes." else if (!has_sf) "Draw with `geom_sf(aes(size = n))`." else if (!area) "Use `scale_size_area()` so point area is proportional to n, with zero at zero." else "Project with `coord_sf(crs = 5070)`."
+hints:
+- '`scale_size_area()` maps 0 to size 0 and makes area proportional to the value.'
+- '`coord_sf(crs = ...)` reprojects every sf layer when drawing.'
+explanation: |
+  Without a basemap the points still sketch the country's outline, and the projection keeps shapes and
+  relative distances plausible; plain longitude and latitude (EPSG 4326) stretches the northern states.
+  For a publication map add state boundaries (for example from Natural Earth in a local project) for
+  context. Size by area, as for any bubble chart.
+other_language:
+  python: |
+    # geopandas (local projects): dests.to_crs(5070).plot(markersize=dests["n"] / 20)

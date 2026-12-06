@@ -1,0 +1,29 @@
+id: py-f1-help-choose-001
+title: Asking a good question
+language: python
+type: choose
+module: F1
+skills:
+- f1.help
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 2
+packages: []
+prompt: |
+  You are stuck on a pandas error and want to ask on a forum or a course channel. What should the post
+  contain?
+choices:
+- text: A minimal reproducible example (a few lines that create a tiny data frame and trigger the error), the full error message,
+    what you expected, and your pandas version.
+  correct: true
+  why: Helpers can run it, see the problem and answer in minutes; often making the example reveals the bug.
+- text: A screenshot of the whole notebook so they can see everything.
+  correct: false
+  why: Screenshots cannot be run or searched, and the relevant part is lost in the rest.
+- text: Only the question "why does my merge not work?", to keep it short.
+  correct: false
+  why: Without code, data and the error, nobody can tell what went wrong.
+explanation: |
+  Building a minimal example is a debugging technique in itself: removing everything that is not needed
+  to trigger the error often shows what causes it.

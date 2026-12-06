@@ -1,0 +1,31 @@
+id: db-tx-oltp-003
+title: Rows or columns?
+type: choose
+language: sql
+module: DB4
+skills:
+- tx.oltp_olap
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+  - 'Chapter 4: Column-oriented databases'
+prompt: |
+  Why are column-oriented stores faster for `SELECT region, SUM(amount) FROM sales GROUP BY region` over a table
+  with 80 columns?
+choices:
+- text: They read only the two needed columns, and similar values stored together compress well.
+  correct: true
+  why: A row store must read every column of every row to get two of them.
+- text: They keep an index on every column.
+  correct: false
+  why: Columnar engines mostly scan; their advantage is reading less and compressing more.
+- text: They do not support updates.
+  correct: false
+  why: Many do, often in batches; that is not why reads are faster.
+explanation: |
+  Row stores suit OLTP (fetch or update whole rows by key). Column stores suit OLAP (scan a few columns of many
+  rows). DuckDB, used in the data-science part of this app, is a columnar analytical engine.

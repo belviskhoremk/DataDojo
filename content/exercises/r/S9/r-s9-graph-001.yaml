@@ -1,0 +1,52 @@
+id: r-s9-graph-001
+title: A directed, weighted graph in igraph
+language: r
+type: write
+module: S9
+skills:
+- net.graphs
+tracks:
+- B
+- C
+difficulty: 2
+estimated_minutes: 4
+packages:
+- dplyr
+- readr
+- igraph
+datasets:
+- flights-sample
+prompt: |
+  Build `g`, a **directed** igraph graph from the routes (origin to destination) with an edge attribute
+  `flights`. Store the number of vertices in `n_v`, of edges in `n_e`, and the number of flights on the
+  route from LGA to ATL in `lga_atl`.
+setup: |
+  library(dplyr)
+  library(igraph)
+  flights <- readr::read_csv("/data/flights-sample/flights.csv", show_col_types = FALSE)
+starter: |
+  g <- make_empty_graph()
+  n_v <- n_e <- lga_atl <- NA
+solution: |
+  routes <- flights |> count(origin, dest, name = "flights")
+  g <- graph_from_data_frame(routes, directed = TRUE)
+  n_v <- vcount(g)
+  n_e <- ecount(g)
+  lga_atl <- E(g)[.from("LGA") & .to("ATL")]$flights
+checks:
+- kind: custom
+  name: directed weighted graph
+  code: |
+    g <- user$g
+    passed <- igraph::is_igraph(g) && igraph::is_directed(g) && user$n_v == sol$n_v && user$n_e == sol$n_e && isTRUE(user$lga_atl == sol$lga_atl)
+    message <- if (passed) "Directed graph with flight counts." else "Count flights per origin and dest, then `graph_from_data_frame(routes, directed = TRUE)`; the third column becomes the `flights` attribute."
+hints:
+- '`graph_from_data_frame()` uses the first two columns as endpoints and the rest as edge attributes.'
+- '`E(g)[.from("LGA") & .to("ATL")]` selects one edge.'
+explanation: |
+  Directed edges keep the information that flights go from New York outward; this sample has no return
+  flights, so every New York airport has out-degree only. Choose directed or undirected from the
+  question: for "which airports are connected" direction does not matter, for flows it does.
+other_language:
+  python: |
+    G = nx.from_pandas_edgelist(routes, "origin", "dest", edge_attr="flights", create_using=nx.DiGraph)

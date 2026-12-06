@@ -1,0 +1,28 @@
+id: r-choose-composition-001
+title: Parts of a whole over time
+language: r
+type: choose
+module: V3
+skills:
+- viz.choose_composition
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 2
+prompt: |
+  You want to show how the share of casual versus registered users changes month by month over two years.
+  Which chart is best?
+choices:
+- text: A line of the casual share (%) over time, or a 100% stacked area with two groups.
+  correct: true
+  why: With two parts, one share line says everything; stacked areas work for a few parts.
+- text: 24 pie charts, one per month.
+  correct: false
+  why: Comparing angles across 24 pies is nearly impossible.
+- text: A stacked bar of absolute counts per month.
+  correct: false
+  why: That shows totals well but makes shares hard to read, because the total changes too.
+explanation: |
+  Decide whether the question is about totals or shares. For shares of two groups, plot the share of one
+  group directly. For several groups, 100% stacked bars or areas work if the groups are few and ordered.

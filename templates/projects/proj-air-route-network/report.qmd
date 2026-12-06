@@ -1,0 +1,36 @@
+---
+title: "How connected are Lomé and Luxembourg?"
+format:
+  html:
+    embed-resources: true
+execute:
+  echo: false
+  warning: false
+jupyter: python3
+---
+
+```{python}
+import json
+from pathlib import Path
+
+import pandas as pd
+
+hubs = pd.read_csv("outputs/hubs.csv")
+reach = json.loads(Path("outputs/reach.json").read_text())
+```
+
+## Summary
+
+<!-- Lead with the finding. -->
+
+With one flight, Luxembourg reaches `{python} reach.get("LUX", {}).get("1")` airports and Lomé
+`{python} reach.get("LFW", {}).get("1")`; with two flights, `{python} reach.get("LUX", {}).get("2")` and
+`{python} reach.get("LFW", {}).get("2")`.
+
+## The hubs
+
+## Routes between Europe and West Africa
+
+## Limits of route data
+
+Route data from OpenFlights (ODbL 1.0), last updated in 2014.

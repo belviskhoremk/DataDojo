@@ -1,0 +1,29 @@
+id: db-graph-model-001
+title: The property graph model
+type: choose
+language: sql
+module: DB9
+skills:
+- graph.model
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+sources:
+  course:
+  - 'Chapter 5: Graph, Neo4j'
+  docs:
+  - https://neo4j.com/docs/cypher-manual/current/
+prompt: Which statement about the property graph model is correct?
+choices:
+- text: Nodes can have several labels and properties; each relationship has exactly one type, a direction and optional properties.
+  correct: true
+  why: That is the labelled property graph.
+- text: Relationships cannot have properties, so data on them needs an extra node.
+  correct: false
+  why: Relationships carry properties (RODE has times).
+- text: 'A label is a table: every node with it has the same properties.'
+  correct: false
+  why: Labels group nodes but impose no schema unless you add constraints.
+explanation: Constraints (uniqueness, existence) and indexes are declared per label and property, which is how a schema-optional
+  graph gets guarantees.

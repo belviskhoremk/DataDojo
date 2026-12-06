@@ -1,0 +1,31 @@
+id: py-t2-survivorship-choose-001
+title: Where to add armour
+language: python
+type: choose
+module: T2
+skills:
+- trap.selection
+tracks:
+- B
+- C
+difficulty: 2
+estimated_minutes: 2
+interview: true
+packages: []
+prompt: |
+  Engineers study bullet holes on bombers returning from missions: most holes are in the wings and
+  fuselage, few in the engines. Where should armour go?
+choices:
+- text: 'On the engines: planes hit there did not come back, so the returning sample under-represents the most dangerous hits.'
+  correct: true
+  why: The data contain only survivors; the missing planes carry the information.
+- text: On the wings and fuselage, where the holes are.
+  correct: false
+  why: Holes there were survivable, which is why those planes are in the data.
+- text: Evenly everywhere, since the data are biased.
+  correct: false
+  why: The bias is informative once you understand its direction.
+explanation: |
+  Survivorship bias: the selection process removes exactly the cases that matter. Similar traps: studying
+  only successful companies, only customers who did not churn, or only funds still open. Always ask which
+  units never made it into the data, and why.

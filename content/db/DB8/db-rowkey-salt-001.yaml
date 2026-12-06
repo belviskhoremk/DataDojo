@@ -1,0 +1,40 @@
+id: db-rowkey-salt-001
+title: Salt with what the query knows
+type: db
+sandbox: rowkey
+module: DB8
+skills:
+- hbase.rowkey
+- hbase.architecture
+difficulty: 4
+estimated_minutes: 6
+fixture: rowkey/clicks.json
+sources:
+  course:
+  - 'Chapter 4: Column-oriented, HBase'
+  docs:
+  - https://hbase.apache.org/book.html#rowkey.design
+beyond_course: true
+prompt: |
+  A colleague added a salt prefix computed from `seq` to spread writes over 4 buckets: `{salt(seq, 4)}#{user}#{ts}`.
+  Writes are spread, but q1 now costs 4 scans. Keep a 4-bucket salt (writes must still reach all 4 regions) but
+  make q1 a single exact scan again.
+starter: |
+  {salt(seq, 4)}#{user}#{ts}
+solution: |
+  {salt(user, 4)}#{user}#{ts}
+checks:
+- kind: rowkey_scans
+  queries:
+  - q1
+- kind: rowkey_spread
+  min_regions: 4
+- kind: code_uses
+  pattern: 'salt\('
+  message: Keep a salt prefix.
+hints:
+- A reader can only compute the salt from values it knows.
+explanation: |
+  A salt is a small prefix that spreads keys over buckets. If it is computed from a field the query fixes (the
+  user), the reader computes the same bucket and still does one scan. If it is computed from something the query
+  does not know (seq, a random number), the reader must scan every bucket and merge the results.

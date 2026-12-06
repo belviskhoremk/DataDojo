@@ -1,0 +1,15 @@
+id: db-norm-gen-keys
+title: Keys and normal forms (generated)
+type: db
+sandbox: normalization
+module: DB1
+skills: [norm.closure, norm.keys, norm.normal_forms]
+tracks: [A]
+difficulty: 2
+estimated_minutes: 6
+generator: { preset: keys }
+prompt: |
+  A new relation and its functional dependencies are generated each time. Answer every question.
+explanation: |
+  Compute closures to test candidate keys, then check the definitions of 2NF, 3NF and BCNF against
+  every dependency.

@@ -1,0 +1,51 @@
+id: py-cumulative-001
+title: Lag and percent change
+language: python
+type: write
+module: D4
+skills:
+- group.cumulative
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 5
+packages:
+- pandas
+datasets:
+- wdi-west-africa
+prompt: |
+  From the long WDI data, keep population (`SP.POP.TOTL`) and compute, for each country (`iso3`) in year
+  order, `growth_pct`: the percent change from the previous year, rounded to 2 decimals. Store `iso3`,
+  `year`, `value` and `growth_pct` in `pop`, sorted by country and year with a fresh index. Then set
+  `fastest`, the iso3 code with the highest mean growth over the period.
+setup: |
+  import pandas as pd
+  wdi = pd.read_csv("/data/wdi-west-africa/indicators_long.csv")
+starter: |
+  pop = wdi
+  fastest = None
+solution: |
+  pop = (wdi[wdi["indicator"] == "SP.POP.TOTL"]
+         .sort_values(["iso3", "year"])
+         [["iso3", "year", "value"]]
+         .reset_index(drop=True))
+  pop["growth_pct"] = (pop.groupby("iso3")["value"].pct_change() * 100).round(2)
+  fastest = pop.groupby("iso3")["growth_pct"].mean().idxmax()
+checks:
+- kind: compare_object
+  name: pop
+  options:
+    tolerance: 1.0e-09
+- kind: compare_object
+  name: fastest
+hints:
+- '`groupby(key)[col].pct_change()` computes the change within each group.'
+- '`idxmax()` returns the index label of the maximum.'
+explanation: |
+  `pct_change` within groups prevents the first year of a country from being compared with the last year
+  of the previous one. Niger has the fastest population growth in the region, about 3.6% a year on average.
+other_language:
+  r: |
+    pop <- wdi |> filter(indicator == "SP.POP.TOTL") |> arrange(iso3, year) |>
+      mutate(growth_pct = round((value / lag(value) - 1) * 100, 2), .by = iso3)

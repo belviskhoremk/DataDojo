@@ -1,0 +1,21 @@
+id: py-regex-greedy-001
+title: Greedy by default
+language: python
+type: predict
+module: D6
+skills:
+- string.regex_extract
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 2
+prompt: What does this code print?
+code: |
+  import re
+  html = "<b>Lome</b> and <b>Kara</b>"
+  print(re.findall(r"<b>(.+)</b>", html))
+answer: '[''Lome</b> and <b>Kara'']'
+explanation: |
+  `.+` is greedy: it matches as much as possible while the rest of the pattern can still match, so it runs
+  to the last `</b>`. The lazy form `.+?` stops at the first one and gives `['Lome', 'Kara']`. For real
+  HTML, use a parser such as BeautifulSoup, not a regex.

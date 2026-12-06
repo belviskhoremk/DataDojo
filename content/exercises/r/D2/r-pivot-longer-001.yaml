@@ -1,0 +1,61 @@
+id: r-pivot-longer-001
+title: Years from column names
+language: r
+type: write
+module: D2
+skills:
+- tidy.pivot_longer
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- tidyr
+- dplyr
+sources:
+  course:
+  - Tidy data and reshaping
+  r4ds:
+  - 5
+prompt: |
+  `wide` has one row per country and one column per year of internet use (% of population). Reshape it
+  into `long` with columns `country`, `year` (an integer) and `internet`, dropping missing values.
+setup: |
+  library(tidyr)
+  library(dplyr)
+  wide <- tibble(
+    country = c("Togo", "Benin", "Ghana"),
+    `2019` = c(19.3, 25.8, 58.0),
+    `2020` = c(24.0, 29.1, NA),
+    `2021` = c(35.2, 34.0, 68.2)
+  )
+starter: |
+  long <- wide
+solution: |
+  long <- wide |>
+    pivot_longer(-country, names_to = "year", values_to = "internet",
+                 names_transform = as.integer, values_drop_na = TRUE)
+checks:
+- kind: columns
+  name: long
+  columns:
+  - country
+  - year
+  - internet
+- kind: compare_object
+  name: long
+  options:
+    ignore_row_order: true
+    check_types: true
+hints:
+- '`-country` selects every column except country.'
+- '`names_transform = as.integer` converts the year names to numbers.'
+explanation: |
+  `pivot_longer()` turns column names into values of a new column. Converting the year to an integer
+  right away avoids sorting "2019" < "2020" as text and makes joins on year work.
+other_language:
+  python: |
+    long = (wide.melt(id_vars="country", var_name="year", value_name="internet")
+            .dropna(subset=["internet"]).astype({"year": int}))
+pitfalls:
+- Leaving `year` as character makes later numeric filters and plots behave oddly.

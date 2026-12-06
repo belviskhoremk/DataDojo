@@ -1,0 +1,54 @@
+id: py-d11-duckdb-001
+title: SQL on a CSV file without loading it
+language: python
+type: write
+module: D11
+skills:
+- scale.duckdb
+- sql.groupby
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 4
+packages:
+- duckdb
+- pandas
+datasets:
+- flights-sample
+prompt: |
+  With DuckDB, query `/data/flights-sample/flights.csv` directly (without pandas reading it first) for
+  the mean `arr_delay` and the number of flights per `carrier`, for carriers with at least 1,000 flights,
+  sorted by mean delay, highest first. Store the result as a pandas DataFrame `delays` with columns
+  `carrier`, `n` and `mean_delay`.
+setup: |
+  import duckdb
+starter: |
+  import pandas as pd
+  delays = pd.read_csv("/data/flights-sample/flights.csv").groupby("carrier")["arr_delay"].mean()
+solution: |
+  delays = duckdb.sql("""
+      SELECT carrier, COUNT(*) AS n, AVG(arr_delay) AS mean_delay
+      FROM read_csv_auto('/data/flights-sample/flights.csv')
+      GROUP BY carrier
+      HAVING COUNT(*) >= 1000
+      ORDER BY mean_delay DESC
+  """).df()
+checks:
+- kind: compare_object
+  name: delays
+  options:
+    tolerance: 1.0e-09
+    check_types: false
+- kind: code_avoids
+  pattern: read_csv\(
+  message: Let DuckDB read the file (`read_csv_auto(...)` inside the SQL) instead of pandas.
+hints:
+- '`duckdb.sql("SELECT ... FROM read_csv_auto(''path'')").df()` returns a DataFrame.'
+explanation: |
+  EV (ExpressJet) has the largest mean delay of the big carriers. DuckDB streams the file through a
+  vectorised engine and only the small result enters pandas, so the same code works for files larger
+  than memory. `AVG` ignores NULL delays (cancelled flights), like pandas' `mean`.
+other_language:
+  r: |
+    delays <- DBI::dbGetQuery(con, "SELECT carrier, COUNT(*) AS n, AVG(arr_delay) AS mean_delay FROM read_csv_auto('/data/flights-sample/flights.csv') GROUP BY carrier HAVING COUNT(*) >= 1000 ORDER BY mean_delay DESC")

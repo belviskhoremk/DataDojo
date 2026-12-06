@@ -1,0 +1,31 @@
+id: db-norm-anomalies-002
+title: Deletion anomaly
+type: choose
+language: sql
+module: DB1
+skills:
+- norm.anomalies
+- norm.decomposition
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 2
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  In the same `Booking(guest_id, guest_name, guest_email, room_no, room_type, night)` table, room 12 is the only
+  "suite" and has had one booking. That booking is deleted. What is lost, and which decomposition prevents it?
+choices:
+- text: The fact that room 12 is a suite; storing Room(room_no, room_type) separately prevents it.
+  correct: true
+  why: room_no -> room_type is a fact about rooms, which should live in its own relation.
+- text: Nothing, the row was a booking.
+  correct: false
+  why: The row also carried the only record of room 12's type.
+- text: The guest's email; storing Guest(guest_id, guest_email) separately prevents it.
+  correct: false
+  why: 'That is a real deletion anomaly too, but not the one described: the question is about the room.'
+explanation: |
+  Each independent fact should be stored once, in a relation whose key is the fact's left-hand side. Then
+  deleting a booking deletes only a booking.

@@ -1,0 +1,32 @@
+id: py-t5-findings-choose-001
+title: Which paragraph is a finding?
+language: python
+type: choose
+module: T5
+skills:
+- comm.findings
+tracks:
+- B
+- C
+- D
+difficulty: 2
+estimated_minutes: 3
+interview: true
+packages: []
+prompt: Which paragraph best reports the result of an A/B test of a one-page checkout to a product manager?
+choices:
+- text: '"The one-page checkout raised conversion from 4.6% to 4.8% (an extra 2 to 3 orders per 1,000 visitors; 95% interval
+    roughly 0 to 6). The gain comes from desktop; mobile was flat or slightly worse. Recommendation: ship on desktop, test
+    a mobile redesign."'
+  correct: true
+  why: It leads with the answer, quantifies the effect with uncertainty, names the important nuance and ends with an action.
+- text: '"We ran a two-sample proportion z-test with 24,000 users using scipy; the p-value was below the threshold and the
+    code is in the repository."'
+  correct: false
+  why: Method first, no effect size, no recommendation.
+- text: '"The new checkout is a huge success and everyone should switch immediately."'
+  correct: false
+  why: No numbers, no uncertainty, and it hides the mobile result.
+explanation: |
+  A finding answers the question, sizes the effect in units the reader cares about, states uncertainty
+  and caveats briefly, and says what to do. Methods go in an appendix for those who want them.

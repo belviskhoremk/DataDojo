@@ -1,0 +1,46 @@
+id: proj-bike-demand-forecast
+title: Day-ahead bike demand forecast
+usecase: bike-sharing-weather
+language: python
+tracks: [B, D]
+modules: [S4, S5, S7, D7, V3, T5]
+skills: [ml.split, ml.pipelines, ml.leakage, ml.metrics, model.linear, viz.choose_time]
+estimated_hours: 12
+requires: [python, uv, quarto]
+summary: |
+  Build an honestly evaluated day-ahead forecast of daily bike rentals that beats naive baselines, and
+  explain to an operations manager how much to trust it. Time-based split, lag features from the past
+  only, a scikit-learn Pipeline, and a Quarto report.
+deliverables:
+  - "src/bikecast implemented and tested (uv run pytest)"
+  - "outputs/metrics.json, predictions.csv and figures/forecast.png from one command"
+  - "report.qmd rendered to HTML with a recommendation"
+milestones:
+  - id: m1
+    title: Data and baselines
+    description: Fetch the data, explore it, compute 'same as yesterday' and 'same as last week' baselines.
+  - id: m2
+    title: Features without leakage
+    description: Lags and rolling means from the past only; feature tests pass.
+  - id: m3
+    title: Model and evaluation
+    description: Pipeline, time-based split, MAE versus baselines, error analysis.
+  - id: m4
+    title: Report
+    description: Render the report with finding titles and a recommendation.
+rubric:
+  - criterion: Correctness
+    excellent: Sound method, no leakage or double counting, results reproducible from a clean checkout.
+    adequate: Results correct, with minor reproducibility gaps.
+  - criterion: Code quality
+    excellent: Small tested functions, one command reproduces every output, all acceptance tests pass.
+    adequate: Code works and tests pass, but some logic lives in the report.
+  - criterion: Figures
+    excellent: Few honest figures with titles that state the finding, readable labels and a source line.
+    adequate: Readable figures with descriptive titles.
+  - criterion: Reasoning
+    excellent: Explains why results hold, where they fail, and what the data cannot show.
+    adequate: Reports results with brief interpretation.
+  - criterion: Written conclusion
+    excellent: A clear recommendation for the stakeholder in plain language, with stated uncertainty.
+    adequate: A summary of results without a clear recommendation.

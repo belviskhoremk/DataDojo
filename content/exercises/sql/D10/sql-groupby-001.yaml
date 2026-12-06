@@ -1,0 +1,49 @@
+id: sql-groupby-001
+title: GROUP BY and HAVING
+language: sql
+type: sql
+module: D10
+skills:
+- sql.groupby
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 4
+packages:
+- duckdb
+- pandas
+- dplyr
+- readr
+schema_datasets:
+- flights-sample
+prompt: |
+  For each destination with at least 500 flights, return `dest`, `n` (number of flights) and
+  `mean_delay` (mean arrival delay). Sort by `mean_delay` descending.
+starter: |
+  SELECT dest, COUNT(*) AS n FROM flights GROUP BY dest
+solution_sql: |
+  SELECT dest, COUNT(*) AS n, AVG(arr_delay) AS mean_delay
+  FROM flights
+  GROUP BY dest
+  HAVING COUNT(*) >= 500
+  ORDER BY mean_delay DESC
+solution_r: |
+  library(dplyr)
+  result <- readr::read_csv("/data/flights-sample/flights.csv", show_col_types = FALSE) |>
+    summarise(n = n(), mean_delay = mean(arr_delay, na.rm = TRUE), .by = dest) |>
+    filter(n >= 500) |>
+    arrange(desc(mean_delay))
+solution_python: |
+  import pandas as pd
+  f = pd.read_csv("/data/flights-sample/flights.csv")
+  result = (f.groupby("dest", as_index=False)
+            .agg(n=("dest", "size"), mean_delay=("arr_delay", "mean"))
+            .query("n >= 500")
+            .sort_values("mean_delay", ascending=False)
+            .reset_index(drop=True))
+hints:
+- '`WHERE` filters rows before grouping; `HAVING` filters groups after.'
+explanation: |
+  `HAVING` exists because aggregates do not exist yet when `WHERE` runs. SQL aggregates ignore NULLs,
+  which matches `na.rm = TRUE` in R and pandas' default.

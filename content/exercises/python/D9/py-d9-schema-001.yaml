@@ -1,0 +1,69 @@
+id: py-d9-schema-001
+title: Compare a data frame with its schema
+language: python
+type: write
+module: D9
+skills:
+- validate.schema
+tracks:
+- A
+- C
+difficulty: 3
+estimated_minutes: 6
+packages:
+- pandas
+prompt: |
+  Write `schema_problems(df, schema)`. `schema` maps each expected column to a pandas dtype kind:
+  `"i"` integer, `"f"` float, `"O"` text, `"M"` datetime, `"b"` boolean. Return a list of strings, one per
+  problem, of three kinds: `"missing column: x"`, `"unexpected column: x"` and `"wrong type: x"` (type
+  checked only for columns present in both). Return an empty list when everything matches.
+setup: |
+  import pandas as pd
+starter: |
+  def schema_problems(df, schema):
+      return []
+solution: |
+  def schema_problems(df, schema):
+      problems = [f"missing column: {c}" for c in schema if c not in df.columns]
+      problems += [f"unexpected column: {c}" for c in df.columns if c not in schema]
+      for c, kind in schema.items():
+          if c in df.columns and df[c].dtype.kind != kind:
+              problems.append(f"wrong type: {c}")
+      return problems
+checks:
+- kind: custom
+  name: finds every kind of problem
+  code: |
+    import pandas as pd
+    f = getattr(user, "schema_problems", None)
+    schema = {"id": "i", "mass": "f", "species": "O", "seen": "M"}
+    good = pd.DataFrame({"id": [1, 2], "mass": [3.1, 4.2], "species": pd.Series(["A", "B"], dtype=object),
+                         "seen": pd.to_datetime(["2024-01-01", "2024-01-02"])})
+    bad = good.drop(columns="seen").assign(mass=["3.1", "4.2"], extra=[0, 0])
+    bad["species"] = bad["species"].astype(object)
+    bad["mass"] = bad["mass"].astype(object)
+    try:
+        p_good = f(good, schema)
+        p_bad = sorted(f(bad, schema))
+    except Exception as e:
+        p_good, p_bad = None, None
+        message = f"`schema_problems` raised {type(e).__name__}: {e}"
+    expected = sorted(["missing column: seen", "unexpected column: extra", "wrong type: mass"])
+    passed = p_good == [] and p_bad == expected
+    if passed:
+        message = "All three kinds of problem are found, and a valid frame gives []."
+    elif p_good is not None:
+        message = f"For a frame with a missing, an extra and a text-typed column you returned {p_bad}; expected {expected}." if p_good == [] else f"A valid frame should give [], not {p_good}."
+hints:
+- '`df[c].dtype.kind` is a one-letter code: ''i'', ''f'', ''O'', ''M'', ''b''.'
+- Set differences in both directions give missing and unexpected columns.
+explanation: |
+  A schema is a contract: which columns exist and what type each has (plus, in fuller schemas, allowed
+  values, ranges and uniqueness). Returning every problem at once is friendlier than failing on the first:
+  a data provider can fix them all in one round. pandera and pointblank do this, with richer rules; the
+  idea is the same.
+other_language:
+  r: |
+    schema_problems <- function(df, schema) {
+      c(paste("missing column:", setdiff(names(schema), names(df))), ...)
+    }

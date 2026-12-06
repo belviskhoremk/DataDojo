@@ -1,0 +1,58 @@
+id: r-s4-augment-001
+title: The worst-predicted days
+language: r
+type: write
+module: S4
+skills:
+- model.diagnostics
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 5
+packages:
+- broom
+- dplyr
+- readr
+datasets:
+- bike-sharing
+prompt: |
+  Fit `cnt ~ temp + hum`. Use `broom::augment()` with `data = bike` so the date stays attached, and
+  store the three days with the largest absolute residuals in `worst`, with columns `dteday`, `cnt`,
+  `.fitted` and `.resid`, largest first.
+setup: |
+  library(dplyr)
+  bike <- readr::read_csv("/data/bike-sharing/day.csv", show_col_types = FALSE)
+starter: |
+  model <- lm(cnt ~ temp + hum, data = bike)
+  worst <- broom::augment(model)
+solution: |
+  model <- lm(cnt ~ temp + hum, data = bike)
+  worst <- broom::augment(model, data = bike) |>
+    arrange(desc(abs(.resid))) |>
+    slice_head(n = 3) |>
+    select(dteday, cnt, .fitted, .resid)
+checks:
+- kind: columns
+  name: worst
+  columns:
+  - dteday
+  - cnt
+  - .fitted
+  - .resid
+- kind: compare_object
+  name: worst
+  options:
+    tolerance: 1.0e-06
+hints:
+- Without `data = bike`, `augment()` returns only the model's variables, so the date is lost.
+- '`arrange(desc(abs(.resid)))`.'
+explanation: |
+  The worst day, 10 March 2011, had 623 rentals against 5,300 predicted, and its humidity is recorded
+  as exactly 0: a sensor error, not dry weather, and the model trusted it. The second, 27 August 2011,
+  is the day Hurricane Irene reached Washington. Large residuals are where a model meets the world: look
+  them up before deciding whether they are data errors, special events or missing variables.
+other_language:
+  python: |
+    m = smf.ols("cnt ~ temp + hum", bike).fit()
+    worst = bike.assign(fitted=m.fittedvalues, resid=m.resid).reindex(m.resid.abs().sort_values(ascending=False).index[:3])

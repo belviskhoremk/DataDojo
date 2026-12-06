@@ -1,0 +1,27 @@
+id: db-redis-zset-005
+title: Remove the weakest drivers from the board
+type: db
+sandbox: redis
+module: DB7
+skills:
+- redis.structures
+difficulty: 3
+estimated_minutes: 4
+fixture: redis/rides.redis
+sources:
+  course:
+  - 'Chapter 3: Redis'
+prompt: |
+  Remove every driver rated below 4.5 from `drivers:rating` with one command, then end with
+  `ZCARD drivers:rating`.
+starter: |
+  ZREM drivers:rating d04
+  ZCARD drivers:rating
+solution: |
+  ZREMRANGEBYSCORE drivers:rating -inf (4.5
+  ZCARD drivers:rating
+hints:
+- A command removes all members within a score range.
+explanation: |
+  Removing by score range is how capped leaderboards and sliding windows (scores as timestamps) are trimmed.
+  The upper bound `(4.5` excludes 4.5 itself.

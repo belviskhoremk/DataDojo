@@ -1,0 +1,29 @@
+id: py-s5-auc-choose-001
+title: What AUC measures
+language: python
+type: choose
+module: S5
+skills:
+- ml.metrics
+tracks:
+- B
+- C
+difficulty: 2
+estimated_minutes: 2
+interview: true
+packages: []
+prompt: A model has a ROC AUC of 0.80. Which statement is correct?
+choices:
+- text: A randomly chosen positive case gets a higher score than a randomly chosen negative case 80% of the time.
+  correct: true
+  why: AUC is the probability of correctly ranking a random positive-negative pair.
+- text: The model is correct for 80% of cases.
+  correct: false
+  why: That is accuracy at some threshold; AUC is threshold-free.
+- text: The predicted probabilities are accurate to within 20%.
+  correct: false
+  why: AUC ignores the scale of the scores; any monotone transformation leaves it unchanged.
+explanation: |
+  Because AUC only uses the ranking, a model can have excellent AUC and terribly calibrated
+  probabilities. With rare positives, AUC can also look good while precision at useful thresholds is
+  poor; the precision-recall curve is then more informative.

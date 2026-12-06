@@ -1,0 +1,57 @@
+id: py-pandas-chaining-001
+title: Method chain with query
+language: python
+type: write
+module: D3
+skills:
+- transform.chaining
+- transform.filter
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 6
+packages:
+- pandas
+datasets:
+- flights-sample
+prompt: |
+  In one method chain: keep flights from JFK to LAX or SFO that departed (non-missing `dep_time`), add
+  `delay_h` = `arr_delay` / 60 rounded to 1 decimal, keep `month`, `day`, `carrier`, `dest`, `delay_h`,
+  sort by `delay_h` descending and reset the index. Store it in `result`.
+setup: |
+  import pandas as pd
+  flights = pd.read_csv("/data/flights-sample/flights.csv")
+starter: |
+  result = flights
+solution: |
+  result = (
+      flights
+      .query("origin == 'JFK' and dest in ['LAX', 'SFO'] and dep_time.notna()")
+      .assign(delay_h=lambda d: (d["arr_delay"] / 60).round(1))
+      [["month", "day", "carrier", "dest", "delay_h"]]
+      .sort_values("delay_h", ascending=False)
+      .reset_index(drop=True)
+  )
+checks:
+- kind: compare_object
+  name: result
+  options:
+    ignore_row_order: true
+- kind: columns
+  name: result
+  columns:
+  - month
+  - day
+  - carrier
+  - dest
+  - delay_h
+hints:
+- '`.query()` accepts `in [...]` and method calls such as `dep_time.notna()`.'
+explanation: |
+  Wrapping the chain in parentheses lets you put one step per line. `.query()` keeps conditions readable;
+  for column names with spaces, use backticks inside the query string.
+other_language:
+  r: |
+    result <- flights |> filter(origin == "JFK", dest %in% c("LAX", "SFO"), !is.na(dep_time)) |>
+      mutate(delay_h = round(arr_delay / 60, 1)) |> select(month, day, carrier, dest, delay_h) |> arrange(desc(delay_h))

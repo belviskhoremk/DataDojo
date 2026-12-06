@@ -1,0 +1,44 @@
+id: py-s7-weekday-profile-001
+title: Recover the weekly pattern
+language: python
+type: write
+module: S7
+skills:
+- ts.seasonality
+tracks:
+- B
+- C
+difficulty: 2
+estimated_minutes: 4
+packages:
+- pandas
+datasets:
+- seasonal-demand
+prompt: |
+  The demand series was simulated with a known weekly pattern (Saturday peak, Sunday low). Store
+  `weekday_index`: the mean orders per day of the week divided by the overall mean, a Series indexed
+  0 (Monday) to 6 (Sunday).
+setup: |
+  import pandas as pd
+  daily = pd.read_csv("/data/seasonal-demand/daily_orders.csv", parse_dates=["date"]).set_index("date")
+  orders = daily["orders"].astype(float)
+starter: |
+  weekday_index = orders.groupby(orders.index.dayofweek).mean()
+solution: |
+  weekday_index = orders.groupby(orders.index.dayofweek).mean() / orders.mean()
+checks:
+- kind: compare_object
+  name: weekday_index
+  options:
+    tolerance: 1.0e-09
+    check_types: false
+hints:
+- '`orders.index.dayofweek` is 0 for Monday and 6 for Sunday.'
+explanation: |
+  Saturday is about 24% above the average day and Sunday about 27% below, close to the factors used in
+  the simulation (1.25 and 0.75 relative to a base level). A seasonal index like this is the simplest
+  decomposition: it works because four years contain every weekday about 209 times, so trend and yearly
+  effects average out.
+other_language:
+  r: |
+    weekday_index <- daily |> summarise(idx = mean(orders, na.rm = TRUE), .by = c(dow = wday(date, week_start = 1))) |> mutate(idx = idx / mean(daily$orders, na.rm = TRUE))

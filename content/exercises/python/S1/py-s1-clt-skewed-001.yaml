@@ -1,0 +1,67 @@
+id: py-s1-clt-skewed-001
+title: The CLT on skewed delays
+language: python
+type: write
+module: S1
+skills:
+- stats.lln_clt
+- stats.simulation
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 6
+packages:
+- numpy
+- pandas
+- scipy
+datasets:
+- flights-sample
+prompt: |
+  Treat the known arrival delays as a population. Draw 2,000 samples of 50 flights with replacement
+  (`rng = np.random.default_rng(3)`), and store their means in `means`. Then store the skewness of the
+  population in `skew_pop` and of the sample means in `skew_means` (use `scipy.stats.skew`).
+setup: |
+  import numpy as np
+  import pandas as pd
+  from scipy import stats
+  flights = pd.read_csv("/data/flights-sample/flights.csv")
+  delay = flights["arr_delay"].dropna().to_numpy()
+starter: |
+  rng = np.random.default_rng(3)
+  means = None
+  skew_pop = None
+  skew_means = None
+solution: |
+  rng = np.random.default_rng(3)
+  means = np.array([rng.choice(delay, 50).mean() for _ in range(2000)])
+  skew_pop = stats.skew(delay)
+  skew_means = stats.skew(means)
+checks:
+- kind: custom
+  name: 2,000 sample means
+  code: |
+    m = getattr(user, "means", None)
+    passed = m is not None and len(m) == 2000
+    message = "2,000 means." if passed else "`means` should hold 2,000 sample means."
+- kind: compare_object
+  name: skew_pop
+  options:
+    tolerance: 1.0e-06
+- kind: value_range
+  name: skew_means
+  min: 0.2
+  max: 1.0
+  hint: The skewness of the means should be far below the population's 3.4, roughly 3.4 / sqrt(50).
+hints:
+- '`rng.choice(delay, 50)` samples with replacement by default.'
+- A list comprehension over `range(2000)` collects the means.
+explanation: |
+  The population skewness is 3.4; the means of samples of 50 have a skewness of about 0.5. Skewness of a
+  mean shrinks like 1 / sqrt(n), so the CLT kicks in, but slowly for heavy tails: with n = 50 the
+  sampling distribution is still visibly skewed. Normal-based intervals for very skewed data need larger
+  samples, or a bootstrap.
+other_language:
+  r: |
+    set.seed(3)
+    means <- replicate(2000, mean(sample(delay, 50, replace = TRUE)))

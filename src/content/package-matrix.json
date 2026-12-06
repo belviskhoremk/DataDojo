@@ -1,0 +1,294 @@
+{
+  "checked": "2026-12-05",
+  "packages": [
+    {
+      "pkg": "beautifulsoup4",
+      "language": "python",
+      "available": true,
+      "seconds": 0.2,
+      "version": "4.14.3"
+    },
+    {
+      "pkg": "duckdb",
+      "language": "python",
+      "available": true,
+      "seconds": 1.2,
+      "version": "1.5.1"
+    },
+    {
+      "pkg": "matplotlib",
+      "language": "python",
+      "available": true,
+      "seconds": 1.1,
+      "version": "3.10.8"
+    },
+    {
+      "pkg": "networkx",
+      "language": "python",
+      "available": true,
+      "seconds": 0.8,
+      "version": "3.6.1"
+    },
+    {
+      "pkg": "numpy",
+      "language": "python",
+      "available": true,
+      "seconds": 0.6,
+      "version": "2.4.6"
+    },
+    {
+      "pkg": "pandas",
+      "language": "python",
+      "available": true,
+      "seconds": 2.2,
+      "version": "3.0.2"
+    },
+    {
+      "pkg": "polars",
+      "language": "python",
+      "available": true,
+      "seconds": 1.9,
+      "version": "1.33.1",
+      "note": "from PyPI through micropip"
+    },
+    {
+      "pkg": "pyarrow",
+      "language": "python",
+      "available": true,
+      "seconds": 2.7,
+      "version": "22.0.0"
+    },
+    {
+      "pkg": "regex",
+      "language": "python",
+      "available": true,
+      "seconds": 0.2,
+      "version": "2026.3.32"
+    },
+    {
+      "pkg": "scikit-learn",
+      "language": "python",
+      "available": true,
+      "seconds": 3.3,
+      "version": "1.8.0"
+    },
+    {
+      "pkg": "scipy",
+      "language": "python",
+      "available": true,
+      "seconds": 1.2,
+      "version": "1.18.0"
+    },
+    {
+      "pkg": "seaborn",
+      "language": "python",
+      "available": true,
+      "seconds": 4.1,
+      "version": "0.13.2",
+      "note": "from PyPI through micropip"
+    },
+    {
+      "pkg": "sqlalchemy",
+      "language": "python",
+      "available": true,
+      "seconds": 1.2,
+      "version": "2.0.48"
+    },
+    {
+      "pkg": "statsmodels",
+      "language": "python",
+      "available": true,
+      "seconds": 0.6,
+      "version": "0.14.6"
+    },
+    {
+      "pkg": "tzdata",
+      "language": "python",
+      "available": true,
+      "seconds": 0.3,
+      "version": "2025.3"
+    },
+    {
+      "pkg": "arrow",
+      "language": "r",
+      "available": false,
+      "seconds": 0.5,
+      "note": "not in the webR repository or fails to load"
+    },
+    {
+      "pkg": "broom",
+      "language": "r",
+      "available": true,
+      "seconds": 1.7,
+      "version": "1.0.13"
+    },
+    {
+      "pkg": "data.table",
+      "language": "r",
+      "available": true,
+      "seconds": 0.5,
+      "version": "1.18.6.1"
+    },
+    {
+      "pkg": "DBI",
+      "language": "r",
+      "available": true,
+      "seconds": 0.5,
+      "version": "1.3.0"
+    },
+    {
+      "pkg": "dplyr",
+      "language": "r",
+      "available": true,
+      "seconds": 8.2,
+      "version": "1.2.1"
+    },
+    {
+      "pkg": "duckdb",
+      "language": "r",
+      "available": true,
+      "seconds": 6.5,
+      "version": "1.5.6"
+    },
+    {
+      "pkg": "forcats",
+      "language": "r",
+      "available": true,
+      "seconds": 0.9,
+      "version": "1.0.1"
+    },
+    {
+      "pkg": "ggplot2",
+      "language": "r",
+      "available": true,
+      "seconds": 7.7,
+      "version": "4.0.3"
+    },
+    {
+      "pkg": "igraph",
+      "language": "r",
+      "available": true,
+      "seconds": 3.9,
+      "version": "2.3.1"
+    },
+    {
+      "pkg": "jsonlite",
+      "language": "r",
+      "available": true,
+      "seconds": 1.3,
+      "version": "2.0.0"
+    },
+    {
+      "pkg": "lubridate",
+      "language": "r",
+      "available": true,
+      "seconds": 1.7,
+      "version": "1.9.5"
+    },
+    {
+      "pkg": "palmerpenguins",
+      "language": "r",
+      "available": true,
+      "seconds": 1.7,
+      "version": "0.1.1"
+    },
+    {
+      "pkg": "parsnip",
+      "language": "r",
+      "available": true,
+      "seconds": 3.8,
+      "version": "1.6.1"
+    },
+    {
+      "pkg": "purrr",
+      "language": "r",
+      "available": true,
+      "seconds": 0.5,
+      "version": "1.2.2"
+    },
+    {
+      "pkg": "readr",
+      "language": "r",
+      "available": true,
+      "seconds": 4.1,
+      "version": "2.2.0"
+    },
+    {
+      "pkg": "readxl",
+      "language": "r",
+      "available": true,
+      "seconds": 2,
+      "version": "1.5.0.1"
+    },
+    {
+      "pkg": "recipes",
+      "language": "r",
+      "available": true,
+      "seconds": 17.9,
+      "version": "1.4.0"
+    },
+    {
+      "pkg": "rsample",
+      "language": "r",
+      "available": true,
+      "seconds": 1.9,
+      "version": "1.3.2"
+    },
+    {
+      "pkg": "scales",
+      "language": "r",
+      "available": true,
+      "seconds": 0.7,
+      "version": "1.4.0"
+    },
+    {
+      "pkg": "sf",
+      "language": "r",
+      "available": true,
+      "seconds": 12.3,
+      "version": "1.1.3"
+    },
+    {
+      "pkg": "shiny",
+      "language": "r",
+      "available": true,
+      "seconds": 11.8,
+      "version": "1.13.0.8000"
+    },
+    {
+      "pkg": "slider",
+      "language": "r",
+      "available": true,
+      "seconds": 0.7,
+      "version": "0.3.3"
+    },
+    {
+      "pkg": "stringr",
+      "language": "r",
+      "available": true,
+      "seconds": 0.7,
+      "version": "1.6.0"
+    },
+    {
+      "pkg": "tibble",
+      "language": "r",
+      "available": true,
+      "seconds": 0.5,
+      "version": "3.3.1"
+    },
+    {
+      "pkg": "tidyr",
+      "language": "r",
+      "available": true,
+      "seconds": 10.1,
+      "version": "1.3.2"
+    },
+    {
+      "pkg": "yardstick",
+      "language": "r",
+      "available": true,
+      "seconds": 1.4,
+      "version": "1.4.0"
+    }
+  ]
+}

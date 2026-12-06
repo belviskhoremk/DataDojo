@@ -1,0 +1,39 @@
+id: r-t7-review-join-choose-001
+title: A join that changes the row count
+language: r
+type: choose
+module: T7
+skills:
+- eng.review
+- join.keys
+tracks:
+- A
+- C
+difficulty: 3
+estimated_minutes: 3
+packages: []
+prompt: |
+  A colleague's code computes revenue per country:
+
+  ```r
+  orders |>
+    left_join(customers, by = "customer_id") |>
+    summarise(revenue = sum(amount), .by = country)
+  ```
+
+  Total revenue in the result is 8% higher than in finance's report. What do you ask in review?
+choices:
+- text: Is `customer_id` unique in `customers`? If some customers appear twice (address history, duplicates), the join duplicates
+    their orders; check the row count before and after the join or use `relationship = "many-to-one"`.
+  correct: true
+  why: Many-to-many joins silently multiply rows, inflating sums.
+- text: Why `left_join` instead of `inner_join`?
+  correct: false
+  why: An inner join drops orders; it cannot explain a higher total.
+- text: Could you use the base R pipe instead?
+  correct: false
+  why: Style, and the native pipe is already used.
+explanation: |
+  Reviewers should ask about data assumptions that code cannot show: key uniqueness, units, time zones,
+  filters. In dplyr, `relationship = "many-to-one"` turns the assumption into an error when it is violated;
+  in pandas, `merge(..., validate="many_to_one")` does the same.

@@ -1,0 +1,30 @@
+id: db-graph-model-003
+title: When is a graph database the right tool?
+type: choose
+language: sql
+module: DB9
+skills:
+- graph.model
+- graph.modeling
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+sources:
+  course:
+  - 'Chapter 5: Graph, Neo4j'
+  docs:
+  - https://neo4j.com/docs/cypher-manual/current/
+prompt: Which workload most benefits from a graph database?
+choices:
+- text: Fraud detection that looks for rings of accounts sharing phones, addresses and devices, several hops deep.
+  correct: true
+  why: Variable-depth connections are the graph sweet spot.
+- text: Monthly revenue per country from a table of 500 million orders.
+  correct: false
+  why: 'That is an aggregation over a big table: a column store''s job.'
+- text: Storing user sessions with a 30 minute expiry.
+  correct: false
+  why: That is a key-value store's job.
+explanation: Graph databases win when the questions are about connections of unknown depth; they do not replace analytical
+  stores.

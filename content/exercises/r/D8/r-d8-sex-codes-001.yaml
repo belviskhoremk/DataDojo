@@ -1,0 +1,43 @@
+id: r-d8-sex-codes-001
+title: M, F, male and female
+language: r
+type: write
+module: D8
+skills:
+- clean.labels
+- cat.factors
+tracks:
+- A
+- C
+difficulty: 2
+estimated_minutes: 3
+packages:
+- dplyr
+- readr
+datasets:
+- messy-gauntlet
+prompt: |
+  The field log codes sex as `M`, `F`, `male` or `female`. Recode it in `log` so that it only holds
+  `"male"`, `"female"` or `NA`, then store the counts in `sex_counts` (output of `count(log, sex)`).
+setup: |
+  library(dplyr)
+  log <- readr::read_csv("/data/messy-gauntlet/penguin_field_log.csv", show_col_types = FALSE)
+starter: |
+  sex_counts <- count(log, sex)
+solution: |
+  log <- log |> mutate(sex = case_match(sex, c("M", "male") ~ "male", c("F", "female") ~ "female", .default = NA))
+  sex_counts <- count(log, sex)
+checks:
+- kind: compare_object
+  name: sex_counts
+  options:
+    ignore_row_order: true
+hints:
+- '`case_match(x, c("M", "male") ~ "male", ...)` maps several old values to one new value.'
+explanation: |
+  174 male, 167 female and 12 unknown. `.default = NA` means any code you did not anticipate becomes
+  missing (and shows up in the count), instead of surviving as a fourth category. Check the counts
+  against the raw codes so no value was lost by accident.
+other_language:
+  python: |
+    log["sex"] = log["sex"].map({"M": "male", "male": "male", "F": "female", "female": "female"})

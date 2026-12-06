@@ -1,0 +1,53 @@
+id: r-s6-kmeans-scale-001
+title: Scale before clustering
+language: r
+type: write
+module: S6
+skills:
+- ml.kmeans
+tracks:
+- B
+- C
+difficulty: 2
+estimated_minutes: 5
+packages:
+- readr
+datasets:
+- penguins
+prompt: |
+  Cluster the four measurements into 3 groups with `kmeans(..., centers = 3, nstart = 20)`, once raw and
+  once after `scale()`, calling `set.seed(1)` before each. Store the purity of each clustering against
+  species (the share of penguins in their cluster's most common species), using the `purity()` helper,
+  in `purity_raw` and `purity_scaled`.
+setup: |
+  penguins <- readr::read_csv("/data/penguins/penguins.csv", show_col_types = FALSE)
+  penguins <- penguins[complete.cases(penguins[, c("bill_length_mm", "bill_depth_mm", "flipper_length_mm", "body_mass_g")]), ]
+  x <- penguins[, c("bill_length_mm", "bill_depth_mm", "flipper_length_mm", "body_mass_g")]
+  purity <- function(cl) sum(apply(table(cl, penguins$species), 1, max)) / nrow(penguins)
+starter: |
+  purity_raw <- NA
+  purity_scaled <- NA
+solution: |
+  set.seed(1)
+  purity_raw <- purity(kmeans(x, centers = 3, nstart = 20)$cluster)
+  set.seed(1)
+  purity_scaled <- purity(kmeans(scale(x), centers = 3, nstart = 20)$cluster)
+checks:
+- kind: value_range
+  name: purity_raw
+  min: 0.62
+  max: 0.75
+- kind: value_range
+  name: purity_scaled
+  min: 0.88
+  max: 0.95
+  hint: '`scale(x)` standardises each column before clustering.'
+hints:
+- '`kmeans(...)$cluster` holds the cluster of each row.'
+explanation: |
+  0.68 raw against 0.92 scaled. k-means minimises squared Euclidean distances, so the grams of body mass
+  decide the clusters unless every variable is put on the same scale. `nstart = 20` runs 20 random
+  starts and keeps the best, avoiding poor local optima.
+other_language:
+  python: |
+    labels = KMeans(3, n_init=20, random_state=1).fit_predict(StandardScaler().fit_transform(X))

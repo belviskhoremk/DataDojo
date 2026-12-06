@@ -1,0 +1,54 @@
+id: r-dataframes-001
+title: Build a small tibble
+language: r
+type: write
+module: F2
+skills:
+- r.dataframes
+tracks:
+- A
+difficulty: 1
+estimated_minutes: 4
+packages:
+- tibble
+sources:
+  course:
+  - 'R data structures: lists, data frames, tibbles'
+prompt: |
+  Create a tibble `cities` with three rows and these columns:
+
+  - `city`: "Lomé", "Cotonou", "Accra"
+  - `country`: "Togo", "Benin", "Ghana"
+  - `pop_m`: 1.9, 0.7, 2.6 (population in millions, approximate)
+
+  Then store the number of rows in `n_cities`.
+starter: |
+  library(tibble)
+  cities <- tibble()
+  n_cities <- 0
+solution: |
+  library(tibble)
+  cities <- tibble(
+    city = c("Lomé", "Cotonou", "Accra"),
+    country = c("Togo", "Benin", "Ghana"),
+    pop_m = c(1.9, 0.7, 2.6)
+  )
+  n_cities <- nrow(cities)
+checks:
+- kind: exists
+  name: cities
+  class: tbl_df
+- kind: compare_object
+  name: cities
+- kind: compare_object
+  name: n_cities
+hints:
+- '`tibble(col = c(...), col2 = c(...))` builds a tibble column by column.'
+explanation: |
+  A data frame is a list of columns of equal length, so you build it column by column. A tibble is a
+  modern data frame: it prints only what fits, never converts strings and complains about partial
+  column names instead of guessing.
+other_language:
+  python: |
+    cities = pd.DataFrame({"city": ["Lomé", "Cotonou", "Accra"], "country": ["Togo", "Benin", "Ghana"], "pop_m": [1.9, 0.7, 2.6]})
+    n_cities = len(cities)

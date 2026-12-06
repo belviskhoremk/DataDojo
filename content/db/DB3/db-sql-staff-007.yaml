@@ -1,0 +1,26 @@
+id: db-sql-staff-007
+title: Gaps between hires
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.windows_db
+difficulty: 3
+estimated_minutes: 5
+fixture: sql/staff.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  List employees in hiring order with `name`, `hired_on` and `gap_days`, the number of days since the previous
+  hire (NULL for the first one).
+starter: ''
+solution_sql: |
+  SELECT name, hired_on, hired_on - LAG(hired_on) OVER (ORDER BY hired_on) AS gap_days
+  FROM employee
+  ORDER BY hired_on;
+hints:
+- '`LAG(x) OVER (ORDER BY ...)` returns x from the previous row.'
+explanation: |
+  LAG and LEAD read neighbouring rows in the window's order. Without them, the same result needs a self-join on
+  "the latest earlier hire", which is harder to write and slower.

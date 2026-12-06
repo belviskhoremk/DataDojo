@@ -1,0 +1,28 @@
+id: db-graph-modeling-003
+title: Storing a symmetric relationship
+type: choose
+language: sql
+module: DB9
+skills:
+- graph.modeling
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+sources:
+  course:
+  - 'Chapter 5: Graph, Neo4j'
+  docs:
+  - https://neo4j.com/docs/cypher-manual/current/
+prompt: Friendship is mutual. How should KNOWS be stored and queried?
+choices:
+- text: 'Store one relationship per pair in an arbitrary direction and query it without an arrow: (a)-[:KNOWS]-(b).'
+  correct: true
+  why: Direction is mandatory when storing and can be ignored when reading.
+- text: Store two relationships, one in each direction.
+  correct: false
+  why: That doubles storage and makes counts double unless you are careful.
+- text: Store it as an undirected relationship.
+  correct: false
+  why: Neo4j relationships always have a direction.
+explanation: Use direction when it means something (FOLLOWS, MANAGES); for symmetric facts store once and match undirected.

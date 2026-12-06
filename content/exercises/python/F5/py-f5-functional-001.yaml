@@ -1,0 +1,44 @@
+id: py-f5-functional-001
+title: Compound growth with reduce
+language: python
+type: write
+module: F5
+skills:
+- fn.functional
+- fn.lambdas
+tracks:
+- A
+- D
+difficulty: 3
+estimated_minutes: 4
+packages: []
+prompt: |
+  `growth` holds monthly growth factors of a shop's revenue (1.02 means +2%). Using `functools.reduce`
+  with a lambda, store in `factor` the total growth factor over the period, and in `months_up` the list of
+  months (1-based) with growth, using `filter` and a lambda on the positions.
+setup: |
+  growth = [1.02, 0.97, 1.05, 1.01, 0.99, 1.04]
+starter: |
+  factor = 1
+  months_up = []
+solution: |
+  from functools import reduce
+  factor = reduce(lambda acc, g: acc * g, growth, 1.0)
+  months_up = list(filter(lambda m: growth[m - 1] > 1, range(1, len(growth) + 1)))
+checks:
+- kind: compare_object
+  name: factor
+  options:
+    tolerance: 1.0e-12
+- kind: compare_object
+  name: months_up
+hints:
+- '`reduce(f, items, start)` computes `f(f(f(start, a), b), c)`.'
+- '`filter(pred, items)` keeps the items where `pred` is true; wrap it in `list()`.'
+explanation: |
+  Growth compounds by multiplication, so the total is the product of the factors (about +8%), not the sum
+  of the percentages. `reduce` expresses "fold this list into one value"; in practice `math.prod(growth)`
+  or `np.prod` is clearer for this case, and a comprehension is usually clearer than `filter`.
+other_language:
+  r: |
+    factor <- Reduce(`*`, growth, accumulate = FALSE); months_up <- Filter(function(m) growth[m] > 1, seq_along(growth))

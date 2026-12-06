@@ -1,0 +1,22 @@
+id: py-predict-groupby-none-001
+title: Where did the missing key go?
+language: python
+type: predict
+module: D4
+skills:
+- group.summarise
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 2
+prompt: What does this code print?
+packages:
+- pandas
+code: |
+  import pandas as pd
+  df = pd.DataFrame({"k": ["a", "b", None, "a"], "v": [1, 2, 3, 4]})
+  print(df.groupby("k")["v"].sum().to_dict())
+answer: '{''a'': 5, ''b'': 2}'
+explanation: |
+  `groupby` drops rows whose key is missing unless you pass `dropna=False`, so the 3 disappears without a
+  warning. dplyr keeps `NA` as its own group. Check group totals against the overall total when it matters.

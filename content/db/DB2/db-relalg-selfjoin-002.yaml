@@ -1,0 +1,23 @@
+id: db-relalg-selfjoin-002
+title: Films with several fans
+type: db
+sandbox: relalg
+module: DB2
+skills:
+- relalg.joins
+difficulty: 3
+estimated_minutes: 5
+fixture: relalg/cinema.json
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Return the `title` of films liked by at least two different people.
+solution: |
+  Two := π[f1](ρ[L1(p1, f1)](Likes) ⋈[f1 = f2 ∧ p1 <> p2] ρ[L2(p2, f2)](Likes));
+  π[title](Film ⋈ ρ[f1 -> fid](Two))
+hints:
+- Join Likes with itself on the film, requiring different persons.
+explanation: |
+  Counting is not available, but "at least two" is "there exist two different": a self-join with an inequality.
+  "At least three" would need three copies, which is why aggregation was added to practical languages.

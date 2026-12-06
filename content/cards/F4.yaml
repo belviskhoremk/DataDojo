@@ -1,0 +1,85 @@
+module: F4
+cards:
+  - id: card-f4-001
+    front: What does `axis=0` mean in `a.sum(axis=0)` for a 2D array?
+    back: The rows are collapsed, giving one result per column. `axis=1` gives one result per row.
+    skills: [np.aggregation]
+  - id: card-f4-002
+    front: State the broadcasting rule.
+    back: Align shapes from the right. Two dimensions are compatible if they are equal or one of them is 1; size-1 and missing dimensions are stretched.
+    skills: [np.broadcasting]
+  - id: card-f4-003
+    front: Which NumPy indexing returns a view and which returns a copy?
+    back: Basic slices (`a[1:3]`) return views that share memory. Boolean masks and integer-array (fancy) indexing return copies.
+    skills: [np.views_copies]
+  - id: card-f4-004
+    front: How do you combine boolean conditions on arrays?
+    back: "With `&`, `|` and `~`, wrapping each comparison in parentheses: `(x > 0) & (x < 10)`."
+    skills: [np.boolean_masks]
+  - id: card-f4-005
+    front: How do you get the share of elements satisfying a condition?
+    back: "`(x > 28).mean()`: the mean of a boolean array is the proportion of True."
+    code_r: mean(x > 28)
+    skills: [np.boolean_masks]
+  - id: card-f4-006
+    front: What happens when you assign 2.9 into an integer NumPy array?
+    back: It is truncated to 2 without a warning, because the array keeps its dtype.
+    skills: [np.dtypes]
+  - id: card-f4-007
+    front: Difference between `np.arange(0, 1, 0.25)` and `np.linspace(0, 1, 5)`?
+    back: "`arange` takes a step and excludes the stop value; `linspace` takes a count and includes it."
+    skills: [np.arrays]
+  - id: card-f4-008
+    front: Which function picks between several outcomes element-wise, like `case_when`?
+    back: "`np.select(conditions, choices, default=...)`; for two outcomes, `np.where(cond, a, b)`."
+    skills: [np.vectorization]
+  - id: card-f4-009
+    front: What does `argmax` return?
+    back: The position (index) of the maximum, not the maximum itself.
+    code_r: which.max(x)  # 1-based
+    skills: [np.aggregation]
+  - id: card-f4-010
+    front: Which ddof does `np.std` use by default, and what do pandas and R use?
+    back: NumPy divides by n (ddof=0). pandas `.std()` and R `sd()` divide by n - 1.
+    skills: [np.aggregation]
+  - id: card-f4-011
+    front: Why are vectorised operations faster than Python loops?
+    back: The loop runs in compiled code over a typed block of memory, without Python's per-element overhead.
+    skills: [np.vectorization]
+  - id: card-f4-012
+    front: How do you represent a missing number in a NumPy array?
+    back: "`np.nan` in a float array. Use NaN-aware functions like `np.nanmean`."
+    skills: [np.dtypes]
+  - id: card-f4-013
+    front: What is the R equivalent of `np.minimum(x, 12000)`?
+    back: "`pmin(x, 12000)` (parallel minimum). `min()` would return a single number."
+    skills: [r.vectorization]
+  - id: card-f4-014
+    front: How does R recycle a vector when dividing a matrix by it?
+    back: Column-major, down the columns. To divide each column by its own total, use `sweep(m, 2, colSums(m), "/")`.
+    skills: [r.vectorization]
+  - id: card-f4-015
+    front: Why is growing a vector in a loop (`out <- c(out, v)`) slow?
+    back: Each step copies the whole vector, so the total work is quadratic. Preallocate or vectorise.
+    skills: [r.vectorization]
+  - id: card-f4-016
+    front: How do you select the bottom-right 2 x 2 block of array `m`?
+    back: "`m[-2:, -2:]`"
+    skills: [np.indexing]
+  - id: card-f4-017
+    front: How do you compute the Euclidean distance from one point to many points in NumPy?
+    back: "`np.sqrt(((points - p) ** 2).sum(axis=1))` or `np.linalg.norm(points - p, axis=1)`."
+    skills: [np.broadcasting]
+  - id: card-f4-018
+    front: What does `a.reshape(5, -1)` mean?
+    back: Reshape to 5 rows and let NumPy compute the number of columns (-1 means "whatever fits").
+    skills: [np.arrays]
+  - id: card-f4-019
+    front: What does `np.diff(x)` return?
+    back: The differences between consecutive elements; its length is one less than x.
+    code_r: diff(x)
+    skills: [np.vectorization, r.vectorization]
+  - id: card-f4-020
+    front: How do you standardise each column of a matrix X without a loop?
+    back: "`(X - X.mean(axis=0)) / X.std(axis=0)`"
+    skills: [np.broadcasting]

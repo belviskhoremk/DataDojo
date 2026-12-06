@@ -1,0 +1,34 @@
+id: db-mr-inlinks-001
+title: Count incoming links
+type: db
+sandbox: mapreduce
+language: python
+module: DB11
+skills:
+- mr.model
+difficulty: 1
+estimated_minutes: 4
+fixture: mapreduce/links.json
+sources:
+  course:
+  - 'Course description: HDFS, GFS, MapReduce, Hadoop'
+prompt: |
+  Each record is a link (source page, target page). Output (page, number of links pointing to it), for every page
+  that has at least one incoming link.
+starter_python: |
+  def mapper(source, target):
+      yield source, 1
+
+  def reducer(page, ones):
+      yield page, sum(ones)
+solution_python: |
+  def mapper(source, target):
+      yield target, 1
+
+  def reducer(page, ones):
+      yield page, sum(ones)
+checks:
+- kind: mr_output
+explanation: |
+  Choosing the key is choosing the question: keyed by source you count outgoing links. Incoming link counts were
+  the simplest ancestor of PageRank, which iterates the same pattern with weights.

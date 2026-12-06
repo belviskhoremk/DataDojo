@@ -1,0 +1,25 @@
+id: py-t1-describe-predict-001
+title: What describe() does not say
+language: python
+type: predict
+module: T1
+skills:
+- think.eda_checklist
+- stats.descriptive
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 2
+packages:
+- pandas
+prompt: What does this code print?
+code: |
+  import pandas as pd
+  df = pd.DataFrame({"price": [9.5, 12.0, None, 11.0], "qty": ["3", "1", "2", "5"]})
+  print(list(df.describe().columns), int(df.describe().loc["count", "price"]))
+answer: '[''price''] 3'
+explanation: |
+  `describe()` summarises only numeric columns by default, so `qty`, read as text, silently disappears,
+  and `count` excludes missing values (3 of 4 prices). Always compare the columns in a summary with the
+  columns you expect and the counts with the number of rows.

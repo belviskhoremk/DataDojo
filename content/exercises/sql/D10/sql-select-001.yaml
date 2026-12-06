@@ -1,0 +1,52 @@
+id: sql-select-001
+title: Filter and sort with SQL
+language: sql
+type: sql
+module: D10
+skills:
+- sql.select
+tracks:
+- A
+- B
+difficulty: 1
+estimated_minutes: 3
+packages:
+- duckdb
+- pandas
+- dplyr
+- readr
+schema_datasets:
+- penguins
+sources:
+  course:
+  - SQL for data science
+prompt: |
+  Return `species`, `island` and `body_mass_g` for penguins heavier than 5,500 g, heaviest first. Break
+  ties by species, then island.
+starter: |
+  SELECT * FROM penguins
+solution_sql: |
+  SELECT species, island, body_mass_g
+  FROM penguins
+  WHERE body_mass_g > 5500
+  ORDER BY body_mass_g DESC, species, island
+solution_r: |
+  library(dplyr)
+  result <- readr::read_csv("/data/penguins/penguins.csv", show_col_types = FALSE) |>
+    filter(body_mass_g > 5500) |>
+    select(species, island, body_mass_g) |>
+    arrange(desc(body_mass_g), species, island)
+solution_python: |
+  import pandas as pd
+  p = pd.read_csv("/data/penguins/penguins.csv")
+  result = (p.loc[p["body_mass_g"] > 5500, ["species", "island", "body_mass_g"]]
+            .sort_values(["body_mass_g", "species", "island"], ascending=[False, True, True])
+            .reset_index(drop=True))
+hints:
+- '`WHERE` filters rows; `ORDER BY col DESC` sorts largest first.'
+explanation: |
+  SQL is declarative: you describe the result, the engine decides how to compute it. Logical order:
+  FROM, WHERE, SELECT, ORDER BY. NULL masses are excluded because `NULL > 5500` is not true.
+other_language:
+  r: |
+    penguins |> filter(body_mass_g > 5500) |> select(species, island, body_mass_g) |> arrange(desc(body_mass_g))

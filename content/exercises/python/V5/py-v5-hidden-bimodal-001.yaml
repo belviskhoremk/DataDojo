@@ -1,0 +1,49 @@
+id: py-v5-hidden-bimodal-001
+title: What the box plot hides
+language: python
+type: interpret
+module: V5
+skills:
+- viz.eda_distributions
+- viz.choose_distribution
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 3
+packages: []
+prompt: |
+  Body mass of all penguins together: the box plot shows a median of 4,050 g and a symmetric-looking box.
+  The histogram of the same data is shown below as counts per 250 g bin (bin start). What should you conclude?
+output: |
+  bin_start_g   count
+  2,500        1
+  2,750        8
+  3,000        19
+  3,250        43
+  3,500        49
+  3,750        45
+  4,000        28
+  4,250        31
+  4,500        28
+  4,750        23
+  5,000        18
+  5,250        16
+  5,500        21
+  5,750        8
+  6,000        3
+  6,250        1
+choices:
+- text: 'The distribution is lumpy, with a main peak around 3,500 g and a second, smaller bump around 5,500 g: a mixture of
+    groups (species) that a box plot cannot show.'
+  correct: true
+  why: Box plots summarise five numbers and cannot reveal multiple modes.
+- text: The distribution is normal, because the box plot looks symmetric.
+  correct: false
+  why: A symmetric box says nothing about the number of peaks.
+- text: The heavy weights are outliers to remove.
+  correct: false
+  why: They are Gentoo penguins, a real group.
+explanation: |
+  Look at a histogram or density before summarising. Mixtures are the rule in real data (species, sexes,
+  customer segments); stratify the plot by a candidate grouping variable and the peaks usually separate.

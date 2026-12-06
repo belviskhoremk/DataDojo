@@ -1,0 +1,45 @@
+module: F5
+cards:
+  - id: card-f5-001
+    front: What does a function return in R if there is no `return()`?
+    back: The value of the last expression evaluated.
+    skills: [fn.write]
+  - id: card-f5-002
+    front: What does lexical scoping mean?
+    back: A function looks up free variables where it was defined, not where it is called. True in both R and Python.
+    skills: [fn.scoping]
+  - id: card-f5-003
+    front: Why does `total += n` inside a Python function raise `UnboundLocalError` when `total` is global?
+    back: Assigning to a name anywhere in a function makes it local for the whole function, so it has no value yet. Pass state in and return it instead of using `global`.
+    skills: [fn.scoping]
+  - id: card-f5-004
+    front: What is the difference between `sapply()` and `vapply()`?
+    back: "`vapply()` states the type and length of each result (`numeric(1)`) and fails otherwise; `sapply()` guesses and may return a list or a matrix."
+    skills: [fn.functional]
+  - id: card-f5-005
+    front: Which purrr map variant do you use?
+    back: "By the shape of one result: one number `map_dbl`, one string `map_chr`, one logical `map_lgl`, anything `map`, two inputs `map2`, many `pmap`."
+    code_r: map_dbl(split(df, df$g), \(d) mean(d$x))
+    skills: [fn.purrr]
+  - id: card-f5-006
+    front: "What are `\\(x) x + 1` in R and `lambda x: x + 1` in Python?"
+    back: Anonymous functions, for short functions passed to another function (sort keys, map, pandas `.assign`).
+    code_r: sapply(1:3, \(i) i^2)
+    code_python: "sorted(rows, key=lambda r: r[1])"
+    skills: [fn.lambdas]
+  - id: card-f5-007
+    front: Why use a lambda in `.assign()` or `.loc[]` inside a pandas chain?
+    back: The lambda receives the data frame at that point of the chain; naming the original variable would use the unfiltered table.
+    skills: [fn.lambdas]
+  - id: card-f5-008
+    front: What is a closure?
+    back: A function together with the variables of the scope it was created in. Function factories (`make_scaler(center, scale)`) return closures.
+    skills: [fn.closures]
+  - id: card-f5-009
+    front: "Why does `[lambda: i for i in range(3)]` give functions that all return 2?"
+    back: "The lambdas look up `i` when called, after the loop ended. Bind it at creation with a default, `lambda i=i: i`."
+    skills: [fn.closures]
+  - id: card-f5-010
+    front: What does `yield` do?
+    back: It turns a function into a generator that produces values one at a time on demand, keeping memory small. A generator can be iterated only once.
+    skills: [fn.generators]

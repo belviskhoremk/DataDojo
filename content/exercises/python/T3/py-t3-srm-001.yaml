@@ -1,0 +1,49 @@
+id: py-t3-srm-001
+title: Check the sample ratio first
+language: python
+type: write
+module: T3
+skills:
+- causal.experiments
+- stats.tests
+tracks:
+- B
+- C
+- D
+difficulty: 3
+estimated_minutes: 5
+interview: true
+packages:
+- pandas
+- scipy
+datasets:
+- ab-test-checkout
+prompt: |
+  The checkout experiment was designed as a 50/50 split. Before analysing conversions, test for a sample
+  ratio mismatch: a chi-square goodness-of-fit test of the observed user counts per variant against equal
+  expected counts. Store the counts in `counts` (a Series indexed by variant) and the p-value in `p_srm`.
+setup: |
+  import pandas as pd
+  from scipy import stats
+  ab = pd.read_csv("/data/ab-test-checkout/sessions.csv")
+starter: |
+  counts = ab["variant"].value_counts()
+  p_srm = None
+solution: |
+  counts = ab["variant"].value_counts().sort_index()
+  p_srm = stats.chisquare(counts.to_numpy()).pvalue
+checks:
+- kind: compare_object
+  name: p_srm
+  options:
+    tolerance: 1.0e-09
+hints:
+- '`stats.chisquare(observed)` assumes equal expected counts by default.'
+explanation: |
+  11,958 control and 12,042 treatment users: p ≈ 0.59, so the split is consistent with 50/50. A tiny p-value
+  here would mean the assignment or the logging is broken (bots filtered in one arm, a redirect losing
+  users), and the conversion comparison could not be trusted, however significant. Check randomisation
+  before results.
+other_language:
+  r: |
+    chisq.test(table(ab$variant))$p.value

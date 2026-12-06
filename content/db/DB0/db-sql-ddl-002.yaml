@@ -1,0 +1,75 @@
+id: db-sql-ddl-002
+title: Reviews with referential actions
+type: db
+sandbox: sql
+module: DB0
+skills:
+- rdb.referential_actions
+- rdb.constraints
+- sql.ddl
+difficulty: 3
+estimated_minutes: 8
+fixture: sql/shop.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+  docs:
+  - https://www.postgresql.org/docs/current/ddl-constraints.html#DDL-CONSTRAINTS-FK
+prompt: |
+  Create `review(product_id, customer_id, stars, written_on)`:
+  - one review per customer and product (composite primary key);
+  - both ids reference their tables; deleting a product deletes its reviews, deleting a customer who has reviews is refused;
+  - `stars` is an integer from 1 to 5; `written_on` is a date that defaults to today.
+starter: |
+  CREATE TABLE review (
+    product_id  INTEGER,
+    customer_id INTEGER,
+    stars       INTEGER,
+    written_on  DATE
+  );
+solution_sql: |
+  CREATE TABLE review (
+    product_id  INTEGER NOT NULL REFERENCES product (product_id) ON DELETE CASCADE,
+    customer_id INTEGER NOT NULL REFERENCES customer (customer_id) ON DELETE RESTRICT,
+    stars       INTEGER NOT NULL CHECK (stars BETWEEN 1 AND 5),
+    written_on  DATE NOT NULL DEFAULT CURRENT_DATE,
+    PRIMARY KEY (product_id, customer_id)
+  );
+checks:
+- kind: sql_ok
+  statement: INSERT INTO review (product_id, customer_id, stars) VALUES (101, 1, 5)
+- kind: sql_result
+  query: SELECT written_on = CURRENT_DATE AS today FROM review WHERE product_id = 101
+  label: written_on defaults to today
+- kind: sql_error
+  statement: INSERT INTO review (product_id, customer_id, stars) VALUES (101, 1, 4)
+  message: 'A second review of product 101 by customer 1 was accepted: use a composite primary key.'
+- kind: sql_error
+  statement: INSERT INTO review (product_id, customer_id, stars) VALUES (999, 1, 3)
+  message: 'A review of a product that does not exist was accepted: add a foreign key.'
+- kind: sql_error
+  statement: INSERT INTO review (product_id, customer_id, stars) VALUES (102, 1, 6)
+  message: '6 stars was accepted: add CHECK (stars BETWEEN 1 AND 5).'
+- kind: sql_ok
+  statement: INSERT INTO review (product_id, customer_id, stars) VALUES (111, 6, 4)
+- kind: sql_ok
+  statement: DELETE FROM product WHERE product_id = 111
+  message: 'Deleting product 111 failed: its reviews should be deleted with it (ON DELETE CASCADE).'
+- kind: sql_result
+  query: SELECT COUNT(*) AS reviews_of_111 FROM review WHERE product_id = 111
+  label: Reviews of a deleted product are gone
+- kind: sql_ok
+  statement: INSERT INTO review (product_id, customer_id, stars) VALUES (105, 6, 3)
+- kind: sql_error
+  statement: DELETE FROM customer WHERE customer_id = 6
+  message: 'A customer with reviews was deleted: the foreign key should refuse it (RESTRICT or the default NO ACTION).'
+hints:
+- '`REFERENCES t (col) ON DELETE CASCADE` and `ON DELETE RESTRICT`.'
+- '`DEFAULT CURRENT_DATE` fills the date when an INSERT does not give it.'
+explanation: |
+  Referential actions decide what happens to dependent rows: CASCADE deletes them, SET NULL clears the
+  reference, RESTRICT and NO ACTION refuse the delete (NO ACTION checks at the end of the statement, or at
+  commit if the constraint is deferred). Pick per relationship: a review means nothing without its product,
+  but losing a customer's history by accident is worse than an error.
+dialect_note: Oracle supports ON DELETE CASCADE and ON DELETE SET NULL, but has no ON DELETE RESTRICT clause and no ON UPDATE
+  actions; omitting the clause gives the refusing behaviour.

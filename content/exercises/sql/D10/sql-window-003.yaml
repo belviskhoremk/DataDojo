@@ -1,0 +1,28 @@
+id: sql-window-003
+title: ROW_NUMBER, RANK or DENSE_RANK?
+language: sql
+type: choose
+module: D10
+skills:
+- sql.window
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 2
+interview: true
+prompt: |
+  Scores are 90, 85, 85, 80. Which function returns 1, 2, 2, 3?
+choices:
+- text: DENSE_RANK()
+  correct: true
+  why: Ties share a rank and no ranks are skipped.
+- text: RANK()
+  correct: false
+  why: 'RANK skips after ties: 1, 2, 2, 4.'
+- text: ROW_NUMBER()
+  correct: false
+  why: 'ROW_NUMBER is always unique: 1, 2, 3, 4, with ties broken arbitrarily unless you order fully.'
+explanation: |
+  R equivalents: `dense_rank()`, `min_rank()`, `row_number()`. pandas: `rank(method="dense")`,
+  `rank(method="min")`, `rank(method="first")`.

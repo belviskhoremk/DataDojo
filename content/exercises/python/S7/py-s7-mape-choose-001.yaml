@@ -1,0 +1,32 @@
+id: py-s7-mape-choose-001
+title: MAPE at night
+language: python
+type: choose
+module: S7
+skills:
+- ts.evaluation
+- ml.metrics
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 2
+packages: []
+prompt: |
+  You evaluate an hourly bike demand forecast. At 4:00 the true count is often 1 to 5 rentals. Which
+  metric problem should you expect with MAPE?
+choices:
+- text: Small denominators make errors at night explode (predicting 6 when the truth is 1 is a 500% error), so MAPE is dominated
+    by unimportant hours; prefer MAE, or a scaled error such as MASE.
+  correct: true
+  why: Percentage errors are unstable near zero and undefined at zero.
+- text: MAPE ignores night hours.
+  correct: false
+  why: It includes them, and weights them heavily.
+- text: MAPE cannot be computed for integer data.
+  correct: false
+  why: It can, as long as no true value is zero.
+explanation: |
+  Choose the metric from the decision: if staff and bikes are planned by absolute numbers, MAE in
+  rentals is natural; RMSE punishes large misses more. MASE divides the MAE by the MAE of a naive
+  forecast, which makes series of different sizes comparable.

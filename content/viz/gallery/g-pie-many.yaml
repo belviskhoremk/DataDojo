@@ -1,0 +1,33 @@
+id: g-pie-many
+title: A pie chart with many slices
+verdict: bad
+question_type: composition
+chart_type: pie
+language: python
+packages: [pandas, matplotlib]
+datasets: [flights-sample]
+code: |
+  import pandas as pd
+  import matplotlib.pyplot as plt
+  flights = pd.read_csv("/data/flights-sample/flights.csv")
+  c = flights["carrier"].value_counts()
+  fig, ax = plt.subplots(figsize=(5, 5))
+  ax.pie(c.values, labels=c.index)
+  ax.set_title("Carriers")
+alt: A pie chart with sixteen slices of similar colours, small slices unreadable.
+explanation: |
+  Angles are hard to compare, and with sixteen slices the small ones are unreadable. A sorted bar chart
+  shows the same shares far more precisely.
+problems:
+  - "Sixteen slices; small ones are unreadable."
+  - "Angles are compared less accurately than lengths."
+  - "No values or percentages."
+fix_code: |
+  import pandas as pd
+  import matplotlib.pyplot as plt
+  flights = pd.read_csv("/data/flights-sample/flights.csv")
+  c = flights["carrier"].value_counts(normalize=True).sort_values() * 100
+  fig, ax = plt.subplots(figsize=(6, 4.5))
+  ax.barh(c.index, c.values, color="grey")
+  ax.set_xlabel("Share of departures (%)")
+  ax.set_title("Four carriers operate more than 60% of New York departures")

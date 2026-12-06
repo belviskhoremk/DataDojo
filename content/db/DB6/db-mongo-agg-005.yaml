@@ -1,0 +1,44 @@
+id: db-mongo-agg-005
+title: Driver names with their completed trips
+type: db
+sandbox: mongo
+module: DB6
+skills:
+- mongo.aggregation
+- mongo.design
+difficulty: 3
+estimated_minutes: 7
+fixture: mongo/rides.json
+sources:
+  course:
+  - 'Chapter 2: MongoDB'
+  docs:
+  - https://www.mongodb.com/docs/manual/reference/operator/aggregation/lookup/
+prompt: |
+  Trips reference drivers by `driver_id`. Return `{ name: <driver name>, trips: <completed trips> }` for every
+  driver with at least one completed trip, without `_id`.
+starter: |
+  db.trips.aggregate([
+    { $match: { status: "completed" } },
+    { $group: { _id: "$driver_id", trips: { $sum: 1 } } }
+  ])
+solution: |
+  db.trips.aggregate([
+    { $match: { status: "completed" } },
+    { $group: { _id: "$driver_id", trips: { $sum: 1 } } },
+    { $lookup: { from: "drivers", localField: "_id", foreignField: "_id", as: "driver" } },
+    { $unwind: "$driver" },
+    { $project: { _id: 0, name: "$driver.name", trips: 1 } }
+  ])
+checks:
+- kind: mongo_result
+hints:
+- '`$lookup` adds an array of matching documents from another collection.'
+- 'Group first, then look up: one lookup per driver instead of one per trip.'
+explanation: |
+  `$lookup` is a left outer join that stores the matches in an array field. `$unwind` (or `$first` in a
+  `$project`) turns the one-element array into a document. Looking up after grouping joins 8 documents instead
+  of 60; on real data that difference matters.
+other_language:
+  sql: SELECT d.name, COUNT(*) AS trips FROM trips t JOIN drivers d ON d._id = t.driver_id WHERE t.status = 'completed' GROUP
+    BY d.name;

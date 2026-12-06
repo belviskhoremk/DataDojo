@@ -1,0 +1,31 @@
+id: py-t1-decision-choose-001
+title: Would the answer change anything?
+language: python
+type: choose
+module: T1
+skills:
+- think.framing
+tracks:
+- B
+- D
+difficulty: 2
+estimated_minutes: 2
+packages: []
+prompt: |
+  A product manager asks for an analysis of which day of the week users sign up most. You ask what they
+  would do differently with the answer, and they say "nothing yet, it's just interesting". What is a good
+  response?
+choices:
+- text: Give a quick, cheap answer and ask what decision is coming up (for example, when to send emails or schedule releases),
+    so a deeper analysis can target it.
+  correct: true
+  why: Effort should follow the value of the decision; a cheap answer satisfies curiosity without spending a week.
+- text: Refuse; analyses without a decision are useless.
+  correct: false
+  why: Curiosity can lead to decisions; the point is to size the effort.
+- text: Run a full statistical analysis with confidence intervals for each weekday.
+  correct: false
+  why: Precision is wasted when no decision depends on it.
+explanation: |
+  "What would you do differently if the answer were A rather than B?" is the most useful framing question.
+  It sets the precision needed, the deadline and the format of the answer.

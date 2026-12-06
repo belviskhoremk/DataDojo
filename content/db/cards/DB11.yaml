@@ -1,0 +1,61 @@
+module: DB11
+cards:
+- id: card-db11-block
+  front: HDFS default block size and replication factor.
+  back: 128 MB blocks, 3 replicas.
+  skills:
+  - dfs.hdfs
+  interview: true
+- id: card-db11-namenode
+  front: What does the NameNode store, and what does it not do?
+  back: The namespace and block locations, in memory. It never serves file data; clients stream from DataNodes.
+  skills:
+  - dfs.hdfs
+  interview: true
+- id: card-db11-placement
+  front: Default HDFS replica placement.
+  back: First on the writer's node, second on a node in another rack, third on another node of that second rack.
+  skills:
+  - dfs.hdfs
+- id: card-db11-model
+  front: Signatures of map and reduce.
+  back: map(k1, v1) -> list of (k2, v2); reduce(k2, list of v2) -> list of (k3, v3).
+  skills:
+  - mr.model
+  interview: true
+- id: card-db11-shuffle
+  front: What happens in the shuffle and sort?
+  back: Map outputs are partitioned by key, sent to reducers, merged and sorted, so each reducer sees each key once with all
+    its values.
+  skills:
+  - mr.model
+  interview: true
+- id: card-db11-combiner
+  front: What is a combiner and its correctness condition?
+  back: A local reduce on map output before the shuffle. Valid when the operation is associative and commutative and may run
+    zero or more times.
+  skills:
+  - mr.combiners
+  interview: true
+- id: card-db11-mean
+  front: How do you average with a combiner?
+  back: Emit (sum, count) pairs, add them in the combiner, divide only in the reducer.
+  skills:
+  - mr.combiners
+  interview: true
+- id: card-db11-partitioner
+  front: What does the partitioner decide, and the default?
+  back: 'Which reducer gets a key. Default: hash(key) mod number of reducers.'
+  skills:
+  - mr.partitioners
+- id: card-db11-speculative
+  front: What is speculative execution?
+  back: Running backup copies of slow tasks and keeping the first to finish.
+  skills:
+  - mr.fault_tolerance
+  interview: true
+- id: card-db11-yarn
+  front: What is YARN?
+  back: 'Hadoop''s resource manager: it allocates containers to applications such as MapReduce, Spark or Tez.'
+  skills:
+  - mr.ecosystem

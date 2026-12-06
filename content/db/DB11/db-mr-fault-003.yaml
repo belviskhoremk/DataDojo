@@ -1,0 +1,30 @@
+id: db-mr-fault-003
+title: Stragglers and backup tasks
+type: choose
+language: sql
+module: DB11
+skills:
+- mr.fault_tolerance
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 4
+sources:
+  course:
+  - 'Course description: HDFS, GFS, MapReduce, Hadoop'
+prompt: |
+  Near the end of a job, 3 of 400 map tasks run five times slower than the rest because their machines have a
+  failing disk. What does speculative execution do?
+choices:
+- text: It launches backup copies of the slow tasks on other machines and uses whichever copy finishes first.
+  correct: true
+  why: The job no longer waits for the slowest machine.
+- text: It kills the slow tasks and skips their input.
+  correct: false
+  why: Skipping input would give wrong results.
+- text: It splits the slow tasks' input among the finished workers.
+  correct: false
+  why: Tasks are not re-split while running.
+explanation: |
+  The original MapReduce paper reports that backup tasks cut job time by around a third on some workloads. They
+  require deterministic, side-effect-free tasks, since two copies may run to completion.

@@ -1,0 +1,33 @@
+id: db-rowkey-design-002
+title: Tall and narrow or flat and wide
+type: choose
+language: sql
+module: DB8
+skills:
+- hbase.rowkey
+- hbase.model
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 4
+sources:
+  course:
+  - 'Chapter 4: Column-oriented, HBase'
+  docs:
+  - https://hbase.apache.org/book.html#schema.smackdown
+prompt: |
+  A chat store can use one row per message (key `conversation#rev_ts`) or one row per conversation with one
+  column per message (qualifier `rev_ts`). Some conversations have millions of messages. Which is safer and why?
+choices:
+- text: One row per message, because a row is never split across regions and a huge row becomes a hotspot and a memory problem.
+  correct: true
+  why: Rows are the unit of distribution and atomicity; tall-narrow tables split cleanly as they grow.
+- text: One row per conversation, because HBase is optimised for few rows.
+  correct: false
+  why: HBase handles billions of rows; very wide rows are the risky shape.
+- text: They behave identically, because both store the same cells.
+  correct: false
+  why: The cells are the same but the row boundary decides splitting, locking and scan granularity.
+explanation: |
+  Flat-wide rows give atomic updates of one entity (row-level atomicity) and are fine for bounded data, such as a
+  user's settings. Unbounded collections belong in tall-narrow tables.

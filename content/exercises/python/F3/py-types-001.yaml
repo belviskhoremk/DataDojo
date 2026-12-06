@@ -1,0 +1,28 @@
+id: py-types-001
+title: Floating point equality
+language: python
+type: predict
+module: F3
+skills:
+- py.types
+tracks:
+- A
+difficulty: 1
+estimated_minutes: 2
+sources:
+  pda:
+  - 2
+prompt: What does this code print?
+code: |
+  total = 0.1 + 0.2
+  print(total == 0.3, round(total, 10) == 0.3)
+answer: False True
+explanation: |
+  0.1 and 0.2 have no exact binary representation, so their sum is 0.30000000000000004. Compare floats
+  with a tolerance (`math.isclose`, `np.isclose`) or after rounding, never with `==`.
+other_language:
+  r: |
+    0.1 + 0.2 == 0.3           # FALSE in R as well
+    isTRUE(all.equal(0.1 + 0.2, 0.3))  # TRUE
+pitfalls:
+- Tests that compare computed floats with `==` fail randomly across machines and library versions.

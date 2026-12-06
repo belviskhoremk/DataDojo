@@ -1,0 +1,29 @@
+id: db-norm-armstrong-002
+title: Pseudo-transitivity
+type: choose
+language: sql
+module: DB1
+skills:
+- norm.armstrong
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 3
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  From X -> Y and WY -> Z, which rule derivation gives WX -> Z?
+choices:
+- text: Augment X -> Y with W to get WX -> WY, then transitivity with WY -> Z.
+  correct: true
+  why: That is exactly the pseudo-transitivity rule, derived from the axioms.
+- text: Reflexivity alone.
+  correct: false
+  why: Reflexivity only gives trivial FDs (right side inside the left side).
+- text: It does not follow.
+  correct: false
+  why: 'It does: WX+ contains Y (from X), then Z (from WY).'
+explanation: |
+  Union, decomposition and pseudo-transitivity are derived rules: convenient shortcuts that are all provable from
+  reflexivity, augmentation and transitivity.

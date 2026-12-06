@@ -1,0 +1,55 @@
+id: r-s7-stl-001
+title: The size of Luxembourg's seasons
+language: r
+type: write
+module: S7
+skills:
+- ts.seasonality
+- time.components
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 6
+packages:
+- dplyr
+- readr
+datasets:
+- weather-lome-lux
+prompt: |
+  Compute the monthly mean temperature for Luxembourg (2015 to 2024), turn it into a monthly `ts`
+  starting January 2015 (`frequency = 12`), and decompose it with `stl(..., s.window = "periodic")`.
+  Store the decomposition in `fit` and the seasonal amplitude (maximum minus minimum of the seasonal
+  component) in `amplitude`.
+setup: |
+  library(dplyr)
+  daily <- readr::read_csv("/data/weather-lome-lux/daily.csv", show_col_types = FALSE)
+starter: |
+  fit <- NULL
+  amplitude <- NA
+solution: |
+  monthly <- daily |>
+    filter(city == "Luxembourg") |>
+    mutate(year = format(date, "%Y"), month = format(date, "%m")) |>
+    summarise(temp = mean(temperature_2m_mean), .by = c(year, month)) |>
+    arrange(year, month)
+  x <- ts(monthly$temp, start = c(2015, 1), frequency = 12)
+  fit <- stl(x, s.window = "periodic")
+  amplitude <- diff(range(fit$time.series[, "seasonal"]))
+checks:
+- kind: compare_object
+  name: amplitude
+  options:
+    tolerance: 1.0e-06
+hints:
+- '`ts(values, start = c(2015, 1), frequency = 12)`; values must be in time order.'
+- '`fit$time.series` has columns seasonal, trend and remainder.'
+explanation: |
+  The seasonal component spans about 17 °C between January and July, far larger than any trend over ten
+  years. `s.window = "periodic"` forces the same seasonal shape every year; a numeric window lets it
+  evolve. STL is additive: for a multiplicative pattern, decompose the logarithm.
+other_language:
+  python: |
+    from statsmodels.tsa.seasonal import STL
+    fit = STL(monthly_series, period=12).fit()
+    amplitude = fit.seasonal.max() - fit.seasonal.min()

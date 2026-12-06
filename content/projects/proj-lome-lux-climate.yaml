@@ -1,0 +1,45 @@
+id: proj-lome-lux-climate
+title: "Lomé versus Luxembourg: two climates in ten years of data"
+usecase: lome-lux-climate
+language: r
+tracks: [A]
+modules: [D1, D4, D7, S4, V1, T5]
+skills: [group.summarise, model.linear, viz.choose_time, import.api]
+estimated_hours: 10
+requires: [r, renv, quarto]
+summary: |
+  Download ten years of daily weather for Lomé and Luxembourg, compute climatologies, seasonal amplitude,
+  yearly anomalies and a trend with its uncertainty, and write an accurate blog post for a general audience.
+deliverables:
+  - "R/climate.R implemented and tested with testthat"
+  - "outputs/climatology.csv, anomalies.csv and figures/seasonal_cycle.png"
+  - "report.qmd rendered as a blog post"
+milestones:
+  - id: m1
+    title: Data
+    description: Fetch and check completeness.
+  - id: m2
+    title: Seasonal cycle
+    description: Monthly climatology and amplitude; tests pass.
+  - id: m3
+    title: Anomalies and trend
+    description: Yearly anomalies, trend per decade with its standard error.
+  - id: m4
+    title: Blog post
+    description: Render the post and explain what ten years can and cannot show.
+rubric:
+  - criterion: Correctness
+    excellent: Sound method, no leakage or double counting, results reproducible from a clean checkout.
+    adequate: Results correct, with minor reproducibility gaps.
+  - criterion: Code quality
+    excellent: Small tested functions, one command reproduces every output, all acceptance tests pass.
+    adequate: Code works and tests pass, but some logic lives in the report.
+  - criterion: Figures
+    excellent: Few honest figures with titles that state the finding, readable labels and a source line.
+    adequate: Readable figures with descriptive titles.
+  - criterion: Reasoning
+    excellent: Explains why results hold, where they fail, and what the data cannot show.
+    adequate: Reports results with brief interpretation.
+  - criterion: Written conclusion
+    excellent: A clear recommendation for the stakeholder in plain language, with stated uncertainty.
+    adequate: A summary of results without a clear recommendation.

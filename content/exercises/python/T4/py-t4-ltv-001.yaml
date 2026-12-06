@@ -1,0 +1,54 @@
+id: py-t4-ltv-001
+title: Customer lifetime value
+language: python
+type: write
+module: T4
+skills:
+- biz.unit_economics
+tracks:
+- B
+- D
+difficulty: 3
+estimated_minutes: 5
+interview: true
+packages: []
+prompt: |
+  A shop's average order is £487 with a 30% gross margin; customers place 3 orders a year, 60% of
+  customers stay each year, and the annual discount rate is 10%. Compute the yearly margin per customer
+  `m`, the lifetime value `ltv = m × (1 + d) / (1 + d − r)` (r the retention rate, d the discount rate,
+  counting the first year in full), and the maximum acquisition cost `max_cac` that keeps a 3:1 ratio of
+  LTV to acquisition cost.
+setup: |
+  aov, margin, orders_per_year = 487, 0.30, 3
+  r, d = 0.60, 0.10
+starter: |
+  m = aov * orders_per_year
+  ltv = m
+  max_cac = ltv
+solution: |
+  m = aov * margin * orders_per_year
+  ltv = m * (1 + d) / (1 + d - r)
+  max_cac = ltv / 3
+checks:
+- kind: compare_object
+  name: m
+  options:
+    tolerance: 1.0e-09
+- kind: compare_object
+  name: ltv
+  options:
+    tolerance: 1.0e-09
+- kind: compare_object
+  name: max_cac
+  options:
+    tolerance: 1.0e-09
+hints:
+- 'Use margin, not revenue: an order of £487 earns only £146 of gross margin.'
+explanation: |
+  The yearly margin is about £438, the LTV about £964 and the maximum acquisition cost about £321. LTV is
+  very sensitive to retention: at 70% retention it rises to about £1,205. That is why improving retention
+  is often worth more than cheaper acquisition, and why LTV estimates for young businesses (with
+  little retention history) deserve wide uncertainty.
+other_language:
+  r: |
+    ltv <- m * (1 + d) / (1 + d - r)

@@ -1,0 +1,50 @@
+id: db-mr-combiner-001
+title: Fewer records over the network
+type: db
+sandbox: mapreduce
+language: python
+module: DB11
+skills:
+- mr.combiners
+- mr.model
+difficulty: 2
+estimated_minutes: 5
+fixture: mapreduce/books.json
+sources:
+  course:
+  - 'Course description: HDFS, GFS, MapReduce, Hadoop'
+prompt: |
+  This word count is correct, but every (word, 1) pair crosses the network: 193 shuffled records. Add a
+  combiner so that at most 144 records are shuffled. The output must not change.
+starter_python: |
+  import re
+
+  def mapper(key, line):
+      for word in re.findall(r"[a-z']+", line.lower()):
+          yield word, 1
+
+  def reducer(word, counts):
+      yield word, sum(counts)
+solution_python: |
+  import re
+
+  def mapper(key, line):
+      for word in re.findall(r"[a-z']+", line.lower()):
+          yield word, 1
+
+  def reducer(word, counts):
+      yield word, sum(counts)
+
+  combiner = reducer
+checks:
+- kind: mr_output
+- kind: mr_shuffle_max
+  value: 144
+hints:
+- The combiner has the same signature as the reducer.
+- Can the reducer itself serve as combiner here?
+explanation: |
+  A combiner runs on each map task's output before the shuffle, merging pairs with the same key locally. For a
+  sum, the reducer itself is a valid combiner because addition is associative and commutative and the output type
+  equals the input type. Hadoop may run the combiner zero, one or several times, so the job must be correct in all
+  three cases.

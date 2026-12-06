@@ -1,0 +1,59 @@
+id: r-ggplot-layers-003
+title: Points plus a trend per species
+language: r
+type: write
+module: V1
+skills:
+- viz.ggplot_layers
+- viz.aesthetics
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 5
+packages:
+- ggplot2
+- readr
+datasets:
+- penguins
+sources:
+  course:
+  - 'ggplot2: the grammar of graphics'
+  r4ds:
+  - 1
+  - 9
+prompt: |
+  Create `p`: bill depth (y) against bill length (x), coloured by species, with points and one straight
+  regression line per species (`geom_smooth(method = "lm", se = FALSE)`).
+setup: |
+  library(ggplot2)
+  penguins <- readr::read_csv("/data/penguins/penguins.csv", show_col_types = FALSE)
+starter: |
+  p <- ggplot(penguins, aes(x = bill_length_mm, y = bill_depth_mm)) +
+    geom_point() +
+    geom_smooth(method = "lm", se = FALSE)
+  p
+solution: |
+  p <- ggplot(penguins, aes(x = bill_length_mm, y = bill_depth_mm, colour = species)) +
+    geom_point(alpha = 0.7) +
+    geom_smooth(method = "lm", se = FALSE)
+  p
+checks:
+- kind: plot
+  object: p
+  expect:
+    geoms:
+    - point
+    - smooth
+    aes:
+      x: bill_length_mm
+      y: bill_depth_mm
+      colour: species
+hints:
+- Mappings in `ggplot(aes(...))` are inherited by every layer, so one colour mapping groups both.
+explanation: |
+  Without the colour mapping, one line through all penguins slopes downwards; within each species the
+  slope is positive. This is Simpson's paradox, and the grouping aesthetic is what reveals it. Mappings in
+  `ggplot()` apply to all layers; mappings inside one geom apply only there.
+other_language:
+  python: |
+    sns.lmplot(data=penguins, x="bill_length_mm", y="bill_depth_mm", hue="species", ci=None)

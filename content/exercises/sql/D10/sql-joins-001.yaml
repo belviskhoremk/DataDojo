@@ -1,0 +1,43 @@
+id: sql-joins-001
+title: Join a lookup table
+language: sql
+type: sql
+module: D10
+skills:
+- sql.joins
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 4
+packages:
+- duckdb
+- pandas
+- dplyr
+- readr
+schema_datasets:
+- flights-sample
+prompt: |
+  Return the full airline `name` and the number of flights `n` for each carrier, most flights first. Keep
+  carriers even if they had no name in `airlines` (use a LEFT JOIN from flights).
+starter: |
+  SELECT carrier, COUNT(*) AS n FROM flights GROUP BY carrier ORDER BY n DESC
+solution_sql: |
+  SELECT a.name, COUNT(*) AS n
+  FROM flights AS f
+  LEFT JOIN airlines AS a ON f.carrier = a.carrier
+  GROUP BY a.name
+  ORDER BY n DESC, a.name
+solution_r: |
+  library(dplyr)
+  flights <- readr::read_csv("/data/flights-sample/flights.csv", show_col_types = FALSE)
+  airlines <- readr::read_csv("/data/flights-sample/airlines.csv", show_col_types = FALSE)
+  result <- flights |>
+    left_join(airlines, by = join_by(carrier)) |>
+    count(name) |>
+    arrange(desc(n), name)
+hints:
+- Alias tables (`flights AS f`) to keep column references short and unambiguous.
+explanation: |
+  A LEFT JOIN keeps every flight; an INNER JOIN would silently drop flights of carriers missing from the
+  lookup table. Group by the name you display, or by the key and the name together.

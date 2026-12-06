@@ -1,0 +1,32 @@
+id: db-sql-date-001
+title: Days to ship
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.filtering
+- sql.dialects
+difficulty: 2
+estimated_minutes: 4
+fixture: sql/shop.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+  docs:
+  - https://www.postgresql.org/docs/current/functions-datetime.html
+prompt: |
+  For orders that have shipped, return `order_id` and `days`, the number of days between ordering and shipping.
+  Order by `days` descending, then `order_id`.
+starter: ''
+solution_sql: |
+  SELECT order_id, shipped_on - ordered_on AS days
+  FROM orders
+  WHERE shipped_on IS NOT NULL
+  ORDER BY days DESC, order_id;
+hints:
+- In PostgreSQL, subtracting two DATE values gives an integer number of days.
+explanation: |
+  Date arithmetic is one of the least portable parts of SQL. PostgreSQL returns an integer for `date - date`;
+  with timestamps it returns an interval.
+dialect_note: In Oracle, DATE includes a time of day and `d1 - d2` returns a NUMBER of days that can have a fractional part;
+  use TRUNC to compare calendar days.

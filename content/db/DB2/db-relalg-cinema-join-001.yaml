@@ -1,0 +1,21 @@
+id: db-relalg-cinema-join-001
+title: Where can I see a comedy?
+type: db
+sandbox: relalg
+module: DB2
+skills:
+- relalg.joins
+difficulty: 2
+estimated_minutes: 3
+fixture: relalg/cinema.json
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Return the `town` of every cinema that shows a comedy.
+solution: |
+  π[town](Cinema ⋈ Shows ⋈ σ[genre = 'comedy'](Film))
+hints:
+- Join on cid, then on fid.
+explanation: |
+  Each natural join follows one foreign key. The final projection removes duplicate towns.

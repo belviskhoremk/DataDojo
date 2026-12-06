@@ -1,0 +1,61 @@
+id: r-v7-bars-zero-001
+title: Bars start at zero
+language: r
+type: fix
+module: V7
+skills:
+- viz.honest_axes
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 4
+packages:
+- dplyr
+- readr
+- ggplot2
+datasets:
+- wdi-west-africa
+prompt: |
+  This chart compares urban population shares in 2023 but zooms the y axis so that Senegal looks several
+  times more urban than Benin. Fix `p` so the bars start at zero, keep the bars sorted, and change the title
+  to an honest statement of the finding.
+setup: |
+  library(dplyr)
+  library(ggplot2)
+  wdi <- readr::read_csv("/data/wdi-west-africa/indicators_long.csv", show_col_types = FALSE)
+  countries <- readr::read_csv("/data/wdi-west-africa/countries.csv", show_col_types = FALSE)
+  urb <- wdi |> filter(indicator == "SP.URB.TOTL.IN.ZS", year == 2023) |> inner_join(countries, by = "iso3") |>
+    filter(country %in% c("Senegal", "Benin"))
+broken_code: |
+  p <- ggplot(urb, aes(reorder(country, value), value)) +
+    geom_col() +
+    coord_cartesian(ylim = c(51, 55)) +
+    labs(title = "Senegal is far more urban than Benin", x = NULL, y = "Urban population (%)")
+solution: |
+  p <- ggplot(urb, aes(reorder(country, value), value)) +
+    geom_col() +
+    labs(title = "Senegal and Benin are both just over half urban", x = NULL, y = "Urban population (%)")
+checks:
+- kind: custom
+  name: y axis includes zero
+  code: |
+    b <- ggplot2::ggplot_build(user$p)
+    yr <- b$layout$panel_params[[1]]$y.range
+    passed <- yr[1] <= 0
+    message <- if (passed) "The bars start at zero." else paste0("The y axis starts at ", round(yr[1], 1), ". Remove the `coord_cartesian(ylim = ...)` zoom so bars start at 0.")
+- kind: custom
+  name: title changed
+  code: |
+    t <- user$p$labels$title
+    passed <- !is.null(t) && !grepl("far more", t, ignore.case = TRUE)
+    message <- if (passed) "The title no longer exaggerates." else "Rewrite the title to match what the bars now show."
+hints:
+- '`geom_col()` draws bars from zero; only the zoom hides the baseline.'
+explanation: |
+  The two values differ by about three percentage points (55% against 52%). Bar length encodes the value,
+  so a cut axis multiplies apparent differences. If small differences matter, show them as dots on a
+  zoomed axis (dots encode position, not length), or plot the difference itself.
+other_language:
+  python: |
+    ax.bar(urb["country"], urb["value"]); ax.set_ylim(0, None)

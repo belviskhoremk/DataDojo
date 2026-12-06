@@ -1,0 +1,42 @@
+id: r-s3-padjust-001
+title: Adjust before you announce
+language: r
+type: write
+module: S3
+skills:
+- stats.multiple
+tracks:
+- A
+- C
+difficulty: 2
+estimated_minutes: 3
+packages: []
+prompt: |
+  Ten genes were compared between two conditions. Adjust the p-values with Benjamini-Hochberg
+  (`p.adjust`) and store the adjusted values in `p_adj` and the names of the genes significant at a 5%
+  false discovery rate in `hits`.
+setup: |
+  pvals <- c(g1 = 0.001, g2 = 0.008, g3 = 0.012, g4 = 0.031, g5 = 0.04,
+             g6 = 0.049, g7 = 0.08, g8 = 0.2, g9 = 0.45, g10 = 0.7)
+starter: |
+  p_adj <- NA
+  hits <- NA
+solution: |
+  p_adj <- p.adjust(pvals, method = "BH")
+  hits <- names(p_adj)[p_adj < 0.05]
+checks:
+- kind: compare_object
+  name: p_adj
+  options:
+    tolerance: 1.0e-09
+- kind: compare_object
+  name: hits
+hints:
+- '`p.adjust(p, method = "BH")` keeps the names of the vector.'
+explanation: |
+  Three genes (g1 to g3). BH-adjusted p-values (sometimes called q-values) can be compared directly with
+  the target false discovery rate. Adjusted values never decrease when the raw ones increase, so the
+  order of discoveries is preserved.
+other_language:
+  python: |
+    reject, p_adj, _, _ = multipletests(pvals, alpha=0.05, method="fdr_bh")

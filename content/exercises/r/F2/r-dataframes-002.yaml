@@ -1,0 +1,25 @@
+id: r-dataframes-002
+title: Data frame anatomy
+language: r
+type: predict
+module: F2
+skills:
+- r.dataframes
+tracks:
+- A
+difficulty: 1
+estimated_minutes: 2
+packages:
+- tibble
+prompt: What does this code print?
+code: |
+  df <- tibble::tibble(x = 1:4, y = letters[1:4], z = x * 2.5)
+  print(c(nrow(df), ncol(df), sum(df$z)))
+answer: 4 3 25
+explanation: |
+  `tibble()` builds columns in order, so `z` can use `x` defined just before. The data frame has 4 rows and
+  3 columns, and `sum(df$z)` is 2.5 x (1 + 2 + 3 + 4) = 25.
+other_language:
+  python: |
+    df = pd.DataFrame({"x": range(1, 5), "y": list("abcd")}).assign(z=lambda d: d["x"] * 2.5)
+    print(*df.shape, df["z"].sum())

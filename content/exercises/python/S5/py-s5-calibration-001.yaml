@@ -1,0 +1,63 @@
+id: py-s5-calibration-001
+title: Are the probabilities honest?
+language: python
+type: write
+module: S5
+skills:
+- ml.calibration
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 4
+packages:
+- numpy
+- pandas
+- scikit-learn
+datasets:
+- heart-disease
+prompt: |
+  For the test probabilities in `proba`, compute a calibration curve with 5 bins
+  (`sklearn.calibration.calibration_curve`) and store the observed rates in `frac_pos` and the mean
+  predicted probabilities in `mean_pred`. Store the Brier score in `brier`.
+setup: |
+  import numpy as np
+  import pandas as pd
+  from sklearn.model_selection import train_test_split
+  from sklearn.pipeline import make_pipeline
+  from sklearn.preprocessing import StandardScaler
+  from sklearn.linear_model import LogisticRegression
+  heart = pd.read_csv("/data/heart-disease/cleveland.csv").dropna()
+  X = heart[["age", "trestbps", "chol", "thalach", "oldpeak"]]
+  X_train, X_test, y_train, y_test = train_test_split(X, heart["disease"], test_size=0.25, stratify=heart["disease"], random_state=42)
+  proba = make_pipeline(StandardScaler(), LogisticRegression()).fit(X_train, y_train).predict_proba(X_test)[:, 1]
+starter: |
+  from sklearn.calibration import calibration_curve
+  from sklearn.metrics import brier_score_loss
+  frac_pos, mean_pred = None, None
+  brier = None
+solution: |
+  from sklearn.calibration import calibration_curve
+  from sklearn.metrics import brier_score_loss
+  frac_pos, mean_pred = calibration_curve(y_test, proba, n_bins=5)
+  brier = brier_score_loss(y_test, proba)
+checks:
+- kind: compare_object
+  name: frac_pos
+  options:
+    tolerance: 1.0e-09
+- kind: compare_object
+  name: mean_pred
+  options:
+    tolerance: 1.0e-09
+- kind: compare_object
+  name: brier
+  options:
+    tolerance: 1.0e-09
+hints:
+- '`calibration_curve` returns (fraction of positives, mean predicted value), in that order.'
+explanation: |
+  In each bin, compare the mean predicted probability with the observed rate: here the model says 0.15
+  where 6% are sick, and 0.50 where 40% are. With 75 test patients each bin holds about 15, so these
+  gaps are noisy. The Brier score (0.16) is the mean squared error of the probabilities and rewards both
+  ranking and calibration; AUC only rewards ranking.

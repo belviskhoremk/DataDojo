@@ -1,0 +1,51 @@
+id: r-interaction-001
+title: A slope per species
+language: r
+type: write
+module: S4
+skills:
+- model.interactions
+- model.interpret
+tracks:
+- B
+difficulty: 3
+estimated_minutes: 5
+packages:
+- readr
+datasets:
+- penguins
+sources:
+  course:
+  - Linear regression
+prompt: |
+  Fit `body_mass_g ~ flipper_length_mm * species` and store it in `fit`. Then compute `gentoo_slope`, the
+  slope of body mass on flipper length for Gentoo penguins, from the coefficients (a plain number).
+setup: |
+  penguins <- readr::read_csv("/data/penguins/penguins.csv", show_col_types = FALSE)
+starter: |
+  fit <- NULL
+  gentoo_slope <- NA
+solution: |
+  fit <- lm(body_mass_g ~ flipper_length_mm * species, data = penguins)
+  b <- coef(fit)
+  gentoo_slope <- unname(b["flipper_length_mm"] + b["flipper_length_mm:speciesGentoo"])
+checks:
+- kind: exists
+  name: fit
+  class: lm
+- kind: compare_object
+  name: gentoo_slope
+  options:
+    tolerance: 1.0e-06
+hints:
+- With an interaction, `flipper_length_mm` is the slope of the reference species (Adelie).
+- Add the interaction coefficient for Gentoo to get the Gentoo slope.
+explanation: |
+  `a * b` expands to `a + b + a:b`. The main effect of flipper length is the slope for the reference level
+  only; the interaction terms are differences in slope from that reference.
+other_language:
+  python: |
+    fit = smf.ols("body_mass_g ~ flipper_length_mm * species", data=penguins).fit()
+    gentoo_slope = fit.params["flipper_length_mm"] + fit.params["flipper_length_mm:species[T.Gentoo]"]
+pitfalls:
+- Reading the flipper coefficient alone as 'the' slope once interactions are in the model.

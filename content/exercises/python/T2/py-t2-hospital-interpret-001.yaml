@@ -1,0 +1,35 @@
+id: py-t2-hospital-interpret-001
+title: Better hospital, worse outcomes?
+language: python
+type: interpret
+module: T2
+skills:
+- trap.selection
+- causal.confounding
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 3
+packages: []
+prompt: |
+  A ranking compares 30-day mortality after surgery at two hospitals. What is the best reading?
+output: |
+  hospital             surgeries   deaths   mortality   share_high_risk_patients
+  University Hospital  2,400       96       4.0%        55%
+  District Clinic      1,900       38       2.0%        10%
+choices:
+- text: 'The comparison is confounded by case mix: the university hospital treats far more high-risk patients; compare risk-adjusted
+    mortality (or mortality within risk groups) before ranking.'
+  correct: true
+  why: Patients are not randomly assigned to hospitals; referral sends the hardest cases to the specialist centre.
+- text: The district clinic is twice as safe.
+  correct: false
+  why: Raw rates mix the quality of care with who gets treated where.
+- text: The numbers are too small to say anything.
+  correct: false
+  why: There are thousands of surgeries; the problem is comparability, not sample size.
+explanation: |
+  Selection into treatment (here, which patients go to which hospital) is a classic confounder. Risk
+  adjustment (modelling expected deaths from patient characteristics) or stratification makes rankings
+  fairer, though unmeasured severity can still bias them.

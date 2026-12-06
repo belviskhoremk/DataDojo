@@ -1,0 +1,37 @@
+id: r-pipe-002
+title: Order of the pipeline
+language: r
+type: parsons
+module: F2
+skills:
+- r.pipe
+- r.vectors
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+prompt: |
+  Arrange the lines to compute `result`: take `prices`, keep the ones above 10, apply a 20% discount,
+  round to 2 decimals and sum.
+setup: |
+  prices <- c(12.99, 4.50, 25.00, 9.99, 18.75)
+lines:
+- result <- prices |>
+- '  (\(p) p[p > 10])() |>'
+- '  (\(p) p * 0.8)() |>'
+- '  round(2) |>'
+- '  sum()'
+distractors:
+- '  filter(p > 10) |>'
+checks:
+- kind: compare_object
+  name: result
+  options:
+    tolerance: 1.0e-09
+explanation: |
+  The native pipe needs a function call on the right. To insert an expression that is not a function
+  call (such as subsetting), wrap it in an anonymous function and call it: `(\(p) p[p > 10])()`.
+  `filter()` is for data frames, not vectors.
+other_language:
+  python: |
+    p = np.array(prices); result = np.round(p[p > 10] * 0.8, 2).sum()

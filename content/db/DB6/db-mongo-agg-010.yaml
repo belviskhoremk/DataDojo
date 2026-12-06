@@ -1,0 +1,40 @@
+id: db-mongo-agg-010
+title: Order totals from embedded lines
+type: db
+sandbox: mongo
+module: DB6
+skills:
+- mongo.aggregation
+- mongo.model
+difficulty: 3
+estimated_minutes: 6
+fixture: mongo/shop.json
+sources:
+  course:
+  - 'Chapter 2: MongoDB'
+  docs:
+  - https://www.mongodb.com/docs/manual/reference/operator/aggregation/unwind/
+prompt: |
+  In this version of the bike-parts shop each order embeds its `lines` (product_id, name, qty, unit_price).
+  Return `{ _id: <order id>, total: <sum of qty times unit_price> }` for every order.
+starter: |
+  db.orders.aggregate([{ $project: { total: { $multiply: ["$lines.qty", "$lines.unit_price"] } } }])
+solution: |
+  db.orders.aggregate([
+    { $unwind: "$lines" },
+    { $group: { _id: "$_id", total: { $sum: { $multiply: ["$lines.qty", "$lines.unit_price"] } } } }
+  ])
+checks:
+- kind: mongo_result
+  options:
+    tolerance: 1.0e-06
+hints:
+- '`$lines.qty` on an array of lines is an array of quantities, which `$multiply` cannot use.'
+- Unwind the lines, multiply per line, then group back by order.
+explanation: |
+  Unwind, compute per element, regroup: the standard way to aggregate inside arrays. An alternative without
+  unwinding is `{ $sum: { $map: { input: "$lines", in: { $multiply: ["$$this.qty", "$$this.unit_price"] } } } }`
+  in a `$project`. The relational version needs a join between orders and order lines; here the lines are
+  already inside the order.
+other_language:
+  sql: SELECT order_id AS _id, SUM(qty * unit_price) AS total FROM order_line GROUP BY order_id;

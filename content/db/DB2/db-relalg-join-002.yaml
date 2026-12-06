@@ -1,0 +1,22 @@
+id: db-relalg-join-002
+title: Who teaches Ben?
+type: db
+sandbox: relalg
+module: DB2
+skills:
+- relalg.joins
+difficulty: 2
+estimated_minutes: 4
+fixture: relalg/campus.json
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Return the `lname` of every lecturer who teaches a course in which Ben is enrolled.
+solution: |
+  π[lname](σ[name = 'Ben'](Student) ⋈ Enrolled ⋈ Teaches ⋈ Lecturer)
+hints:
+- 'Chain the joins: Student, Enrolled, Teaches, Lecturer.'
+explanation: |
+  Selecting Ben first keeps the intermediate results small, which is exactly what a query optimizer does
+  when it pushes selections down the tree.

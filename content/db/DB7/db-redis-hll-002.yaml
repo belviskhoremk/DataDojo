@@ -1,0 +1,30 @@
+id: db-redis-hll-002
+title: Summing daily uniques is wrong
+type: choose
+language: sql
+module: DB7
+skills:
+- redis.probabilistic
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+sources:
+  course:
+  - 'Chapter 3: Redis'
+prompt: |
+  A dashboard shows "weekly unique visitors" as the sum of the seven daily `PFCOUNT` values. What is wrong?
+choices:
+- text: A visitor who came on several days is counted once per day; the weekly figure needs PFCOUNT over the seven keys (or
+    PFMERGE).
+  correct: true
+  why: Distinct counts do not add up; HyperLogLogs merge, which is their main strength.
+- text: Nothing, HyperLogLog estimates are additive.
+  correct: false
+  why: Only counts of disjoint sets add up, and daily visitors overlap.
+- text: The sum overflows 64-bit integers.
+  correct: false
+  why: It is wrong long before any overflow.
+explanation: |
+  The union of HyperLogLogs is computed by taking the maximum per register, giving an estimate of the union's
+  cardinality with the same error. Summing counts double-counts returning visitors.

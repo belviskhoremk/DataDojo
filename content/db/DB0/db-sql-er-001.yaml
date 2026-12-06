@@ -1,0 +1,60 @@
+id: db-sql-er-001
+title: Map a many-to-many relationship
+type: db
+sandbox: sql
+module: DB0
+skills:
+- rdb.er_mapping
+- rdb.keys
+- sql.ddl
+difficulty: 3
+estimated_minutes: 8
+fixture: sql/empty.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  ER model: a **Runner** (`runner_id`, `name`) can enter many **Races** (`race_code` text, `city`), a race has
+  many runners, and each entry records a `bib` number and a finishing `time_s` (seconds, may be unknown).
+  Bib numbers are unique within a race. Create tables `runner`, `race` and `entry`.
+starter: ''
+solution_sql: |
+  CREATE TABLE runner (
+    runner_id INTEGER PRIMARY KEY,
+    name      TEXT NOT NULL
+  );
+  CREATE TABLE race (
+    race_code TEXT PRIMARY KEY,
+    city      TEXT NOT NULL
+  );
+  CREATE TABLE entry (
+    runner_id INTEGER NOT NULL REFERENCES runner (runner_id),
+    race_code TEXT NOT NULL REFERENCES race (race_code),
+    bib       INTEGER NOT NULL,
+    time_s    INTEGER CHECK (time_s > 0),
+    PRIMARY KEY (runner_id, race_code),
+    UNIQUE (race_code, bib)
+  );
+checks:
+- kind: sql_ok
+  statement: |
+    INSERT INTO runner VALUES (1, 'Lea'), (2, 'Sam');
+    INSERT INTO race VALUES ('LUX-M', 'Luxembourg'), ('MET-10', 'Metz');
+    INSERT INTO entry VALUES (1, 'LUX-M', 101, 12000), (2, 'LUX-M', 102, NULL), (1, 'MET-10', 101, 2700)
+  message: Valid runners, races and entries (one finishing time unknown, same bib in two races) were rejected.
+- kind: sql_error
+  statement: INSERT INTO entry VALUES (1, 'LUX-M', 103, 11000)
+  message: The same runner entered the same race twice.
+- kind: sql_error
+  statement: INSERT INTO entry VALUES (2, 'MET-10', 101, 3000)
+  message: 'Two runners got bib 101 in the same race: bib must be unique per race.'
+- kind: sql_error
+  statement: INSERT INTO entry VALUES (3, 'MET-10', 105, 3100)
+  message: An entry for a runner who does not exist was accepted.
+hints:
+- A many-to-many relationship becomes its own table whose key combines the two foreign keys.
+- '"Unique within a race" is a composite UNIQUE constraint.'
+explanation: |
+  Relationship attributes (bib, time) belong to the relationship table, not to either entity. Its primary key
+  is the pair of foreign keys; the extra UNIQUE (race_code, bib) is a second candidate key that the schema
+  should also enforce.

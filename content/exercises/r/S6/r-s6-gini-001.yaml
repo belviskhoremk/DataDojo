@@ -1,0 +1,57 @@
+id: r-s6-gini-001
+title: Gini impurity of a split
+language: r
+type: write
+module: S6
+skills:
+- ml.trees
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 5
+interview: true
+packages: []
+prompt: |
+  A node holds 30 sick and 10 healthy patients. A candidate split sends 25 sick and 2 healthy left and
+  5 sick and 8 healthy right. Write `gini(n_pos, n_neg)` and store the parent's impurity in `g_parent`,
+  the size-weighted impurity of the two children in `g_split`, and the decrease in `gain`.
+starter: |
+  gini <- function(n_pos, n_neg) NA
+  g_parent <- NA
+  g_split <- NA
+  gain <- NA
+solution: |
+  gini <- function(n_pos, n_neg) {
+    p <- n_pos / (n_pos + n_neg)
+    1 - p^2 - (1 - p)^2
+  }
+  g_parent <- gini(30, 10)
+  g_split <- (27 / 40) * gini(25, 2) + (13 / 40) * gini(5, 8)
+  gain <- g_parent - g_split
+checks:
+- kind: compare_object
+  name: g_parent
+  options:
+    tolerance: 1.0e-09
+- kind: compare_object
+  name: g_split
+  hint: Weight each child's impurity by its share of the parent's patients (27/40 and 13/40).
+  options:
+    tolerance: 1.0e-09
+- kind: compare_object
+  name: gain
+  options:
+    tolerance: 1.0e-09
+hints:
+- Gini = 1 - sum of squared class shares.
+explanation: |
+  The parent's impurity is 0.375 and the split lowers it to about 0.25. A tree tries every variable and
+  every cut point and keeps the split with the largest decrease, then repeats in each child. That greedy
+  search is why single trees are unstable: a small change in the data can change the first split and
+  everything below it.
+other_language:
+  python: |
+    def gini(pos, neg):
+        p = pos / (pos + neg)
+        return 1 - p**2 - (1 - p)**2

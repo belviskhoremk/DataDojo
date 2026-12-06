@@ -1,0 +1,41 @@
+id: r-dplyr-distinct-001
+title: Which routes exist?
+language: r
+type: write
+module: D3
+skills:
+- transform.distinct
+tracks:
+- A
+difficulty: 1
+estimated_minutes: 3
+packages:
+- dplyr
+- readr
+datasets:
+- flights-sample
+prompt: |
+  Create `routes`: the distinct `origin` and `dest` pairs, sorted by origin then destination. Then set
+  `n_routes` to the number of routes.
+setup: |
+  library(dplyr)
+  flights <- readr::read_csv("/data/flights-sample/flights.csv", show_col_types = FALSE)
+starter: |
+  routes <- flights
+  n_routes <- 0
+solution: |
+  routes <- flights |> distinct(origin, dest) |> arrange(origin, dest)
+  n_routes <- nrow(routes)
+checks:
+- kind: compare_object
+  name: routes
+- kind: compare_object
+  name: n_routes
+hints:
+- '`distinct()` with column names keeps only those columns and their unique combinations.'
+explanation: |
+  `distinct(origin, dest)` returns each combination once. Adding `.keep_all = TRUE` keeps the first full
+  row of each combination instead.
+other_language:
+  python: |
+    routes = flights[["origin", "dest"]].drop_duplicates().sort_values(["origin", "dest"])

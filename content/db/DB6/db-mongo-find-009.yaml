@@ -1,0 +1,32 @@
+id: db-mongo-find-009
+title: Big vehicles or old ones
+type: db
+sandbox: mongo
+module: DB6
+skills:
+- mongo.crud
+difficulty: 2
+estimated_minutes: 4
+fixture: mongo/rides.json
+sources:
+  course:
+  - 'Chapter 2: MongoDB'
+  docs:
+  - https://www.mongodb.com/docs/manual/reference/operator/query/or/
+prompt: |
+  The insurer wants the drivers whose vehicle has more than 5 seats or was built before 2015. Return `name` and
+  `vehicle` (with `_id`).
+starter: |
+  db.drivers.find({ "vehicle.seats": { $gt: 5 }, "vehicle.year": { $lt: 2015 } }, { name: 1, vehicle: 1 })
+solution: |
+  db.drivers.find({ $or: [{ "vehicle.seats": { $gt: 5 } }, { "vehicle.year": { $lt: 2015 } }] }, { name: 1, vehicle: 1 })
+checks:
+- kind: mongo_result
+hints:
+- Fields listed side by side are combined with AND.
+- '`$or` takes an array of filter documents.'
+explanation: |
+  `$or: [ {...}, {...} ]` matches documents satisfying at least one filter. The starter asks for both
+  conditions at once.
+other_language:
+  sql: SELECT name, vehicle FROM drivers WHERE seats > 5 OR year < 2015;

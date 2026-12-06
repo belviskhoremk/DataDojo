@@ -1,0 +1,57 @@
+id: py-s4-species-dummy-001
+title: Species as a factor
+language: python
+type: write
+module: S4
+skills:
+- model.linear
+- model.interpret
+tracks:
+- A
+- C
+difficulty: 2
+estimated_minutes: 4
+interview: true
+packages:
+- pandas
+- statsmodels
+datasets:
+- penguins
+prompt: |
+  Fit `body_mass_g ~ flipper_length_mm + C(species)`. Store the difference in expected mass between a
+  Gentoo and an Adelie with the same flipper length in `gentoo_vs_adelie`, and the extra mass per
+  millimetre of flipper in `per_mm`.
+setup: |
+  import pandas as pd
+  import statsmodels.formula.api as smf
+  penguins = pd.read_csv("/data/penguins/penguins.csv")
+starter: |
+  model = smf.ols("body_mass_g ~ flipper_length_mm", data=penguins).fit()
+  gentoo_vs_adelie = None
+  per_mm = None
+solution: |
+  model = smf.ols("body_mass_g ~ flipper_length_mm + C(species)", data=penguins).fit()
+  gentoo_vs_adelie = model.params["C(species)[T.Gentoo]"]
+  per_mm = model.params["flipper_length_mm"]
+checks:
+- kind: compare_object
+  name: gentoo_vs_adelie
+  hint: With treatment coding, Adelie (first alphabetically) is the reference level; the Gentoo coefficient is the shift from
+    Adelie.
+  options:
+    tolerance: 1.0e-06
+- kind: compare_object
+  name: per_mm
+  options:
+    tolerance: 1.0e-06
+hints:
+- Print `model.params` to see the coefficient names.
+explanation: |
+  A Gentoo is 267 g heavier than an Adelie of the same flipper length, and each millimetre adds 41 g
+  within species. Without species in the model the flipper slope is 50 g/mm, partly because flipper
+  length stands in for species. Every coefficient is "holding the other variables fixed", so adding or
+  removing variables changes its meaning.
+other_language:
+  r: |
+    model <- lm(body_mass_g ~ flipper_length_mm + species, data = penguins)
+    gentoo_vs_adelie <- coef(model)[["speciesGentoo"]]

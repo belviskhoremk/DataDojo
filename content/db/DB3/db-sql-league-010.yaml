@@ -1,0 +1,24 @@
+id: db-sql-league-010
+title: Biggest win
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.subqueries
+difficulty: 2
+estimated_minutes: 4
+fixture: sql/league.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Return `match_id` and `margin` (absolute goal difference) of the match or matches with the largest margin.
+starter: ''
+solution_sql: |
+  SELECT match_id, ABS(home_goals - away_goals) AS margin
+  FROM match
+  WHERE ABS(home_goals - away_goals) = (SELECT MAX(ABS(home_goals - away_goals)) FROM match);
+hints:
+- Compare each match with the maximum margin.
+explanation: |
+  MAX ignores the NULL margins of unplayed matches. The scalar subquery keeps ties, unlike ORDER BY ... LIMIT 1.

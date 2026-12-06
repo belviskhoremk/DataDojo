@@ -1,0 +1,61 @@
+module: DB9
+cards:
+- id: card-db9-propgraph
+  front: What is a labelled property graph?
+  back: Nodes with labels and properties, connected by directed, typed relationships that can also carry properties.
+  skills:
+  - graph.model
+  interview: true
+- id: card-db9-adjacency
+  front: What is index-free adjacency?
+  back: Each node points directly to its relationships, so a traversal costs in proportion to the part of the graph visited,
+    not the total size.
+  skills:
+  - graph.model
+  interview: true
+- id: card-db9-match
+  front: 'Read this Cypher: MATCH (p:Person)-[:LIVES_IN]->(c:City {name: ''Esch''}) RETURN p.name'
+  back: Names of people with an outgoing LIVES_IN relationship to the city named Esch.
+  skills:
+  - graph.cypher_read
+- id: card-db9-optional
+  front: What is OPTIONAL MATCH?
+  back: 'A left outer join: rows without a match are kept, with null for the missing parts.'
+  skills:
+  - graph.cypher_read
+  interview: true
+- id: card-db9-varlength
+  front: What does -[:KNOWS*1..3]-> match?
+  back: Paths of one to three KNOWS relationships in that direction.
+  skills:
+  - graph.cypher_read
+- id: card-db9-grouping
+  front: How does Cypher group without GROUP BY?
+  back: The non-aggregated expressions in RETURN or WITH are the grouping keys.
+  skills:
+  - graph.cypher_read
+  interview: true
+- id: card-db9-merge
+  front: 'Why can MERGE (a:Person {name: ''Ama''})-[:KNOWS]->(z:Person {name: ''Zoe''}) duplicate Ama?'
+  back: If the whole pattern is missing, MERGE creates all of it. MERGE each node first, then the relationship.
+  skills:
+  - graph.cypher_write
+  interview: true
+- id: card-db9-detach
+  front: DELETE versus DETACH DELETE.
+  back: DELETE fails on a node that still has relationships; DETACH DELETE removes them first.
+  skills:
+  - graph.cypher_write
+- id: card-db9-hyperedge
+  front: How do you model a fact that involves more than two entities?
+  back: Turn it into a node (a Ride, a Purchase) linked to each participant.
+  skills:
+  - graph.modeling
+  interview: true
+- id: card-db9-shard
+  front: Why are graphs hard to shard?
+  back: Most edges cross shards under random partitioning, so traversals become network hops; finding good cuts is hard and
+    graphs change.
+  skills:
+  - graph.scaling
+  interview: true

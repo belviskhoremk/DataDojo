@@ -1,0 +1,30 @@
+id: db-redis-str-003
+title: Expired after the clock moves
+type: db
+sandbox: redis
+module: DB7
+skills:
+- redis.strings
+difficulty: 2
+estimated_minutes: 4
+fixture: redis/rides.redis
+sources:
+  course:
+  - 'Chapter 3: Redis'
+  docs:
+  - https://redis.io/docs/latest/commands/ttl/
+prompt: |
+  Two sessions exist with different lifetimes. Move the simulated clock forward 20 minutes with
+  `CLOCK.ADVANCE 1200`, then end with one command that returns how many of the keys `session:7f3a` and
+  `session:91bc` still exist.
+starter: |
+  EXISTS session:7f3a session:91bc
+solution: |
+  CLOCK.ADVANCE 1200
+  EXISTS session:7f3a session:91bc
+hints:
+- '`EXISTS` accepts several keys and counts those that exist.'
+explanation: |
+  One session was created with 600 seconds left and one with 1800. After 1200 seconds only the second is alive.
+  Redis removes expired keys lazily on access and with a background sampler, but a read never returns an
+  expired key.

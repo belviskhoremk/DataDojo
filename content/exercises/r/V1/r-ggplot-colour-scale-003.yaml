@@ -1,0 +1,54 @@
+id: r-ggplot-colour-scale-003
+title: A colour-blind safe palette
+language: r
+type: write
+module: V1
+skills:
+- viz.scales
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- ggplot2
+- readr
+datasets:
+- penguins
+prompt: |
+  Create `p`: a bar chart of the number of penguins per island (`geom_bar`), filled by species, using the
+  viridis discrete fill scale (`scale_fill_viridis_d()`) instead of the default hues.
+setup: |
+  library(ggplot2)
+  penguins <- readr::read_csv("/data/penguins/penguins.csv", show_col_types = FALSE)
+starter: |
+  p <- ggplot(penguins, aes(island, fill = species)) + geom_bar()
+  p
+solution: |
+  p <- ggplot(penguins, aes(island, fill = species)) +
+    geom_bar() +
+    scale_fill_viridis_d(end = 0.9)
+  p
+checks:
+- kind: plot
+  object: p
+  expect:
+    geoms:
+    - bar
+    aes:
+      x: island
+      fill: species
+- kind: custom
+  name: fill scale set
+  code: |
+    sc <- user$p$scales$scales
+    passed <- any(vapply(sc, function(s) "fill" %in% s$aesthetics, logical(1)))
+    message <- if (passed) "A viridis fill scale is used." else "Add `scale_fill_viridis_d()` to replace the default fill colours."
+hints:
+- Every aesthetic has a scale; add `scale_fill_viridis_d()` with `+`.
+explanation: |
+  The default hue palette has equal lightness, so its colours can look identical with red-green colour
+  blindness or in greyscale. Viridis varies in lightness as well as hue. `end = 0.9` avoids the pale yellow
+  end, which is hard to see on white.
+other_language:
+  python: |
+    pd.crosstab(penguins["island"], penguins["species"]).plot.bar(stacked=True, colormap="viridis")

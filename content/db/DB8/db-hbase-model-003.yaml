@@ -1,0 +1,30 @@
+id: db-hbase-model-003
+title: Versions of a cell
+type: choose
+language: sql
+module: DB8
+skills:
+- hbase.model
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+sources:
+  course:
+  - 'Chapter 4: Column-oriented, HBase'
+prompt: |
+  A family keeps 3 versions. A client writes `price` of row `p101` four times (t1 < t2 < t3 < t4), then runs a
+  plain Get. What does it return, and what is still stored after compaction?
+choices:
+- text: The value at t4; versions t2, t3 and t4 remain after compaction.
+  correct: true
+  why: A Get returns the newest version by default; the oldest beyond the limit is dropped at compaction.
+- text: All four values, newest first.
+  correct: false
+  why: Only with a request for several versions, and only up to the limit kept.
+- text: The value at t1, the original.
+  correct: false
+  why: Versions are sorted newest first.
+explanation: |
+  Timestamps make every cell a small time series, which is why the timestamp is part of the cell's coordinates.
+  Most apps keep 1 version and model history in the row key instead.

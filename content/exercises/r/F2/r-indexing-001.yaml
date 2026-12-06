@@ -1,0 +1,52 @@
+id: r-indexing-001
+title: Pick and drop elements
+language: r
+type: write
+module: F2
+skills:
+- r.indexing
+tracks:
+- A
+difficulty: 1
+estimated_minutes: 4
+prompt: |
+  `scores` is a named vector of exam scores. Create:
+
+  - `first_three`: the first three scores,
+  - `without_last`: all scores except the last one (do not hard-code the length),
+  - `passed`: only the scores of at least 50,
+  - `ama`: the score of the student named `ama`.
+setup: |
+  scores <- c(kofi = 72, ama = 48, yao = 91, akosua = 55, mensah = 39, efua = 66)
+starter: |
+  first_three <- scores
+  without_last <- scores
+  passed <- scores
+  ama <- scores
+solution: |
+  first_three <- scores[1:3]
+  without_last <- scores[-length(scores)]
+  passed <- scores[scores >= 50]
+  ama <- scores["ama"]
+checks:
+- kind: compare_object
+  name: first_three
+- kind: compare_object
+  name: without_last
+- kind: compare_object
+  name: passed
+- kind: compare_object
+  name: ama
+hints:
+- A negative index drops elements.
+- A logical vector of the same length keeps the TRUE positions.
+explanation: |
+  R has four ways to index a vector: positive positions keep, negative positions drop, a logical
+  vector keeps where TRUE, and a character vector selects by name. Positions start at 1.
+other_language:
+  python: |
+    s = pd.Series(scores)
+    first_three = s.iloc[:3]; without_last = s.iloc[:-1]
+    passed = s[s >= 50]; ama = s["ama"]
+pitfalls:
+- In R `x[-1]` drops the first element. In Python `x[-1]` is the last element.

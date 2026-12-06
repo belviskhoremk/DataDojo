@@ -1,0 +1,53 @@
+id: db-mr-inmapper-001
+title: In-mapper combining
+type: db
+sandbox: mapreduce
+language: python
+module: DB11
+skills:
+- mr.combiners
+difficulty: 3
+estimated_minutes: 6
+fixture: mapreduce/books.json
+sources:
+  course:
+  - 'Course description: HDFS, GFS, MapReduce, Hadoop'
+prompt: |
+  Reduce the shuffle of the word count to at most 180 records without defining a combiner function: aggregate
+  inside the mapper instead. The output must not change.
+starter_python: |
+  import re
+
+  def mapper(key, line):
+      for word in re.findall(r"[a-z']+", line.lower()):
+          yield word, 1
+
+  def reducer(word, counts):
+      yield word, sum(counts)
+solution_python: |
+  import re
+
+  def mapper(key, line):
+      counts = {}
+      for word in re.findall(r"[a-z']+", line.lower()):
+          counts[word] = counts.get(word, 0) + 1
+      for word, n in counts.items():
+          yield word, n
+
+  def reducer(word, counts):
+      yield word, sum(counts)
+checks:
+- kind: mr_output
+- kind: mr_shuffle_max
+  value: 180
+- kind: code_avoids
+  pattern: combiner
+  message: Do not define a combiner; aggregate inside the mapper.
+hints:
+- Count the words of a line in a dict, then emit one pair per distinct word.
+explanation: |
+  In-mapper combining keeps a dictionary of partial counts and emits them at the end of the line (or, in Hadoop,
+  at the end of the whole task in `cleanup()`). It is guaranteed to run, unlike a combiner, and avoids creating
+  pairs only to merge them. The cost is memory: the dictionary must fit, so very large vocabularies flush it
+  periodically.
+beyond_course: true

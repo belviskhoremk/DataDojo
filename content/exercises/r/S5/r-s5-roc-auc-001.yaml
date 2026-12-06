@@ -1,0 +1,53 @@
+id: r-s5-roc-auc-001
+title: Test AUC with yardstick
+language: r
+type: write
+module: S5
+skills:
+- ml.metrics
+- ml.split
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 5
+packages:
+- rsample
+- yardstick
+- dplyr
+- readr
+datasets:
+- heart-disease
+prompt: |
+  Fit `glm(disease ~ age + sex + thalach + oldpeak, family = binomial)` on `train`. Build `res`, a tibble
+  with `truth` (the test `disease`) and `.pred_1` (the test probabilities), and store the ROC AUC from
+  `yardstick::roc_auc()` (event level "second") in `auc`.
+setup: |
+  library(dplyr)
+  heart <- readr::read_csv("/data/heart-disease/cleveland.csv", show_col_types = FALSE) |>
+    mutate(disease = factor(disease, levels = c(0, 1)))
+  set.seed(123)
+  split <- rsample::initial_split(heart, prop = 0.75, strata = disease)
+  train <- rsample::training(split)
+  test <- rsample::testing(split)
+starter: |
+  auc <- NA
+solution: |
+  fit <- glm(disease ~ age + sex + thalach + oldpeak, data = train, family = binomial)
+  res <- tibble(truth = test$disease, .pred_1 = predict(fit, test, type = "response"))
+  auc <- yardstick::roc_auc(res, truth, .pred_1, event_level = "second")$.estimate
+checks:
+- kind: value_range
+  name: auc
+  min: 0.75
+  max: 0.78
+  hint: 'An AUC well below 0.5 means the event level is reversed: use `event_level = "second"` for the level "1".'
+hints:
+- '`predict(fit, test, type = "response")` gives probabilities of the second level.'
+explanation: |
+  About 0.77 on 76 test patients. A reversed event level gives 1 - AUC (0.23), a tell-tale sign. With so
+  few test cases the AUC's standard error is around 0.05; compare models with cross-validation rather
+  than a single small test set.
+other_language:
+  python: |
+    auc = roc_auc_score(y_test, model.predict_proba(X_test)[:, 1])

@@ -1,0 +1,46 @@
+id: proj-west-africa-maps
+title: Mapping development in West Africa, honestly
+usecase: west-africa-development
+language: r
+tracks: [C, D]
+modules: [V9, V8, V6, D5, T2]
+skills: [viz.maps, viz.apps, join.keys, viz.honest_axes, trap.base_rates]
+estimated_hours: 12
+requires: [r, renv, quarto]
+summary: |
+  Map access to electricity and child mortality across the 15 ECOWAS countries with sf and ggplot2: check
+  every join, choose classes deliberately, use an equal-area projection, compare simple and
+  population-weighted regional averages, and show what the map hides. Optionally build a small Shiny app.
+deliverables:
+  - "R/indicators.R and R/map.R implemented and tested (testthat)"
+  - "report.qmd rendered with maps, a join report, regional averages and a companion chart"
+  - "Optional: app.R, a Shiny app to explore indicators by year"
+milestones:
+  - id: m1
+    title: Data
+    description: Fetch boundaries and indicators; latest values with their years.
+  - id: m2
+    title: Joins
+    description: Join report and a documented decision for every unmatched key.
+  - id: m3
+    title: Maps
+    description: Classification compared; final maps in an equal-area projection with credits.
+  - id: m4
+    title: Report
+    description: Simple versus weighted regional averages, companion chart, notes for the website.
+rubric:
+  - criterion: Correctness
+    excellent: Every join checked and explained, latest years shown, weighting justified.
+    adequate: Correct maps with minor unexplained missing countries.
+  - criterion: Code quality
+    excellent: Tested functions, one render reproduces the report, all acceptance tests pass.
+    adequate: Code works and tests pass, but some steps are manual.
+  - criterion: Figures
+    excellent: Honest classes, equal-area projection, credits, titles that state the finding, a companion chart.
+    adequate: Readable maps with descriptive titles.
+  - criterion: Reasoning
+    excellent: Explains how classes, area and missing data shape the message, and how the companion chart corrects it.
+    adequate: Describes the maps with brief interpretation.
+  - criterion: Written conclusion
+    excellent: Clear guidance on what the NGO should publish, with caveats.
+    adequate: A summary of the maps without a clear recommendation.

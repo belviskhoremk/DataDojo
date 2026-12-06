@@ -1,0 +1,42 @@
+id: r-power-001
+title: How many users do we need?
+language: r
+type: write
+module: S3
+skills:
+- stats.power
+tracks:
+- B
+- D
+difficulty: 2
+estimated_minutes: 3
+interview: true
+packages: []
+datasets: []
+sources:
+  course:
+  - Power and sample size
+prompt: |
+  The baseline conversion is 10% and the smallest lift worth detecting is to 11%. With a two-sided test at
+  5% and 80% power, how many users per group are needed? Use `power.prop.test()` and store the answer
+  rounded up to a whole user in `n_per_group`.
+starter: |
+  n_per_group <- NA
+solution: |
+  n_per_group <- ceiling(power.prop.test(p1 = 0.10, p2 = 0.11, power = 0.8, sig.level = 0.05)$n)
+checks:
+- kind: compare_object
+  name: n_per_group
+hints:
+- 'Leave `n` out: `power.prop.test()` solves for the argument you do not give.'
+- 'Round up with `ceiling()`: you cannot recruit a fraction of a user.'
+explanation: |
+  Close to 15,000 users per group for one percentage point. Halving the detectable lift roughly quadruples
+  the sample size, because n grows with 1 / effect squared. Decide the minimum effect that matters for the
+  business before the test, not after.
+other_language:
+  python: |
+    from statsmodels.stats.power import NormalIndPower
+    from statsmodels.stats.proportion import proportion_effectsize
+    es = proportion_effectsize(0.11, 0.10)
+    n_per_group = math.ceil(NormalIndPower().solve_power(es, alpha=0.05, power=0.8))

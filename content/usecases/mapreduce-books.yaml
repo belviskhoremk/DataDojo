@@ -1,0 +1,18 @@
+id: mapreduce-books
+title: Word counts and an inverted index from books
+story: |
+  A digital library wants word statistics and a search index over public domain books. The data is small enough
+  for one laptop, which makes it the right place to learn how the same jobs scale to a cluster: what crosses the
+  network, what a combiner saves, and what happens when a machine dies mid-job.
+stakeholder: Engineer at a digital library
+decision: How to structure the batch jobs that build the statistics and the index, and what they cost in network traffic.
+questions:
+  - How many records does a word count shuffle with and without a combiner?
+  - Why does averaging need (sum, count) pairs, and why can a combiner not filter?
+  - How do you produce a globally sorted output with several reducers?
+  - What must be true of a mapper for re-execution after a failure to be safe?
+  - Build an inverted index. How big would it be for 70,000 books, and how would you shard it?
+datasets: []
+license_notes: Book excerpts are short passages from public domain novels (Austen 1813, Melville 1851, Carroll 1865, Shelley 1818). Full texts for local projects can be downloaded from Project Gutenberg, whose terms apply to their files.
+skills: [mr.model, mr.combiners, mr.partitioners, mr.fault_tolerance, dfs.hdfs]
+tracks: [A]

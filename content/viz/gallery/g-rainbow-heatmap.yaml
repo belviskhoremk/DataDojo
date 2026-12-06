@@ -1,0 +1,22 @@
+id: g-rainbow-heatmap
+title: Rainbow colour scale on a heatmap
+verdict: bad
+question_type: change_over_time
+chart_type: heatmap
+language: python
+packages: [pandas, matplotlib]
+datasets: [bike-sharing]
+code: |
+  import pandas as pd
+  import matplotlib.pyplot as plt
+  hour = pd.read_csv("/data/bike-sharing/hour.csv")
+  t = hour.pivot_table(index="weekday", columns="hr", values="cnt", aggfunc="mean")
+  fig, ax = plt.subplots(figsize=(8, 3))
+  ax.imshow(t, aspect="auto", cmap="jet")
+alt: The same weekday by hour grid in a rainbow colour scale without labels or legend.
+explanation: |
+  Rainbow scales create false boundaries (the bright yellow band looks like a jump) and fail for colour
+  vision deficiencies. Without a colour bar, the colours have no values.
+problems:
+  - "Rainbow scale is not perceptually uniform."
+  - "No colour bar, no axis labels, weekday codes."

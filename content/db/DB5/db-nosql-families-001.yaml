@@ -1,0 +1,31 @@
+id: db-nosql-families-001
+title: Which family fits?
+type: choose
+language: sql
+module: DB5
+skills:
+- nosql.families
+tracks:
+- A
+difficulty: 1
+estimated_minutes: 3
+sources:
+  course:
+  - 'Chapter 1: Intro to NoSQL'
+prompt: |
+  A shopping site needs to store each user's cart, read and written by user id thousands of times a second, and
+  expiring after a day of inactivity. Which family of NoSQL store fits best?
+choices:
+- text: A key-value store such as Redis.
+  correct: true
+  why: Access is always by one key, values are small, and TTLs are built in.
+- text: A graph database.
+  correct: false
+  why: There are no relationships to traverse.
+- text: A wide-column store such as HBase.
+  correct: false
+  why: It could work, but it is built for huge tables and range scans, not tiny hot values with expiry.
+explanation: |
+  The four families: key-value (opaque value per key), document (self-describing nested values, queryable
+  fields), wide-column (sorted sparse rows grouped in column families) and graph (nodes and relationships).
+  The first three are aggregate-oriented: they store a unit you read and write whole.

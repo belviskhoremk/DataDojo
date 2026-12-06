@@ -1,0 +1,39 @@
+id: r-dplyr-filter-002
+title: The always-true filter
+language: r
+type: fix
+module: D3
+skills:
+- logical.combine
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+packages:
+- dplyr
+- readr
+datasets:
+- flights-sample
+prompt: |
+  The code should keep flights operated by United (`UA`) or American (`AA`), but `result` has every
+  flight. Fix the condition.
+setup: |
+  library(dplyr)
+  flights <- readr::read_csv("/data/flights-sample/flights.csv", show_col_types = FALSE)
+broken_code: |
+  result <- flights |> filter(carrier == "UA" | "AA")
+solution: |
+  result <- flights |> filter(carrier %in% c("UA", "AA"))
+checks:
+- kind: compare_object
+  name: result
+  options:
+    ignore_row_order: true
+hints:
+- 'Read the condition as R does: `(carrier == "UA") | "AA"`.'
+explanation: |
+  `carrier == "UA" | "AA"` compares `carrier` with "UA" and then ORs the result with the string "AA",
+  which R cannot use as a condition. Each side of `|` must be a full comparison, or use `%in%`.
+other_language:
+  python: |
+    result = flights[flights["carrier"].isin(["UA", "AA"])]

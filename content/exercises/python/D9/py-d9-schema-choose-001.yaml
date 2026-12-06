@@ -1,0 +1,36 @@
+id: py-d9-schema-choose-001
+title: What belongs in a schema?
+language: python
+type: choose
+module: D9
+skills:
+- validate.schema
+- validate.tests
+tracks:
+- A
+- C
+difficulty: 2
+estimated_minutes: 2
+packages: []
+prompt: |
+  You are writing a pandera (Python) or pointblank (R) schema for the daily orders table that feeds a
+  dashboard. Which rule is the **least** suitable for the schema itself?
+choices:
+- text: The total revenue for the day is within 20% of the same weekday last week.
+  correct: true
+  why: That compares across deliveries and depends on history; it belongs in a monitoring check or test, not in a per-table
+    schema.
+- text: '`order_id` is unique and not null.'
+  correct: false
+  why: Key constraints are classic schema rules.
+- text: '`status` is one of `paid`, `refunded` or `cancelled`.'
+  correct: false
+  why: Allowed values are a schema rule.
+- text: '`amount` is a float and at least 0.'
+  correct: false
+  why: Types and ranges are schema rules.
+explanation: |
+  Schemas describe one table: columns, types, nullability, allowed values, ranges, uniqueness. Checks that
+  need context, such as reconciliation with another table or comparison with yesterday, belong in tests
+  or monitoring. Both are needed: a table can satisfy its schema and still be wrong (for example, half a
+  day of data).

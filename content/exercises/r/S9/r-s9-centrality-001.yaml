@@ -1,0 +1,50 @@
+id: r-s9-centrality-001
+title: Three centralities of the karate club
+language: r
+type: write
+module: S9
+skills:
+- net.centrality
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 5
+packages:
+- igraph
+prompt: |
+  For the karate club graph, store a data frame `cent` with columns `vertex` (1 to 34), `degree`,
+  `betweenness` and `eigen` (eigenvector centrality, from `eigen_centrality(g)$vector`), and the vertex
+  with the highest betweenness in `top_broker`.
+setup: |
+  library(igraph)
+  g <- make_graph("Zachary")
+starter: |
+  cent <- data.frame(vertex = 1:34)
+  top_broker <- NA
+solution: |
+  cent <- data.frame(
+    vertex = 1:34,
+    degree = degree(g),
+    betweenness = betweenness(g),
+    eigen = eigen_centrality(g)$vector
+  )
+  top_broker <- cent$vertex[which.max(cent$betweenness)]
+checks:
+- kind: compare_object
+  name: cent
+  options:
+    tolerance: 1.0e-06
+    ignore_index: true
+- kind: compare_object
+  name: top_broker
+hints:
+- '`betweenness(g)` and `eigen_centrality(g)$vector` return one value per vertex.'
+explanation: |
+  Vertex 1 (the instructor) has the highest betweenness, ahead of vertex 34, even though 34 has slightly
+  more ties: many shortest paths between the two factions run through vertex 1. Eigenvector centrality
+  rewards ties to well-connected members. The three measures answer different questions (how many ties,
+  how much brokerage, how much influence), so pick the one that matches yours.
+other_language:
+  python: |
+    cent = pd.DataFrame({"degree": dict(G.degree()), "betweenness": nx.betweenness_centrality(G, normalized=False)})

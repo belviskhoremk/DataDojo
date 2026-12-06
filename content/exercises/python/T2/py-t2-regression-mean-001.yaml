@@ -1,0 +1,60 @@
+id: py-t2-regression-mean-001
+title: The best players get worse
+language: python
+type: write
+module: T2
+skills:
+- trap.regression_mean
+- stats.simulation
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 5
+interview: true
+packages:
+- numpy
+prompt: |
+  Each of 1,000 players has a stable skill; each season's score is skill plus independent luck. Among the
+  100 players with the highest season-1 score, store their mean season-1 score in `top_s1`, their mean
+  season-2 score in `top_s2`, and the share of them who scored lower in season 2 in `share_worse`.
+setup: |
+  import numpy as np
+  rng = np.random.default_rng(11)
+  skill = rng.normal(50, 5, 1000)
+  season1 = skill + rng.normal(0, 5, 1000)
+  season2 = skill + rng.normal(0, 5, 1000)
+starter: |
+  top = np.argsort(season1)[:100]
+  top_s1 = season1[top].mean()
+  top_s2 = season2[top].mean()
+  share_worse = None
+solution: |
+  top = np.argsort(season1)[-100:]
+  top_s1 = season1[top].mean()
+  top_s2 = season2[top].mean()
+  share_worse = (season2[top] < season1[top]).mean()
+checks:
+- kind: compare_object
+  name: top_s1
+  options:
+    tolerance: 1.0e-09
+- kind: compare_object
+  name: top_s2
+  options:
+    tolerance: 1.0e-09
+- kind: compare_object
+  name: share_worse
+  options:
+    tolerance: 1.0e-09
+hints:
+- '`np.argsort` sorts ascending, so the top 100 are the last 100 indices.'
+explanation: |
+  The top 100 fall by about half of their advantage over the average, and most of them score lower in
+  season 2, although nobody's skill changed. Being in the top group selected players with good luck, and
+  luck does not repeat. Any intervention applied to extreme cases (the worst schools, the sickest
+  patients, the best-selling stores) will look effective or harmful for this reason alone unless there is
+  a control group.
+other_language:
+  r: |
+    top <- order(season1, decreasing = TRUE)[1:100]; mean(season2[top] < season1[top])

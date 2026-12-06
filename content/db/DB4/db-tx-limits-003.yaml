@@ -1,0 +1,32 @@
+id: db-tx-limits-003
+title: Impedance mismatch and rigid schemas
+type: choose
+language: sql
+module: DB4
+skills:
+- tx.limits
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+  - 'Chapter 1: Intro to NoSQL'
+prompt: |
+  An app loads a "product page" object made of a product, its 30 variants, 200 reviews and their authors. Why do
+  document databases appeal here?
+choices:
+- text: The page can be stored and read as one nested document, avoiding several joins and the object-relational mapping work.
+  correct: true
+  why: Aggregate-oriented storage matches the access pattern; the cost is duplication and harder cross-document queries.
+- text: Relational databases cannot represent one-to-many relationships.
+  correct: false
+  why: They can, with foreign keys; the issue is reassembling the object on every read.
+- text: Document databases enforce stricter schemas.
+  correct: false
+  why: They usually enforce less, which is both their flexibility and their risk.
+explanation: |
+  The impedance mismatch is the gap between nested in-memory objects and flat relations. Storing aggregates
+  whole fits read patterns that fetch them whole, and hurts queries that cut across aggregates (all reviews by
+  one author, say).

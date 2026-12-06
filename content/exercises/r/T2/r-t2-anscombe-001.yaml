@@ -1,0 +1,51 @@
+id: r-t2-anscombe-001
+title: Four datasets, one summary
+language: r
+type: write
+module: T2
+skills:
+- trap.anscombe
+- stats.descriptive
+tracks:
+- A
+- B
+- C
+difficulty: 2
+estimated_minutes: 5
+packages:
+- dplyr
+- tidyr
+prompt: |
+  R ships Anscombe's quartet as `datasets::anscombe` (columns x1 to x4 and y1 to y4). Reshape it into
+  `quartet` with columns `set` (1 to 4), `x` and `y`, then store `stats`: per set, the mean of x and y,
+  the variance of x and y, and the correlation, rounded to 2 decimals.
+setup: |
+  library(dplyr)
+  library(tidyr)
+starter: |
+  quartet <- anscombe
+  stats <- NULL
+solution: |
+  quartet <- anscombe |>
+    mutate(row = row_number()) |>
+    pivot_longer(-row, names_to = c(".value", "set"), names_pattern = "(.)(.)") |>
+    mutate(set = as.integer(set)) |>
+    select(set, x, y)
+  stats <- quartet |>
+    summarise(mean_x = mean(x), mean_y = mean(y), var_x = var(x), var_y = var(y), r = cor(x, y), .by = set) |>
+    mutate(across(-set, \(v) round(v, 2)))
+checks:
+- kind: compare_object
+  name: stats
+  options:
+    ignore_row_order: true
+    tolerance: 1.0e-09
+hints:
+- '`names_pattern = "(.)(.)"` splits `x1` into `x` and `1`; `.value` keeps x and y as columns.'
+explanation: |
+  All four sets have mean x 9, mean y 7.50, variance of x 11, variance of y about 4.12 and correlation
+  0.82, yet their scatter plots look nothing alike: a line, a curve, a line with one outlier, and a
+  vertical stack with one far point. Summary statistics compress data; always plot before you summarise.
+other_language:
+  python: |
+    stats = quartet.groupby("set").agg(mean_x=("x", "mean"), mean_y=("y", "mean"), r=("x", lambda s: s.corr(quartet.loc[s.index, "y"])))

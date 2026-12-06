@@ -1,0 +1,47 @@
+id: py-s3-srm-001
+title: Sample ratio mismatch
+language: python
+type: write
+module: S3
+skills:
+- stats.ab
+- stats.tests
+tracks:
+- B
+- D
+difficulty: 3
+estimated_minutes: 3
+interview: true
+packages:
+- scipy
+prompt: |
+  An experiment was designed to split users 50/50. The logs show 10,250 users in control and 9,750 in
+  treatment. Test whether this split is plausible under the design with a chi-square goodness-of-fit
+  test (`scipy.stats.chisquare`) and store the p-value in `p_srm`. Store `True` in `trust_results` if
+  the split looks fine at the 0.001 level used for this check, `False` otherwise.
+starter: |
+  from scipy import stats
+  p_srm = None
+  trust_results = None
+solution: |
+  from scipy import stats
+  p_srm = stats.chisquare([10250, 9750]).pvalue
+  trust_results = bool(p_srm >= 0.001)
+checks:
+- kind: compare_object
+  name: p_srm
+  options:
+    tolerance: 1.0e-09
+- kind: compare_object
+  name: trust_results
+  hint: 'p is about 0.0004, below 0.001: the assignment or logging is broken, so the results cannot be trusted.'
+hints:
+- With no expected counts given, `chisquare` assumes equal expected counts.
+explanation: |
+  p = 0.0004. A 51.25/48.75 split looks harmless, but with 20,000 users it is very unlikely under a fair
+  50/50 assignment. A sample ratio mismatch usually means a bug (a redirect that loses some treatment
+  users, bots filtered in one arm), and the metric comparison is then biased in an unknown direction.
+  Check the split before looking at any outcome.
+other_language:
+  r: |
+    p_srm <- chisq.test(c(10250, 9750))$p.value

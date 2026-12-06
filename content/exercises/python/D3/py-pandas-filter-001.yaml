@@ -1,0 +1,44 @@
+id: py-pandas-filter-001
+title: Long winter delays in pandas
+language: python
+type: write
+module: D3
+skills:
+- transform.filter
+- logical.combine
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- pandas
+datasets:
+- flights-sample
+sources:
+  pda:
+  - 5
+prompt: |
+  Keep only flights from January or February that arrived more than one hour late, in `result`.
+  Use `.loc` with a boolean mask.
+setup: |
+  import pandas as pd
+  flights = pd.read_csv("/data/flights-sample/flights.csv")
+starter: |
+  result = flights
+solution: |
+  result = flights.loc[flights["month"].isin([1, 2]) & (flights["arr_delay"] > 60)]
+checks:
+- kind: compare_object
+  name: result
+  options:
+    ignore_row_order: true
+hints:
+- Combine masks with `&` and wrap each comparison in parentheses.
+explanation: |
+  `.isin()` is pandas' `%in%`. Comparisons with NaN are False, so cancelled flights (missing `arr_delay`)
+  drop out just as in dplyr. `flights.query("month in [1, 2] and arr_delay > 60")` is equivalent.
+other_language:
+  r: |
+    result <- flights |> filter(month %in% c(1, 2), arr_delay > 60)
+pitfalls:
+- '`flights["month"] == 1 or 2` raises an error; Python''s `or` is not element-wise.'

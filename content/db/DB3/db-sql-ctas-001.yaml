@@ -1,0 +1,43 @@
+id: db-sql-ctas-001
+title: A table of big spenders
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.ddl
+- sql.dml
+difficulty: 3
+estimated_minutes: 6
+fixture: sql/shop.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Create a table `vip(customer_id, spent)` and fill it with customers whose delivered orders total more than 200.
+  `customer_id` must be the primary key of `vip`.
+starter: |
+  -- CREATE TABLE vip ...; then INSERT INTO vip SELECT ...
+solution_sql: |
+  CREATE TABLE vip (
+    customer_id INTEGER PRIMARY KEY REFERENCES customer (customer_id),
+    spent       NUMERIC(10, 2) NOT NULL
+  );
+  INSERT INTO vip (customer_id, spent)
+  SELECT o.customer_id, SUM(ol.quantity * ol.unit_price)
+  FROM orders o
+  JOIN order_line ol ON ol.order_id = o.order_id
+  WHERE o.status = 'delivered'
+  GROUP BY o.customer_id
+  HAVING SUM(ol.quantity * ol.unit_price) > 200;
+checks:
+- kind: sql_result
+  query: SELECT customer_id, spent FROM vip ORDER BY customer_id
+  label: vip has the right rows
+- kind: sql_error
+  statement: INSERT INTO vip VALUES (1, 10)
+  message: '`customer_id` should be the primary key of vip, so a second row for customer 1 must be rejected.'
+hints:
+- '`INSERT INTO t (cols) SELECT ...` inserts the result of a query.'
+explanation: |
+  INSERT ... SELECT copies a query result into a table in one statement. Declaring the primary key makes the
+  database enforce one row per customer from now on, whatever code writes to the table later.

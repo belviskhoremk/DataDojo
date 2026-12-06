@@ -1,0 +1,50 @@
+id: r-join-keys-001
+title: Is the key unique?
+language: r
+type: write
+module: D5
+skills:
+- join.keys
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 4
+packages:
+- dplyr
+- readr
+datasets:
+- flights-sample
+sources:
+  course:
+  - Joins and combining data
+  r4ds:
+  - 19
+prompt: |
+  Before joining `planes` to flights on `tailnum`, check the key. Create:
+
+  - `dup_planes`: the rows of `planes` whose `tailnum` appears more than once (empty if unique),
+  - `planes_key_ok`: TRUE if `tailnum` is unique and never missing in `planes`.
+setup: |
+  library(dplyr)
+  planes <- readr::read_csv("/data/flights-sample/planes.csv", show_col_types = FALSE)
+starter: |
+  dup_planes <- planes
+  planes_key_ok <- NA
+solution: |
+  dup_planes <- planes |> filter(n() > 1, .by = tailnum)
+  planes_key_ok <- !anyDuplicated(planes$tailnum) && !anyNA(planes$tailnum)
+checks:
+- kind: compare_object
+  name: dup_planes
+- kind: compare_object
+  name: planes_key_ok
+hints:
+- '`filter(n() > 1, .by = key)` keeps rows of keys that occur more than once.'
+explanation: |
+  A primary key must be unique and non-missing. Checking before a join tells you whether a left join can
+  multiply rows. Here `planes` is a proper lookup table: one row per aircraft.
+other_language:
+  python: |
+    dup_planes = planes[planes.duplicated("tailnum", keep=False)]
+    planes_key_ok = planes["tailnum"].is_unique and planes["tailnum"].notna().all()

@@ -1,0 +1,32 @@
+id: db-rdb-model-001
+title: What a relation is
+type: choose
+language: sql
+module: DB0
+skills:
+- rdb.model
+tracks:
+- A
+difficulty: 1
+estimated_minutes: 2
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Which statement about relations in the relational model is correct?
+choices:
+- text: 'A relation is a set of tuples: no duplicates and no inherent order of rows.'
+  correct: true
+  why: That is the mathematical definition. SQL tables relax it and allow duplicates (bags).
+- text: Rows are stored and returned in insertion order.
+  correct: false
+  why: Neither the model nor SQL promises an order without ORDER BY.
+- text: An attribute may hold a list of values if the list is short.
+  correct: false
+  why: First normal form requires atomic values for each attribute.
+- text: Two relations with the same tuples in a different order are different relations.
+  correct: false
+  why: Sets have no order; they are the same relation.
+explanation: |
+  The model separates the logical view (sets of tuples over attribute domains) from physical storage. That
+  separation is what lets the database reorganise storage, add indexes or parallelise without changing queries.

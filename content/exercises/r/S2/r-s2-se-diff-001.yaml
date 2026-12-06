@@ -1,0 +1,57 @@
+id: r-s2-se-diff-001
+title: The standard error of a difference
+language: r
+type: write
+module: S2
+skills:
+- stats.se
+tracks:
+- B
+- D
+difficulty: 2
+estimated_minutes: 4
+interview: true
+packages:
+- dplyr
+- readr
+datasets:
+- ab-test-checkout
+prompt: |
+  Compare conversion on desktop and mobile. Store the difference in rates (desktop minus mobile) in
+  `diff` and its standard error, for two independent proportions, in `se_diff`.
+setup: |
+  library(dplyr)
+  sessions <- readr::read_csv("/data/ab-test-checkout/sessions.csv", show_col_types = FALSE)
+starter: |
+  desk <- sessions$converted[sessions$device == "desktop"]
+  mob <- sessions$converted[sessions$device == "mobile"]
+  diff <- NA
+  se_diff <- NA
+solution: |
+  desk <- sessions$converted[sessions$device == "desktop"]
+  mob <- sessions$converted[sessions$device == "mobile"]
+  p1 <- mean(desk); p2 <- mean(mob)
+  diff <- p1 - p2
+  se_diff <- sqrt(p1 * (1 - p1) / length(desk) + p2 * (1 - p2) / length(mob))
+checks:
+- kind: compare_object
+  name: diff
+  options:
+    tolerance: 1.0e-09
+- kind: compare_object
+  name: se_diff
+  hint: 'Variances add for independent groups: SE = sqrt(p1(1 - p1)/n1 + p2(1 - p2)/n2). Standard errors themselves do not
+    add.'
+  options:
+    tolerance: 1.0e-09
+hints:
+- The variance of a difference of independent estimates is the sum of their variances.
+- Take the square root at the end, not before adding.
+explanation: |
+  Desktop converts 2.8 points more, with a standard error of 0.29 points: the difference is nearly ten
+  standard errors from zero. Adding standard errors instead of variances overstates the uncertainty; a
+  quick check is that the SE of a difference is never larger than the sum of the two SEs.
+other_language:
+  python: |
+    p1, p2 = desk.mean(), mob.mean()
+    se_diff = np.sqrt(p1 * (1 - p1) / len(desk) + p2 * (1 - p2) / len(mob))

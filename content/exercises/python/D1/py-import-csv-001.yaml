@@ -1,0 +1,41 @@
+id: py-import-csv-001
+title: read_csv with dtype and na_values
+language: python
+type: write
+module: D1
+skills:
+- import.csv
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- pandas
+sources:
+  pda:
+  - 6
+prompt: |
+  Read `/tmp/stations.csv` into `stations` so that `code` keeps its leading zeros (string dtype), `date`
+  is a datetime, and `-` is treated as missing in `pm25` (which must be float).
+setup: |
+  with open("/tmp/stations.csv", "w") as f:
+      f.write("code,date,pm25\n007,2024-03-01,12.5\n012,2024-03-01,-\n007,2024-03-02,9.8\n103,2024-03-02,15.1\n")
+starter: |
+  import pandas as pd
+  stations = pd.read_csv("/tmp/stations.csv")
+solution: |
+  import pandas as pd
+  stations = pd.read_csv("/tmp/stations.csv", dtype={"code": str}, na_values=["-"], parse_dates=["date"])
+checks:
+- kind: compare_object
+  name: stations
+  options:
+    check_types: true
+hints:
+- '`dtype={"code": str}` stops pandas from parsing the codes as integers.'
+explanation: |
+  Without options, pandas reads `code` as int (losing the zeros) and `pm25` as object because of the "-".
+  Declaring types at import time is cheaper than repairing them later.
+other_language:
+  r: |
+    stations <- readr::read_csv("/tmp/stations.csv", na = c("", "-"), col_types = "cDd")

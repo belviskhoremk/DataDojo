@@ -1,0 +1,47 @@
+id: py-np-vectorization-001
+title: Replace a loop with np.where
+language: python
+type: fix
+module: F4
+skills:
+- np.vectorization
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- numpy
+prompt: |
+  The loop computes a tiered delivery fee: 2.5 for orders under 20, 1.0 for orders from 20 to below 50,
+  and 0 from 50 up. It works but is slow on millions of orders and must be rewritten without a loop.
+  Keep the result in `fee` as a NumPy array of floats.
+setup: |
+  import numpy as np
+  rng = np.random.default_rng(9)
+  order = np.round(rng.gamma(2.0, 15.0, 1000), 2)
+broken_code: |
+  fee = []
+  for o in order:
+      if o < 20:
+          fee.append(2.5)
+      elif o < 50:
+          fee.append(1.0)
+      else:
+          fee.append(0.0)
+  fee = np.array(fee)
+solution: |
+  fee = np.select([order < 20, order < 50], [2.5, 1.0], default=0.0)
+checks:
+- kind: compare_object
+  name: fee
+- kind: code_avoids
+  pattern: \bfor\b
+  message: 'Remove the Python loop: use `np.where` (two outcomes) or `np.select` (several).'
+hints:
+- '`np.select(conditions, choices, default)` picks the first matching condition per element.'
+explanation: |
+  `np.select` evaluates each condition on the whole array and picks the first match, like `case_when`.
+  Nested `np.where(order < 20, 2.5, np.where(order < 50, 1.0, 0.0))` works too.
+other_language:
+  r: |
+    fee <- dplyr::case_when(order < 20 ~ 2.5, order < 50 ~ 1.0, .default = 0)

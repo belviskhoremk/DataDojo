@@ -1,0 +1,104 @@
+module: V2
+cards:
+- id: card-v2-fig-ax
+  front: Figure versus Axes in matplotlib?
+  back: The Figure is the canvas; each Axes is one plot with its own axes, title and labels. Use `fig, ax = plt.subplots()`.
+  code_python: fig, ax = plt.subplots()
+  skills:
+  - viz.mpl_anatomy
+  tracks:
+  - A
+- id: card-v2-sharey
+  front: Why use `sharey=True` in side-by-side panels?
+  back: So both panels use the same scale and comparisons are fair.
+  code_python: plt.subplots(1, 2, sharey=True)
+  skills:
+  - viz.mpl_subplots
+  tracks:
+  - A
+- id: card-v2-seaborn-tidy
+  front: What data shape does seaborn expect?
+  back: 'Tidy (long) data frames: you name columns for x, y, hue, col, and seaborn groups for you.'
+  code_python: sns.boxplot(data=df, x="g", y="v")
+  skills:
+  - viz.seaborn
+  tracks:
+  - A
+- id: card-v2-spines
+  front: How do you remove the top and right frame lines?
+  back: Hide the spines.
+  code_python: ax.spines[["top", "right"]].set_visible(False)
+  skills:
+  - viz.mpl_styling
+  tracks:
+  - A
+- id: card-v2-pandas-plot
+  front: What does `df.plot(ax=ax)` draw by default?
+  back: One line per column, with the index on the x axis.
+  code_python: df.plot(ax=ax)
+  skills:
+  - viz.pandas_plot
+  tracks:
+  - A
+- id: card-v2-plt-vs-ax
+  front: Why call `ax.set_title()` instead of `plt.title()`?
+  back: '`plt.*` acts on the current Axes, usually the last one created; `ax.*` names its target, which matters with several
+    panels.'
+  code_python: axes[0].set_title("Lome")
+  skills:
+  - viz.mpl_anatomy
+  tracks:
+  - A
+- id: card-v2-axes-array
+  front: What does `plt.subplots(2, 2)` return?
+  back: 'A Figure and a 2 by 2 NumPy array of Axes: index with `axes[r, c]` or iterate over `axes.flat`.'
+  code_python: fig, axes = plt.subplots(2, 2, sharex=True, sharey=True)
+  skills:
+  - viz.mpl_subplots
+  tracks:
+  - A
+- id: card-v2-annotate
+  front: How do you label one point without covering it?
+  back: '`annotate` with the point as `xy` and the text offset in points.'
+  code_r: annotate("text", x = x0, y = y0, label = "peak", hjust = -0.1)
+  code_python: ax.annotate("peak", xy=(x0, y0), xytext=(10, 0), textcoords="offset points")
+  skills:
+  - viz.mpl_styling
+  tracks:
+  - A
+- id: card-v2-log-axis
+  front: When do you put a count axis on a log scale?
+  back: When a few large values sit next to many small ones, so the rare bars stay visible. Say "log scale" in the label.
+  code_r: scale_y_log10()
+  code_python: ax.set_yscale("log")
+  skills:
+  - viz.mpl_styling
+  - viz.scales
+  tracks:
+  - A
+- id: card-v2-axes-vs-figure-level
+  front: Axes-level or figure-level seaborn function?
+  back: Axes-level (`scatterplot`, `boxplot`) draws on one Axes and returns it; figure-level (`relplot`, `displot`) builds
+    its own figure with facets and returns a FacetGrid.
+  code_python: g = sns.relplot(data=d, x="x", y="y", col="g")
+  skills:
+  - viz.seaborn
+  tracks:
+  - A
+- id: card-v2-resample-plot
+  front: Quickest way to plot weekly totals of a daily series?
+  back: Resample on a date index, then use the pandas plot method.
+  code_python: df.set_index("date")["orders"].resample("W").sum().plot()
+  skills:
+  - viz.pandas_plot
+  tracks:
+  - A
+- id: card-v2-savefig
+  front: How do you save a figure for a report?
+  back: Save from the Figure with an explicit size and resolution, and tight bounding box.
+  code_r: ggsave("fig.png", p, width = 7, height = 4, dpi = 200)
+  code_python: fig.savefig("fig.png", dpi=200, bbox_inches="tight")
+  skills:
+  - viz.mpl_anatomy
+  tracks:
+  - A

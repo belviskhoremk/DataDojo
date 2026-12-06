@@ -1,0 +1,39 @@
+id: py-types-002
+title: Clean numbers from text
+language: python
+type: write
+module: F3
+skills:
+- py.types
+- py.strings
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+prompt: |
+  A form returned prices as text, some with a currency sign and spaces. Create `prices`, a list of floats
+  in the same order. Empty strings mean "no price" and must become `None`.
+setup: |
+  raw = ["12.50", " 7", "€3.20", "", "100 "]
+starter: |
+  prices = [float(x) for x in raw]
+solution: |
+  prices = []
+  for x in raw:
+      x = x.strip().lstrip("€")
+      prices.append(float(x) if x else None)
+checks:
+- kind: compare_object
+  name: prices
+hints:
+- '`str.strip()` removes surrounding whitespace; `str.lstrip(chars)` removes given characters from the left.'
+- An empty string is falsy, so `float(x) if x else None` handles it.
+explanation: |
+  `float()` accepts surrounding whitespace but not a currency sign, and fails on an empty string. Cleaning
+  first and converting second keeps each step simple. Mapping empty to `None` (not 0) keeps "unknown"
+  different from "free".
+other_language:
+  r: |
+    prices <- readr::parse_number(raw)  # handles symbols; "" becomes NA
+pitfalls:
+- Turning missing prices into 0 biases every average downward.

@@ -1,0 +1,56 @@
+id: py-pandas-assign-001
+title: Speed and gain with assign
+language: python
+type: write
+module: D3
+skills:
+- transform.mutate
+- transform.chaining
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- pandas
+datasets:
+- flights-sample
+sources:
+  pda:
+  - 5
+prompt: |
+  In one method chain, add `gain` (`dep_delay - arr_delay`) and `speed_kmh` (distance in miles times
+  1.609, divided by air time in hours) with `.assign()`, then keep `carrier`, `flight`, `gain` and
+  `speed_kmh` in `result`.
+setup: |
+  import pandas as pd
+  flights = pd.read_csv("/data/flights-sample/flights.csv")
+starter: |
+  result = flights
+solution: |
+  result = (
+      flights
+      .assign(
+          gain=lambda d: d["dep_delay"] - d["arr_delay"],
+          speed_kmh=lambda d: d["distance"] * 1.609 / (d["air_time"] / 60),
+      )
+      [["carrier", "flight", "gain", "speed_kmh"]]
+  )
+checks:
+- kind: compare_object
+  name: result
+  options:
+    tolerance: 1.0e-06
+- kind: code_uses
+  pattern: \.assign\(
+  message: Use `.assign()` so the steps form one chain.
+hints:
+- '`.assign(new=lambda d: ...)` receives the current frame as `d`, so it works inside chains.'
+explanation: |
+  `.assign()` returns a new frame, which keeps the original untouched and makes chaining possible. The
+  lambda form refers to the frame at that point in the chain, not to a variable outside it.
+other_language:
+  r: |
+    result <- flights |> mutate(gain = dep_delay - arr_delay, speed_kmh = distance * 1.609 / (air_time / 60)) |>
+      select(carrier, flight, gain, speed_kmh)
+pitfalls:
+- '`flights["gain"] = ...` modifies `flights` in place; in a notebook, rerunning cells then behaves differently.'

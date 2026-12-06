@@ -1,0 +1,32 @@
+id: py-s1-lln-choose-001
+title: Due for a win
+language: python
+type: choose
+module: S1
+skills:
+- stats.lln_clt
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 2
+interview: true
+packages: []
+prompt: |
+  A fair roulette wheel has landed on red 8 times in a row. A player says black is now more likely,
+  "because of the law of large numbers". What is right?
+choices:
+- text: The next spin is still about 18/37 black; the law of large numbers says the proportion settles in the long run, not
+    that past results get corrected.
+  correct: true
+  why: Spins are independent. Early streaks are not cancelled, they are diluted by many later spins.
+- text: The player is right; the proportion of black must catch up, so black is more likely.
+  correct: false
+  why: This is the gambler's fallacy. The wheel has no memory.
+- text: Red is now more likely, because the wheel is probably biased.
+  correct: false
+  why: Eight reds happen about once in 500 tries on a fair wheel; that is weak evidence of bias.
+explanation: |
+  The law of large numbers is about averages: after n spins the proportion of black is close to its
+  probability with high probability, because a fixed streak becomes negligible relative to n. The count
+  difference between red and black can even grow.

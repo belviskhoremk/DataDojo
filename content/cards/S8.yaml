@@ -1,0 +1,61 @@
+module: S8
+cards:
+- id: card-s8-tokenize
+  front: What choices does tokenisation make?
+  back: How to split (words, subwords), case, punctuation, numbers, stop words. Each choice changes counts and models;
+    inspect samples before and after.
+  code_r: unnest_tokens(word, text)
+  code_python: re.findall(r"[a-z]+", text.lower())
+  skills:
+  - text.tokenize
+  tracks:
+  - A
+  - C
+- id: card-s8-dtm
+  front: What is a document-term matrix?
+  back: One row per document, one column per term, values are counts (or weights). It is very sparse, so it is stored
+    as a sparse matrix.
+  code_python: CountVectorizer().fit_transform(texts)
+  skills:
+  - text.counts
+  tracks:
+  - A
+  - C
+- id: card-s8-tfidf
+  front: What does TF-IDF reward?
+  back: 'Terms frequent in a document but rare across documents: characteristic words rather than common ones.'
+  code_r: bind_tf_idf(word, label, n)
+  code_python: TfidfVectorizer()
+  skills:
+  - text.tfidf
+  tracks:
+  - A
+  - C
+- id: card-s8-ngrams
+  front: Why use bigrams?
+  back: They capture short phrases and negation ("not good", "call now") that single words miss, at the cost of
+    many more, sparser features.
+  code_python: TfidfVectorizer(ngram_range=(1, 2))
+  skills:
+  - text.ngrams
+  tracks:
+  - A
+  - C
+- id: card-s8-nb
+  front: Why is naive Bayes a good text baseline?
+  back: Fast, works with small data and many features, and is often competitive for spam or topic classification
+    despite its independence assumption.
+  skills:
+  - text.classify
+  tracks:
+  - A
+  - C
+- id: card-s8-text-leak
+  front: What leakage risk is specific to text data?
+  back: Duplicate or near-duplicate messages in both training and test sets inflate scores. Deduplicate before splitting,
+    and fit the vectoriser on training data only (in a Pipeline).
+  skills:
+  - text.classify
+  tracks:
+  - A
+  - C

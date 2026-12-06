@@ -1,0 +1,33 @@
+id: db-relalg-outer-003
+title: Size of a full outer join
+type: choose
+language: sql
+module: DB2
+skills:
+- relalg.outer_joins
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 3
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  R(a, b) = {(1, x), (2, y), (3, z)} and S(b, c) = {(x, 10), (x, 11), (w, 12)}. How many tuples does the natural
+  full outer join R ⟗ S have?
+choices:
+- text: '5'
+  correct: true
+  why: Two matches for b = x, plus (2, y, null), (3, z, null) and (null, w, 12).
+- text: '4'
+  correct: false
+  why: b = x matches two tuples of S, so (1, x) appears twice.
+- text: '6'
+  correct: false
+  why: 'Count again: 2 matched, 2 unmatched from R, 1 unmatched from S.'
+- text: '3'
+  correct: false
+  why: That would be the left outer join without duplication of the x match.
+explanation: |
+  A full outer join returns the inner join plus the unmatched tuples of both sides, padded with nulls. Counting
+  tuples by hand is a good check before trusting a query.

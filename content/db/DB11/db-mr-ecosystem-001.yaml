@@ -1,0 +1,31 @@
+id: db-mr-ecosystem-001
+title: Why Spark replaced MapReduce for iterative work
+type: choose
+language: sql
+module: DB11
+skills:
+- mr.ecosystem
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+sources:
+  course:
+  - 'Course description: HDFS, GFS, MapReduce, Hadoop'
+prompt: |
+  A machine learning algorithm makes 50 passes over the same data. Why is Spark usually much faster than 50
+  chained MapReduce jobs?
+choices:
+- text: Spark keeps the data cached in memory between passes and plans a whole pipeline of stages, while each MapReduce job
+    writes its output to HDFS and reads it back.
+  correct: true
+  why: Disk I/O and job start-up per iteration dominate MapReduce.
+- text: Spark does not shuffle data.
+  correct: false
+  why: Spark shuffles too, between stages.
+- text: Spark runs on GPUs by default.
+  correct: false
+  why: It runs on CPUs unless configured otherwise.
+explanation: |
+  Spark's RDDs and DataFrames record lineage, so lost partitions are recomputed (the same re-execution idea as
+  MapReduce) without writing every intermediate result to disk.

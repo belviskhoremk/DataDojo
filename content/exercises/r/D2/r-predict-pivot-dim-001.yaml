@@ -1,0 +1,24 @@
+id: r-predict-pivot-dim-001
+title: Shape after pivot_wider
+language: r
+type: predict
+module: D2
+skills:
+- tidy.pivot_wider
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 2
+prompt: What does this code print?
+packages:
+- tidyr
+- tibble
+code: |
+  library(tidyr)
+  d <- tibble::tibble(id = c(1, 1, 2), k = c("x", "y", "x"), v = 1:3)
+  w <- pivot_wider(d, names_from = k, values_from = v)
+  cat(dim(w), is.na(w$y[2]))
+answer: 2 3 TRUE
+explanation: |
+  Two ids give two rows; `id` plus one column per key (`x`, `y`) gives three columns. Id 2 has no `y`, so
+  that cell is `NA` unless you set `values_fill`.

@@ -1,0 +1,69 @@
+id: r-d9-test-catches-bugs-001
+title: A test function in R
+language: r
+type: write
+module: D9
+skills:
+- validate.tests
+- eng.tests
+tracks:
+- A
+- C
+difficulty: 3
+estimated_minutes: 6
+packages: []
+prompt: |
+  `clean_species(x)` lower-cases, trims, removes a trailing `" penguin"` and capitalises a species label
+  (`"  ADELIE penguin"` becomes `"Adelie"`; `NA` stays `NA`). Write `test_clean_species()`, which uses
+  `stopifnot()` and errors if the function is wrong. It is graded against the correct function (must not
+  error) and three buggy versions (must error for each).
+setup: |
+  clean_species <- function(x) {
+    x <- sub(" penguin$", "", trimws(tolower(x)))
+    ifelse(is.na(x), NA, paste0(toupper(substr(x, 1, 1)), substring(x, 2)))
+  }
+starter: |
+  test_clean_species <- function() {
+    stopifnot(clean_species("Adelie") == "Adelie")
+  }
+solution: |
+  test_clean_species <- function() {
+    stopifnot(
+      clean_species("Adelie") == "Adelie",
+      clean_species(" gentoo ") == "Gentoo",
+      clean_species("CHINSTRAP") == "Chinstrap",
+      clean_species("Adelie penguin") == "Adelie",
+      is.na(clean_species(NA))
+    )
+  }
+checks:
+- kind: custom
+  name: passes on the correct function, fails on bugs
+  code: |
+    right <- user$clean_species
+    bugs <- list(
+      "a version that does not trim spaces" = function(x) { x <- sub(" penguin$", "", tolower(x)); ifelse(is.na(x), NA, paste0(toupper(substr(x, 1, 1)), substring(x, 2))) },
+      "a version that keeps ' penguin'" = function(x) { x <- trimws(tolower(x)); ifelse(is.na(x), NA, paste0(toupper(substr(x, 1, 1)), substring(x, 2))) },
+      "a version that turns NA into 'NA'" = function(x) { x <- sub(" penguin$", "", trimws(tolower(x))); paste0(toupper(substr(x, 1, 1)), substring(x, 2)) }
+    )
+    message <- tryCatch({ user$test_clean_species(); "" }, error = function(e) "Your test fails on the correct function. Check the expected values.")
+    if (message == "") for (nm in names(bugs)) {
+      assign("clean_species", bugs[[nm]], envir = user)
+      caught <- tryCatch({ user$test_clean_species(); FALSE }, error = function(e) TRUE)
+      assign("clean_species", right, envir = user)
+      if (!caught) { message <- paste0("Your test passes on ", nm, ". Add a case that catches it."); break }
+    }
+    passed <- message == ""
+    if (passed) message <- "Your test passes on the correct function and catches all three bugs."
+hints:
+- Include an input with surrounding spaces, one with the suffix, and `NA`.
+- '`is.na(clean_species(NA))` checks the missing case.'
+explanation: |
+  In a package or project you would write the same assertions with testthat
+  (`expect_equal(clean_species(" gentoo "), "Gentoo")`), which reports every failure with a diff. The
+  thinking is identical: one case per rule in the specification, plus the edge cases (missing values,
+  empty strings). A suite that never fails on a broken function gives false confidence.
+other_language:
+  python: |
+    def test_clean_species():
+        assert clean_species(" gentoo ") == "Gentoo"

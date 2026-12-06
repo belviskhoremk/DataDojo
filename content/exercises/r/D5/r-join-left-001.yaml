@@ -1,0 +1,48 @@
+id: r-join-left-001
+title: Add the airline name
+language: r
+type: write
+module: D5
+skills:
+- join.mutating
+tracks:
+- A
+difficulty: 1
+estimated_minutes: 3
+packages:
+- dplyr
+- readr
+datasets:
+- flights-sample
+sources:
+  r4ds:
+  - 19
+prompt: |
+  Add the airline `name` to each flight with a left join on `carrier`. Keep `year`, `month`, `day`,
+  `carrier`, `name`, `flight` in `result`. The number of rows must not change.
+setup: |
+  library(dplyr)
+  flights <- readr::read_csv("/data/flights-sample/flights.csv", show_col_types = FALSE)
+  airlines <- readr::read_csv("/data/flights-sample/airlines.csv", show_col_types = FALSE)
+starter: |
+  result <- flights
+solution: |
+  result <- flights |>
+    left_join(airlines, by = join_by(carrier)) |>
+    select(year, month, day, carrier, name, flight)
+checks:
+- kind: compare_object
+  name: result
+- kind: custom
+  name: row count unchanged
+  code: |
+    passed <- nrow(user$result) == nrow(user$flights)
+    message <- if (passed) "Same number of rows as flights." else sprintf("`result` has %d rows but flights has %d. Check the join keys.", nrow(user$result), nrow(user$flights))
+hints:
+- '`left_join(x, y, by = join_by(key))` keeps every row of x.'
+explanation: |
+  A left join adds columns from the lookup table and keeps every flight; flights with an unknown carrier
+  would get NA. Since `airlines` has one row per carrier, the row count is unchanged.
+other_language:
+  python: |
+    result = flights.merge(airlines, on="carrier", how="left", validate="many_to_one")[["year", "month", "day", "carrier", "name", "flight"]]

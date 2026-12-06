@@ -1,0 +1,49 @@
+id: proj-db-flights
+title: A flight network as a graph (Neo4j)
+usecase: flight-network-graph
+language: python
+tracks: [A]
+modules: [DB9, DB10]
+skills: [graph.model, graph.modeling, graph.cypher_read, graph.cypher_write, graph.scaling, pregel.algorithms]
+estimated_hours: 9
+requires: [python, uv, quarto, docker]
+summary: |
+  Run Neo4j with Docker Compose, load the OpenFlights airports and routes, write the Cypher queries behind
+  route search, rank hubs, test a modelling choice with real queries, and recommend whether a graph database
+  fits the product.
+deliverables:
+  - "src/flights/queries.py implemented; all acceptance tests pass"
+  - "report.qmd with route search, hub ranking and the modelling experiment"
+  - "A recommendation with the data's limits"
+milestones:
+  - id: m1
+    title: Graph loaded
+    description: Constraint, airports and routes in Neo4j, with counts.
+  - id: m2
+    title: Route search
+    description: Direct, one-connection and fewest-flights queries.
+  - id: m3
+    title: Hubs
+    description: Degree ranking and PageRank on an export.
+  - id: m4
+    title: Modelling experiment
+    description: Airline as property versus node, compared on one query.
+  - id: m5
+    title: Write-up
+    description: Recommendation and limits.
+rubric:
+  - criterion: Correctness
+    excellent: All tests pass; results reproducible from a clean checkout.
+    adequate: Tests pass with minor manual steps.
+  - criterion: Code quality
+    excellent: Parameterised queries and batched loads.
+    adequate: Works, with some string-built queries.
+  - criterion: Figures
+    excellent: One honest figure whose title states the finding.
+    adequate: A readable figure with a descriptive title.
+  - criterion: Reasoning
+    excellent: Model choices tested; supernodes and data age discussed.
+    adequate: Choices stated without evidence.
+  - criterion: Written conclusion
+    excellent: A clear recommendation on using a graph database here.
+    adequate: A summary without a recommendation.

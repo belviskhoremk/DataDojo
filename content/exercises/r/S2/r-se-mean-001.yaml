@@ -1,0 +1,63 @@
+id: r-se-mean-001
+title: Standard errors per species
+language: r
+type: write
+module: S2
+skills:
+- stats.se
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 4
+packages:
+- dplyr
+- readr
+datasets:
+- penguins
+sources:
+  course:
+  - Estimation and standard errors
+prompt: |
+  Create `se_tbl` with one row per species and columns `species`, `n`, `mean_flipper` and `se` (standard
+  error of the mean flipper length). Drop penguins with a missing flipper length first.
+setup: |
+  library(dplyr)
+  penguins <- readr::read_csv("/data/penguins/penguins.csv", show_col_types = FALSE)
+starter: |
+  se_tbl <- penguins
+solution: |
+  se_tbl <- penguins |>
+    filter(!is.na(flipper_length_mm)) |>
+    summarise(
+      n = n(),
+      mean_flipper = mean(flipper_length_mm),
+      se = sd(flipper_length_mm) / sqrt(n),
+      .by = species
+    )
+checks:
+- kind: columns
+  name: se_tbl
+  columns:
+  - species
+  - n
+  - mean_flipper
+  - se
+- kind: compare_object
+  name: se_tbl
+  options:
+    tolerance: 1.0e-06
+    ignore_row_order: true
+hints:
+- The standard error of a mean is sd / sqrt(n).
+- Inside `summarise()`, a column created earlier (here `n`) can be used by later ones.
+explanation: |
+  The standard deviation describes penguins; the standard error describes the estimate of the mean. With
+  more penguins the standard deviation stays roughly the same while the standard error shrinks.
+other_language:
+  python: |
+    se_tbl = (penguins.dropna(subset=["flipper_length_mm"])
+              .groupby("species", as_index=False)["flipper_length_mm"]
+              .agg(n="size", mean_flipper="mean", se="sem"))
+pitfalls:
+- Counting `n()` before dropping NAs gives the wrong denominator.

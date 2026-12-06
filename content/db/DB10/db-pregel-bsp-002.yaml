@@ -1,0 +1,31 @@
+id: db-pregel-bsp-002
+title: When does a message arrive?
+type: choose
+language: sql
+module: DB10
+skills:
+- pregel.bsp
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+sources:
+  course:
+  - 'Chapter 5-2: Pregel'
+prompt: |
+  In superstep 4 vertex A sends a message to vertex B, and B also runs in superstep 4. When does B see the
+  message?
+choices:
+- text: In superstep 5, whatever the order in which A and B run in superstep 4.
+  correct: true
+  why: Messages are delivered at the barrier; that makes results independent of scheduling.
+- text: In superstep 4, if A runs before B.
+  correct: false
+  why: No vertex sees messages of the current superstep.
+- text: Only when B is idle.
+  correct: false
+  why: A message wakes a halted vertex in the next superstep; delivery does not depend on B's state.
+explanation: |
+  Bulk synchronous parallel: compute, communicate, barrier. Because every vertex reads only the previous
+  superstep's messages, the result does not depend on how vertices are scheduled across workers, and failures can be
+  handled by restarting from a checkpointed superstep.

@@ -1,0 +1,120 @@
+module: V3
+cards:
+- id: card-v3-distribution
+  front: Best first charts for one numeric variable?
+  back: Histogram or density for shape; box plots to compare many groups; ECDF to read percentiles.
+  skills:
+  - viz.choose_distribution
+  tracks:
+  - A
+  - B
+- id: card-v3-comparison
+  front: Best chart to compare one value across 15 categories?
+  back: Sorted horizontal bars or a dot plot, with labels on the y axis.
+  skills:
+  - viz.choose_comparison
+  tracks:
+  - A
+  - B
+- id: card-v3-bars-zero
+  front: Must every axis start at zero?
+  back: Bar axes must (length encodes value). Dot plots and line charts may zoom, if the axis is clearly labelled.
+  skills:
+  - viz.choose_comparison
+  tracks:
+  - A
+  - B
+- id: card-v3-overplot
+  front: 'Thousands of overlapping points: what helps?'
+  back: Transparency, 2D binning (bin_2d, hexbin), or a labelled random sample.
+  code_r: geom_bin_2d()
+  code_python: ax.hexbin(x, y, bins="log")
+  skills:
+  - viz.choose_relationship
+  tracks:
+  - A
+- id: card-v3-time
+  front: How do you show a trend in a noisy daily series?
+  back: Fade the raw series and overlay a rolling mean over one full cycle (7 days for a weekly pattern).
+  skills:
+  - viz.choose_time
+  tracks:
+  - A
+  - B
+- id: card-v3-pie
+  front: When is a pie chart acceptable?
+  back: 'Rarely: for two or three parts of a whole where only rough shares matter. Otherwise use bars.'
+  skills:
+  - viz.choose_composition
+  tracks:
+  - A
+- id: card-v3-uncertainty
+  front: How should an A/B test result be plotted?
+  back: The difference with its confidence interval and a zero line, rather than two bars.
+  skills:
+  - viz.choose_uncertainty
+  tracks:
+  - B
+  - D
+- id: card-v3-ecdf
+  front: Why use an ECDF to compare distributions?
+  back: No bins to choose; medians and percentiles read straight off the y axis; several groups compare cleanly.
+  code_r: stat_ecdf(aes(colour = g))
+  code_python: sns.ecdfplot(data=d, x="v", hue="g")
+  skills:
+  - viz.choose_distribution
+  tracks:
+  - A
+- id: card-v3-fill-bars
+  front: Stacked counts or filled bars?
+  back: Counts answer "how many"; filled bars (each to 100%) answer "what share". Filled bars hide group sizes, so mention
+    them.
+  code_r: geom_bar(position = "fill")
+  code_python: pd.crosstab(a, b, normalize="index").plot.bar(stacked=True)
+  skills:
+  - viz.choose_composition
+  tracks:
+  - A
+- id: card-v3-dot-plot
+  front: 'Values close together, bars look identical: what instead?'
+  back: A sorted dot plot with a focused axis. Points encode position, so the axis need not start at zero.
+  code_r: ggplot(d, aes(v, fct_reorder(g, v))) + geom_point()
+  skills:
+  - viz.choose_comparison
+  tracks:
+  - A
+- id: card-v3-sort-bars
+  front: Why sort categories by value?
+  back: Alphabetical order is rarely the message; sorted bars read as a ranking.
+  code_r: aes(n, fct_reorder(country, n))
+  code_python: df.sort_values("n").plot.barh(x="country", y="n")
+  skills:
+  - viz.choose_comparison
+  tracks:
+  - A
+- id: card-v3-transparency
+  front: How do you plot 30,000 points?
+  back: Small, transparent points, or 2D bins (hexbin, `geom_bin_2d`) when even that saturates.
+  code_r: geom_point(alpha = 0.1, size = 0.5)
+  code_python: ax.hexbin(x, y, gridsize=50)
+  skills:
+  - viz.choose_relationship
+  tracks:
+  - A
+- id: card-v3-error-bar-meaning
+  front: What must every error bar say?
+  back: 'What it shows: standard deviation, standard error or a confidence interval. They differ a lot.'
+  skills:
+  - viz.choose_uncertainty
+  tracks:
+  - A
+- id: card-v3-small-multiples-time
+  front: Many categories changing over time?
+  back: Small multiples of lines on a shared axis, or highlight the one that matters and grey out the rest.
+  code_r: facet_wrap(~category)
+  code_python: sns.relplot(d, x="t", y="v", col="category", kind="line", col_wrap=3)
+  skills:
+  - viz.choose_time
+  - viz.choose_composition
+  tracks:
+  - A

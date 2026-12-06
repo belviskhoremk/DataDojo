@@ -1,0 +1,53 @@
+id: py-s2-wilson-001
+title: An interval for a rate
+language: python
+type: write
+module: S2
+skills:
+- stats.ci
+tracks:
+- A
+- B
+- D
+difficulty: 2
+estimated_minutes: 3
+packages:
+- pandas
+- statsmodels
+datasets:
+- ab-test-checkout
+prompt: |
+  Compute a 95% Wilson interval for the treatment group's conversion rate with
+  `statsmodels.stats.proportion.proportion_confint`. Store the bounds in `lo` and `hi`.
+setup: |
+  import pandas as pd
+  sessions = pd.read_csv("/data/ab-test-checkout/sessions.csv")
+starter: |
+  from statsmodels.stats.proportion import proportion_confint
+  treat = sessions[sessions["variant"] == "treatment"]
+  lo, hi = None, None
+solution: |
+  from statsmodels.stats.proportion import proportion_confint
+  treat = sessions[sessions["variant"] == "treatment"]
+  lo, hi = proportion_confint(treat["converted"].sum(), len(treat), alpha=0.05, method="wilson")
+checks:
+- kind: compare_object
+  name: lo
+  hint: Pass the number of conversions and the number of sessions, with `method="wilson"`.
+  options:
+    tolerance: 1.0e-09
+- kind: compare_object
+  name: hi
+  options:
+    tolerance: 1.0e-09
+hints:
+- '`proportion_confint(count, nobs, method="wilson")`.'
+- The count is the number of converted sessions, the sum of the 0/1 column.
+explanation: |
+  4.5% to 5.2%. The Wilson interval behaves well for small rates and small samples, where the textbook
+  "p plus or minus 1.96 SE" interval can dip below 0 or undercover. With 12,000 sessions they nearly
+  agree; with 40 sessions and 2 conversions they do not.
+other_language:
+  r: |
+    treat <- sessions[sessions$variant == "treatment", ]
+    ci <- prop.test(sum(treat$converted), nrow(treat), correct = FALSE)$conf.int  # Wilson score interval

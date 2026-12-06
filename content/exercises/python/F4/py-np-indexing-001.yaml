@@ -1,0 +1,56 @@
+id: py-np-indexing-001
+title: Rows, columns and corners
+language: python
+type: write
+module: F4
+skills:
+- np.indexing
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- numpy
+prompt: |
+  `m` is a 5 x 5 array. Create:
+
+  - `second_row`: the second row,
+  - `last_col`: the last column,
+  - `corner`: the 2 x 2 block in the bottom-right corner,
+  - `diag`: the elements `m[0, 0], m[1, 1], ..., m[4, 4]` using fancy indexing (not `np.diag`).
+setup: |
+  import numpy as np
+  m = np.arange(25).reshape(5, 5)
+starter: |
+  second_row = m
+  last_col = m
+  corner = m
+  diag = m
+solution: |
+  second_row = m[1]
+  last_col = m[:, -1]
+  corner = m[-2:, -2:]
+  idx = np.arange(5)
+  diag = m[idx, idx]
+checks:
+- kind: compare_object
+  name: second_row
+- kind: compare_object
+  name: last_col
+- kind: compare_object
+  name: corner
+- kind: compare_object
+  name: diag
+- kind: code_avoids
+  pattern: np\.diag|\.diagonal
+  message: 'Build the diagonal with fancy indexing: two integer arrays of positions.'
+hints:
+- '`m[:, j]` takes column j from every row.'
+- '`m[rows, cols]` with two integer arrays picks the pairs `(rows[k], cols[k])`.'
+explanation: |
+  Basic slicing (`m[-2:, -2:]`) selects rectangular blocks. Fancy indexing with two integer arrays picks
+  individual elements pairwise, which is how you gather arbitrary positions.
+other_language:
+  r: |
+    m <- matrix(0:24, 5, 5, byrow = TRUE)
+    m[2, ]; m[, 5]; m[4:5, 4:5]; m[cbind(1:5, 1:5)]

@@ -1,0 +1,52 @@
+id: d6-translate-001
+title: Cleaning species names, in pandas
+language: python
+type: translate
+module: D6
+skills:
+- string.clean
+- group.count
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- dplyr
+- stringr
+- readr
+- pandas
+datasets:
+- messy-gauntlet
+from: r
+to: python
+prompt: |
+  Translate to pandas. `result` is a DataFrame with the columns `species` and `n`.
+source_setup: |
+  library(dplyr)
+  library(stringr)
+  log <- readr::read_csv("/data/messy-gauntlet/penguin_field_log.csv", show_col_types = FALSE)
+setup: |
+  import pandas as pd
+  log = pd.read_csv("/data/messy-gauntlet/penguin_field_log.csv")
+source_code: |
+  result <- log |>
+    mutate(species = species |> str_trim() |> str_to_lower() |> str_replace_all("é", "e")) |>
+    count(species)
+starter: |
+  result = log["species"].value_counts()
+solution: |
+  result = (
+      log["species"].str.strip().str.lower().str.replace("é", "e")
+      .value_counts()
+      .rename_axis("species")
+      .reset_index(name="n")
+  )
+compare:
+- name: result
+  options:
+    ignore_row_order: true
+hints:
+- '`value_counts()` returns a Series; `rename_axis(...)` and `reset_index(name=...)` make it a two-column frame.'
+explanation: |
+  `count()` returns a data frame; `value_counts()` returns a Series indexed by the values. The usual pandas
+  pattern to get the same shape is `rename_axis(name).reset_index(name="n")`.

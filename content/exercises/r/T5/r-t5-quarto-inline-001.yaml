@@ -1,0 +1,31 @@
+id: r-t5-quarto-inline-001
+title: Numbers that update themselves
+language: r
+type: choose
+module: T5
+skills:
+- comm.quarto
+tracks:
+- A
+- B
+- C
+difficulty: 2
+estimated_minutes: 2
+packages: []
+prompt: |
+  In a Quarto report you write: "We analysed 333 penguins." When the data are refreshed, the number is
+  wrong. What is the Quarto way to avoid this?
+choices:
+- text: 'Use inline code: ``We analysed `r nrow(penguins)` penguins.`` (or `` `{python} len(penguins)` `` with Python), so
+    the number is computed when the report renders.'
+  correct: true
+  why: Inline expressions keep prose and data in sync on every render.
+- text: Add a comment reminding yourself to update the number.
+  correct: false
+  why: Manual updates are exactly what breaks.
+- text: Move the number into a figure caption.
+  correct: false
+  why: A hard-coded number is wrong wherever it is.
+explanation: |
+  Every number in a report's text should come from code. Combine inline code with formatting helpers
+  (`scales::comma()`, `format()`, f-strings) so numbers read naturally.

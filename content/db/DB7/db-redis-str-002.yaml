@@ -1,0 +1,30 @@
+id: db-redis-str-002
+title: A session that expires
+type: db
+sandbox: redis
+module: DB7
+skills:
+- redis.strings
+difficulty: 2
+estimated_minutes: 3
+fixture: redis/rides.redis
+sources:
+  course:
+  - 'Chapter 3: Redis'
+  docs:
+  - https://redis.io/docs/latest/commands/set/
+prompt: |
+  Rider r09 logs in. Store `session:aa12` with value `r09` so that it disappears after 15 minutes, in a single
+  command. Then end with `TTL session:aa12`.
+starter: |
+  SET session:aa12 r09
+  TTL session:aa12
+solution: |
+  SET session:aa12 r09 EX 900
+  TTL session:aa12
+hints:
+- SET takes options; one of them sets an expiry in seconds.
+explanation: |
+  `SET key value EX seconds` sets the value and the expiry atomically. `SET` then `EXPIRE` is two commands: if the
+  client dies in between, the session never expires. `TTL` returns -1 for a key without expiry and -2 for a key
+  that does not exist.

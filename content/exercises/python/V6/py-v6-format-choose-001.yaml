@@ -1,0 +1,32 @@
+id: py-v6-format-choose-001
+title: Which format for which use?
+language: python
+type: choose
+module: V6
+skills:
+- viz.export
+tracks:
+- A
+- B
+- D
+difficulty: 2
+estimated_minutes: 2
+packages: []
+prompt: |
+  You need a line chart for a printed thesis and a scatter plot with 2 million points for a web page.
+  Which formats fit?
+choices:
+- text: Vector PDF for the thesis line chart; PNG for the 2-million-point scatter on the web.
+  correct: true
+  why: Vectors stay sharp and small for line charts; with millions of points a vector file becomes huge and slow, so a raster
+    is better.
+- text: JPEG for both, at maximum quality.
+  correct: false
+  why: JPEG compression blurs sharp lines and text; it is meant for photographs.
+- text: SVG for both, because vectors are always better.
+  correct: false
+  why: A vector file stores every point; 2 million points make it very large and slow to render.
+explanation: |
+  Vector formats (PDF, SVG, EPS) store shapes; raster formats (PNG) store pixels. Use vectors for charts
+  with few elements and text, PNG for dense plots or screens, and never JPEG for charts. Always also check
+  the font size at the final size: text should be as large as the surrounding body text.

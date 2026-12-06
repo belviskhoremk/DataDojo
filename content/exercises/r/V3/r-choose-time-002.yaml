@@ -1,0 +1,26 @@
+id: r-choose-time-002
+title: Bars or a line for a time series?
+language: r
+type: choose
+module: V3
+skills:
+- viz.choose_time
+tracks:
+- A
+difficulty: 1
+estimated_minutes: 2
+prompt: |
+  You have 1,460 daily order counts and want to show the trend and the seasons. Which chart fits?
+choices:
+- text: A line, possibly with a 7-day moving average on top to smooth the weekly cycle.
+  correct: true
+  why: A line emphasises continuity and change over a long series.
+- text: 1,460 bars.
+  correct: false
+  why: Bars suit a few discrete periods; with 1,460 they become a noisy texture.
+- text: A pie chart per year.
+  correct: false
+  why: Pies show composition, not change over time.
+explanation: |
+  Lines for many time points, bars for a few periods you want to compare as totals (12 months, 4 quarters).
+  Daily data with a weekly cycle often reads better aggregated or smoothed.

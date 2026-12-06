@@ -1,0 +1,48 @@
+module: F1
+cards:
+  - id: card-f1-001
+    front: Why avoid `setwd("C:/...")` at the top of a script?
+    back: It ties the project to one machine's folders. Work from the project root and use relative paths (`here::here()` in R, `pathlib` relative to the project in Python).
+    skills: [f1.projects]
+  - id: card-f1-002
+    front: What is the rule for files in `data/raw/`?
+    back: Read-only. Never edit raw data by hand; every derived file is written by code to another folder and can be regenerated.
+    skills: [f1.projects]
+  - id: card-f1-003
+    front: What is the difference between `pyproject.toml` and `uv.lock` (or a package list and `renv.lock`)?
+    back: The first states what the project needs, usually as version ranges; the lock file records the exact versions of every package installed, dependencies included. Commit both.
+    skills: [f1.environments]
+  - id: card-f1-004
+    front: What do `renv::snapshot()` and `renv::restore()` do?
+    back: "`snapshot()` writes the project library's versions into `renv.lock`; `restore()` installs the versions in `renv.lock` into the project library."
+    skills: [f1.environments]
+  - id: card-f1-005
+    front: You pushed a secret to Git and deleted it in the next commit. What now?
+    back: "Revoke and rotate the secret: it is still in the history. Then keep secrets in ignored files or environment variables."
+    skills: [f1.git]
+  - id: card-f1-006
+    front: What do `git diff` and `git diff --staged` compare?
+    back: "`git diff`: working tree against the staging area. `git diff --staged`: staging area against the last commit (what the next commit will contain)."
+    skills: [f1.git]
+  - id: card-f1-007
+    front: In a Quarto chunk, what do `echo`, `eval` and `include` control?
+    back: "`echo`: whether the code is shown. `eval`: whether it runs. `include: false`: it runs but nothing from it appears."
+    skills: [f1.quarto]
+  - id: card-f1-008
+    front: Why does a report that runs interactively sometimes fail to render?
+    back: Rendering starts a fresh session and runs only the document. Objects created in the console or in deleted chunks do not exist there.
+    skills: [f1.quarto, f1.debugging]
+  - id: card-f1-009
+    front: How do you read a Python traceback?
+    back: From the bottom. The last line says what went wrong; the lowest frame in your own file says where.
+    skills: [f1.debugging]
+  - id: card-f1-010
+    front: What belongs in a minimal reproducible example?
+    back: A few lines that create tiny data and trigger the problem, the full error message, what you expected, and package versions.
+    skills: [f1.help]
+  - id: card-f1-011
+    front: How do you see a function's arguments and defaults from code?
+    back: "R: `args(f)` or `formals(f)`. Python: `inspect.signature(f)` or `help(f)`."
+    code_r: formals(getS3method("quantile", "default"))$type
+    code_python: inspect.signature(np.quantile).parameters["method"].default
+    skills: [f1.help]

@@ -1,0 +1,48 @@
+id: r-vectorization-001
+title: Cumulative and capped values
+language: r
+type: write
+module: F4
+skills:
+- r.vectorization
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+prompt: |
+  `daily_steps` holds step counts for two weeks. Without loops, create:
+
+  - `running_total`: the cumulative number of steps,
+  - `capped`: steps capped at 12000 (anything above becomes 12000),
+  - `change`: the difference from the previous day (length 13).
+setup: |
+  daily_steps <- c(8200, 10450, 6100, 13900, 9050, 15200, 4300, 7700, 11800, 12600, 9900, 8400, 14100, 6600)
+starter: |
+  running_total <- 0
+  for (s in daily_steps) running_total <- running_total + s
+  capped <- daily_steps
+  change <- daily_steps
+solution: |
+  running_total <- cumsum(daily_steps)
+  capped <- pmin(daily_steps, 12000)
+  change <- diff(daily_steps)
+checks:
+- kind: compare_object
+  name: running_total
+- kind: compare_object
+  name: capped
+- kind: compare_object
+  name: change
+- kind: code_avoids
+  pattern: \bfor\s*\(
+  message: Use the vectorised functions `cumsum()`, `pmin()` and `diff()`.
+hints:
+- '`pmin()` is the parallel (element-wise) minimum; `min()` returns a single number.'
+explanation: |
+  `cumsum`, `pmin`/`pmax` and `diff` are vectorised building blocks that replace most simple loops.
+  `min(x, 12000)` would return one number: the smallest of everything.
+other_language:
+  python: |
+    running_total = np.cumsum(daily_steps); capped = np.minimum(daily_steps, 12000); change = np.diff(daily_steps)
+pitfalls:
+- Confusing `min()` and `pmin()` silently returns a single value.

@@ -1,0 +1,32 @@
+id: db-rdb-keys-001
+title: Superkey, candidate key, primary key
+type: choose
+language: sql
+module: DB0
+skills:
+- rdb.keys
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  In `Seat(train, coach, seat_no, booking_ref)`, a seat is identified by (train, coach, seat_no), and each
+  booking reference is unique and books exactly one seat. Which statement is true?
+choices:
+- text: (train, coach, seat_no) and booking_ref are candidate keys; (train, coach, seat_no, booking_ref) is a superkey but
+    not a candidate key.
+  correct: true
+  why: Candidate keys are minimal superkeys; adding booking_ref to an existing key keeps uniqueness but breaks minimality.
+- text: Only the primary key is a candidate key.
+  correct: false
+  why: The primary key is one candidate key chosen by the designer; others remain candidate (alternate) keys and should get
+    UNIQUE constraints.
+- text: (train, seat_no) is a candidate key.
+  correct: false
+  why: Seat numbers repeat across coaches of the same train.
+explanation: |
+  Superkey: any set of attributes that identifies tuples. Candidate key: a minimal superkey. Primary key: the
+  candidate key chosen as the main identifier. Every other candidate key is declared UNIQUE (and NOT NULL).

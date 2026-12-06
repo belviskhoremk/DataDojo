@@ -1,0 +1,28 @@
+id: db-relalg-theta-001
+title: Classmates
+type: db
+sandbox: relalg
+module: DB2
+skills:
+- relalg.joins
+- relalg.basic
+difficulty: 3
+estimated_minutes: 6
+fixture: relalg/campus.json
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Return each pair of different students in the same programme once, as attributes `name1` and `name2`
+  (with `sid1 < sid2`).
+solution: |
+  π[name1, name2](
+    ρ[A(sid1, name1, prog1, year1)](Student)
+      ⋈[prog1 = prog2 ∧ sid1 < sid2]
+    ρ[B(sid2, name2, prog2, year2)](Student))
+hints:
+- A self-join needs two renamed copies of Student.
+- '`sid1 < sid2` removes self-pairs and mirrored pairs.'
+explanation: |
+  Renaming the attributes of both copies avoids ambiguity and gives the output attributes their final names.
+  The theta join is a selection over a Cartesian product: σ[cond](A × B).

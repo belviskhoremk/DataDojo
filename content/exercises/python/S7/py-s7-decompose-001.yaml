@@ -1,0 +1,51 @@
+id: py-s7-decompose-001
+title: Decompose the demand series
+language: python
+type: write
+module: S7
+skills:
+- ts.seasonality
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 6
+packages:
+- pandas
+- statsmodels
+datasets:
+- seasonal-demand
+prompt: |
+  Fill the four outage days by linear interpolation, then decompose the series with
+  `seasonal_decompose(..., period=7, model="multiplicative")`. Store the decomposition in `dec` and the
+  mean of the seasonal component per weekday (0 = Monday) in `weekly_factor`.
+setup: |
+  import pandas as pd
+  from statsmodels.tsa.seasonal import seasonal_decompose
+  daily = pd.read_csv("/data/seasonal-demand/daily_orders.csv", parse_dates=["date"]).set_index("date")
+  orders = daily["orders"].astype(float)
+starter: |
+  dec = seasonal_decompose(orders, period=7)
+  weekly_factor = None
+solution: |
+  filled = orders.interpolate()
+  dec = seasonal_decompose(filled, period=7, model="multiplicative")
+  weekly_factor = dec.seasonal.groupby(dec.seasonal.index.dayofweek).mean()
+checks:
+- kind: compare_object
+  name: weekly_factor
+  options:
+    tolerance: 1.0e-06
+    check_types: false
+  hint: Interpolate first (decomposition cannot handle gaps) and use `model="multiplicative"`.
+hints:
+- '`seasonal_decompose` raises an error on missing values; `orders.interpolate()` fills the gap.'
+- Multiplicative suits series whose swings grow with the level.
+explanation: |
+  The factors (about 0.91 on Monday to 1.24 on Saturday and 0.73 on Sunday) match the simulated pattern.
+  Multiplicative is right here because the weekly swing grows as the trend rises. Classical decomposition
+  uses a centred moving average for the trend, so the first and last three days have no trend value; STL
+  (`statsmodels.tsa.seasonal.STL`) is more robust and lets the seasonal pattern change slowly.
+other_language:
+  r: |
+    dec <- decompose(ts(zoo::na.approx(orders), frequency = 7), type = "multiplicative")

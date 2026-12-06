@@ -1,0 +1,53 @@
+id: r-t4-cohort-sizes-001
+title: How many come back?
+language: r
+type: write
+module: T4
+skills:
+- biz.cohorts
+- group.summarise
+tracks:
+- B
+- D
+difficulty: 3
+estimated_minutes: 6
+packages:
+- dplyr
+- readr
+datasets:
+- online-retail-sample
+prompt: |
+  For each cohort (month of first purchase, as `"YYYY-MM"`), compute `n_customers` and
+  `share_returned`, the share of those customers who bought again in any later month. Store it in
+  `cohorts`, sorted by cohort.
+setup: |
+  library(dplyr)
+  tx <- readr::read_csv("/data/online-retail-sample/transactions.csv",
+                        col_types = readr::cols(Invoice = "c", StockCode = "c"))
+  sales <- tx |>
+    filter(!startsWith(Invoice, "C"), Quantity > 0, Price > 0, !is.na(CustomerID)) |>
+    mutate(month = format(InvoiceDate, "%Y-%m"))
+starter: |
+  cohorts <- sales |> count(month)
+solution: |
+  cohorts <- sales |>
+    distinct(CustomerID, month) |>
+    summarise(cohort = min(month), n_months = n(), .by = CustomerID) |>
+    summarise(n_customers = n(), share_returned = mean(n_months > 1), .by = cohort) |>
+    arrange(cohort)
+checks:
+- kind: compare_object
+  name: cohorts
+  options:
+    tolerance: 1.0e-09
+    check_types: false
+hints:
+- 'Per customer: the first month and the number of distinct months with a purchase.'
+- A customer returned if they bought in more than one month.
+explanation: |
+  Late cohorts look worse only because they had less time to come back: a customer acquired in November
+  2011 had a few weeks. Compare cohorts at the same age (returned within 3 months) or use the
+  matrix form, and treat the last months as censored rather than as failures.
+other_language:
+  python: |
+    per = sales.groupby("CustomerID")["month"].agg(cohort="min", n_months="nunique"); per.groupby("cohort").agg(n_customers=("n_months", "size"), share_returned=("n_months", lambda s: (s > 1).mean()))

@@ -1,0 +1,33 @@
+id: py-v5-missing-choose-001
+title: Does missingness depend on something?
+language: python
+type: choose
+module: V5
+skills:
+- viz.eda_missing
+tracks:
+- A
+- B
+- C
+difficulty: 3
+estimated_minutes: 2
+interview: true
+packages: []
+prompt: |
+  In a survey, income is missing for 15% of people. Which plot best checks whether that missingness is
+  related to other variables?
+choices:
+- text: The distribution of age (and other variables) split by whether income is missing, for example overlaid densities or
+    side-by-side box plots.
+  correct: true
+  why: If people with missing income differ systematically, the values are not missing completely at random.
+- text: A histogram of the incomes that are present.
+  correct: false
+  why: It shows only the observed values, not who is missing.
+- text: A bar chart of the 15%.
+  correct: false
+  why: A single share cannot reveal any relationship.
+explanation: |
+  Turn missingness into a variable (`is_missing`) and plot other variables against it. Differences suggest
+  MAR (explainable by observed variables) or worse; no difference is consistent with MCAR but cannot prove
+  it, since MNAR depends on the missing values themselves.

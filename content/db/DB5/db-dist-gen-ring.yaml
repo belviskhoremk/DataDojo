@@ -1,0 +1,21 @@
+id: db-dist-gen-ring
+title: Consistent hashing (generated)
+type: db
+sandbox: distributed
+module: DB5
+skills:
+- nosql.sharding
+- nosql.replication
+difficulty: 3
+estimated_minutes: 7
+generator:
+  preset: ring
+sources:
+  course:
+  - 'Chapter 1: Intro to NoSQL'
+prompt: |
+  Nodes and keys are placed on a hash ring. A key belongs to the first node clockwise from its position, and
+  replicas go to the next distinct nodes clockwise. Answer from the positions given.
+explanation: |
+  Consistent hashing moves only the keys of the departed (or arriving) node's arc when membership changes, instead
+  of almost every key as with `hash mod n`. Virtual nodes give each server many small arcs so load evens out.

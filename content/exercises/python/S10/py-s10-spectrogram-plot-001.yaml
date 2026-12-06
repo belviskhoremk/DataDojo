@@ -1,0 +1,70 @@
+id: py-s10-spectrogram-plot-001
+title: Draw the spectrogram
+language: python
+type: write
+module: S10
+skills:
+- sig.spectrogram
+- viz.mpl_anatomy
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 6
+packages:
+- numpy
+- pandas
+- scipy
+- matplotlib
+datasets:
+- bike-sharing
+prompt: |
+  Using `f`, `t` and `Sxx` from the spectrogram (already computed), draw a `pcolormesh` of the power
+  for periods between 6 and 48 hours, with time in days on x, period in hours on y (log scale) and a
+  colour bar. Give the axes labels and a title that states the finding.
+setup: |
+  import numpy as np
+  import pandas as pd
+  import matplotlib.pyplot as plt
+  from scipy import signal
+  hour = pd.read_csv("/data/bike-sharing/hour.csv", parse_dates=["dteday"])
+  ts = hour["dteday"] + pd.to_timedelta(hour["hr"], unit="h")
+  s = hour.set_index(ts)["cnt"].asfreq("h").interpolate()
+  x = s.to_numpy() - s.mean()
+  f, t, Sxx = signal.spectrogram(x, fs=1.0, nperseg=24 * 14, noverlap=0)
+starter: |
+  fig, ax = plt.subplots()
+  ax.plot(t, Sxx[0])
+solution: |
+  keep = (f > 1 / 48) & (f < 1 / 6)
+  fig, ax = plt.subplots(figsize=(8, 4))
+  mesh = ax.pcolormesh(t / 24, 1 / f[keep], Sxx[keep], shading="nearest", cmap="viridis")
+  ax.set_yscale("log")
+  ax.set_xlabel("Days since 1 January 2011")
+  ax.set_ylabel("Period (hours)")
+  fig.colorbar(mesh, ax=ax, label="Power")
+  ax.set_title("The 24-hour rhythm dominates and is strongest from spring to autumn")
+checks:
+- kind: plot
+  expect:
+    labels:
+    - title
+    - x
+    - y
+    scales:
+      y: log10
+- kind: custom
+  name: a colour mesh
+  code: |
+    import matplotlib.collections as mc
+    fig = getattr(user, "fig", None)
+    ax = fig.axes[0] if fig is not None and fig.axes else None
+    passed = ax is not None and any(isinstance(c, mc.QuadMesh) for c in ax.collections) and len(fig.axes) >= 2
+    message = "A pcolormesh with a colour bar." if passed else "Draw with `ax.pcolormesh(...)` and add `fig.colorbar(mesh, ax=ax)`."
+hints:
+- '`1 / f` converts frequency to period; drop f = 0 first.'
+- '`fig.colorbar(mesh, ax=ax, label=...)` adds the colour scale as a second axes.'
+explanation: |
+  The bright band at 24 hours (and a weaker one at 12) runs through both years, fading in winter. Showing
+  period instead of frequency on the y axis makes the chart readable for non-specialists, and the log
+  scale gives equal room to 6, 12, 24 and 48 hours.

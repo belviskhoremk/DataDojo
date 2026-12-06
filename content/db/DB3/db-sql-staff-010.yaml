@@ -1,0 +1,30 @@
+id: db-sql-staff-010
+title: Median salary per department
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.aggregation
+- sql.dialects
+difficulty: 3
+estimated_minutes: 5
+fixture: sql/staff.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+  docs:
+  - https://www.postgresql.org/docs/current/functions-aggregate.html
+prompt: |
+  Return `dept_id` and `median_salary` for every department that has employees.
+starter: ''
+solution_sql: |
+  SELECT dept_id, percentile_cont(0.5) WITHIN GROUP (ORDER BY salary) AS median_salary
+  FROM employee
+  WHERE dept_id IS NOT NULL
+  GROUP BY dept_id;
+hints:
+- PostgreSQL has no MEDIAN(); use the ordered-set aggregate `percentile_cont(0.5) WITHIN GROUP (ORDER BY ...)`.
+explanation: |
+  percentile_cont interpolates between the two middle values for an even count (Research: 5600 and 7200 give
+  6400). percentile_disc returns an actual value from the data instead.
+dialect_note: Oracle has MEDIAN(salary) and also supports PERCENTILE_CONT ... WITHIN GROUP.

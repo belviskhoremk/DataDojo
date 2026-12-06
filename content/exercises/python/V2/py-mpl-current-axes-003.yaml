@@ -1,0 +1,32 @@
+id: py-mpl-current-axes-003
+title: Where did the title go?
+language: python
+type: choose
+module: V2
+skills:
+- viz.mpl_anatomy
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 2
+prompt: |
+  ```python
+  fig, axes = plt.subplots(1, 2)
+  axes[0].hist(lome)
+  axes[1].hist(lux)
+  plt.title("Lomé")
+  ```
+  Where does the title "Lomé" appear?
+choices:
+- text: Above the right panel, because `plt.title` acts on the current Axes, the last one created.
+  correct: true
+  why: '`plt.subplots` leaves the last Axes current, so `plt.*` calls go there.'
+- text: Above the left panel, because it was drawn first.
+  correct: false
+  why: Drawing on an Axes does not make it current; creation order does (or `plt.sca`).
+- text: Above the whole figure.
+  correct: false
+  why: That is `fig.suptitle`.
+explanation: |
+  The `plt` state machine is convenient for one quick plot and confusing with several. Use
+  `axes[0].set_title("Lomé")` so each call names its target.

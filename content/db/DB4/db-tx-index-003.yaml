@@ -1,0 +1,30 @@
+id: db-tx-index-003
+title: Column order in a composite index
+type: choose
+language: sql
+module: DB4
+skills:
+- tx.indexes
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 3
+interview: true
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  A B-tree index on `orders (customer_id, ordered_on)`. Which query can use it most effectively?
+choices:
+- text: WHERE customer_id = 5 AND ordered_on >= DATE '2025-01-01'
+  correct: true
+  why: 'Equality on the first column, then a range on the second: a single contiguous range of the index.'
+- text: WHERE ordered_on >= DATE '2025-01-01'
+  correct: false
+  why: Without the leading column, the entries are scattered over the whole index.
+- text: WHERE customer_id + 0 = 5
+  correct: false
+  why: An expression on the column hides it from the index.
+explanation: |
+  A composite B-tree is sorted by its first column, then by the second within equal first values (like a phone
+  book). Put equality columns first and the range column last.

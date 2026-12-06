@@ -1,0 +1,45 @@
+id: py-pandas-plot-bar-002
+title: Straight from a group by
+language: python
+type: write
+module: V2
+skills:
+- viz.pandas_plot
+tracks:
+- A
+difficulty: 1
+estimated_minutes: 3
+packages:
+- pandas
+- matplotlib
+datasets:
+- bike-sharing
+prompt: |
+  Compute the mean daily rentals per season (index 1 to 4 renamed to winter, spring, summer, autumn) and
+  plot it as a bar chart with the pandas `.plot` method, with a title. Store the Axes in `ax`.
+setup: |
+  import pandas as pd
+  import matplotlib.pyplot as plt
+  bikes = pd.read_csv("/data/bike-sharing/day.csv")
+starter: |
+  ax = bikes["cnt"].plot()
+solution: |
+  means = bikes.groupby("season")["cnt"].mean().rename({1: "winter", 2: "spring", 3: "summer", 4: "autumn"})
+  ax = means.plot.bar(rot=0, title="Summer days average twice the rentals of winter days")
+  ax.set_xlabel("")
+  ax.set_ylabel("Mean rentals per day")
+checks:
+- kind: plot
+  expect:
+    geoms:
+    - bar
+    labels:
+    - title
+hints:
+- '`series.plot.bar()` uses the index as categories; `rot=0` keeps the labels horizontal.'
+explanation: |
+  pandas plotting wraps matplotlib: the index becomes the x axis, the values the bars, and the call returns
+  an Axes for further changes. It is the fastest route from a summary to a picture during exploration.
+other_language:
+  r: |
+    bikes |> summarise(m = mean(cnt), .by = season) |> ggplot(aes(factor(season), m)) + geom_col()

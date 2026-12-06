@@ -1,0 +1,62 @@
+{
+  "name": "weather-lome-lux",
+  "retrieved": "2026-12-04",
+  "synthetic": false,
+  "bundled": true,
+  "full_local_only": false,
+  "title": "Daily weather in Lomé and Luxembourg, 2015 to 2024",
+  "description": "Daily maximum, minimum and mean temperature (°C), precipitation (mm), mean relative humidity (%), maximum wind speed (km/h) and sunshine hours for Lomé (Togo) and Luxembourg City, from reanalysis-based historical weather.",
+  "source_url": "https://open-meteo.com/en/docs/historical-weather-api",
+  "license": "CC BY 4.0",
+  "license_url": "https://open-meteo.com/en/licence",
+  "attribution": "Weather data by Open-Meteo.com (https://open-meteo.com/), based on ERA5 and other reanalysis data from the Copernicus Climate Change Service.",
+  "processing": [
+    "Downloaded daily variables from the Open-Meteo archive API with local time zones.",
+    "Converted sunshine duration from seconds to hours."
+  ],
+  "files": [
+    {
+      "path": "daily.csv",
+      "rows": 7306,
+      "columns": [
+        {
+          "name": "city",
+          "type": "character"
+        },
+        {
+          "name": "date",
+          "type": "character"
+        },
+        {
+          "name": "temperature_2m_max",
+          "type": "double"
+        },
+        {
+          "name": "temperature_2m_min",
+          "type": "double"
+        },
+        {
+          "name": "temperature_2m_mean",
+          "type": "double"
+        },
+        {
+          "name": "precipitation_sum",
+          "type": "double"
+        },
+        {
+          "name": "relative_humidity_2m_mean",
+          "type": "integer"
+        },
+        {
+          "name": "wind_speed_10m_max",
+          "type": "double"
+        },
+        {
+          "name": "sunshine_hours",
+          "type": "double"
+        }
+      ],
+      "bytes": 370623
+    }
+  ]
+}

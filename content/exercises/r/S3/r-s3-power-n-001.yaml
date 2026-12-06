@@ -1,0 +1,35 @@
+id: r-s3-power-n-001
+title: Patients per arm
+language: r
+type: write
+module: S3
+skills:
+- stats.power
+tracks:
+- A
+- C
+difficulty: 2
+estimated_minutes: 3
+interview: true
+packages: []
+prompt: |
+  A trial wants 90% power to detect a 5 mmHg drop in blood pressure (standard deviation 10 mmHg) with a
+  two-sided two-sample t-test at 5%. Use `power.t.test()` and store the number of patients per arm,
+  rounded up, in `n_per_arm`.
+starter: |
+  n_per_arm <- NA
+solution: |
+  n_per_arm <- ceiling(power.t.test(delta = 5, sd = 10, power = 0.9, sig.level = 0.05)$n)
+checks:
+- kind: compare_object
+  name: n_per_arm
+hints:
+- Leave `n` out and `power.t.test()` solves for it.
+explanation: |
+  86 per arm. The effect size is delta / sd = 0.5. Moving from 80% to 90% power adds about a third more
+  patients, and planning for drop-out adds more still. Power calculations are only as good as the
+  standard deviation you plug in: take it from pilot data, not optimism.
+other_language:
+  python: |
+    from statsmodels.stats.power import TTestIndPower
+    n_per_arm = math.ceil(TTestIndPower().solve_power(effect_size=0.5, power=0.9, alpha=0.05))

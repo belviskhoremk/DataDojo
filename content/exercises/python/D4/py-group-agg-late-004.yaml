@@ -1,0 +1,48 @@
+id: py-group-agg-late-004
+title: Several summaries per airport
+language: python
+type: write
+module: D4
+skills:
+- group.summarise
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 5
+packages:
+- pandas
+datasets:
+- flights-sample
+prompt: |
+  Create `by_origin`: one row per `origin` with `n` (all flights), `mean_delay` (mean `dep_delay`) and
+  `late_share` (among flights with a known departure delay, the share delayed by more than 15 minutes).
+  `origin` must be a column.
+setup: |
+  import pandas as pd
+  flights = pd.read_csv("/data/flights-sample/flights.csv")
+starter: |
+  by_origin = flights.groupby("origin", as_index=False).agg(n=("dep_delay", "count"))
+solution: |
+  by_origin = flights.groupby("origin", as_index=False).agg(
+      n=("dep_delay", "size"),
+      mean_delay=("dep_delay", "mean"),
+      late_share=("dep_delay", lambda s: (s.dropna() > 15).mean()),
+  )
+checks:
+- kind: compare_object
+  name: by_origin
+  options:
+    tolerance: 1.0e-09
+hints:
+- '`size` counts rows, `count` counts non-missing values.'
+- A lambda in named aggregation receives each group's column as a Series.
+explanation: |
+  `size` and `count` differ exactly by the cancelled flights, whose delay is missing. For the share,
+  decide the denominator explicitly: `(s > 15).mean()` would count cancelled flights as on time because
+  `NaN > 15` is False.
+other_language:
+  r: |
+    by_origin <- flights |> summarise(n = n(), mean_delay = mean(dep_delay, na.rm = TRUE),
+                                      late_share = mean(dep_delay[!is.na(dep_delay)] > 15), .by = origin)
+pitfalls:
+- '`(s > 15).mean()` silently treats missing delays as not late.'

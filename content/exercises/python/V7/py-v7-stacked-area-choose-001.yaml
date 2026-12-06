@@ -1,0 +1,32 @@
+id: py-v7-stacked-area-choose-001
+title: Reading a stacked area chart
+language: python
+type: choose
+module: V7
+skills:
+- viz.honest_area
+- viz.choose_composition
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 2
+packages: []
+prompt: |
+  A stacked area chart shows monthly revenue for five product lines over three years. Readers are asked
+  whether product line 4 (the fourth layer from the bottom) grew. What is the problem?
+choices:
+- text: Only the bottom layer sits on a flat baseline; layer 4 rides on the wobbles of the three below it, so its own trend
+    is hard to judge.
+  correct: true
+  why: Stacked areas show totals well and individual middle layers badly.
+- text: Area charts cannot show more than three categories.
+  correct: false
+  why: They can; the readability of middle layers is the issue.
+- text: Stacked areas exaggerate the total.
+  correct: false
+  why: The top edge is the total, drawn correctly.
+explanation: |
+  Use a stacked area when the total and the largest component are the message. To compare the trend of
+  individual lines, use small multiples or a line chart per product; to compare shares, a 100% stacked
+  chart or lines of shares.

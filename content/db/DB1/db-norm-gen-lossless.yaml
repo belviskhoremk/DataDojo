@@ -1,0 +1,31 @@
+id: db-norm-gen-lossless
+title: Lossless or not? (generated)
+type: db
+sandbox: normalization
+module: DB1
+skills:
+- norm.decomposition
+- norm.closure
+difficulty: 3
+estimated_minutes: 6
+generator:
+  attributes:
+  - 4
+  - 5
+  fds:
+  - 3
+  - 4
+  max_lhs: 2
+  max_rhs: 1
+  ask:
+  - closure
+  - lossless
+  - dependency_preserving
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Compute the closure asked for, then judge the given decomposition.
+explanation: |
+  With two parts, check whether the common attributes determine one side (closure of the intersection). With
+  three or more, the chase is the general test.

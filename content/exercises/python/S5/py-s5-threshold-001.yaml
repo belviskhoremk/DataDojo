@@ -1,0 +1,71 @@
+id: py-s5-threshold-001
+title: Moving the threshold
+language: python
+type: write
+module: S5
+skills:
+- ml.metrics
+tracks:
+- B
+- C
+difficulty: 2
+estimated_minutes: 4
+interview: true
+packages:
+- numpy
+- pandas
+- scikit-learn
+datasets:
+- heart-disease
+prompt: |
+  `proba` holds the test-set probabilities of disease from a logistic model. Store recall and precision
+  at the default 0.5 threshold in `recall_50` and `precision_50`, and at a 0.3 threshold in `recall_30`
+  and `precision_30`.
+setup: |
+  import numpy as np
+  import pandas as pd
+  from sklearn.model_selection import train_test_split
+  from sklearn.pipeline import make_pipeline
+  from sklearn.preprocessing import StandardScaler
+  from sklearn.linear_model import LogisticRegression
+  heart = pd.read_csv("/data/heart-disease/cleveland.csv").dropna()
+  X = heart[["age", "trestbps", "chol", "thalach", "oldpeak"]]
+  X_train, X_test, y_train, y_test = train_test_split(X, heart["disease"], test_size=0.25, stratify=heart["disease"], random_state=42)
+  model = make_pipeline(StandardScaler(), LogisticRegression()).fit(X_train, y_train)
+  proba = model.predict_proba(X_test)[:, 1]
+starter: |
+  from sklearn.metrics import precision_score, recall_score
+  recall_50, precision_50 = None, None
+  recall_30, precision_30 = None, None
+solution: |
+  from sklearn.metrics import precision_score, recall_score
+  recall_50 = recall_score(y_test, proba >= 0.5)
+  precision_50 = precision_score(y_test, proba >= 0.5)
+  recall_30 = recall_score(y_test, proba >= 0.3)
+  precision_30 = precision_score(y_test, proba >= 0.3)
+checks:
+- kind: compare_object
+  name: recall_50
+  options:
+    tolerance: 1.0e-09
+- kind: compare_object
+  name: precision_50
+  options:
+    tolerance: 1.0e-09
+- kind: compare_object
+  name: recall_30
+  options:
+    tolerance: 1.0e-09
+- kind: compare_object
+  name: precision_30
+  options:
+    tolerance: 1.0e-09
+hints:
+- '`proba >= 0.3` is a boolean array of predicted positives.'
+explanation: |
+  Lowering the threshold from 0.5 to 0.3 raises recall from 0.77 to 0.86 and lowers precision from 0.77
+  to 0.63. The threshold is a business decision, not a model property: for a screening test, missing a
+  sick patient usually costs more than an extra follow-up, so a lower threshold is defensible.
+other_language:
+  r: |
+    est <- factor(as.integer(proba >= 0.3), levels = c(1, 0))

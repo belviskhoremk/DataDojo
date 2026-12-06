@@ -1,0 +1,23 @@
+id: g-boxplot-jitter
+title: Box plots with the raw points for small groups
+verdict: good
+question_type: distribution
+chart_type: boxplot
+language: python
+packages: [pandas, matplotlib, seaborn]
+datasets: [penguins]
+code: |
+  import pandas as pd
+  import matplotlib.pyplot as plt
+  import seaborn as sns
+  penguins = pd.read_csv("/data/penguins/penguins.csv")
+  fig, ax = plt.subplots(figsize=(6, 4))
+  sns.boxplot(data=penguins, x="species", y="flipper_length_mm", color="white", showfliers=False, ax=ax)
+  sns.stripplot(data=penguins, x="species", y="flipper_length_mm", alpha=0.4, size=3, color="#1f4e79", ax=ax)
+  ax.set_xlabel("")
+  ax.set_ylabel("Flipper length (mm)")
+  ax.set_title("Gentoo flippers are about 2 cm longer than the other species'")
+alt: Box plots of flipper length for three species with the individual measurements overlaid as dots.
+explanation: |
+  With a few hundred points, showing them all next to the summary lets the reader see sample size and
+  shape, which a box alone hides.

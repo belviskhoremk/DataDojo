@@ -1,0 +1,24 @@
+id: db-relalg-select-002
+title: Second years in MADS or Physics
+type: db
+sandbox: relalg
+module: DB2
+skills:
+- relalg.basic
+difficulty: 1
+estimated_minutes: 3
+fixture: relalg/campus.json
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Return `sid` and `name` of second-year students (year 2) in MADS or Physics.
+starter: |
+  π[sid, name](σ[year = 2 ∧ programme = 'MADS' ∨ programme = 'Physics'](Student))
+solution: |
+  π[sid, name](σ[year = 2 ∧ (programme = 'MADS' ∨ programme = 'Physics')](Student))
+hints:
+- ∧ binds tighter than ∨. Use parentheses.
+explanation: |
+  Without parentheses the condition reads `(year = 2 ∧ MADS) ∨ Physics`, which admits Physics students of any year (Clara).
+  The same precedence rule applies to AND and OR in SQL.

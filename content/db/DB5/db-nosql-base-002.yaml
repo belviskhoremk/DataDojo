@@ -1,0 +1,33 @@
+id: db-nosql-base-002
+title: A bank balance under eventual consistency
+type: choose
+language: sql
+module: DB5
+skills:
+- nosql.base
+- nosql.replication
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 4
+sources:
+  course:
+  - 'Chapter 1: Intro to NoSQL'
+prompt: |
+  An account with 100 is replicated on two nodes with eventual consistency and last-write-wins. During a short
+  partition, a withdrawal of 80 is accepted on node A and a withdrawal of 50 on node B. What can happen?
+choices:
+- text: Both withdrawals succeed (130 paid out of 100), and after the partition last-write-wins keeps one balance (20 or 50),
+    silently losing a write.
+  correct: true
+  why: Each node checked the balance locally; the conflict is resolved by discarding one update.
+- text: The second withdrawal is refused automatically.
+  correct: false
+  why: Only a system that coordinates across nodes (choosing C) can refuse it.
+- text: The balance becomes -30, which is correct.
+  correct: false
+  why: Last-write-wins keeps one of the two writes; it does not merge them.
+explanation: |
+  Invariants that span concurrent writes (no negative balance, unique usernames) need coordination. Use a CP
+  store or a single leader for them, and keep eventual consistency for data where a short disagreement is
+  harmless (likes, view counts, caches).

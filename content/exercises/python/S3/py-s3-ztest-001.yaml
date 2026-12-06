@@ -1,0 +1,55 @@
+id: py-s3-ztest-001
+title: Did the new checkout win?
+language: python
+type: write
+module: S3
+skills:
+- stats.ab
+- stats.tests
+tracks:
+- B
+- D
+difficulty: 2
+estimated_minutes: 4
+interview: true
+packages:
+- pandas
+- statsmodels
+datasets:
+- ab-test-checkout
+prompt: |
+  Run a two-sided two-proportion z-test of treatment against control with
+  `statsmodels.stats.proportion.proportions_ztest`. Store the statistic in `z` and the p-value in
+  `p_value`. Put treatment first, so a positive z means treatment converts more.
+setup: |
+  import pandas as pd
+  sessions = pd.read_csv("/data/ab-test-checkout/sessions.csv")
+starter: |
+  from statsmodels.stats.proportion import proportions_ztest
+  z, p_value = None, None
+solution: |
+  from statsmodels.stats.proportion import proportions_ztest
+  g = sessions.groupby("variant")["converted"].agg(["sum", "count"]).loc[["treatment", "control"]]
+  z, p_value = proportions_ztest(g["sum"].to_numpy(), g["count"].to_numpy())
+checks:
+- kind: compare_object
+  name: z
+  hint: Pass the counts of conversions and the numbers of sessions as arrays, treatment first.
+  options:
+    tolerance: 1.0e-06
+- kind: compare_object
+  name: p_value
+  options:
+    tolerance: 1.0e-06
+hints:
+- Aggregate `converted` by variant with `sum` and `count`.
+- '`proportions_ztest(count=[...], nobs=[...])`.'
+explanation: |
+  z = 0.95, p = 0.34: treatment converts 4.8% against 4.6%, a difference compatible with noise. That is
+  not evidence that the variants are equal: the confidence interval for the lift (about -0.3 to +0.8
+  points) includes effects the business would care about. Report the interval, and whether the test had
+  the power to detect the minimum effect of interest.
+other_language:
+  r: |
+    x <- tapply(sessions$converted, sessions$variant, sum); n <- table(sessions$variant)
+    prop.test(x[c("treatment", "control")], n[c("treatment", "control")], correct = FALSE)

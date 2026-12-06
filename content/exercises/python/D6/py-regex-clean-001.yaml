@@ -1,0 +1,54 @@
+id: py-regex-clean-001
+title: Map messy labels to canonical ones
+language: python
+type: write
+module: D6
+skills:
+- string.clean
+- clean.labels
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 6
+packages:
+- pandas
+datasets:
+- messy-gauntlet
+prompt: |
+  In the penguin field log, `species` has spelling variants ("ADELIE ", "Adélie", "Adelie Penguin",
+  " Gentoo", "chinstrap", ...). Create `species_clean` (a Series) with exactly three values: Adelie, Gentoo,
+  Chinstrap. Strip spaces, lowercase, remove accents and the word "penguin", then map.
+  Also create `unmapped`: the number of non-missing values that did not map.
+setup: |
+  import pandas as pd
+  import unicodedata
+  log = pd.read_csv("/data/messy-gauntlet/penguin_field_log.csv")
+starter: |
+  species_clean = log["species"]
+  unmapped = 0
+solution: |
+  def strip_accents(s):
+      return "".join(c for c in unicodedata.normalize("NFKD", s) if not unicodedata.combining(c))
+
+  key = (log["species"].str.strip().str.lower()
+         .map(strip_accents)
+         .str.replace(r"\s*penguin$", "", regex=True))
+  species_clean = key.map({"adelie": "Adelie", "gentoo": "Gentoo", "chinstrap": "Chinstrap"})
+  unmapped = int((species_clean.isna() & log["species"].notna()).sum())
+checks:
+- kind: compare_object
+  name: species_clean
+- kind: compare_object
+  name: unmapped
+hints:
+- '`unicodedata.normalize("NFKD", s)` splits é into e plus a combining accent you can drop.'
+- After normalising, `.map(dict)` turns keys into canonical labels and anything unknown into NaN.
+explanation: |
+  Normalise first (case, whitespace, accents, filler words), then map with an explicit dictionary and count
+  what did not map. The count of unmapped values is your safety net: it should be zero, or you should
+  look at what is left.
+other_language:
+  r: |
+    key <- log$species |> str_squish() |> str_to_lower() |> stringi::stri_trans_general("Latin-ASCII") |> str_remove("\\s*penguin$")
+    species_clean <- c(adelie = "Adelie", gentoo = "Gentoo", chinstrap = "Chinstrap")[key]

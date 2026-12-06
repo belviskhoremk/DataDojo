@@ -1,0 +1,53 @@
+id: py-t8-pivot-001
+title: Mean mass by species and sex
+language: python
+type: write
+module: T8
+skills:
+- interview.pandas
+- tidy.pivot_wider
+tracks:
+- B
+difficulty: 1
+estimated_minutes: 3
+interview: true
+packages:
+- pandas
+datasets:
+- penguins
+prompt: |
+  Store a table `wide` with one row per species, one column per sex (`female`, `male`), holding mean
+  body mass. Species should be a column, not the index.
+setup: |
+  import pandas as pd
+  penguins = pd.read_csv("/data/penguins/penguins.csv")
+starter: |
+  wide = penguins.groupby(["species", "sex"])["body_mass_g"].mean()
+solution: |
+  wide = (
+      penguins.pivot_table(index="species", columns="sex", values="body_mass_g", aggfunc="mean")
+      .reset_index()
+      .rename_axis(columns=None)
+  )
+checks:
+- kind: columns
+  name: wide
+  columns:
+  - species
+  - female
+  - male
+- kind: compare_object
+  name: wide
+  options:
+    tolerance: 1.0e-06
+hints:
+- '`pivot_table(index=..., columns=..., values=..., aggfunc="mean")`, then `reset_index()`.'
+explanation: |
+  Males are heavier in every species, by 400 to 800 g. `pivot_table` aggregates duplicates; `pivot`
+  raises an error when an index and column pair appears twice. The equivalent is
+  `groupby([...]).mean().unstack()`. Rows with missing sex are dropped silently: mention it.
+other_language:
+  r: |
+    wide <- penguins |> filter(!is.na(sex)) |>
+      summarise(m = mean(body_mass_g, na.rm = TRUE), .by = c(species, sex)) |>
+      tidyr::pivot_wider(names_from = sex, values_from = m)

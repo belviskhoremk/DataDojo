@@ -1,0 +1,29 @@
+id: py-f1-debug-choose-002
+title: Make the bug small
+language: python
+type: choose
+module: F1
+skills:
+- f1.debugging
+- f1.help
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 2
+packages: []
+prompt: |
+  A 300-line pipeline gives a wrong total at the end. Which approach finds the bug fastest?
+choices:
+- text: Check intermediate results step by step (row counts, sums, a few rows) to find the first step where they go wrong,
+    then reproduce that step on a tiny input.
+  correct: true
+  why: Bisecting the pipeline narrows 300 lines to one step; a tiny input makes the cause visible.
+- text: Read the whole script again from the top until something looks wrong.
+  correct: false
+  why: Bugs are often in lines that look right; checking values is faster than rereading code.
+- text: Rewrite the pipeline from scratch.
+  correct: false
+  why: It may reintroduce the same bug and loses the working parts.
+explanation: |
+  Debugging is a search. Assertions on row counts and totals after each step (and a breakpoint or
+  `breakpoint()` where they fail) turn it into a quick binary search.

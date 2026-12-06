@@ -1,0 +1,53 @@
+id: r-ttest-001
+title: A t test in R
+language: r
+type: write
+module: S3
+skills:
+- stats.tests
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 4
+packages:
+- dplyr
+- readr
+datasets:
+- penguins
+sources:
+  course:
+  - Hypothesis testing
+prompt: |
+  Using the formula interface of `t.test()`, compare the flipper length of Adelie penguins on Biscoe and
+  on Dream islands. Store the test in `tt` and its p-value in `p_value`.
+setup: |
+  library(dplyr)
+  penguins <- readr::read_csv("/data/penguins/penguins.csv", show_col_types = FALSE)
+starter: |
+  adelie <- penguins |> filter(species == "Adelie")
+  tt <- NULL
+  p_value <- NA
+solution: |
+  adelie <- penguins |> filter(species == "Adelie", island %in% c("Biscoe", "Dream"))
+  tt <- t.test(flipper_length_mm ~ island, data = adelie)
+  p_value <- tt$p.value
+checks:
+- kind: exists
+  name: tt
+  class: htest
+- kind: compare_object
+  name: p_value
+  options:
+    tolerance: 1.0e-09
+hints:
+- 'The formula interface needs exactly two groups: filter to the two islands first.'
+- '`tt$p.value` extracts the p-value.'
+explanation: |
+  `t.test(y ~ group)` fails with more than two groups, which is why Torgersen must be dropped. With three or
+  more groups, use an ANOVA or pairwise comparisons with a correction.
+other_language:
+  python: |
+    a = adelie.loc[adelie["island"] == "Biscoe", "flipper_length_mm"].dropna()
+    b = adelie.loc[adelie["island"] == "Dream", "flipper_length_mm"].dropna()
+    p_value = stats.ttest_ind(a, b, equal_var=False).pvalue

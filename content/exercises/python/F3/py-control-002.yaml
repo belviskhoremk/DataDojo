@@ -1,0 +1,25 @@
+id: py-control-002
+title: Early exit with break
+language: python
+type: predict
+module: F3
+skills:
+- py.control
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 2
+prompt: What does this code print?
+code: |
+  total = 0
+  for x in [3, 8, -1, 4, 6]:
+      if x < 0:
+          break
+      if x % 2 == 0:
+          continue
+      total += x
+  print(total)
+answer: '3'
+explanation: |
+  The loop adds 3, skips 8 because it is even (`continue` jumps to the next element), then stops at -1
+  (`break` leaves the loop). 4 and 6 are never reached.

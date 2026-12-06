@@ -1,0 +1,55 @@
+id: py-mpl-annotate-003
+title: Point at the busiest day
+language: python
+type: write
+module: V2
+skills:
+- viz.mpl_styling
+- viz.mpl_anatomy
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 5
+packages:
+- pandas
+- matplotlib
+datasets:
+- seasonal-demand
+prompt: |
+  Draw daily orders as a line and mark the busiest day with `ax.annotate`, writing its date and number of
+  orders next to it. Add a title.
+setup: |
+  import pandas as pd
+  import matplotlib.pyplot as plt
+  orders = pd.read_csv("/data/seasonal-demand/daily_orders.csv", parse_dates=["date"])
+starter: |
+  fig, ax = plt.subplots(figsize=(10, 3.5))
+  ax.plot(orders["date"], orders["orders"])
+solution: |
+  top = orders.loc[orders["orders"].idxmax()]
+  fig, ax = plt.subplots(figsize=(10, 3.5))
+  ax.plot(orders["date"], orders["orders"], linewidth=0.6)
+  ax.annotate(
+      f"{top['date']:%d %b %Y}: {top['orders']:.0f} orders",
+      xy=(top["date"], top["orders"]),
+      xytext=(15, -5), textcoords="offset points",
+      arrowprops={"arrowstyle": "-"},
+  )
+  ax.set_title("Orders follow a weekly and a yearly cycle; the record was in July 2025")
+checks:
+- kind: plot
+  expect:
+    geoms:
+    - line
+    - text
+    labels:
+    - title
+hints:
+- '`orders["orders"].idxmax()` gives the row label of the maximum; `ax.annotate(text, xy=...)` places the note.'
+explanation: |
+  An annotation directs attention: the reader does not have to search for the peak. Offsetting the text in
+  points (`textcoords="offset points"`) keeps it readable whatever the axis ranges are.
+other_language:
+  r: |
+    ggplot(orders, aes(date, orders)) + geom_line() +
+      annotate("text", x = top$date, y = top$orders, label = "...", hjust = -0.1)

@@ -1,0 +1,46 @@
+id: py-transform-select-cond-002
+title: Weather in words
+language: python
+type: write
+module: D3
+skills:
+- transform.conditional
+- transform.mutate
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- pandas
+- numpy
+datasets:
+- bike-sharing
+prompt: |
+  `weathersit` is a code: 1 clear, 2 mist or cloud, 3 light rain or snow, 4 heavy rain. Add a column
+  `weather` to `bikes` with the values "clear", "mist" and "bad" (codes 3 and 4 together), using
+  `np.select`.
+setup: |
+  import numpy as np
+  import pandas as pd
+  bikes = pd.read_csv("/data/bike-sharing/day.csv")
+starter: |
+  bikes["weather"] = np.where(bikes["weathersit"] == 1, "clear", "bad")
+solution: |
+  bikes["weather"] = np.select(
+      [bikes["weathersit"] == 1, bikes["weathersit"] == 2, bikes["weathersit"] >= 3],
+      ["clear", "mist", "bad"],
+      default="unknown",
+  )
+checks:
+- kind: compare_object
+  name: bikes
+hints:
+- '`np.select(conditions, choices, default=...)` takes the first condition that is true, row by row.'
+explanation: |
+  `np.where` has two outcomes; `np.select` has as many as you list, checked in order, like `case_when`. Give
+  a `default` that cannot be confused with real data so unexpected codes are visible. For a pure code
+  lookup, `bikes["weathersit"].map({1: "clear", 2: "mist", 3: "bad", 4: "bad"})` is shorter.
+other_language:
+  r: |
+    bikes <- bikes |> mutate(weather = case_when(weathersit == 1 ~ "clear", weathersit == 2 ~ "mist",
+                                                 weathersit >= 3 ~ "bad", .default = "unknown"))

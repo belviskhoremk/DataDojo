@@ -1,0 +1,23 @@
+id: db-redis-set-003
+title: Is a driver a favourite?
+type: db
+sandbox: redis
+module: DB7
+skills:
+- redis.structures
+difficulty: 1
+estimated_minutes: 2
+fixture: redis/rides.redis
+sources:
+  course:
+  - 'Chapter 3: Redis'
+prompt: |
+  Rider r04 removes d07 from their favourites. Then check, in O(1), whether d07 is still a favourite of r04.
+starter: |
+  SMEMBERS rider:r04:favorites
+solution: |
+  SREM rider:r04:favorites d07
+  SISMEMBER rider:r04:favorites d07
+explanation: |
+  `SISMEMBER` answers in constant time and returns 1 or 0. Fetching all members to check one is O(n) and moves
+  the whole set over the network.

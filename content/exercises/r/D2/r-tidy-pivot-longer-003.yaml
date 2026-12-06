@@ -1,0 +1,43 @@
+id: r-tidy-pivot-longer-003
+title: Casual and registered riders
+language: r
+type: write
+module: D2
+skills:
+- tidy.pivot_longer
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- dplyr
+- tidyr
+- readr
+datasets:
+- bike-sharing
+prompt: |
+  From `bikes`, create `riders` with the columns `dteday`, `rider_type` and `rides`: one row per day and
+  rider type, where `rider_type` is `casual` or `registered`.
+setup: |
+  library(dplyr)
+  library(tidyr)
+  bikes <- readr::read_csv("/data/bike-sharing/day.csv", show_col_types = FALSE)
+starter: |
+  riders <- bikes |> select(dteday, casual, registered)
+solution: |
+  riders <- bikes |>
+    select(dteday, casual, registered) |>
+    pivot_longer(c(casual, registered), names_to = "rider_type", values_to = "rides")
+checks:
+- kind: compare_object
+  name: riders
+  options:
+    ignore_row_order: true
+hints:
+- '`pivot_longer(cols, names_to = ..., values_to = ...)`'
+explanation: |
+  With `rider_type` as a column, `ggplot(riders, aes(dteday, rides, colour = rider_type))` draws both series,
+  and a stacked area or facet is one argument away. Wide columns would need one layer per series.
+other_language:
+  python: |
+    riders = bikes.melt(id_vars="dteday", value_vars=["casual", "registered"], var_name="rider_type", value_name="rides")

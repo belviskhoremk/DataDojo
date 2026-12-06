@@ -1,0 +1,34 @@
+id: db-redis-ops-001
+title: Losing data on a restart
+type: choose
+language: sql
+module: DB7
+skills:
+- redis.ops
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 4
+sources:
+  course:
+  - 'Chapter 3: Redis'
+  docs:
+  - https://redis.io/docs/latest/operate/oss_and_stack/management/persistence/
+prompt: |
+  A Redis server uses RDB snapshots only, configured to save every 15 minutes. It crashes 10 minutes after the
+  last snapshot. What happens to the writes of the last 10 minutes, and what setting reduces the loss to about
+  one second?
+choices:
+- text: They are lost; enabling AOF with appendfsync everysec limits the loss to about one second of writes.
+  correct: true
+  why: The append-only file logs every write and is flushed to disk once per second.
+- text: They are recovered from the replicas' RDB files automatically.
+  correct: false
+  why: Replicas may have them in memory, but a restarted primary does not fetch from replicas; failover is a separate mechanism.
+- text: They are kept, because Redis writes every command to disk before replying.
+  correct: false
+  why: Only with AOF and appendfsync always, which is much slower.
+explanation: |
+  RDB is a compact point-in-time snapshot (fast restarts, good backups). AOF logs every write (less loss,
+  bigger files, periodically rewritten). Many deployments enable both. Redis replication is asynchronous, so a
+  failover can also lose the last acknowledged writes.

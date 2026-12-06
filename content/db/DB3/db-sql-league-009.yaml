@@ -1,0 +1,25 @@
+id: db-sql-league-009
+title: Goals by half
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.aggregation
+difficulty: 2
+estimated_minutes: 3
+fixture: sql/league.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Return `half` (`'first'` for minutes 1 to 45, `'second'` otherwise) and `goals`, counting every goal including own goals.
+starter: ''
+solution_sql: |
+  SELECT CASE WHEN minute <= 45 THEN 'first' ELSE 'second' END AS half, COUNT(*) AS goals
+  FROM goal
+  GROUP BY CASE WHEN minute <= 45 THEN 'first' ELSE 'second' END;
+hints:
+- You can group by an expression, not only by a column.
+explanation: |
+  Grouping by a CASE expression creates buckets on the fly. PostgreSQL also accepts `GROUP BY half` (the output
+  alias) or `GROUP BY 1`, which are not standard but common.

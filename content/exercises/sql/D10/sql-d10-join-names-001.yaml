@@ -1,0 +1,44 @@
+id: sql-d10-join-names-001
+title: Carrier names instead of codes
+language: sql
+type: sql
+module: D10
+skills:
+- sql.joins
+- sql.groupby
+tracks:
+- A
+- B
+difficulty: 1
+estimated_minutes: 3
+packages:
+- duckdb
+- pandas
+schema_datasets:
+- flights-sample
+prompt: |
+  Return the five airlines with the most flights, by full name: `name` and `n`, largest first.
+starter: |
+  SELECT carrier, COUNT(*) AS n FROM flights GROUP BY carrier
+solution_sql: |
+  SELECT a.name, COUNT(*) AS n
+  FROM flights f
+  JOIN airlines a USING (carrier)
+  GROUP BY a.name
+  ORDER BY n DESC
+  LIMIT 5
+solution_python: |
+  import pandas as pd
+  flights = pd.read_csv("/data/flights-sample/flights.csv")
+  airlines = pd.read_csv("/data/flights-sample/airlines.csv")
+  result = (
+      flights.merge(airlines, on="carrier")
+      .groupby("name", as_index=False).size().rename(columns={"size": "n"})
+      .sort_values("n", ascending=False).head(5)
+  )
+hints:
+- '`JOIN airlines USING (carrier)` joins on the shared column name.'
+explanation: |
+  United leads with 5,867 flights. Join to a lookup table at the end, after aggregating if you can:
+  grouping by the code and joining the names afterwards is cheaper and avoids accidental duplicates
+  if the lookup ever has two rows per code.

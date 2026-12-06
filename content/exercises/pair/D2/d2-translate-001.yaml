@@ -1,0 +1,54 @@
+id: d2-translate-001
+title: Translate pivot_wider to pandas
+language: python
+type: translate
+module: D2
+skills:
+- tidy.pivot_wider
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 5
+packages:
+- dplyr
+- tidyr
+- readr
+- pandas
+datasets:
+- penguins
+from: r
+to: python
+prompt: |
+  Translate to pandas: `result` must have one row per `island` and one column per species with the count
+  of penguins (0 where none), with `island` as a regular column.
+source_setup: |
+  library(dplyr)
+  library(tidyr)
+  penguins <- readr::read_csv("/data/penguins/penguins.csv", show_col_types = FALSE)
+setup: |
+  import pandas as pd
+  penguins = pd.read_csv("/data/penguins/penguins.csv")
+source_code: |
+  result <- penguins |>
+    count(island, species) |>
+    pivot_wider(names_from = species, values_from = n, values_fill = 0)
+starter: |
+  result = penguins
+solution: |
+  result = (penguins.groupby(["island", "species"]).size()
+            .unstack(fill_value=0)
+            .reset_index())
+  result.columns.name = None
+compare:
+- name: result
+  options:
+    ignore_row_order: true
+    ignore_col_order: true
+hints:
+- Count with `groupby([...]).size()`, then move species to the columns with `unstack(fill_value=0)`.
+explanation: |
+  Counting then pivoting is a cross-tabulation. `pd.crosstab(penguins["island"], penguins["species"])`
+  does it in one call. `values_fill = 0` corresponds to `fill_value=0`.
+other_language:
+  r: |
+    result <- penguins |> count(island, species) |> pivot_wider(names_from = species, values_from = n, values_fill = 0)

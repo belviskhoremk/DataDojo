@@ -1,0 +1,120 @@
+module: D5
+cards:
+- id: card-d5-key
+  front: What makes a good primary key?
+  back: Unique and never missing. Check both before joining on it.
+  code_r: df |> count(id) |> filter(n > 1)
+  code_python: df["id"].is_unique and df["id"].notna().all()
+  skills:
+  - join.keys
+  tracks:
+  - A
+  - B
+- id: card-d5-left-join-rows
+  front: When can a left join add rows?
+  back: 'When the key is duplicated in the right table: each left row is repeated once per match.'
+  code_r: left_join(x, y, by = join_by(id), relationship = "many-to-one")
+  code_python: x.merge(y, on="id", how="left", validate="many_to_one")
+  skills:
+  - join.cardinality
+  tracks:
+  - A
+  - B
+- id: card-d5-semi-anti
+  front: What do semi and anti joins return?
+  back: Rows of the left table with (semi) or without (anti) a match. They never add columns or duplicate rows.
+  code_r: anti_join(x, y, by = join_by(id))
+  code_python: x[~x["id"].isin(y["id"])]
+  skills:
+  - join.filtering
+  tracks:
+  - A
+- id: card-d5-inner-loss
+  front: What silently disappears in an inner join?
+  back: Rows of either table without a match. Count rows before and after, or use a left join and check NAs.
+  skills:
+  - join.mutating
+  tracks:
+  - A
+- id: card-d5-concat-source
+  front: Why add a `source` column when stacking files?
+  back: So every row can be traced back to its file when something looks wrong.
+  code_r: bind_rows(files, .id = "source")
+  code_python: pd.concat(frames, keys=names, names=["source"])
+  skills:
+  - join.concat
+  tracks:
+  - A
+- id: card-d5-not-in-null
+  front: Why is `NOT IN (subquery)` dangerous in SQL?
+  back: If the subquery returns a NULL, `x NOT IN (...)` is never true and the query returns no rows. Use NOT EXISTS.
+  skills:
+  - join.filtering
+  - sql.joins
+  tracks:
+  - A
+  - B
+- id: card-d5-suffixes
+  front: Two tables both have `year`, meaning different things. What do you do before joining?
+  back: Rename to say what each means (`year_built`), and always pass the key explicitly so the join does not use `year` too.
+  code_r: left_join(flights, select(planes, tailnum, year_built = year), join_by(tailnum))
+  code_python: 'flights.merge(planes.rename(columns={"year": "year_built"}), on="tailnum", how="left")'
+  skills:
+  - join.mutating
+  - join.keys
+  tracks:
+  - A
+- id: card-d5-validate
+  front: How do you make a join fail when the key is not unique?
+  back: Declare the expected relationship.
+  code_r: left_join(x, y, join_by(id), relationship = "many-to-one", unmatched = "error")
+  code_python: x.merge(y, on="id", how="left", validate="many_to_one")
+  skills:
+  - join.cardinality
+  tracks:
+  - A
+- id: card-d5-anti-multi
+  front: Anti join on several columns in pandas?
+  back: Left merge with `indicator=True` and keep rows marked `left_only`.
+  code_r: anti_join(x, y, join_by(a, b))
+  code_python: m = x.merge(y[["a", "b"]], how="left", indicator=True); m[m._merge == "left_only"]
+  skills:
+  - join.filtering
+  tracks:
+  - A
+- id: card-d5-dst-duplicates
+  front: Why might hourly weather have duplicate keys?
+  back: On the autumn clock change, one local hour happens twice. Store times in UTC to keep keys unique.
+  skills:
+  - join.keys
+  tracks:
+  - A
+- id: card-d5-row-check
+  front: The cheapest check after every join?
+  back: Compare row counts before and after, and count missing values in the new columns.
+  code_r: stopifnot(nrow(joined) == nrow(x))
+  code_python: assert len(joined) == len(x)
+  skills:
+  - join.cardinality
+  - join.mutating
+  tracks:
+  - A
+- id: card-d5-concat-index
+  front: Why `ignore_index=True` in `pd.concat`?
+  back: Otherwise each part keeps its own index, so labels repeat and `.loc` returns several rows.
+  code_r: bind_rows(a, b, .id = "source")
+  code_python: pd.concat([a, b], ignore_index=True)
+  skills:
+  - join.concat
+  tracks:
+  - A
+- id: card-d5-join-by-names
+  front: How do you join when key columns have different names?
+  back: Map them explicitly.
+  code_r: left_join(flights, airports, join_by(dest == faa))
+  code_python: flights.merge(airports, left_on="dest", right_on="faa", how="left")
+  skills:
+  - join.keys
+  - join.mutating
+  tracks:
+  - A

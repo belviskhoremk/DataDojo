@@ -1,0 +1,52 @@
+id: py-d11-polars-when-001
+title: Conditional columns in polars
+language: python
+type: write
+module: D11
+skills:
+- scale.polars
+- transform.conditional
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+beyond_course: true
+packages:
+- polars
+datasets:
+- penguins
+prompt: |
+  Read the penguins with polars into `pen`, and add a column `size` that is `"large"` when `body_mass_g`
+  is at least 4,500, `"small"` when it is below, and null when the mass is missing. Then store the counts
+  per `species` and `size` in `sizes` (columns `species`, `size`, `n`), sorted by species then size.
+setup: |
+  import polars as pl
+starter: |
+  pen = pl.read_csv("/data/penguins/penguins.csv", null_values="NA")
+  sizes = pen.group_by("species").len()
+solution: |
+  pen = pl.read_csv("/data/penguins/penguins.csv", null_values=["NA", ""]).with_columns(
+      size=pl.when(pl.col("body_mass_g") >= 4500).then(pl.lit("large"))
+      .when(pl.col("body_mass_g") < 4500).then(pl.lit("small"))
+      .otherwise(None)
+  )
+  sizes = pen.group_by("species", "size").agg(n=pl.len()).sort("species", "size")
+checks:
+- kind: custom
+  name: counts by species and size
+  code: |
+    import polars as pl
+    s = getattr(user, "sizes", None)
+    ok = isinstance(s, pl.DataFrame) and s.columns == ["species", "size", "n"]
+    def rows(d):
+        return sorted((r[0], r[1] or "", r[2]) for r in d.iter_rows())
+    passed = ok and rows(s) == rows(sol.sizes)
+    message = "Counts match." if passed else ("`sizes` should be a polars DataFrame with columns species, size and n." if not ok else "Check the `pl.when(...).then(...)` chain: missing masses should give a null size.")
+hints:
+- '`pl.when(cond).then(value).when(cond2).then(value2).otherwise(None)`.'
+explanation: |
+  `pl.when` is polars' `case_when` or `np.select`. Writing both conditions explicitly keeps missing masses
+  null: a plain `otherwise("small")` would label the two penguins with no mass as small. Most weighed Gentoo (107 of 123) are large; almost all Adelie and Chinstrap are small.
+other_language:
+  r: |
+    pen <- pen |> mutate(size = case_when(body_mass_g >= 4500 ~ "large", body_mass_g < 4500 ~ "small"))

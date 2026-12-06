@@ -1,0 +1,32 @@
+id: db-arch-choose-002
+title: When PostgreSQL is still the answer
+type: choose
+language: sql
+module: DB12
+skills:
+- arch.choose
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 3
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+  - 'Chapter 1: Intro to NoSQL'
+prompt: |
+  A university course-registration system: 20,000 students, strict rules (prerequisites, seat limits), complex
+  reports. Which store?
+choices:
+- text: A relational database such as PostgreSQL.
+  correct: true
+  why: Small data, strong invariants across tables and ad hoc joins are its strengths.
+- text: Cassandra, for availability.
+  correct: false
+  why: Seat limits need coordinated writes, which Cassandra's model makes hard.
+- text: MongoDB, because it scales horizontally.
+  correct: false
+  why: Scale is not the problem here; invariants are.
+explanation: |
+  Choose by data size, write rate, access patterns and consistency needs. Small data with complex rules and
+  queries points to SQL; NoSQL earns its place at scale or for specific access patterns.

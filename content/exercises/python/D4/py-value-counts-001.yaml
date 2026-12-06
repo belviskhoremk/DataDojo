@@ -1,0 +1,44 @@
+id: py-value-counts-001
+title: value_counts with normalize
+language: python
+type: write
+module: D4
+skills:
+- group.count
+tracks:
+- A
+difficulty: 1
+estimated_minutes: 3
+packages:
+- pandas
+datasets:
+- flights-sample
+prompt: |
+  Create `top_dest`: the 5 most common destinations from `flights` as a Series of counts, and
+  `share_ewr`: the share of flights departing from EWR (a float between 0 and 1).
+setup: |
+  import pandas as pd
+  flights = pd.read_csv("/data/flights-sample/flights.csv")
+starter: |
+  top_dest = flights["dest"]
+  share_ewr = 0
+solution: |
+  top_dest = flights["dest"].value_counts().head(5)
+  share_ewr = float(flights["origin"].value_counts(normalize=True)["EWR"])
+checks:
+- kind: compare_object
+  name: top_dest
+- kind: compare_object
+  name: share_ewr
+  options:
+    tolerance: 1.0e-09
+hints:
+- '`value_counts()` sorts by count, largest first.'
+- '`normalize=True` returns proportions.'
+explanation: |
+  `value_counts` is the quickest frequency table. `normalize=True` divides by the total, so one call gives
+  shares; `(flights["origin"] == "EWR").mean()` is an equivalent one-liner.
+other_language:
+  r: |
+    top_dest <- flights |> count(dest, sort = TRUE) |> head(5)
+    share_ewr <- mean(flights$origin == "EWR")

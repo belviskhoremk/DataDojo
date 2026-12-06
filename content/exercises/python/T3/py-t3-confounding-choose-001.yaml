@@ -1,0 +1,32 @@
+id: py-t3-confounding-choose-001
+title: Coffee and heart disease
+language: python
+type: choose
+module: T3
+skills:
+- causal.confounding
+tracks:
+- B
+- C
+difficulty: 2
+estimated_minutes: 2
+interview: true
+packages: []
+prompt: |
+  An old observational study found that heavy coffee drinkers had more heart disease. Later studies found
+  that heavy coffee drinkers also smoked much more. What is the most plausible reading of the original
+  finding?
+choices:
+- text: 'Smoking confounded it: smoking increases both coffee drinking and heart disease, so coffee looked harmful without
+    causing the disease.'
+  correct: true
+  why: Adjusting for smoking largely removed the association in later studies.
+- text: Coffee causes smoking, which causes heart disease, so coffee is to blame.
+  correct: false
+  why: The direction is implausible; and even then the question would be about a mediator, not a confounder.
+- text: The study was wrong to look at coffee at all.
+  correct: false
+  why: Looking was fine; the analysis needed to consider confounders.
+explanation: |
+  A confounder is a common cause of the exposure and the outcome. Before trusting an association, list
+  plausible common causes and check whether they were measured and adjusted for.

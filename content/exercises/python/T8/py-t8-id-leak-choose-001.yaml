@@ -1,0 +1,32 @@
+id: py-t8-id-leak-choose-001
+title: The most important feature is an ID
+language: python
+type: choose
+module: T8
+skills:
+- interview.ml
+- ml.leakage
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 2
+interview: true
+packages: []
+prompt: |
+  In a loan default model, the top feature by importance is `application_id`, a number assigned in
+  order of arrival. What is the most likely explanation?
+choices:
+- text: The ID encodes time (and maybe the source system), and default rates changed over time or by source, so the model
+    learns when or where the loan came from.
+  correct: true
+  why: IDs are often proxies for time or process; that rarely generalises to new applications.
+- text: Random noise; with enough trees any feature can look important.
+  correct: false
+  why: A dominant importance is not noise; it points to a real, probably unwanted, signal.
+- text: Customers with low IDs are more loyal.
+  correct: false
+  why: A sequential ID has no meaning about the customer.
+explanation: |
+  Remove identifiers, and if time matters, model it explicitly and validate with a time-based split.
+  Strange top features are worth investigating: they often reveal leakage or a data-collection change.

@@ -1,0 +1,30 @@
+id: db-col-compression-002
+title: Pick the encoding
+type: choose
+language: sql
+module: DB8
+skills:
+- col.compression
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 4
+sources:
+  course:
+  - 'Chapter 4: Column-oriented, HBase'
+prompt: |
+  A column of event timestamps in milliseconds is sorted ascending, with gaps of a few milliseconds. Which
+  encoding shrinks it most?
+choices:
+- text: Delta encoding, then bit packing of the small differences.
+  correct: true
+  why: Each 64-bit timestamp becomes a difference that fits in a few bits.
+- text: Run-length encoding.
+  correct: false
+  why: Almost no two consecutive timestamps are equal, so every run has length 1.
+- text: Dictionary encoding.
+  correct: false
+  why: Nearly every value is distinct, so the dictionary is as big as the column.
+explanation: |
+  Choosing an encoding is matching it to the data's shape: repeats (RLE), few distinct values (dictionary),
+  smooth sequences (delta). Formats such as Parquet pick per column chunk automatically.

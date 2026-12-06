@@ -1,0 +1,29 @@
+id: db-redis-zset-003
+title: A driver's rank
+type: db
+sandbox: redis
+module: DB7
+skills:
+- redis.structures
+difficulty: 2
+estimated_minutes: 3
+fixture: redis/rides.redis
+sources:
+  course:
+  - 'Chapter 3: Redis'
+prompt: |
+  Driver d04's rating improves by 0.6 after a training. Apply the change, then return d04's position in the
+  leaderboard counting from the best driver (0 is the best).
+starter: |
+  ZADD drivers:rating 0.6 d04
+  ZRANK drivers:rating d04
+solution: |
+  ZINCRBY drivers:rating 0.6 d04
+  ZREVRANK drivers:rating d04
+hints:
+- ZADD replaces the score; another command adds to it.
+- ZRANK counts from the lowest score.
+explanation: |
+  `ZINCRBY` adds to the score and moves the member. `ZREVRANK` gives the rank from the top. Floating point
+  scores are doubles: 4.2 + 0.6 is 4.8 to within rounding, so ties with a "4.8" member are decided by the member
+  name.

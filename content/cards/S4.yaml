@@ -1,0 +1,53 @@
+module: S4
+cards:
+- id: card-s4-coef
+  front: How do you read a linear regression coefficient?
+  back: The expected change in y for a one-unit change in x, holding the other predictors fixed. Association, not causation, unless the design supports it.
+  skills:
+  - model.interpret
+  tracks: &id001
+  - A
+  - B
+- id: card-s4-log-y
+  front: Coefficient b with log(y) as the outcome?
+  back: A one-unit increase in x multiplies y by exp(b); for small b, roughly a 100 b% change.
+  skills:
+  - model.interpret
+  tracks: *id001
+- id: card-s4-odds-ratio
+  front: How do you read a logistic regression coefficient?
+  back: exp(b) is the odds ratio for a one-unit increase in x. Odds ratios are not risk ratios unless the outcome is rare.
+  skills:
+  - model.logistic
+  tracks: *id001
+- id: card-s4-interaction
+  front: What does an interaction term x1:x2 mean?
+  back: The effect of x1 depends on the level of x2. With interactions, main effects are effects at x2 = 0, so center predictors to make them meaningful.
+  skills:
+  - model.interactions
+  tracks: *id001
+- id: card-s4-r2
+  front: What does R squared tell you, and what doesn't it?
+  back: The share of variance in y explained by the model. It does not say whether the model is correct, causal, or good at prediction on new data.
+  skills:
+  - model.linear
+  tracks: *id001
+- id: card-s4-residuals
+  front: What do you check in residual plots?
+  back: No pattern against fitted values (linearity), constant spread (homoscedasticity), no extreme influential points, and independence over time.
+  skills:
+  - model.diagnostics
+  tracks: *id001
+- id: card-s4-simpson
+  front: What is Simpson's paradox?
+  back: 'A trend in aggregated data reverses within every group, because a confounder drives both group membership and the outcome. Penguins: bill depth versus length is negative
+    overall, positive within species.'
+  skills:
+  - model.interpret
+  tracks: *id001
+- id: card-s4-vif
+  front: What does a high VIF indicate?
+  back: A predictor is highly correlated with the others, inflating its standard error. Predictions can be fine; individual coefficients become unstable.
+  skills:
+  - model.diagnostics
+  tracks: *id001

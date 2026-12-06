@@ -1,0 +1,158 @@
+id: lab-carriers-fair
+title: Which airline is really late most often?
+usecase: nyc-flight-delays
+language: r
+tracks: [B, C, D]
+modules: [T2, T3, D4, V7]
+skills: [trap.simpson, causal.confounding, group.summarise, viz.honest_axes]
+estimated_minutes: 60
+datasets: [flights-sample]
+packages: [dplyr, readr, tidyr, ggplot2]
+context: |
+  A consumer magazine wants to publish a ranking of airlines by punctuality for flights from New York.
+  The editor asks: "Is it fair to rank them on their raw share of late arrivals? Some airlines mostly fly
+  from Newark and others from JFK or LaGuardia, and the airports are not equally congested."
+
+  You will compute raw late rates, see how the carriers' airport mix differs, standardise every carrier to
+  the same airport mix, and judge which differences survive. Large differences in group composition with
+  smaller, unequal subgroups are exactly where Simpson-type reversals happen.
+steps:
+  - id: s1
+    title: Raw late rates
+    task: |
+      Read `/data/flights-sample/flights.csv` and keep flights with a known `arr_delay` in `fl`, with
+      `late = arr_delay > 15`. Keep in `carriers` the carriers with at least 100 such flights from each of
+      the three airports (EWR, JFK, LGA). Store `raw`: one row per kept carrier with `n` and `raw_rate`, the
+      share of late arrivals.
+    hints:
+      - "Count flights per carrier and origin, keep carriers with three origins of at least 100 flights."
+    explanation: |
+      Eight carriers qualify. ExpressJet (EV) has the highest raw late rate, about 31%, and US Airways the
+      lowest, about 17%. Requiring 100 flights per airport keeps the next step from resting on tiny cells.
+    starter: |
+      library(dplyr)
+      library(ggplot2)
+      flights <- readr::read_csv("/data/flights-sample/flights.csv", show_col_types = FALSE)
+    solution: |
+      library(dplyr)
+      library(ggplot2)
+      flights <- readr::read_csv("/data/flights-sample/flights.csv", show_col_types = FALSE)
+      fl <- flights |> filter(!is.na(arr_delay)) |> mutate(late = arr_delay > 15)
+      carriers <- fl |> count(carrier, origin) |> filter(n >= 100) |> count(carrier) |>
+        filter(n == 3) |> pull(carrier)
+      fl <- fl |> filter(carrier %in% carriers)
+      raw <- fl |> summarise(n = n(), raw_rate = mean(late), .by = carrier) |> arrange(carrier)
+    checks:
+      - kind: compare_object
+        name: raw
+        options: { tolerance: 1.0e-9, check_types: false }
+  - id: s2
+    title: Different airport mixes
+    task: |
+      Build `mix_by_carrier`: one row per carrier with the share of its flights from each airport, as
+      columns `EWR`, `JFK` and `LGA`. Then build `cell`: the late rate and number of flights per carrier and
+      origin (`rate`, `n`).
+    hints:
+      - "`count(carrier, origin) |> mutate(share = n / sum(n), .by = carrier)`, then `tidyr::pivot_wider()`."
+    explanation: |
+      The mixes are very different: about 80% of ExpressJet's and United's flights leave Newark, 9E and
+      JetBlue fly mostly from JFK, and US Airways and Envoy (MQ) mostly from LaGuardia. Newark has the
+      highest late rate of the three airports (about 26% against 22 to 23%), so carriers based there start
+      with a handicap.
+    solution: |
+      mix_by_carrier <- fl |>
+        count(carrier, origin) |>
+        mutate(share = n / sum(n), .by = carrier) |>
+        select(-n) |>
+        tidyr::pivot_wider(names_from = origin, values_from = share) |>
+        select(carrier, EWR, JFK, LGA) |>
+        arrange(carrier)
+      cell <- fl |> summarise(rate = mean(late), n = n(), .by = c(carrier, origin))
+    checks:
+      - kind: compare_object
+        name: mix_by_carrier
+        options: { tolerance: 1.0e-9, check_types: false }
+  - id: s3
+    title: Standardise to a common airport mix
+    task: |
+      Compute the overall airport mix `std_mix` (share of all kept flights from each origin, column `w`). For
+      each carrier, the standardised rate is the sum over airports of its airport-specific late rate times
+      `w`. Build `ranking`: `raw` joined with `adj_rate`, plus `rank_raw` and `rank_adj` (1 = most punctual),
+      sorted by `adj_rate`.
+    hints:
+      - "Join `std_mix` onto `cell` by origin, then `summarise(adj_rate = sum(rate * w), .by = carrier)`."
+      - "`rank(raw_rate)` gives rank 1 to the lowest rate."
+    explanation: |
+      Direct standardisation answers: "what would each carrier's late rate be if it flew the same airport
+      mix as everyone?". Most ranks barely move, so the airport mix is not what makes EV, MQ and JetBlue late.
+      Endeavor (9E) is the exception: it jumps from fifth to third, because its few Newark flights are
+      unusually punctual. That adjusted rate leans on only about 110 Newark flights, so it is far less
+      certain than the raw one: standardisation removes a bias and adds variance.
+    solution: |
+      std_mix <- fl |> count(origin) |> mutate(w = n / sum(n)) |> select(origin, w)
+      ranking <- cell |>
+        left_join(std_mix, by = "origin") |>
+        summarise(adj_rate = sum(rate * w), .by = carrier) |>
+        right_join(raw, by = "carrier") |>
+        mutate(rank_raw = rank(raw_rate), rank_adj = rank(adj_rate)) |>
+        select(carrier, n, raw_rate, adj_rate, rank_raw, rank_adj) |>
+        arrange(adj_rate)
+    checks:
+      - kind: compare_object
+        name: ranking
+        options: { tolerance: 1.0e-9, check_types: false }
+  - id: s4
+    title: Show raw and adjusted together
+    task: |
+      Plot `p`: a dot plot with one row per carrier (ordered by `adj_rate`), a grey point for the raw rate,
+      a coloured point for the adjusted rate and a segment joining them, a percent x axis that starts at 0,
+      and a title that states the finding.
+    hints:
+      - "`geom_segment(aes(x = raw_rate, xend = adj_rate, y = carrier, yend = carrier))`, then two `geom_point()` layers."
+      - "`reorder(carrier, adj_rate)` orders the rows; `scale_x_continuous(labels = scales::label_percent(), limits = c(0, NA))`."
+    explanation: |
+      A dumbbell chart shows both numbers and the size of the adjustment at once. Starting the axis at zero
+      keeps the differences in proportion: the best and worst carriers differ by a factor of about 1.7, not by
+      the much larger factor a truncated axis would suggest.
+    solution: |
+      p <- ggplot(ranking, aes(y = reorder(carrier, adj_rate))) +
+        geom_segment(aes(x = raw_rate, xend = adj_rate, yend = reorder(carrier, adj_rate)), colour = "grey70") +
+        geom_point(aes(x = raw_rate), colour = "grey60", size = 2) +
+        geom_point(aes(x = adj_rate), colour = "#0072B2", size = 2.5) +
+        scale_x_continuous(labels = scales::label_percent(), limits = c(0, NA)) +
+        labs(title = "Airport mix barely changes the ranking: EV, MQ and B6 stay the latest",
+             subtitle = "Grey: raw share of late arrivals. Blue: standardised to the same airport mix.",
+             x = "Arrivals more than 15 minutes late", y = NULL)
+      p
+    checks:
+      - kind: plot
+        object: p
+        expect:
+          geoms: [segment, point]
+          labels: [title, x]
+  - id: q1
+    type: interpret
+    title: What should the magazine publish?
+    question: |
+      The editor wants to print a single league table. Which approach do you recommend?
+    choices:
+      - text: "Publish the standardised rates (or both), explain the adjustment in one sentence, and avoid strict ranks between carriers whose rates differ by a point or two, since those differences are within noise and depend on choices like the 15-minute cut-off."
+        correct: true
+        why: "It removes a known bias, is transparent about the method, and does not over-interpret small differences."
+      - text: "Publish the raw rates; adjusting is manipulation."
+        correct: false
+        why: "Adjusting for a documented confounder, transparently, makes the comparison fairer, not less honest."
+      - text: "Rank on adjusted rates to one decimal place, so every carrier gets a distinct position."
+        correct: false
+        why: "Extra decimals create false precision; 9E, AA and DL are essentially tied."
+conclusion_prompt: |
+  Write 3 to 5 sentences for the editor: whether airport mix explains the differences between airlines,
+  which carriers are clearly better or worse, and how to present the ranking fairly.
+model_conclusion: |
+  Airlines fly very different airport mixes from New York, and Newark is the most delay-prone airport, so
+  we standardised every carrier to the same mix of the three airports. The adjustment changes little: US
+  Airways, American, Delta and Endeavor are the most punctual (about 17 to 19% late), while ExpressJet,
+  Envoy and JetBlue remain the latest (26 to 30%). Endeavor gains most from the adjustment, but its adjusted
+  figure rests on few Newark flights and is uncertain. I suggest publishing the standardised rates with a
+  one-line explanation, grouping carriers into bands rather than strict ranks where rates differ by a point
+  or two.

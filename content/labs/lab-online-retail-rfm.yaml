@@ -1,0 +1,246 @@
+id: lab-online-retail-rfm
+title: Who are the best customers of an online shop?
+usecase: online-retail
+language: python
+tracks: [D, B]
+modules: [D8, D4, D7, V3, T4]
+skills: [clean.na_semantics, group.summarise, time.arithmetic, viz.choose_distribution]
+estimated_minutes: 75
+datasets: [online-retail-sample]
+packages: [pandas, numpy, matplotlib]
+context: |
+  The owner of a small UK online gift shop has two years of invoices (a sample of about 400 customers). With
+  a small marketing budget, they want to know who the best customers are, who has stopped buying, and where
+  to focus a retention campaign.
+
+  You will clean the invoices with explicit rules, measure recency, frequency and monetary value (RFM) per
+  customer, score and segment customers, and recommend who to contact.
+steps:
+  - id: s1
+    title: Load with the right types
+    task: |
+      Read `/data/online-retail-sample/transactions.csv` into `tx`, keeping `Invoice` and `StockCode` as
+      strings (some contain letters) and parsing `InvoiceDate` as a datetime.
+    hints:
+      - "`pd.read_csv(path, dtype={...}, parse_dates=[...])`."
+    starter: |
+      import numpy as np
+      import pandas as pd
+      import matplotlib.pyplot as plt
+      tx = pd.read_csv("/data/online-retail-sample/transactions.csv")
+    solution: |
+      import numpy as np
+      import pandas as pd
+      import matplotlib.pyplot as plt
+      tx = pd.read_csv("/data/online-retail-sample/transactions.csv",
+                       dtype={"Invoice": str, "StockCode": str}, parse_dates=["InvoiceDate"])
+    checks:
+      - kind: compare_object
+        name: tx
+        options: { check_types: true }
+  - id: s2
+    title: Audit the problems
+    task: |
+      Create a dict `audit` with three integer counts: `no_customer` (rows with missing `CustomerID`),
+      `cancelled` (rows whose `Invoice` starts with "C") and `bad_price` (rows with `Price` zero or below).
+    hints:
+      - "`.isna().sum()`, `.str.startswith(\"C\").sum()`, `(tx[\"Price\"] <= 0).sum()`; wrap in `int()`."
+    explanation: |
+      Counting problems before fixing them gives you numbers for the report and tells you whether a rule
+      affects a handful of rows or a large share.
+    starter: |
+      audit = {}
+    solution: |
+      audit = {
+          "no_customer": int(tx["CustomerID"].isna().sum()),
+          "cancelled": int(tx["Invoice"].str.startswith("C").sum()),
+          "bad_price": int((tx["Price"] <= 0).sum()),
+      }
+    checks:
+      - kind: compare_object
+        name: audit
+  - id: s3
+    title: Clean with explicit rules
+    task: |
+      Create `sales`: rows with a customer, not cancelled, with `Quantity > 0` and `Price > 0`, plus a
+      column `revenue` = `Quantity * Price`. Make `CustomerID` an integer. Leave `tx` unchanged.
+    hints:
+      - "Build one boolean mask, then `.loc[mask].assign(...)`."
+    explanation: |
+      Cancellations are real events, and a churn analysis might use them, but for "value bought" they
+      would double count. Write each rule as code so the owner can review it.
+    starter: |
+      sales = tx
+    solution: |
+      keep = (tx["CustomerID"].notna() & ~tx["Invoice"].str.startswith("C")
+              & (tx["Quantity"] > 0) & (tx["Price"] > 0))
+      sales = tx.loc[keep].assign(
+          CustomerID=lambda d: d["CustomerID"].astype(int),
+          revenue=lambda d: d["Quantity"] * d["Price"],
+      )
+    checks:
+      - kind: columns
+        name: sales
+        columns: [revenue]
+        mode: at_least
+      - kind: compare_object
+        name: sales
+        options: { tolerance: 1.0e-9 }
+  - id: s4
+    title: Recency, frequency, monetary
+    task: |
+      Set `snapshot` to one day after the last `InvoiceDate` in `sales` (normalised to midnight). Then build
+      `rfm`, one row per `CustomerID` (as a column), with:
+
+      - `recency`: days between the customer's last purchase and `snapshot` (integer),
+      - `frequency`: number of distinct invoices,
+      - `monetary`: total revenue.
+
+      Sort by `CustomerID`.
+    hints:
+      - "Named aggregation: `last=(\"InvoiceDate\", \"max\")`, `frequency=(\"Invoice\", \"nunique\")`."
+      - "`(snapshot - last).dt.days` gives whole days."
+    starter: |
+      snapshot = None
+      rfm = None
+    solution: |
+      snapshot = sales["InvoiceDate"].max().normalize() + pd.Timedelta(days=1)
+      rfm = (sales.groupby("CustomerID", as_index=False)
+             .agg(last=("InvoiceDate", "max"), frequency=("Invoice", "nunique"), monetary=("revenue", "sum")))
+      rfm["recency"] = (snapshot - rfm["last"]).dt.days
+      rfm = rfm[["CustomerID", "recency", "frequency", "monetary"]].sort_values("CustomerID").reset_index(drop=True)
+    checks:
+      - kind: compare_object
+        name: rfm
+        options: { tolerance: 1.0e-6 }
+  - id: s5
+    title: How concentrated is revenue?
+    task: |
+      Compute `top20_share`: the share of total revenue that comes from the top 20% of customers by
+      `monetary` (round the number of customers down with `int`).
+    hints:
+      - "Sort `monetary` descending, take the first `int(0.2 * len(rfm))` values, divide their sum by the total."
+    explanation: |
+      In this sample, the top fifth of customers bring almost four fifths of revenue. That concentration is
+      typical for wholesale-heavy shops, and it is why losing a few large customers matters more than
+      anything else.
+    starter: |
+      top20_share = None
+    solution: |
+      m = rfm["monetary"].sort_values(ascending=False)
+      top20_share = float(m.head(int(0.2 * len(m))).sum() / m.sum())
+    checks:
+      - kind: value_range
+        name: top20_share
+        min: 0.70
+        max: 0.85
+      - kind: compare_object
+        name: top20_share
+        options: { tolerance: 1.0e-9 }
+  - id: s6
+    title: Score and segment
+    task: |
+      Add scores from 1 to 5 to `rfm` (as a new frame `scored`, leaving `rfm` unchanged):
+
+      - `r_score`: 5 for the most recent quintile (smallest recency), 1 for the least recent,
+      - `f_score` and `m_score`: 5 for the highest quintile.
+
+      Use `pd.qcut` on the `rank(method="first")` of each column so ties do not break the bins. Then add
+      `segment`: "champion" if all three scores are at least 4, "at risk" if `r_score` is at most 2 and
+      `m_score` at least 4, otherwise "other".
+    hints:
+      - "`pd.qcut(s.rank(method=\"first\"), 5, labels=[1, 2, 3, 4, 5]).astype(int)`; reverse labels for recency."
+      - "`np.select([cond1, cond2], [\"champion\", \"at risk\"], default=\"other\")`."
+    explanation: |
+      Quintile scores make the three dimensions comparable. "At risk" customers (valuable but not seen
+      recently) are the natural target of a retention campaign: they already showed they buy a lot.
+    starter: |
+      scored = rfm.copy()
+    solution: |
+      def q5(s, reverse=False):
+          labels = [5, 4, 3, 2, 1] if reverse else [1, 2, 3, 4, 5]
+          return pd.qcut(s.rank(method="first"), 5, labels=labels).astype(int)
+
+      scored = rfm.assign(
+          r_score=q5(rfm["recency"], reverse=True),
+          f_score=q5(rfm["frequency"]),
+          m_score=q5(rfm["monetary"]),
+      )
+      scored["segment"] = np.select(
+          [(scored["r_score"] >= 4) & (scored["f_score"] >= 4) & (scored["m_score"] >= 4),
+           (scored["r_score"] <= 2) & (scored["m_score"] >= 4)],
+          ["champion", "at risk"], default="other")
+    checks:
+      - kind: columns
+        name: scored
+        columns: [CustomerID, recency, frequency, monetary, r_score, f_score, m_score, segment]
+      - kind: compare_object
+        name: scored
+        options: { tolerance: 1.0e-6 }
+  - id: s7
+    title: Show the segments
+    task: |
+      Create `seg_summary`: one row per `segment` with `customers` and `revenue` (sum of `monetary`) and
+      `revenue_share`, sorted by revenue descending. Then draw a horizontal bar chart of `revenue_share` by
+      segment with a title that states the finding.
+    hints:
+      - "`ax.barh(seg_summary[\"segment\"], seg_summary[\"revenue_share\"])`."
+    starter: |
+      seg_summary = None
+    solution: |
+      seg_summary = (scored.groupby("segment", as_index=False)
+                     .agg(customers=("CustomerID", "size"), revenue=("monetary", "sum"))
+                     .sort_values("revenue", ascending=False).reset_index(drop=True))
+      seg_summary["revenue_share"] = seg_summary["revenue"] / seg_summary["revenue"].sum()
+      fig, ax = plt.subplots(figsize=(6, 2.8))
+      ax.barh(seg_summary["segment"], seg_summary["revenue_share"], color="#4c72b0")
+      ax.invert_yaxis()
+      ax.set_xlabel("Share of revenue")
+      ax.set_title("A small group of champions brings most of the revenue")
+    checks:
+      - kind: compare_object
+        name: seg_summary
+        options: { tolerance: 1.0e-9 }
+      - kind: plot
+        expect:
+          geoms: [bar]
+          labels: [title]
+  - id: q1
+    type: choose
+    title: Who to contact
+    question: |
+      The budget allows personal contact with about 30 customers. Who should they be?
+    choices:
+      - text: "The 'at risk' customers with the highest monetary value: they spent a lot and have gone quiet."
+        correct: true
+        why: "Retention effort has the highest expected value where past value is high and the risk of leaving is real."
+      - text: "The champions, to thank them."
+        correct: false
+        why: "Nice, but they are buying anyway; the budget is for retention."
+      - text: "30 random customers, to be fair."
+        correct: false
+        why: "Random contact is a good control group for measuring the campaign, but not a targeting rule."
+  - id: q2
+    type: interpret
+    title: Limits of RFM
+    question: |
+      The owner asks: "Will the at-risk customers come back if we email them?" What can you say?
+    choices:
+      - text: "RFM describes past behaviour; it does not tell us whether contact changes it. Hold out a random part of the at-risk group to measure the campaign's effect."
+        correct: true
+        why: "Description is not causation; a holdout group turns the campaign into an experiment."
+      - text: "Yes, at-risk customers always respond to emails."
+        correct: false
+        why: "Nothing in the data supports that."
+      - text: "No, customers who left never come back."
+        correct: false
+        why: "Also unsupported; the right answer is to measure it."
+conclusion_prompt: |
+  Write 3 to 5 sentences for the shop owner: what the data show about customers, who to contact, and how
+  to know whether the campaign worked.
+model_conclusion: |
+  Revenue is highly concentrated: the top fifth of customers bring almost four fifths of it. A small group of
+  champions buys often, recently and a lot, while a group of formerly valuable customers has not ordered for
+  months. I recommend contacting the at-risk customers with the highest past spending first, since they
+  have shown they buy a lot. Keep a random part of that group uncontacted, and compare their orders over
+  the next three months, to measure whether the campaign actually brings customers back.

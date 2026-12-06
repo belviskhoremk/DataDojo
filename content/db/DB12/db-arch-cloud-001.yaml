@@ -1,0 +1,33 @@
+id: db-arch-cloud-001
+title: Managed databases
+type: choose
+language: sql
+module: DB12
+skills:
+- arch.cloud
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 3
+sources:
+  course:
+  - 'Chapter 1: Intro to NoSQL'
+beyond_course: true
+prompt: |
+  What does a managed database service (for example Amazon RDS, MongoDB Atlas, Azure Cosmos DB) take off your
+  hands, and what stays your responsibility?
+choices:
+- text: The provider handles servers, patching, backups and failover; you still own the data model, queries, indexes, access
+    control and cost.
+  correct: true
+  why: Managed services remove operations work, not design work.
+- text: Everything, including slow queries.
+  correct: false
+  why: A missing index is slow on any host.
+- text: Only hardware; backups and failover stay manual.
+  correct: false
+  why: Automated backups and failover are core features of managed services.
+explanation: |
+  Managed services shift effort from operations to configuration and cost control. Their pricing (per request,
+  per provisioned throughput, per GB) rewards designs with efficient access patterns.

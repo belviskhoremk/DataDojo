@@ -1,0 +1,43 @@
+id: py-pivot-table-001
+title: pivot or pivot_table?
+language: python
+type: fix
+module: D2
+skills:
+- tidy.pivot_wider
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 5
+packages:
+- pandas
+datasets:
+- flights-sample
+prompt: |
+  The goal is `table`: mean departure delay with one row per `origin` and one column per `month`
+  (1 to 12), rounded to 1 decimal. The code fails because there are many flights per origin and month.
+  Fix it.
+setup: |
+  import pandas as pd
+  flights = pd.read_csv("/data/flights-sample/flights.csv")
+broken_code: |
+  table = flights.pivot(index="origin", columns="month", values="dep_delay").round(1)
+solution: |
+  table = flights.pivot_table(index="origin", columns="month", values="dep_delay", aggfunc="mean").round(1)
+checks:
+- kind: compare_object
+  name: table
+  options:
+    tolerance: 1.0e-09
+hints:
+- '`pivot` only reshapes; it cannot combine several values for the same cell.'
+explanation: |
+  `pivot` requires unique index and column pairs. `pivot_table` aggregates duplicates with `aggfunc`.
+  The default `aggfunc` is the mean, but state it: a silent default is easy to misread later.
+other_language:
+  r: |
+    table <- flights |> summarise(m = round(mean(dep_delay, na.rm = TRUE), 1), .by = c(origin, month)) |>
+      pivot_wider(names_from = month, values_from = m)
+pitfalls:
+- '`pivot_table` hides duplicates you might not expect; check counts with `aggfunc="size"` first.'

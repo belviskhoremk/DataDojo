@@ -1,0 +1,28 @@
+id: db-sql-staff-009
+title: Second highest salary
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.subqueries
+difficulty: 3
+estimated_minutes: 4
+interview: true
+fixture: sql/staff.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Return one column `second_highest`: the second highest distinct salary in the company.
+starter: ''
+solution_sql: |
+  SELECT MAX(salary) AS second_highest
+  FROM employee
+  WHERE salary < (SELECT MAX(salary) FROM employee);
+hints:
+- The highest salary below the maximum.
+explanation: |
+  Several answers work: MAX below the MAX, `DENSE_RANK() = 2`, or `SELECT DISTINCT salary ORDER BY salary DESC
+  OFFSET 1 LIMIT 1`. The MAX version returns NULL (one row) when there is no second salary, which is often what
+  the interviewer wants to hear about.
+dialect_note: Oracle uses `OFFSET 1 ROWS FETCH NEXT 1 ROWS ONLY` (12c and later) instead of LIMIT.

@@ -1,0 +1,38 @@
+id: r-types-002
+title: Factor codes are not values
+language: r
+type: fix
+module: F2
+skills:
+- r.types
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+prompt: |
+  `sizes` is a factor of shoe sizes read from a survey. The code should compute the mean shoe size
+  (store it in `mean_size`) but the result is clearly wrong. Fix it.
+setup: |
+  sizes <- factor(c("42", "38", "44", "42", "40"))
+broken_code: |
+  mean_size <- mean(as.numeric(sizes))
+solution: |
+  mean_size <- mean(as.numeric(as.character(sizes)))
+checks:
+- kind: compare_object
+  name: mean_size
+  options:
+    tolerance: 0.0001
+hints:
+- Print `as.numeric(sizes)`. Are those shoe sizes?
+- A factor stores integer codes that point to its levels. Convert the labels, not the codes.
+explanation: |
+  `as.numeric()` on a factor returns the internal level codes (1, 2, 3, ...), sorted by level, not the
+  labels. Convert to character first, then to numeric: `as.numeric(as.character(sizes))`, or the faster
+  `as.numeric(levels(sizes))[sizes]`.
+other_language:
+  python: |
+    sizes = pd.Series(["42", "38", "44", "42", "40"], dtype="category")
+    mean_size = sizes.astype(int).mean()  # pandas converts the labels, not the codes
+pitfalls:
+- 'The bug is silent: the code runs and returns a plausible-looking number.'

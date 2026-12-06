@@ -1,0 +1,51 @@
+id: r-dplyr-conditional-001
+title: Classify delays
+language: r
+type: write
+module: D3
+skills:
+- transform.conditional
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 5
+packages:
+- dplyr
+- readr
+datasets:
+- flights-sample
+prompt: |
+  Add a column `status` to `flights` (keep all columns) and store it in `result`:
+
+  - "cancelled" when `dep_time` is missing,
+  - "early" when `arr_delay` is negative,
+  - "on time" when `arr_delay` is 0 to 15 minutes,
+  - "late" when it is above 15,
+  - otherwise NA (for example a missing arrival delay on a flight that did depart).
+setup: |
+  library(dplyr)
+  flights <- readr::read_csv("/data/flights-sample/flights.csv", show_col_types = FALSE)
+starter: |
+  result <- flights |> mutate(status = if_else(arr_delay > 15, "late", "on time"))
+solution: |
+  result <- flights |>
+    mutate(status = case_when(
+      is.na(dep_time) ~ "cancelled",
+      arr_delay < 0 ~ "early",
+      arr_delay <= 15 ~ "on time",
+      arr_delay > 15 ~ "late"
+    ))
+checks:
+- kind: compare_object
+  name: result
+hints:
+- '`case_when()` uses the first condition that is TRUE, so put the cancelled check first.'
+explanation: |
+  Ordering conditions from the most specific makes `case_when()` easy to read. Without a `.default`, rows
+  that match nothing get NA, which is what we want for departed flights with an unknown arrival delay.
+other_language:
+  python: |
+    conds = [flights["dep_time"].isna(), flights["arr_delay"] < 0, flights["arr_delay"] <= 15, flights["arr_delay"] > 15]
+    result = flights.assign(status=np.select(conds, ["cancelled", "early", "on time", "late"], default=None))
+pitfalls:
+- '`if_else(arr_delay > 15, ...)` gives NA for cancelled flights instead of a useful label.'

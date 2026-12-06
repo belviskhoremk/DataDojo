@@ -1,0 +1,30 @@
+id: db-mr-fault-002
+title: A worker disappears
+type: choose
+language: sql
+module: DB11
+skills:
+- mr.fault_tolerance
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 4
+sources:
+  course:
+  - 'Course description: HDFS, GFS, MapReduce, Hadoop'
+prompt: |
+  A worker node dies after finishing its map tasks but before all reducers have fetched their outputs. What does
+  the framework do?
+choices:
+- text: It re-runs those completed map tasks elsewhere, because map output lives on the worker's local disk, not in HDFS.
+  correct: true
+  why: Intermediate data is not replicated, so finished map work on a dead node is lost.
+- text: Nothing; completed map tasks are never re-run.
+  correct: false
+  why: Their output was on the dead node and reducers still need it.
+- text: It restarts the whole job.
+  correct: false
+  why: Only the affected tasks are re-executed.
+explanation: |
+  Completed reduce tasks are safe (their output is in HDFS); completed map tasks on a lost node are not. Storing
+  intermediate data locally is cheaper than replicating it, and re-execution covers the rare failure.

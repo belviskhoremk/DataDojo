@@ -1,0 +1,45 @@
+id: db-sql-er-002
+title: Total participation
+type: db
+sandbox: sql
+module: DB0
+skills:
+- rdb.er_mapping
+- rdb.constraints
+difficulty: 2
+estimated_minutes: 5
+fixture: sql/empty.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  ER model: every **Bike** (`bike_id`, `model`) is parked at exactly one **Station** (`station_id`, `name`); a
+  station holds many bikes and may be empty. Create `station` and `bike`.
+starter: ''
+solution_sql: |
+  CREATE TABLE station (
+    station_id INTEGER PRIMARY KEY,
+    name       TEXT NOT NULL
+  );
+  CREATE TABLE bike (
+    bike_id    INTEGER PRIMARY KEY,
+    model      TEXT NOT NULL,
+    station_id INTEGER NOT NULL REFERENCES station (station_id)
+  );
+checks:
+- kind: sql_ok
+  statement: |
+    INSERT INTO station VALUES (1, 'Gare'), (2, 'Glacis');
+    INSERT INTO bike VALUES (10, 'City', 1), (11, 'E-bike', 1)
+- kind: sql_error
+  statement: INSERT INTO bike VALUES (12, 'City', NULL)
+  message: 'A bike without a station was accepted: the foreign key must be NOT NULL (total participation).'
+- kind: sql_error
+  statement: INSERT INTO bike VALUES (13, 'City', 9)
+  message: A bike at a station that does not exist was accepted.
+hints:
+- 'One-to-many: the foreign key goes on the many side.'
+explanation: |
+  In a 1:N relationship the foreign key goes on the N side. "Exactly one" (total participation of Bike) adds
+  NOT NULL. The other direction, "a station has at least one bike", cannot be expressed with a simple
+  constraint; it would need a trigger or deferred checks.

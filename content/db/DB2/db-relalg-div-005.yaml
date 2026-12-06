@@ -1,0 +1,22 @@
+id: db-relalg-div-005
+title: At least Dami's courses
+type: db
+sandbox: relalg
+module: DB2
+skills:
+- relalg.division
+difficulty: 3
+estimated_minutes: 5
+fixture: relalg/campus.json
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Return the `sid` of every student enrolled in all the courses that student 4 (Dami) takes, Dami included.
+solution: |
+  π[sid, cid](Enrolled) ÷ π[cid](σ[sid = 4](Enrolled))
+hints:
+- Divide the (sid, cid) pairs by Dami's courses.
+explanation: |
+  The divisor can be any computed relation. Here it is the set of courses of one student, so the result is
+  every student whose course set contains Dami's.

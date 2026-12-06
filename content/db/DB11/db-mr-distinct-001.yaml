@@ -1,0 +1,37 @@
+id: db-mr-distinct-001
+title: Distinct customers per country
+type: db
+sandbox: mapreduce
+language: python
+module: DB11
+skills:
+- mr.model
+difficulty: 3
+estimated_minutes: 6
+fixture: mapreduce/sales.json
+sources:
+  course:
+  - 'Course description: HDFS, GFS, MapReduce, Hadoop'
+prompt: |
+  Output (country, number of distinct customers who bought at least once). A customer appears on many order
+  lines.
+starter_python: |
+  def mapper(key, line):
+      yield line["country"], line["customer"]
+
+  def reducer(country, customers):
+      yield country, len(list(customers))
+solution_python: |
+  def mapper(key, line):
+      yield line["country"], line["customer"]
+
+  def reducer(country, customers):
+      yield country, len(set(customers))
+checks:
+- kind: mr_output
+hints:
+- The reducer sees every customer once per order line.
+explanation: |
+  Counting lines counts purchases, not customers. Deduplicating in the reducer with a set works when one
+  country's customers fit in memory. At larger scale, use two jobs (first key by (country, customer) to
+  deduplicate, then count per country), or approximate with HyperLogLog sketches.

@@ -1,0 +1,64 @@
+id: r-s5-recipe-001
+title: Preprocessing learned on training data
+language: r
+type: write
+module: S5
+skills:
+- ml.pipelines
+- ml.leakage
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 5
+packages:
+- recipes
+- rsample
+- dplyr
+- readr
+datasets:
+- heart-disease
+prompt: |
+  Write a recipe for `disease ~ age + chol + thalach + oldpeak` on `train` that normalises all numeric
+  predictors. Prepare it on the training data and bake both parts. Store the results in `train_baked`
+  and `test_baked`.
+setup: |
+  library(dplyr)
+  library(recipes)
+  heart <- readr::read_csv("/data/heart-disease/cleveland.csv", show_col_types = FALSE) |>
+    mutate(disease = factor(disease, levels = c(0, 1)))
+  set.seed(123)
+  split <- rsample::initial_split(heart, prop = 0.75, strata = disease)
+  train <- rsample::training(split)
+  test <- rsample::testing(split)
+starter: |
+  train_baked <- NA
+  test_baked <- NA
+solution: |
+  rec <- recipe(disease ~ age + chol + thalach + oldpeak, data = train) |>
+    step_normalize(all_numeric_predictors()) |>
+    prep(training = train)
+  train_baked <- bake(rec, new_data = NULL)
+  test_baked <- bake(rec, new_data = test)
+checks:
+- kind: compare_object
+  name: test_baked
+  hint: Prepare the recipe on `train` only, then bake `test` with it; normalising the test set with its own means leaks information.
+  options:
+    tolerance: 1.0e-06
+- kind: custom
+  name: training means are zero
+  code: |
+    tb <- user$train_baked
+    passed <- is.data.frame(tb) && all(abs(colMeans(tb[, c("age", "chol", "thalach", "oldpeak")])) < 1e-8)
+    message <- if (passed) "Training predictors are centred." else "`train_baked` should be the normalised training data (`bake(rec, new_data = NULL)`)."
+hints:
+- '`recipe() |> step_normalize(all_numeric_predictors()) |> prep(training = train)`.'
+- '`bake(rec, new_data = NULL)` returns the processed training data.'
+explanation: |
+  The test predictors are centred and scaled with the training means and standard deviations, so their
+  means are close to but not exactly 0. That is correct: the model must see new data transformed by
+  what it learned, never by statistics of the new data itself.
+other_language:
+  python: |
+    scaler = StandardScaler().fit(X_train); X_test_s = scaler.transform(X_test)

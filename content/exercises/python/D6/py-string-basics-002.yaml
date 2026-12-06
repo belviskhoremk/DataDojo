@@ -1,0 +1,46 @@
+id: py-string-basics-002
+title: Eight spellings of three species
+language: python
+type: write
+module: D6
+skills:
+- string.basics
+- string.clean
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- pandas
+datasets:
+- messy-gauntlet
+prompt: |
+  In the field log, `species` is typed by hand: "Adelie", "ADELIE ", " Gentoo", "Adélie" and so on. Add a
+  column `species_clean`: trimmed, lower case, with "é" replaced by "e". Then create `counts`, the number of
+  rows per cleaned species, as a Series sorted by its index.
+setup: |
+  import pandas as pd
+  log = pd.read_csv("/data/messy-gauntlet/penguin_field_log.csv")
+starter: |
+  log["species_clean"] = log["species"].str.lower()
+  counts = log["species_clean"].value_counts().sort_index()
+solution: |
+  log["species_clean"] = (
+      log["species"].str.strip().str.lower().str.replace("é", "e")
+  )
+  counts = log["species_clean"].value_counts().sort_index()
+checks:
+- kind: compare_object
+  name: counts
+- kind: compare_object
+  name: log
+hints:
+- Chain `.str.strip()`, `.str.lower()` and `.str.replace()`.
+explanation: |
+  Each `.str` method returns a new Series, so cleaning steps chain naturally. Counting before and after is
+  the quickest check: 8 raw spellings should collapse to 3 species. For accents in general,
+  `unicodedata.normalize("NFKD", s)` followed by dropping combining marks handles every letter, not only "é".
+other_language:
+  r: |
+    log <- log |> mutate(species_clean = species |> str_trim() |> str_to_lower() |> str_replace_all("é", "e"))
+    counts <- log |> count(species_clean)

@@ -1,0 +1,30 @@
+id: r-s1-dice-parsons-001
+title: Arrange a dice simulation
+language: r
+type: parsons
+module: S1
+skills:
+- stats.simulation
+tracks:
+- A
+difficulty: 1
+estimated_minutes: 3
+packages: []
+prompt: |
+  Arrange the lines to estimate the probability that two dice sum to 7, with 10,000 simulated throws,
+  stored in `p7`. The seed must make the result reproducible.
+lines:
+- set.seed(1)
+- d1 <- sample(1:6, 10000, replace = TRUE)
+- d2 <- sample(1:6, 10000, replace = TRUE)
+- p7 <- mean(d1 + d2 == 7)
+distractors:
+- d1 <- sample(1:6, 10000)
+- p7 <- sum(d1 + d2 == 7)
+checks:
+- kind: compare_object
+  name: p7
+explanation: |
+  The seed comes first, or the draws are not reproducible. `sample(1:6, 10000)` without
+  `replace = TRUE` fails, since it cannot draw 10,000 distinct values from 6. The mean of a logical
+  vector is the share of TRUE: about 0.16, close to the exact 1/6.

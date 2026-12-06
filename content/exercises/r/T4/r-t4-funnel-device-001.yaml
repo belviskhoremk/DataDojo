@@ -1,0 +1,57 @@
+id: r-t4-funnel-device-001
+title: Funnel by device
+language: r
+type: write
+module: T4
+skills:
+- biz.funnels
+- tidy.pivot_wider
+tracks:
+- B
+- D
+difficulty: 3
+estimated_minutes: 6
+packages:
+- dplyr
+- tidyr
+prompt: |
+  `events` has columns `user_id`, `device` and `step` (visit, cart, purchase). Build `conv`: one row per
+  device with `visit`, `cart` and `purchase` (distinct users per step) and `rate` (purchase / visit).
+setup: |
+  library(dplyr)
+  library(tidyr)
+  set.seed(9)
+  users <- tibble(user_id = 1:3000, device = sample(c("desktop", "mobile"), 3000, TRUE, prob = c(0.4, 0.6)))
+  p_cart <- c(desktop = 0.35, mobile = 0.28)
+  p_buy <- c(desktop = 0.45, mobile = 0.30)
+  users <- users |> mutate(cart = runif(n()) < p_cart[device], purchase = cart & runif(n()) < p_buy[device])
+  events <- bind_rows(
+    users |> transmute(user_id, device, step = "visit"),
+    users |> filter(cart) |> transmute(user_id, device, step = "cart"),
+    users |> filter(purchase) |> transmute(user_id, device, step = "purchase")
+  )
+starter: |
+  conv <- events |> count(device, step)
+solution: |
+  conv <- events |>
+    summarise(users = n_distinct(user_id), .by = c(device, step)) |>
+    pivot_wider(names_from = step, values_from = users) |>
+    mutate(rate = purchase / visit) |>
+    select(device, visit, cart, purchase, rate)
+checks:
+- kind: compare_object
+  name: conv
+  options:
+    ignore_row_order: true
+    tolerance: 1.0e-09
+    check_types: false
+hints:
+- Count distinct users per device and step, then `pivot_wider(names_from = step)`.
+explanation: |
+  Desktop converts at about 16% and mobile at about 8%, and the gap opens at both steps. A combined
+  funnel would hide this, and a shift in traffic towards mobile would lower the overall conversion rate
+  even if nothing got worse on either device (a mix effect, related to Simpson's paradox). Segment
+  funnels by the dimensions that change the experience.
+other_language:
+  python: |
+    conv = events.groupby(["device", "step"])["user_id"].nunique().unstack().assign(rate=lambda d: d["purchase"] / d["visit"])

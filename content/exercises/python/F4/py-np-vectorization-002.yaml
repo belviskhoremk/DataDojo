@@ -1,0 +1,48 @@
+id: py-np-vectorization-002
+title: Distance to many points at once
+language: python
+type: write
+module: F4
+skills:
+- np.vectorization
+- np.broadcasting
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 6
+packages:
+- numpy
+prompt: |
+  `stations` has shape (n, 2) with (x, y) coordinates in km, and `home` has shape (2,). Without loops,
+  create `dist` (Euclidean distance from home to every station) and `nearest` (the index of the nearest station).
+setup: |
+  import numpy as np
+  rng = np.random.default_rng(11)
+  stations = rng.uniform(0, 20, size=(50, 2))
+  home = np.array([7.5, 12.0])
+starter: |
+  dist = None
+  nearest = None
+solution: |
+  dist = np.sqrt(((stations - home) ** 2).sum(axis=1))
+  nearest = int(dist.argmin())
+checks:
+- kind: compare_object
+  name: dist
+  options:
+    tolerance: 1.0e-09
+- kind: compare_object
+  name: nearest
+- kind: code_avoids
+  pattern: \bfor\b
+  message: 'Use broadcasting: `stations - home` subtracts home from every row.'
+hints:
+- '`stations - home` has shape (50, 2).'
+- Square, sum across axis 1, take the square root. `np.linalg.norm(..., axis=1)` also works.
+explanation: |
+  Broadcasting subtracts `home` from every row, and the reduction along axis 1 combines x and y. This
+  pattern (difference, square, sum, root) underlies k-nearest neighbours and k-means.
+other_language:
+  r: |
+    dist <- sqrt(rowSums(sweep(stations, 2, home)^2)); nearest <- which.min(dist) - 1

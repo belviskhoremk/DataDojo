@@ -1,0 +1,65 @@
+id: r-import-json-001
+title: Flatten nested JSON
+language: r
+type: write
+module: D1
+skills:
+- import.json
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 6
+packages:
+- jsonlite
+- dplyr
+- tidyr
+sources:
+  r4ds:
+  - 23
+prompt: |
+  `/tmp/matches.json` holds matches, each with a nested list of goals. Create `goals`: one row per goal
+  with columns `match_id`, `home`, `away`, `minute` and `scorer`.
+setup: |
+  writeLines('[
+    {"match_id": 1, "home": "Lomé FC", "away": "Kara United", "goals": [
+      {"minute": 12, "scorer": "Adjo"}, {"minute": 77, "scorer": "Koffi"}]},
+    {"match_id": 2, "home": "Sokodé SC", "away": "Lomé FC", "goals": []},
+    {"match_id": 3, "home": "Kara United", "away": "Sokodé SC", "goals": [
+      {"minute": 45, "scorer": "Yawa"}]}
+  ]', "/tmp/matches.json")
+starter: |
+  library(dplyr)
+  library(tidyr)
+  goals <- jsonlite::fromJSON("/tmp/matches.json")
+solution: |
+  library(dplyr)
+  library(tidyr)
+  matches <- jsonlite::fromJSON("/tmp/matches.json", simplifyDataFrame = FALSE)
+  goals <- tibble(m = matches) |>
+    unnest_wider(m) |>
+    unnest_longer(goals) |>
+    unnest_wider(goals) |>
+    select(match_id, home, away, minute, scorer)
+checks:
+- kind: columns
+  name: goals
+  columns:
+  - match_id
+  - home
+  - away
+  - minute
+  - scorer
+- kind: compare_object
+  name: goals
+hints:
+- Put the list in a one-column tibble, then `unnest_wider()` turns named fields into columns.
+- '`unnest_longer()` makes one row per element of a list column.'
+explanation: |
+  Rectangling: widen records into columns, lengthen lists into rows, repeat until flat. Match 2 had no
+  goals, so it disappears after `unnest_longer()`; use `keep_empty = TRUE` if you need it.
+other_language:
+  python: |
+    goals = pd.json_normalize(json.load(open("/tmp/matches.json")), record_path="goals", meta=["match_id", "home", "away"])
+pitfalls:
+- Lists that are empty for some records silently remove those records when unnested.

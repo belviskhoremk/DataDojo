@@ -1,0 +1,49 @@
+id: py-s1-poisson-001
+title: A busy minute at the call centre
+language: python
+type: write
+module: S1
+skills:
+- stats.distributions
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 3
+interview: true
+packages:
+- scipy
+prompt: |
+  A support line receives on average 4 calls per minute, independently. Model the count per minute as
+  Poisson. Store the probability of more than 6 calls in a minute in `p_more6`, and the smallest number
+  of agents `k` such that P(calls <= k) is at least 0.99 in `k99`.
+starter: |
+  from scipy import stats
+  p_more6 = None
+  k99 = None
+solution: |
+  from scipy import stats
+  p_more6 = stats.poisson.sf(6, mu=4)
+  k99 = int(stats.poisson.ppf(0.99, mu=4))
+checks:
+- kind: compare_object
+  name: p_more6
+  hint: '`p_more6` is P(X > 6) = 1 - P(X <= 6). `sf(6)` gives exactly that; `sf(7)` would be P(X > 7).'
+  options:
+    tolerance: 1.0e-09
+- kind: compare_object
+  name: k99
+  options:
+    check_types: false
+hints:
+- '`stats.poisson.sf(k, mu)` is P(X > k), the survival function.'
+- '`ppf` inverts the CDF: the smallest k with P(X <= k) >= q.'
+explanation: |
+  About 11% of minutes exceed 6 calls, and 9 agents cover 99% of minutes. Off-by-one errors are the
+  classic trap with discrete distributions: "more than 6" excludes 6, so it is `sf(6)`, not `sf(5)`.
+other_language:
+  r: |
+    p_more6 <- ppois(6, lambda = 4, lower.tail = FALSE)
+    k99 <- qpois(0.99, lambda = 4)
+pitfalls:
+- '`1 - cdf(6)` and `sf(6)` agree, but `sf` stays accurate for tiny tail probabilities.'

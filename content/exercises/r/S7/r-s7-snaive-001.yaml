@@ -1,0 +1,54 @@
+id: r-s7-snaive-001
+title: Seasonal naive for bike rentals
+language: r
+type: write
+module: S7
+skills:
+- ts.baseline
+- ts.evaluation
+tracks:
+- B
+- C
+difficulty: 2
+estimated_minutes: 4
+packages:
+- dplyr
+- readr
+datasets:
+- bike-sharing
+prompt: |
+  For the last 60 days of the daily bike data, forecast each day with the count from 7 days earlier
+  (seasonal naive) and with the count from the day before (naive). Store the mean absolute errors in
+  `mae_snaive` and `mae_naive`.
+setup: |
+  library(dplyr)
+  day <- readr::read_csv("/data/bike-sharing/day.csv", show_col_types = FALSE)
+starter: |
+  mae_snaive <- NA
+  mae_naive <- NA
+solution: |
+  fc <- day |>
+    arrange(dteday) |>
+    mutate(snaive = lag(cnt, 7), naive = lag(cnt, 1)) |>
+    slice_tail(n = 60)
+  mae_snaive <- mean(abs(fc$cnt - fc$snaive))
+  mae_naive <- mean(abs(fc$cnt - fc$naive))
+checks:
+- kind: compare_object
+  name: mae_snaive
+  options:
+    tolerance: 1.0e-09
+- kind: compare_object
+  name: mae_naive
+  options:
+    tolerance: 1.0e-09
+hints:
+- Compute the lags on the full series first, then keep the last 60 rows, so the first test days still have their lags.
+explanation: |
+  Here the result reverses: yesterday beats last week. Bike rentals depend mostly on weather, which
+  persists from day to day, and the weekly cycle in daily totals is weak (commuters on weekdays, leisure
+  riders at weekends roughly balance). Baselines are cheap, so compute several; which one is hard to beat
+  tells you about the series.
+other_language:
+  python: |
+    fc = day.assign(snaive=day["cnt"].shift(7), naive=day["cnt"].shift(1)).tail(60)

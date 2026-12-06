@@ -1,0 +1,56 @@
+id: py-d11-memory-001
+title: How much memory does a column take?
+language: python
+type: write
+module: D11
+skills:
+- scale.profiling
+- cat.categorical
+tracks:
+- A
+- C
+difficulty: 2
+estimated_minutes: 4
+packages:
+- pandas
+datasets:
+- online-retail-sample
+prompt: |
+  Measure the memory of the `Country` column in bytes (with `deep=True`), convert the column to a
+  categorical and measure again. Store the two numbers in `before` and `after`, and their ratio
+  `before / after` in `saving`.
+setup: |
+  import pandas as pd
+  retail = pd.read_csv("/data/online-retail-sample/transactions.csv")
+starter: |
+  before = retail["Country"].memory_usage()
+  after = before
+  saving = 1
+solution: |
+  before = retail["Country"].memory_usage(deep=True)
+  retail["Country"] = retail["Country"].astype("category")
+  after = retail["Country"].memory_usage(deep=True)
+  saving = before / after
+checks:
+- kind: custom
+  name: categorical column
+  code: |
+    import pandas as pd
+    passed = isinstance(user.retail["Country"].dtype, pd.CategoricalDtype)
+    message = "Converted." if passed else "Convert `Country` with `.astype(\"category\")`."
+- kind: value_range
+  name: saving
+  min: 5
+  max: 200
+  hint: Measure with `memory_usage(deep=True)`; without `deep`, text columns report only their pointers.
+hints:
+- '`memory_usage(deep=True)` counts the strings themselves.'
+explanation: |
+  A column with 53,000 values but only a few dozen distinct countries stores each string once as a
+  category and a small integer code per row, so it shrinks many times over. Measure before optimising:
+  `df.memory_usage(deep=True)` shows which columns matter. Without `deep=True`, string columns report only
+  pointer sizes and look cheap.
+other_language:
+  r: |
+    before <- object.size(retail$Country)
+    after <- object.size(factor(retail$Country))

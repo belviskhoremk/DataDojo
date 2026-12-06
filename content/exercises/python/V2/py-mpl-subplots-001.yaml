@@ -1,0 +1,52 @@
+id: py-mpl-subplots-001
+title: Two panels, shared y axis
+language: python
+type: write
+module: V2
+skills:
+- viz.mpl_subplots
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 5
+packages:
+- pandas
+- matplotlib
+datasets:
+- weather-lome-lux
+prompt: |
+  Make a figure with 2 side-by-side panels sharing the y axis: a histogram of `temperature_2m_mean` for
+  Lomé (left) and for Luxembourg (right), each with its city as the panel title. Add a figure title
+  (`fig.suptitle`).
+setup: |
+  import pandas as pd
+  import matplotlib.pyplot as plt
+  w = pd.read_csv("/data/weather-lome-lux/daily.csv")
+starter: |
+  fig, ax = plt.subplots()
+  ax.hist(w["temperature_2m_mean"])
+solution: |
+  fig, axes = plt.subplots(1, 2, figsize=(9, 3.5), sharey=True)
+  for ax, city in zip(axes, ["Lome", "Luxembourg"]):
+      ax.hist(w.loc[w["city"] == city, "temperature_2m_mean"], bins=30)
+      ax.set_title(city)
+      ax.set_xlabel("Daily mean temperature (°C)")
+  axes[0].set_ylabel("Days")
+  fig.suptitle("Lomé's temperature barely moves; Luxembourg's spans 30 degrees")
+checks:
+- kind: plot
+  expect:
+    geoms:
+    - bar
+    axes: 2
+    labels:
+    - title
+hints:
+- '`plt.subplots(1, 2, sharey=True)` returns an array of two Axes.'
+explanation: |
+  Side-by-side panels with a shared axis make spread directly comparable: Lomé's daily means have a standard
+  deviation near 1.3 °C, Luxembourg's near 6.8 °C. Without `sharey`, each panel would rescale and hide the
+  difference in counts.
+other_language:
+  r: |
+    ggplot(w, aes(temperature_2m_mean)) + geom_histogram(bins = 30) + facet_wrap(~city)

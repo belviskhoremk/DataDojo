@@ -1,0 +1,34 @@
+id: db-rdb-null-001
+title: Three-valued logic
+type: choose
+language: sql
+module: DB0
+skills:
+- rdb.null_logic
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+interview: true
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  `discount` is NULL for some rows. Which condition keeps exactly the rows where discount is not 10, including
+  rows with a NULL discount?
+choices:
+- text: discount <> 10 OR discount IS NULL
+  correct: true
+  why: For NULL rows the first part is UNKNOWN and the second TRUE; UNKNOWN OR TRUE is TRUE.
+- text: discount <> 10
+  correct: false
+  why: NULL <> 10 is UNKNOWN, and WHERE drops UNKNOWN rows.
+- text: NOT (discount = 10)
+  correct: false
+  why: NOT UNKNOWN is still UNKNOWN.
+- text: discount != 10 OR discount = NULL
+  correct: false
+  why: discount = NULL is always UNKNOWN.
+explanation: |
+  SQL uses three truth values. AND and OR follow Kleene's rules (FALSE AND UNKNOWN = FALSE, TRUE OR UNKNOWN =
+  TRUE), and WHERE, ON and HAVING keep only TRUE. CHECK constraints are the exception: they reject only FALSE.

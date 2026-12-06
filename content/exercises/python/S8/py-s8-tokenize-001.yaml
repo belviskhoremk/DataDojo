@@ -1,0 +1,45 @@
+id: py-s8-tokenize-001
+title: Words per message
+language: python
+type: write
+module: S8
+skills:
+- text.tokenize
+tracks:
+- B
+- C
+difficulty: 2
+estimated_minutes: 4
+packages:
+- pandas
+datasets:
+- sms-spam
+prompt: |
+  Tokenise each message: lower-case it and extract runs of letters and apostrophes with the regular
+  expression `[a-z']+`. Store the lists of tokens in a new column `tokens` of `sms`, and the mean number of
+  tokens per message for each label in `mean_tokens` (a Series indexed by label).
+setup: |
+  import pandas as pd
+  sms = pd.read_csv("/data/sms-spam/messages.csv")
+starter: |
+  sms["tokens"] = sms["text"].str.split()
+  mean_tokens = sms["tokens"].str.len().groupby(sms["label"]).mean()
+solution: |
+  sms["tokens"] = sms["text"].str.lower().str.findall(r"[a-z']+")
+  mean_tokens = sms["tokens"].str.len().groupby(sms["label"]).mean()
+checks:
+- kind: compare_object
+  name: mean_tokens
+  options:
+    tolerance: 1.0e-09
+  hint: Lower-case first, then `str.findall(r"[a-z']+")`; splitting on spaces keeps punctuation and numbers attached.
+hints:
+- '`Series.str.findall(pattern)` returns a list of matches per row.'
+explanation: |
+  Spam messages are longer (about 24 tokens against 14 for ham). Splitting on whitespace would treat
+  `free!` and `free` as different words and keep `<NUM>` and emoticons as tokens. Every tokeniser makes
+  choices (keep apostrophes? numbers? case?) that change all later counts, so state them, and keep the
+  same tokeniser for training and prediction.
+other_language:
+  r: |
+    sms <- sms |> mutate(tokens = str_extract_all(str_to_lower(text), "[a-z']+"))

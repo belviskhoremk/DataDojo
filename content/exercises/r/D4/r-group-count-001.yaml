@@ -1,0 +1,46 @@
+id: r-group-count-001
+title: Count and share
+language: r
+type: write
+module: D4
+skills:
+- group.count
+tracks:
+- A
+difficulty: 1
+estimated_minutes: 3
+packages:
+- dplyr
+- readr
+datasets:
+- penguins
+prompt: |
+  Create `by_island`: the number of penguins per `island` and `species` (column `n`), plus `share`, the
+  share of each species within its island (shares sum to 1 per island).
+setup: |
+  library(dplyr)
+  penguins <- readr::read_csv("/data/penguins/penguins.csv", show_col_types = FALSE)
+starter: |
+  by_island <- count(penguins, island)
+solution: |
+  by_island <- penguins |>
+    count(island, species) |>
+    mutate(share = n / sum(n), .by = island)
+checks:
+- kind: compare_object
+  name: by_island
+  options:
+    tolerance: 1.0e-09
+    ignore_row_order: true
+hints:
+- '`count(a, b)` is a shortcut for `group_by(a, b) |> summarise(n = n())`.'
+- Use `.by = island` (or group_by) so `sum(n)` is the island total.
+explanation: |
+  `count()` produces counts; dividing by a grouped `sum(n)` turns them into within-group shares. The
+  denominator is the decision: share of the island, share of the species, or share of everything.
+other_language:
+  python: |
+    by_island = penguins.value_counts(["island", "species"]).rename("n").reset_index()
+    by_island["share"] = by_island["n"] / by_island.groupby("island")["n"].transform("sum")
+pitfalls:
+- Computing `n / sum(n)` without grouping gives shares of the whole dataset.

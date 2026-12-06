@@ -1,0 +1,34 @@
+id: db-norm-anomalies-001
+title: Which anomaly?
+type: choose
+language: sql
+module: DB1
+skills:
+- norm.anomalies
+tracks:
+- A
+difficulty: 1
+estimated_minutes: 2
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  A single table `Booking(guest_id, guest_name, guest_email, room_no, room_type, night)` stores one row per guest
+  per night. A guest changes their email address. What can go wrong?
+choices:
+- text: 'Update anomaly: the email is stored on many rows, and updating only some of them leaves the data inconsistent.'
+  correct: true
+  why: The guest's email depends on guest_id alone but is repeated on every night they booked.
+- text: 'Insertion anomaly: the new email cannot be stored.'
+  correct: false
+  why: An insertion anomaly is being unable to record a fact (a new room type, say) without an unrelated fact (a booking).
+- text: 'Deletion anomaly: the guest''s bookings are deleted.'
+  correct: false
+  why: A deletion anomaly is losing a fact (the guest's details) when deleting another (their last booking).
+- text: 'No anomaly: SQL updates all matching rows in one statement.'
+  correct: false
+  why: One UPDATE can do it, but nothing in the schema forces every program to do so; the redundancy allows inconsistency.
+explanation: |
+  The three anomalies come from storing facts about different things (guests, rooms, bookings) in one relation.
+  They correspond to FDs whose left-hand side is not a key: guest_id -> guest_name, guest_email and
+  room_no -> room_type. Decomposing along those FDs removes them.

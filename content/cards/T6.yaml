@@ -1,0 +1,60 @@
+module: T6
+cards:
+- id: card-t6-who-missing
+  front: First bias question about any dataset?
+  back: Who is missing or under-represented, and how did rows get into the data?
+  skills:
+  - ethics.bias
+  tracks:
+  - B
+  - C
+  - D
+- id: card-t6-label-bias
+  front: What is label bias?
+  back: Labels that record past human decisions (hired, arrested) rather than the true outcome, so a model learns
+    those decisions' biases.
+  skills:
+  - ethics.bias
+  tracks:
+  - B
+  - C
+  - D
+- id: card-t6-unawareness
+  front: Does removing the sensitive attribute make a model fair?
+  back: 'No: proxies (postcode, names, purchases) carry the same information. Audit outcomes by group.'
+  skills:
+  - ethics.fairness
+  tracks:
+  - B
+  - C
+  - D
+- id: card-t6-criteria
+  front: Three fairness criteria?
+  back: Demographic parity (equal selection rates), equalised odds (equal TPR and FPR), calibration (scores mean
+    the same for all groups). With different base rates they conflict.
+  skills:
+  - ethics.fairness
+  tracks:
+  - B
+  - C
+  - D
+- id: card-t6-k-anon
+  front: What is k-anonymity?
+  back: Every combination of quasi-identifiers (age, postcode, sex) is shared by at least k rows. Achieved by generalising
+    or suppressing values.
+  skills:
+  - ethics.privacy
+  tracks:
+  - B
+  - C
+  - D
+- id: card-t6-pseudonym
+  front: Is a hashed email anonymous?
+  back: 'No, pseudonymous: anyone with candidate emails can hash and match. Under the GDPR it is still personal
+    data.'
+  skills:
+  - ethics.privacy
+  tracks:
+  - B
+  - C
+  - D

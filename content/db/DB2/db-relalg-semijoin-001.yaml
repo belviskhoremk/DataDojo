@@ -1,0 +1,21 @@
+id: db-relalg-semijoin-001
+title: Liked dramas
+type: db
+sandbox: relalg
+module: DB2
+skills:
+- relalg.joins
+difficulty: 1
+estimated_minutes: 2
+fixture: relalg/cinema.json
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Return the `title` of dramas that at least one person likes.
+solution: |
+  π[title](σ[genre = 'drama'](Film) ⋈ Likes)
+hints:
+- Join the dramas with Likes and keep the title.
+explanation: |
+  This is a semi-join: we use Likes only to test existence. Some algebras have a dedicated semi-join operator ⋉.

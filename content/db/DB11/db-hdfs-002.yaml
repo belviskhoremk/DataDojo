@@ -1,0 +1,30 @@
+id: db-hdfs-002
+title: The NameNode and the DataNodes
+type: choose
+language: sql
+module: DB11
+skills:
+- dfs.hdfs
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+sources:
+  course:
+  - 'Course description: HDFS, GFS, MapReduce, Hadoop'
+prompt: |
+  A client reads a file from HDFS. Which path does the data take?
+choices:
+- text: The client asks the NameNode for the block locations, then streams each block directly from a nearby DataNode.
+  correct: true
+  why: The NameNode serves metadata only, so it never becomes a data bottleneck.
+- text: The NameNode reads the blocks from DataNodes and forwards them to the client.
+  correct: false
+  why: That would funnel all traffic through one machine.
+- text: The client broadcasts a request to every DataNode.
+  correct: false
+  why: The NameNode knows where blocks are; broadcasting would not scale.
+explanation: |
+  This metadata/data split comes from the Google File System. DataNodes report their blocks with heartbeats; when
+  one stops, the NameNode schedules new replicas of its blocks elsewhere. The NameNode itself is made highly
+  available with a standby and a shared edit log.

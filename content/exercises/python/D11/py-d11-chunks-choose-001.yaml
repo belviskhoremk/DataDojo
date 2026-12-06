@@ -1,0 +1,32 @@
+id: py-d11-chunks-choose-001
+title: Which statistics combine across chunks?
+language: python
+type: choose
+module: D11
+skills:
+- scale.chunking
+tracks:
+- A
+- C
+difficulty: 3
+estimated_minutes: 2
+interview: true
+packages: []
+prompt: |
+  You process a file in 10 chunks and keep one small summary per chunk. Which statistic can you compute
+  **exactly** from per-chunk summaries of a fixed size?
+choices:
+- text: The variance, from each chunk's count, sum and sum of squares.
+  correct: true
+  why: Count, sum and sum of squares are additive, and the variance is a function of their totals (use a numerically stable
+    variant in practice).
+- text: The median, from the chunk medians.
+  correct: false
+  why: The median of medians is not the median; exact medians need all values or a sorted merge.
+- text: The number of distinct customers, by adding the chunk counts.
+  correct: false
+  why: A customer can appear in several chunks; exact distinct counts need the sets (or an approximation such as HyperLogLog).
+explanation: |
+  Statistics with additive summaries (counts, sums, sums of squares, min, max) combine exactly. Others need
+  either all the data, a second pass, or a sketch with known error (t-digest for quantiles, HyperLogLog for
+  distinct counts). The same rule decides which aggregations a MapReduce combiner can pre-compute.

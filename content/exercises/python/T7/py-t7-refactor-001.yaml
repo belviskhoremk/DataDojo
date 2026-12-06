@@ -1,0 +1,58 @@
+id: py-t7-refactor-001
+title: Replace copy and paste with a function
+language: python
+type: fix
+module: T7
+skills:
+- eng.readable
+- fn.write
+tracks:
+- A
+- C
+difficulty: 2
+estimated_minutes: 5
+packages:
+- pandas
+datasets:
+- penguins
+prompt: |
+  The code below repeats the same computation three times, with a copy-paste bug. Write a function
+  `cv(s)` returning the coefficient of variation (standard deviation divided by mean) of a Series, and use
+  it to build `cvs`, a dict from column name to CV for the three columns.
+setup: |
+  import pandas as pd
+  penguins = pd.read_csv("/data/penguins/penguins.csv")
+broken_code: |
+  a = penguins["bill_length_mm"].std() / penguins["bill_length_mm"].mean()
+  b = penguins["bill_depth_mm"].std() / penguins["bill_length_mm"].mean()
+  c = penguins["body_mass_g"].std() / penguins["body_mass_g"].mean()
+  cvs = {"bill_length_mm": a, "bill_depth_mm": b, "body_mass_g": c}
+solution: |
+  def cv(s):
+      """Coefficient of variation: standard deviation relative to the mean."""
+      return s.std() / s.mean()
+
+  cols = ["bill_length_mm", "bill_depth_mm", "body_mass_g"]
+  cvs = {col: cv(penguins[col]) for col in cols}
+checks:
+- kind: compare_object
+  name: cvs
+  options:
+    tolerance: 1.0e-09
+- kind: custom
+  name: a function cv
+  code: |
+    import pandas as pd
+    f = user_env.get("cv")
+    passed = callable(f) and abs(f(pd.Series([1.0, 2.0, 3.0])) - 0.5) < 1e-9
+    message = "`cv()` works." if passed else "Define `cv(s)` returning `s.std() / s.mean()`."
+hints:
+- 'The bug: the second line divides by the mean of the wrong column.'
+explanation: |
+  The rule of three: when you copy code a third time, write a function. A function has one place to be
+  right, a name that says what it computes, and a docstring. The copy-paste bug here (one column name not
+  updated) is the most common kind of error in analysis scripts, and it produces plausible wrong numbers.
+other_language:
+  r: |
+    cv <- function(x) sd(x, na.rm = TRUE) / mean(x, na.rm = TRUE)
+    cvs <- sapply(penguins[c("bill_length_mm", "bill_depth_mm", "body_mass_g")], cv)

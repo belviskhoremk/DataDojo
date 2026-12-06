@@ -1,0 +1,33 @@
+id: db-sql-ws-001
+title: Ratings per workshop
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.aggregation
+- rdb.null_logic
+difficulty: 2
+estimated_minutes: 5
+fixture: sql/workshops.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  For each workshop, return `topic`, `attendees`, `ratings` (number of attendees who gave a rating) and
+  `avg_rating` rounded to 2 decimals. Order by `topic`.
+starter: ''
+solution_sql: |
+  SELECT w.topic, COUNT(*) AS attendees, COUNT(a.rating) AS ratings, ROUND(AVG(a.rating), 2) AS avg_rating
+  FROM workshop w
+  JOIN attendance a ON a.workshop_id = w.workshop_id
+  GROUP BY w.workshop_id, w.topic
+  ORDER BY w.topic;
+checks:
+- kind: sql_result
+  options:
+    tolerance: 0.006
+hints:
+- COUNT(column) and AVG(column) ignore NULLs.
+explanation: |
+  AVG divides by the number of non-NULL ratings, not by the number of attendees. That is usually right, but it
+  means an average can rest on very few answers: reporting the count next to it is good practice.

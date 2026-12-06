@@ -1,0 +1,29 @@
+id: r-v5-free-scales-choose-001
+title: Shared or free scales?
+language: r
+type: choose
+module: V5
+skills:
+- viz.small_multiples
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 2
+packages: []
+prompt: |
+  You show monthly sales for 12 stores as small multiples. The largest store sells 20 times more than the
+  smallest. The question is: "Which stores have the same seasonal pattern?" Which y scale fits?
+choices:
+- text: Free y scales (`scales = "free_y"`), clearly signposted, because the question is about shape, not level.
+  correct: true
+  why: On a shared scale the small stores would be flat lines and their pattern invisible.
+- text: A shared y scale, because free scales are always misleading.
+  correct: false
+  why: Free scales mislead only when readers compare levels across panels; here the question is about shape.
+- text: One panel with 12 lines.
+  correct: false
+  why: Twelve overlapping lines hide individual patterns, and the big stores dominate the scale.
+explanation: |
+  Choose scales from the question: shared to compare levels, free to compare shapes. Another option is to
+  index each series (divide by its own mean) and keep a shared scale, which compares shapes honestly.

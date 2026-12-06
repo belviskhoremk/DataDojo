@@ -1,0 +1,31 @@
+id: py-t5-quarto-options-choose-001
+title: Chunk options for a stakeholder report
+language: python
+type: choose
+module: T5
+skills:
+- comm.quarto
+tracks:
+- A
+- B
+- C
+difficulty: 2
+estimated_minutes: 2
+packages: []
+prompt: |
+  You render a Quarto report for a non-technical manager. They should see figures and tables but no code
+  and no warnings. Which YAML header fits?
+choices:
+- text: '`execute: {echo: false, warning: false}` in the document header, with `format: html` (and `embed-resources: true`
+    to send a single file).'
+  correct: true
+  why: Global execute options hide code and warnings in every chunk; embedding makes one self-contained file.
+- text: Delete the code chunks after rendering.
+  correct: false
+  why: The report would no longer be reproducible.
+- text: '`eval: false` everywhere.'
+  correct: false
+  why: That stops the code from running, so there are no figures or tables.
+explanation: |
+  `echo` controls whether code is shown, `eval` whether it runs, `include: false` runs code but shows
+  nothing. Use `code-fold: true` for technical readers who may want to peek at the code.

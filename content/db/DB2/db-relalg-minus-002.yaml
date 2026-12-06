@@ -1,0 +1,22 @@
+id: db-relalg-minus-002
+title: Courses everybody passed
+type: db
+sandbox: relalg
+module: DB2
+skills:
+- relalg.set_ops
+difficulty: 2
+estimated_minutes: 3
+fixture: relalg/campus.json
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Return the `cid` of courses in which no enrolled student has a grade below 10.
+solution: |
+  π[cid](Course) − π[cid](σ[grade < 10](Enrolled))
+hints:
+- Find the courses where someone failed, then remove them.
+explanation: |
+  "No student below 10" becomes "all courses minus courses with at least one grade below 10". Every course here
+  has students; a course with no enrolments would also qualify, which may or may not be wanted.

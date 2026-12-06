@@ -1,0 +1,46 @@
+id: proj-heart-disease-model
+title: An honest heart disease risk model
+usecase: heart-disease-risk
+language: python
+tracks: [B, C]
+modules: [S5, S6, D8, T2, T6]
+skills: [model.logistic, ml.pipelines, ml.cv, ml.metrics, ml.calibration, ml.leakage]
+estimated_hours: 12
+requires: [python, uv, quarto]
+summary: |
+  Build a leak-free logistic regression pipeline on the Cleveland heart disease data, estimate ranking
+  performance with cross-validation, check calibration, and write a model card that states clearly what
+  the model is and is not for.
+deliverables:
+  - "src/heartrisk implemented and tested"
+  - "outputs/metrics.json, coefficients.csv, ROC and calibration figures"
+  - "report.qmd rendered as a model card"
+milestones:
+  - id: m1
+    title: Data and exploration
+    description: Load, name and document the variables; compare groups; quantify missing values.
+  - id: m2
+    title: Leak-free pipeline
+    description: ColumnTransformer and model in one Pipeline; tests pass.
+  - id: m3
+    title: Evaluation
+    description: Cross-validated AUC with spread, one test evaluation, calibration and thresholds.
+  - id: m4
+    title: Model card
+    description: Intended use, performance, calibration, limits and recommendation.
+rubric:
+  - criterion: Correctness
+    excellent: Sound method, no leakage or double counting, results reproducible from a clean checkout.
+    adequate: Results correct, with minor reproducibility gaps.
+  - criterion: Code quality
+    excellent: Small tested functions, one command reproduces every output, all acceptance tests pass.
+    adequate: Code works and tests pass, but some logic lives in the report.
+  - criterion: Figures
+    excellent: Few honest figures with titles that state the finding, readable labels and a source line.
+    adequate: Readable figures with descriptive titles.
+  - criterion: Reasoning
+    excellent: Explains why results hold, where they fail, and what the data cannot show.
+    adequate: Reports results with brief interpretation.
+  - criterion: Written conclusion
+    excellent: A clear recommendation for the stakeholder in plain language, with stated uncertainty.
+    adequate: A summary of results without a clear recommendation.

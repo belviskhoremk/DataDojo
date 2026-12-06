@@ -1,0 +1,40 @@
+id: r-regex-detect-003
+title: Christmas items, any case
+language: r
+type: write
+module: D6
+skills:
+- string.regex_detect
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+packages:
+- dplyr
+- stringr
+- readr
+datasets:
+- online-retail-sample
+prompt: |
+  Count the transaction lines whose `Description` mentions "christmas" in any letter case. Store the number
+  in `n_christmas`. Some descriptions are missing; they do not count.
+setup: |
+  library(dplyr)
+  library(stringr)
+  t <- readr::read_csv("/data/online-retail-sample/transactions.csv", show_col_types = FALSE,
+                       col_types = readr::cols(StockCode = "c", Invoice = "c"))
+starter: |
+  n_christmas <- sum(str_detect(t$Description, "christmas"))
+solution: |
+  n_christmas <- sum(str_detect(t$Description, regex("christmas", ignore_case = TRUE)), na.rm = TRUE)
+checks:
+- kind: compare_object
+  name: n_christmas
+hints:
+- '`regex(pattern, ignore_case = TRUE)`; and what does `sum()` return when one value is `NA`?'
+explanation: |
+  Descriptions are in capitals, so a lower-case pattern finds nothing. And `str_detect(NA, ...)` is `NA`,
+  which makes the whole sum `NA` unless you pass `na.rm = TRUE`. Two silent failures in one line.
+other_language:
+  python: |
+    n_christmas = t["Description"].str.contains("christmas", case=False, na=False).sum()

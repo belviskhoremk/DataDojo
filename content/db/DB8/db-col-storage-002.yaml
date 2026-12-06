@@ -1,0 +1,30 @@
+id: db-col-storage-002
+title: How many bytes does the scan read?
+type: choose
+language: sql
+module: DB8
+skills:
+- col.storage
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 4
+sources:
+  course:
+  - 'Chapter 4: Column-oriented, HBase'
+prompt: |
+  A table has 10 million rows and 20 columns of 8 bytes each (uncompressed). A query sums one column over all
+  rows. Roughly how many bytes must a pure column store read, and a row store?
+choices:
+- text: About 80 MB for the column store, about 1.6 GB for the row store.
+  correct: true
+  why: 10 million times 8 bytes for one column; the row store reads whole rows of 160 bytes.
+- text: About 1.6 GB for both, because every row is visited.
+  correct: false
+  why: Visiting every row does not mean reading every column when columns are stored apart.
+- text: About 8 bytes for the column store, thanks to the index.
+  correct: false
+  why: A sum needs every value; no index avoids reading them.
+explanation: |
+  The ratio is the fraction of columns the query uses (1/20 here), before compression, which usually favours
+  the column store further because a column holds values of one type and similar range.

@@ -1,0 +1,47 @@
+id: d4-translate-003
+title: Monthly totals, in pandas
+language: python
+type: translate
+module: D4
+skills:
+- group.summarise
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- dplyr
+- readr
+- pandas
+datasets:
+- bike-sharing
+from: r
+to: python
+prompt: |
+  Translate to pandas with named aggregation. `result` must have the columns `yr`, `mnth`, `total` and
+  `mean_temp`, with a fresh index.
+source_setup: |
+  library(dplyr)
+  bikes <- readr::read_csv("/data/bike-sharing/day.csv", show_col_types = FALSE)
+setup: |
+  import pandas as pd
+  bikes = pd.read_csv("/data/bike-sharing/day.csv")
+source_code: |
+  result <- bikes |>
+    summarise(total = sum(cnt), mean_temp = mean(temp), .by = c(yr, mnth))
+starter: |
+  result = bikes.groupby(["yr", "mnth"]).sum()
+solution: |
+  result = bikes.groupby(["yr", "mnth"], as_index=False).agg(
+      total=("cnt", "sum"), mean_temp=("temp", "mean")
+  )
+compare:
+- name: result
+  options:
+    ignore_row_order: true
+    tolerance: 1.0e-09
+hints:
+- '`.agg(new_name=("column", "function"))` names each output column, like `summarise`.'
+explanation: |
+  Named aggregation is the closest pandas equivalent of `summarise`: one output column per keyword, each
+  from one input column and one function. `as_index=False` keeps the keys as columns.

@@ -1,0 +1,30 @@
+id: r-knn-choose-001
+title: kNN and units
+language: r
+type: choose
+module: S6
+skills:
+- ml.knn
+tracks:
+- B
+difficulty: 2
+estimated_minutes: 2
+interview: true
+packages: []
+datasets: []
+prompt: |
+  A k-nearest-neighbours model uses income (in euros, 10,000 to 200,000) and age (in years, 18 to 90) to
+  predict churn. What is the main problem if the features are used as they are?
+choices:
+- text: Distances are dominated by income, so age barely influences which neighbours are found.
+  correct: true
+  why: kNN uses distances; a feature with a larger range counts more. Standardise first, inside the pipeline.
+- text: kNN cannot use numeric features.
+  correct: false
+  why: Numeric features are what it works with best.
+- text: The model will be too slow.
+  correct: false
+  why: Speed is not the issue with two features.
+explanation: |
+  Every distance-based method (kNN, k-means, SVM with an RBF kernel, PCA) depends on feature scales. Trees
+  do not.

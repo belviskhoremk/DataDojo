@@ -1,0 +1,42 @@
+id: r-import-encodings-001
+title: Latin-1 in readr
+language: r
+type: write
+module: D1
+skills:
+- import.encodings
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+packages:
+- readr
+prompt: |
+  `/tmp/towns.csv` is encoded in Latin-1. Read it into `towns` with readr so that "Lomé" and "Atakpamé" are
+  spelled correctly.
+setup: |
+  writeBin(c(charToRaw("town,population\nLom"), as.raw(0xe9), charToRaw(",1477660\nSokod"), as.raw(0xe9),
+             charToRaw(",113000\nKara,104000\nAtakpam"), as.raw(0xe9), charToRaw(",84979\n")),
+           "/tmp/towns.csv")
+starter: |
+  library(readr)
+  towns <- read_csv("/tmp/towns.csv", show_col_types = FALSE)
+solution: |
+  library(readr)
+  towns <- read_csv("/tmp/towns.csv", locale = locale(encoding = "latin1"), show_col_types = FALSE)
+checks:
+- kind: custom
+  name: names decoded
+  code: |
+    passed <- "Lomé" %in% user$towns$town
+    message <- if (passed) "Accented names are decoded." else "Lomé is not among the towns: the accented bytes were not decoded as Latin-1."
+- kind: compare_object
+  name: towns
+hints:
+- 'The encoding is part of the locale: `locale(encoding = ...)`.'
+explanation: |
+  readr assumes UTF-8. With another encoding it reads the bytes but cannot turn them into the right
+  characters. `guess_encoding("/tmp/towns.csv")` lists likely candidates when you do not know.
+other_language:
+  python: |
+    towns = pd.read_csv("/tmp/towns.csv", encoding="latin-1")

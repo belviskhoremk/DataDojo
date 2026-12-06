@@ -1,0 +1,25 @@
+# MongoDB and Redis for the ride-hailing pack. Ports are bound to localhost only.
+name: dojo-rides
+services:
+  mongo:
+    image: mongo:8.0
+    ports: ["127.0.0.1:27018:27017"]
+    volumes: [mongo-data:/data/db]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.runCommand({ ping: 1 }).ok"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--appendonly", "yes", "--appendfsync", "everysec"]
+    ports: ["127.0.0.1:6380:6379"]
+    volumes: [redis-data:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+volumes:
+  mongo-data:
+  redis-data:

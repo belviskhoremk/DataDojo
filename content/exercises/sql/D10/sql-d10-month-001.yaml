@@ -1,0 +1,43 @@
+id: sql-d10-month-001
+title: Monthly rentals
+language: sql
+type: sql
+module: D10
+skills:
+- sql.groupby
+- sql.select
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 3
+packages:
+- duckdb
+- pandas
+schema_datasets:
+- bike-sharing
+prompt: |
+  Return total rentals per calendar month: `month` (the first day of the month, a date) and `rentals`,
+  sorted by month.
+starter: |
+  SELECT mnth AS month, SUM(cnt) AS rentals
+  FROM day
+  GROUP BY mnth
+solution_sql: |
+  SELECT CAST(date_trunc('month', dteday) AS DATE) AS month, SUM(cnt) AS rentals
+  FROM day
+  GROUP BY month
+  ORDER BY month
+solution_python: |
+  import pandas as pd
+  day = pd.read_csv("/data/bike-sharing/day.csv", parse_dates=["dteday"])
+  result = (
+      day.groupby(day["dteday"].dt.to_period("M").dt.to_timestamp().rename("month"))["cnt"].sum()
+      .reset_index(name="rentals")
+  )
+hints:
+- '`date_trunc(''month'', d)` keeps the year; grouping by `mnth` alone mixes 2011 and 2012.'
+explanation: |
+  24 months. Grouping by month number would add January 2011 and January 2012 together and hide the
+  growth between years. Truncating to the month start keeps a real date, which sorts and plots
+  correctly.

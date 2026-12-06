@@ -1,0 +1,34 @@
+id: py-t4-kpi-choose-001
+title: Define "active user"
+language: python
+type: choose
+module: T4
+skills:
+- biz.kpis
+- think.metrics
+tracks:
+- B
+- D
+difficulty: 2
+estimated_minutes: 2
+interview: true
+packages: []
+prompt: |
+  A product team reports "monthly active users (MAU) up 20%". Which definition question matters most
+  before you celebrate?
+choices:
+- text: What counts as active (any login, a page view, a meaningful action such as a purchase or a saved file), and did that
+    definition or the tracking change during the period?
+  correct: true
+  why: Activity definitions are easy to inflate (an email that triggers an automatic login) and tracking changes create fake
+    growth.
+- text: Whether the 20% is statistically significant.
+  correct: false
+  why: With full counts, the definition matters far more than sampling error.
+- text: Which chart type shows MAU best.
+  correct: false
+  why: Presentation comes after the metric is meaningful.
+explanation: |
+  A KPI definition states the unit (users, accounts, devices), the event that qualifies, the time window,
+  and exclusions (bots, employees, test accounts). Changes in any of them must be logged, or trends break.
+  Pair MAU with an engagement ratio (DAU/MAU) and a value metric.

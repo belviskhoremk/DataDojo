@@ -1,0 +1,29 @@
+id: db-sql-staff-015
+title: Span of control
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.aggregation
+- sql.multi_joins
+difficulty: 2
+estimated_minutes: 4
+fixture: sql/staff.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Return `manager` (name) and `direct_reports` for every employee who manages at least one person. Order by
+  `direct_reports` descending, then `manager`.
+starter: ''
+solution_sql: |
+  SELECT m.name AS manager, COUNT(*) AS direct_reports
+  FROM employee e
+  JOIN employee m ON m.emp_id = e.manager_id
+  GROUP BY m.emp_id, m.name
+  ORDER BY direct_reports DESC, manager;
+hints:
+- Join each employee to their manager, then group by the manager.
+explanation: |
+  Counting by the manager side of a self-join gives the number of direct reports. Indirect reports would need
+  the recursive query from the reporting-line item.

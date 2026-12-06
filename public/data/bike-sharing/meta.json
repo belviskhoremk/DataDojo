@@ -1,0 +1,164 @@
+{
+  "name": "bike-sharing",
+  "retrieved": "2026-12-04",
+  "synthetic": false,
+  "bundled": true,
+  "full_local_only": false,
+  "title": "Bike sharing in Washington DC",
+  "description": "Daily and hourly rental counts of the Capital Bikeshare system in 2011 and 2012, split into casual and registered users, with season, holiday, working day and weather. Temperatures are normalised (divide by 41 for Celsius in the source scale).",
+  "source_url": "https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": "Fanaee-T, H. (2013). Bike Sharing [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5W894",
+  "processing": [
+    "Extracted day.csv and hour.csv from the UCI archive. No changes."
+  ],
+  "files": [
+    {
+      "path": "day.csv",
+      "rows": 731,
+      "columns": [
+        {
+          "name": "instant",
+          "type": "integer"
+        },
+        {
+          "name": "dteday",
+          "type": "character"
+        },
+        {
+          "name": "season",
+          "type": "integer"
+        },
+        {
+          "name": "yr",
+          "type": "integer"
+        },
+        {
+          "name": "mnth",
+          "type": "integer"
+        },
+        {
+          "name": "holiday",
+          "type": "integer"
+        },
+        {
+          "name": "weekday",
+          "type": "integer"
+        },
+        {
+          "name": "workingday",
+          "type": "integer"
+        },
+        {
+          "name": "weathersit",
+          "type": "integer"
+        },
+        {
+          "name": "temp",
+          "type": "double"
+        },
+        {
+          "name": "atemp",
+          "type": "double"
+        },
+        {
+          "name": "hum",
+          "type": "double"
+        },
+        {
+          "name": "windspeed",
+          "type": "double"
+        },
+        {
+          "name": "casual",
+          "type": "integer"
+        },
+        {
+          "name": "registered",
+          "type": "integer"
+        },
+        {
+          "name": "cnt",
+          "type": "integer"
+        }
+      ],
+      "bytes": 56839
+    },
+    {
+      "path": "hour.csv",
+      "rows": 17379,
+      "columns": [
+        {
+          "name": "instant",
+          "type": "integer"
+        },
+        {
+          "name": "dteday",
+          "type": "character"
+        },
+        {
+          "name": "season",
+          "type": "integer"
+        },
+        {
+          "name": "yr",
+          "type": "integer"
+        },
+        {
+          "name": "mnth",
+          "type": "integer"
+        },
+        {
+          "name": "hr",
+          "type": "integer"
+        },
+        {
+          "name": "holiday",
+          "type": "integer"
+        },
+        {
+          "name": "weekday",
+          "type": "integer"
+        },
+        {
+          "name": "workingday",
+          "type": "integer"
+        },
+        {
+          "name": "weathersit",
+          "type": "integer"
+        },
+        {
+          "name": "temp",
+          "type": "double"
+        },
+        {
+          "name": "atemp",
+          "type": "double"
+        },
+        {
+          "name": "hum",
+          "type": "double"
+        },
+        {
+          "name": "windspeed",
+          "type": "double"
+        },
+        {
+          "name": "casual",
+          "type": "integer"
+        },
+        {
+          "name": "registered",
+          "type": "integer"
+        },
+        {
+          "name": "cnt",
+          "type": "integer"
+        }
+      ],
+      "bytes": 1144308
+    }
+  ]
+}

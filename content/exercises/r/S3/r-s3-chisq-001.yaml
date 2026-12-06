@@ -1,0 +1,50 @@
+id: r-s3-chisq-001
+title: Sex and heart disease
+language: r
+type: write
+module: S3
+skills:
+- stats.tests
+tracks:
+- A
+- C
+difficulty: 2
+estimated_minutes: 3
+packages:
+- readr
+datasets:
+- heart-disease
+prompt: |
+  Test whether heart disease (`disease`) is associated with sex (`sex`, 1 = male) with `chisq.test()`
+  on a two-way table. Store the p-value in `p_value` and the smallest expected count in `min_expected`.
+setup: |
+  heart <- readr::read_csv("/data/heart-disease/cleveland.csv", show_col_types = FALSE)
+starter: |
+  tab <- table(heart$sex, heart$disease)
+  p_value <- NA
+  min_expected <- NA
+solution: |
+  tab <- table(heart$sex, heart$disease)
+  test <- chisq.test(tab)
+  p_value <- test$p.value
+  min_expected <- min(test$expected)
+checks:
+- kind: compare_object
+  name: p_value
+  hint: Use the default `chisq.test(tab)`, which applies the continuity correction for 2 by 2 tables.
+  options:
+    tolerance: 1.0e-09
+- kind: compare_object
+  name: min_expected
+  options:
+    tolerance: 1.0e-06
+hints:
+- '`chisq.test()` returns a list with `$p.value` and `$expected`.'
+explanation: |
+  p is about 3e-6: 55% of men and 26% of women in this clinic sample have disease. That is an
+  association in patients referred for testing, not a population risk ratio: referral decisions may
+  differ by sex. For 2 by 2 tables R applies Yates' continuity correction by default, so results differ
+  slightly from scipy's unless you match the setting.
+other_language:
+  python: |
+    chi2, p_value, dof, exp = stats.chi2_contingency(pd.crosstab(heart["sex"], heart["disease"]))

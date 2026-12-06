@@ -1,0 +1,28 @@
+id: r-f1-env-choose-001
+title: renv in one sentence each
+language: r
+type: choose
+module: F1
+skills:
+- f1.environments
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 2
+packages: []
+prompt: |
+  You clone a colleague's R project that uses renv and contains `renv.lock`. What do you run, and why?
+choices:
+- text: '`renv::restore()`: it installs the exact package versions recorded in `renv.lock` into the project''s own library,
+    without changing other projects.'
+  correct: true
+  why: The lock file records versions; restore reproduces them in a project-local library.
+- text: '`install.packages()` for each package in the scripts, which gets the latest versions.'
+  correct: false
+  why: The latest versions may behave differently from the ones the analysis was run with.
+- text: '`renv::snapshot()`, to download the colleague''s packages.'
+  correct: false
+  why: '`snapshot()` writes your current library into the lock file, the opposite direction.'
+explanation: |
+  `snapshot()` records, `restore()` reproduces. Each renv project has its own library, so updating dplyr
+  for one project cannot break another.

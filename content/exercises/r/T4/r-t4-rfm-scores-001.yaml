@@ -1,0 +1,58 @@
+id: r-t4-rfm-scores-001
+title: Scoring customers
+language: r
+type: write
+module: T4
+skills:
+- biz.rfm
+- transform.mutate
+tracks:
+- B
+- D
+difficulty: 3
+estimated_minutes: 5
+packages:
+- dplyr
+prompt: |
+  `rfm` has `recency`, `frequency` and `monetary` per customer. Add scores from 1 to 5 with `ntile()`:
+  `r_score` (5 = most recent, so low recency gets a high score), `f_score` and `m_score` (5 = highest), and
+  `segment`: `"champion"` if all three scores are at least 4, `"at risk"` if `r_score` is at most 2 and
+  `f_score` at least 4, otherwise `"other"`. Store it in `scored`.
+setup: |
+  library(dplyr)
+  set.seed(12)
+  rfm <- tibble(
+    CustomerID = 1:400,
+    recency = round(rexp(400, 1 / 120)),
+    frequency = rpois(400, 4) + 1,
+    monetary = round(rlnorm(400, 7, 1), 2)
+  )
+starter: |
+  scored <- rfm |> mutate(r_score = ntile(recency, 5))
+solution: |
+  scored <- rfm |>
+    mutate(
+      r_score = ntile(desc(recency), 5),
+      f_score = ntile(frequency, 5),
+      m_score = ntile(monetary, 5),
+      segment = case_when(
+        r_score >= 4 & f_score >= 4 & m_score >= 4 ~ "champion",
+        r_score <= 2 & f_score >= 4 ~ "at risk",
+        .default = "other"
+      )
+    )
+checks:
+- kind: compare_object
+  name: scored
+  options:
+    check_types: false
+hints:
+- '`ntile(desc(recency), 5)` gives the most recent customers score 5.'
+- '`case_when()` checks conditions in order; put `champion` first.'
+explanation: |
+  "At risk" customers used to buy often but have not bought recently: the natural target for a
+  reactivation offer, while champions are better served by recognition than discounts. Quintile scores
+  are relative: a champion in a weak year is not a champion in a strong one, so keep the raw values too.
+other_language:
+  python: |
+    rfm["r_score"] = pd.qcut(rfm["recency"].rank(method="first", ascending=False), 5, labels=False) + 1

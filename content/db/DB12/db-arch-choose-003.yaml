@@ -1,0 +1,32 @@
+id: db-arch-choose-003
+title: Recommendations
+type: choose
+language: sql
+module: DB12
+skills:
+- arch.choose
+- graph.model
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 3
+sources:
+  course:
+  - 'Chapter 5: Graph, Neo4j'
+prompt: |
+  An online bookshop wants "customers who bought this also bought..." computed live, two or three hops through
+  customers and books. Which store suits the live query?
+choices:
+- text: A graph database, since the query walks customer-book relationships a few hops deep.
+  correct: true
+  why: Local traversals from one book are what graph stores do best.
+- text: A key-value store keyed by book id.
+  correct: false
+  why: It can serve precomputed lists, but cannot compute them.
+- text: HDFS with a nightly MapReduce job, queried live.
+  correct: false
+  why: Batch jobs can precompute, but HDFS is not a live query store.
+explanation: |
+  A common hybrid: compute candidate recommendations in batch (Spark), store the top lists in a key-value store
+  for fast reads, and use a graph for live exploration.

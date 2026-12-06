@@ -1,0 +1,46 @@
+id: py-d8-kg-grams-001
+title: Grams and kilograms in one column
+language: python
+type: write
+module: D8
+skills:
+- clean.units
+tracks:
+- A
+- C
+difficulty: 3
+estimated_minutes: 4
+packages:
+- pandas
+datasets:
+- messy-gauntlet
+prompt: |
+  After reading the field log with the sentinels as missing, some masses are in kilograms (values such as
+  `3.8`). Convert them to grams so `body_mass` is in grams throughout, and store the number of converted
+  values in `n_kg`.
+setup: |
+  import pandas as pd
+  log = pd.read_csv("/data/messy-gauntlet/penguin_field_log.csv", na_values=["unknown", "-999"])
+starter: |
+  n_kg = 0
+solution: |
+  in_kg = log["body_mass"] < 100
+  n_kg = int(in_kg.sum())
+  log.loc[in_kg, "body_mass"] = log.loc[in_kg, "body_mass"] * 1000
+checks:
+- kind: compare_object
+  name: n_kg
+- kind: compare_object
+  name: log
+  options:
+    tolerance: 1.0e-06
+hints:
+- No penguin weighs less than 100 g or more than 100 kg, so any value under 100 must be kilograms.
+explanation: |
+  Twenty masses were recorded in kilograms. The rule works because the two units do not overlap for
+  penguins (2.7 to 6.3 kg versus 2,700 to 6,300 g). When ranges can overlap (temperatures in Celsius and
+  Fahrenheit between 10 and 40), the value alone cannot tell you the unit: look for another clue such as
+  the date, the device or the observer.
+other_language:
+  r: |
+    log <- log |> mutate(body_mass = if_else(body_mass < 100, body_mass * 1000, body_mass))

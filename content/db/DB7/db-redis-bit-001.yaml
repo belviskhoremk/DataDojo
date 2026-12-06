@@ -1,0 +1,30 @@
+id: db-redis-bit-001
+title: Users active on both days
+type: db
+sandbox: redis
+module: DB7
+skills:
+- redis.probabilistic
+- redis.patterns
+difficulty: 3
+estimated_minutes: 5
+fixture: redis/shop.redis
+sources:
+  course:
+  - 'Chapter 3: Redis'
+  docs:
+  - https://redis.io/docs/latest/develop/data-types/bitmaps/
+prompt: |
+  `active:<date>` is a bitmap: bit n is 1 if user n was active that day. Store in `active:both` the users active on
+  both 2025-07-01 and 2025-07-02, then end with the number of such users.
+starter: |
+  BITOP OR active:both active:2025-07-01 active:2025-07-02
+  BITCOUNT active:both
+solution: |
+  BITOP AND active:both active:2025-07-01 active:2025-07-02
+  BITCOUNT active:both
+hints:
+- Active on both days is a logical AND.
+explanation: |
+  One bit per user makes a day of 10 million users 1.25 MB. `BITOP AND` gives retention, `OR` gives active over
+  a period. The catch: user ids must be dense small integers, or the bitmap is mostly zeros.

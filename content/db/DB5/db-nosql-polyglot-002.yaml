@@ -1,0 +1,32 @@
+id: db-nosql-polyglot-002
+title: Keeping two stores in sync
+type: choose
+language: sql
+module: DB5
+skills:
+- nosql.polyglot
+- arch.design
+tracks:
+- A
+difficulty: 4
+estimated_minutes: 5
+sources:
+  course:
+  - 'Chapter 1: Intro to NoSQL'
+prompt: |
+  Product data lives in PostgreSQL and is copied to a search index. The app writes to PostgreSQL and then to the
+  index in the same request. Sometimes the second write fails. What is a robust fix?
+choices:
+- text: Write the change and an event to an outbox table in the same PostgreSQL transaction, and let a separate process publish
+    outbox events to the index, retrying until it succeeds.
+  correct: true
+  why: The transactional outbox makes "data changed" and "event recorded" atomic; delivery is then retried.
+- text: Write to the index first, then to PostgreSQL.
+  correct: false
+  why: Now a failed database write leaves the index with data that does not exist.
+- text: Wrap both writes in a database transaction.
+  correct: false
+  why: The index is not part of PostgreSQL's transaction; there is no shared commit.
+explanation: |
+  Dual writes without coordination diverge eventually. The outbox pattern, or change data capture from the
+  database log, turns the database into the single source of truth and the other stores into followers.

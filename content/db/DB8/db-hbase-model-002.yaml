@@ -1,0 +1,34 @@
+id: db-hbase-model-002
+title: Column families are physical
+type: choose
+language: sql
+module: DB8
+skills:
+- hbase.model
+- hbase.architecture
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 4
+sources:
+  course:
+  - 'Chapter 4: Column-oriented, HBase'
+  docs:
+  - https://hbase.apache.org/book.html#number.of.cfs
+prompt: |
+  A table stores a small `profile` (a few bytes, read constantly) and a large `history` (megabytes, read rarely)
+  per user. Why put them in two column families rather than one?
+choices:
+- text: Each family is stored in its own files, so reading profiles does not read histories, and each family can have its
+    own settings (compression, versions, TTL).
+  correct: true
+  why: Families are the unit of physical storage and configuration.
+- text: Families are only a naming convention with no effect on storage.
+  correct: false
+  why: Qualifiers are free-form; families are declared up front and stored separately.
+- text: To allow joins between the two families.
+  correct: false
+  why: HBase has no joins.
+explanation: |
+  Keep families few (one to three): each family has its own MemStore and flushes, and they split together.
+  Group columns that are read together into the same family.

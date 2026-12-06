@@ -1,0 +1,52 @@
+id: py-tidy-melt-001
+title: Max and min into one column
+language: python
+type: write
+module: D2
+skills:
+- tidy.pivot_longer
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- pandas
+datasets:
+- weather-lome-lux
+prompt: |
+  From the daily weather, build `temps`, a long table with columns `city`, `date`, `measure` and `temp_c`:
+  one row per city, date and measure, where `measure` is `temperature_2m_max` or `temperature_2m_min`.
+setup: |
+  import pandas as pd
+  w = pd.read_csv("/data/weather-lome-lux/daily.csv")
+starter: |
+  temps = w[["city", "date", "temperature_2m_max", "temperature_2m_min"]]
+solution: |
+  temps = w.melt(
+      id_vars=["city", "date"],
+      value_vars=["temperature_2m_max", "temperature_2m_min"],
+      var_name="measure",
+      value_name="temp_c",
+  )
+checks:
+- kind: columns
+  name: temps
+  columns:
+  - city
+  - date
+  - measure
+  - temp_c
+- kind: compare_object
+  name: temps
+  options:
+    ignore_row_order: true
+    ignore_index: true
+hints:
+- '`melt` keeps `id_vars` and stacks `value_vars` into two new columns named by `var_name` and `value_name`.'
+explanation: |
+  In long form, one call can plot both lines (`hue="measure"`) or compute statistics per measure with a single
+  group by. The row count doubles: every city-day now appears twice.
+other_language:
+  r: |
+    temps <- w |> select(city, date, temperature_2m_max, temperature_2m_min) |>
+      pivot_longer(starts_with("temperature"), names_to = "measure", values_to = "temp_c")

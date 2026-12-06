@@ -1,0 +1,56 @@
+id: r-ggplot-labels-003
+title: A title that states the finding
+language: r
+type: write
+module: V1
+skills:
+- viz.labels
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- ggplot2
+- dplyr
+- readr
+datasets:
+- bike-sharing
+prompt: |
+  Create `p`: a line chart of daily rentals (`cnt`) over `dteday`. Add a title that states what the chart
+  shows (not "Rentals over time"), a subtitle with the context, readable axis labels, and a caption with the
+  source ("UCI Bike Sharing, Capital Bikeshare, Washington DC").
+setup: |
+  library(ggplot2)
+  bikes <- readr::read_csv("/data/bike-sharing/day.csv", show_col_types = FALSE)
+starter: |
+  p <- ggplot(bikes, aes(dteday, cnt)) + geom_line()
+  p
+solution: |
+  p <- ggplot(bikes, aes(dteday, cnt)) +
+    geom_line(linewidth = 0.3) +
+    labs(
+      title = "Rentals rose about 65% from 2011 to 2012, peaking each summer",
+      subtitle = "Daily bike rentals, Capital Bikeshare",
+      x = NULL, y = "Rentals per day",
+      caption = "Source: UCI Bike Sharing, Capital Bikeshare, Washington DC"
+    )
+  p
+checks:
+- kind: plot
+  object: p
+  expect:
+    geoms:
+    - line
+    labels:
+    - title
+    - subtitle
+    - caption
+hints:
+- '`labs(title = ..., subtitle = ..., x = ..., y = ..., caption = ...)`'
+explanation: |
+  A descriptive title ("Daily rentals") makes the reader work out the message; a declarative one ("rose
+  about 65%") states it, and the chart becomes the evidence. 2012's total is 2.05 million against 1.24
+  million in 2011. `x = NULL` removes a label that would only repeat "date".
+other_language:
+  python: |
+    ax.set(title="Rentals rose about 65% from 2011 to 2012, peaking each summer", ylabel="Rentals per day")

@@ -1,0 +1,46 @@
+id: proj-air-route-network
+title: The world air route network
+usecase: flight-network-graph
+language: python
+tracks: [A, C]
+modules: [S9, D5, D8, V9, T5]
+skills: [net.graphs, net.degree, net.centrality, join.keys, viz.maps, eng.tests]
+estimated_hours: 10
+requires: [python, uv, quarto]
+summary: |
+  Build the world's non-stop route network from OpenFlights, find hubs and bridges, and measure how much of
+  the world Lomé and Luxembourg reach with one or two flights, with an honest account of what route data
+  cannot show.
+deliverables:
+  - "src/airnet implemented and tested (uv run pytest)"
+  - "outputs/hubs.csv and outputs/reach.json from one command"
+  - "report.qmd rendered with hubs, reach and limits"
+milestones:
+  - id: m1
+    title: Data and joins
+    description: Read airports and routes, check how many routes fail to join and why.
+  - id: m2
+    title: Hubs and bridges
+    description: Degree and betweenness rankings, and why they differ.
+  - id: m3
+    title: Reach and routes
+    description: One- and two-flight reach from LFW and LUX; fewest-flight routes to West African capitals.
+  - id: m4
+    title: Report
+    description: Findings, one figure, limits of route data.
+rubric:
+  - criterion: Correctness
+    excellent: Joins checked and reported, directed edges, codeshares and multi-stop routes handled deliberately.
+    adequate: Correct graph with minor unexplained data losses.
+  - criterion: Code quality
+    excellent: Small tested functions, one command reproduces every output, all acceptance tests pass.
+    adequate: Code works and tests pass, but some logic lives in the report.
+  - criterion: Figures
+    excellent: A readable map or ranked chart of hubs with a finding as title and the ODbL attribution.
+    adequate: Readable figures with descriptive titles.
+  - criterion: Reasoning
+    excellent: Distinguishes degree from betweenness and states what reach ignores (frequency, seats, price).
+    adequate: Reports rankings with brief interpretation.
+  - criterion: Written conclusion
+    excellent: Claims the start-up can make, with their limits.
+    adequate: A summary of results without a clear message.

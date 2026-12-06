@@ -1,0 +1,25 @@
+id: r-d7-month-add-001
+title: One month after 31 January
+language: r
+type: predict
+module: D7
+skills:
+- time.arithmetic
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 2
+interview: true
+packages:
+- lubridate
+prompt: What does this code print?
+code: |
+  library(lubridate)
+  d <- ymd("2024-01-31")
+  cat(format(d + months(1)), format(d %m+% months(1)))
+answer: NA 2024-02-29
+explanation: |
+  "31 February 2024" does not exist, so plain `+ months(1)` returns `NA`. `%m+%` rolls back to the last
+  day of the month instead: 2024-02-29 (a leap year). Month arithmetic has no single right answer;
+  billing systems, for example, must choose a rule and document it. pandas `+ pd.DateOffset(months=1)`
+  also clips to the month end.

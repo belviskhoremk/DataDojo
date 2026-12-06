@@ -1,0 +1,44 @@
+id: r-group-count-wt-002
+title: Revenue per country with count()
+language: r
+type: write
+module: D4
+skills:
+- group.count
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+packages:
+- dplyr
+- readr
+datasets:
+- online-retail-sample
+prompt: |
+  Create `revenue`: for sales lines with a positive quantity, the total revenue (`Quantity * Price`) per
+  `Country` in a column called `revenue`, sorted from highest to lowest, using `count()` with `wt`.
+setup: |
+  library(dplyr)
+  t <- readr::read_csv("/data/online-retail-sample/transactions.csv", show_col_types = FALSE,
+                       col_types = readr::cols(StockCode = "c", Invoice = "c"))
+starter: |
+  revenue <- t |> count(Country, sort = TRUE)
+solution: |
+  revenue <- t |>
+    filter(Quantity > 0) |>
+    count(Country, wt = Quantity * Price, name = "revenue", sort = TRUE)
+checks:
+- kind: compare_object
+  name: revenue
+  options:
+    tolerance: 1.0e-06
+hints:
+- '`count(x, wt = w)` sums `w` instead of counting rows; `name =` renames the result column.'
+explanation: |
+  `count(wt = ...)` is shorthand for `summarise(n = sum(wt), .by = x)` plus optional sorting. Returns and
+  cancellations have negative quantities; including them would give net revenue, which is a different
+  question. Say which one a number is.
+other_language:
+  python: |
+    revenue = (t.query("Quantity > 0").assign(r=lambda d: d.Quantity * d.Price)
+               .groupby("Country", as_index=False).agg(revenue=("r", "sum")).sort_values("revenue", ascending=False))

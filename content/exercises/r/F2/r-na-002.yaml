@@ -1,0 +1,27 @@
+id: r-na-002
+title: Comparing with NA
+language: r
+type: predict
+module: F2
+skills:
+- r.na
+- r.indexing
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 2
+prompt: What does this code print?
+code: |
+  x <- c(5, NA, 12, 8)
+  print(length(x[x > 6]))
+answer: '3'
+explanation: |
+  `x > 6` is `FALSE NA TRUE TRUE`. Indexing with an NA keeps a slot and fills it with NA, so
+  `x[x > 6]` is `NA 12 8`, of length 3, not 2. This is why `dplyr::filter()` and `which()` exist:
+  both treat NA as "do not keep".
+other_language:
+  python: |
+    s = pd.Series([5, None, 12, 8])
+    len(s[s > 6])  # 2: NaN > 6 is False in pandas
+pitfalls:
+- Use `x[which(x > 6)]` or `x[!is.na(x) & x > 6]` when NA is possible.

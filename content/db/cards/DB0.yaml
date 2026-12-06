@@ -1,0 +1,74 @@
+module: DB0
+cards:
+- id: card-db0-relation
+  front: What is a relation, formally?
+  back: 'A set of tuples over a fixed list of attributes, each value taken from the attribute''s domain. Sets: no duplicates,
+    no row order.'
+  skills:
+  - rdb.model
+- id: card-db0-schema-instance
+  front: Schema versus instance?
+  back: The schema is the structure (relation names, attributes, types, constraints) and changes rarely. The instance is the
+    current set of tuples and changes all the time.
+  skills:
+  - rdb.model
+- id: card-db0-superkey
+  front: 'Superkey, candidate key, primary key: the difference?'
+  back: 'Superkey: identifies tuples. Candidate key: a minimal superkey. Primary key: the candidate key chosen as main identifier;
+    the others become UNIQUE NOT NULL.'
+  skills:
+  - rdb.keys
+  interview: true
+- id: card-db0-foreign-key
+  front: What does a foreign key guarantee?
+  back: Every non-NULL value of the referencing columns exists as a key value in the referenced table (referential integrity).
+  skills:
+  - rdb.constraints
+  - rdb.keys
+- id: card-db0-null-compare
+  front: What does `NULL = NULL` return in SQL?
+  back: UNKNOWN, not TRUE. WHERE keeps only TRUE rows, so use IS NULL, or IS [NOT] DISTINCT FROM to compare nullable values.
+  code_sql: SELECT * FROM t WHERE a IS NOT DISTINCT FROM b;
+  skills:
+  - rdb.null_logic
+  interview: true
+- id: card-db0-kleene
+  front: TRUE OR UNKNOWN? FALSE AND UNKNOWN? NOT UNKNOWN?
+  back: TRUE; FALSE; UNKNOWN. If the known operand decides the result, UNKNOWN does not matter.
+  skills:
+  - rdb.null_logic
+- id: card-db0-check-unknown
+  front: Does a CHECK constraint reject a row where the condition is UNKNOWN?
+  back: No. CHECK rejects only FALSE, so `CHECK (price > 0)` accepts a NULL price. Add NOT NULL when the value is required.
+  skills:
+  - rdb.constraints
+  - rdb.null_logic
+- id: card-db0-unique-null
+  front: Can a UNIQUE column hold several NULLs?
+  back: Yes in PostgreSQL and the SQL standard (NULLs are not equal). PostgreSQL 15+ can forbid it with UNIQUE NULLS NOT DISTINCT.
+  skills:
+  - rdb.constraints
+- id: card-db0-on-delete
+  front: Name the ON DELETE actions of a foreign key.
+  back: CASCADE (delete dependents), SET NULL, SET DEFAULT, RESTRICT (refuse at once), NO ACTION (refuse at end of statement;
+    the default).
+  code_sql: REFERENCES orders (order_id) ON DELETE CASCADE
+  skills:
+  - rdb.referential_actions
+- id: card-db0-er-mn
+  front: How do you map an M:N relationship to tables?
+  back: A new table whose primary key combines the two foreign keys; relationship attributes go in that table.
+  skills:
+  - rdb.er_mapping
+- id: card-db0-er-1n
+  front: Where does the foreign key go for a 1:N relationship, and how do you express total participation of the N side?
+  back: On the N side. Total participation of the N side means NOT NULL on that foreign key.
+  skills:
+  - rdb.er_mapping
+- id: card-db0-weak-entity
+  front: How is a weak entity mapped?
+  back: Its table's primary key is the owner's key plus its partial key, and the foreign key to the owner usually has ON DELETE
+    CASCADE.
+  skills:
+  - rdb.er_mapping
+  - rdb.keys

@@ -1,0 +1,44 @@
+id: py-s2-stratified-001
+title: A stratified sample
+language: python
+type: write
+module: S2
+skills:
+- stats.sampling
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 3
+packages:
+- pandas
+datasets:
+- penguins
+prompt: |
+  Draw a 20% sample within each species (`random_state=0`), so every species keeps its share. Store it
+  in `sample`.
+setup: |
+  import pandas as pd
+  penguins = pd.read_csv("/data/penguins/penguins.csv")
+starter: |
+  sample = penguins.sample(frac=0.2, random_state=0)
+solution: |
+  sample = penguins.groupby("species").sample(frac=0.2, random_state=0)
+checks:
+- kind: custom
+  name: 20% of each species
+  code: |
+    s = user.sample
+    want = (user.penguins["species"].value_counts() * 0.2).round().astype(int)
+    got = s["species"].value_counts().reindex(want.index).fillna(0).astype(int)
+    passed = bool((got - want).abs().le(1).all()) and len(s) <= len(user.penguins)
+    message = "Each species is represented in proportion." if passed else f"Expected about {want.to_dict()} per species, got {got.to_dict()}. Sample within groups: `groupby('species').sample(frac=0.2)`."
+hints:
+- '`groupby(...).sample(frac=...)` samples within each group.'
+explanation: |
+  A simple random sample of 20% can, by chance, under-represent a small group such as Chinstraps (68
+  birds). Stratifying guarantees each group's share and, when groups differ, gives more precise overall
+  estimates. The same idea is behind `stratify=y` in `train_test_split`.
+other_language:
+  r: |
+    sample <- penguins |> slice_sample(prop = 0.2, by = species)

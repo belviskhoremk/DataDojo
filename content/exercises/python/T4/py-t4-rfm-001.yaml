@@ -1,0 +1,55 @@
+id: py-t4-rfm-001
+title: Recency, frequency, monetary
+language: python
+type: write
+module: T4
+skills:
+- biz.rfm
+- group.summarise
+tracks:
+- B
+- D
+difficulty: 3
+estimated_minutes: 6
+packages:
+- pandas
+datasets:
+- online-retail-sample
+prompt: |
+  Build `rfm` with one row per customer (index `CustomerID`) and columns `recency` (days between the
+  customer's last purchase and the reference date `ref`), `frequency` (distinct invoices) and `monetary`
+  (total revenue).
+setup: |
+  import pandas as pd
+  tx = pd.read_csv("/data/online-retail-sample/transactions.csv", dtype={"Invoice": str, "StockCode": str},
+                   parse_dates=["InvoiceDate"])
+  sales = (tx[~tx["Invoice"].str.startswith("C") & (tx["Quantity"] > 0) & (tx["Price"] > 0)]
+           .dropna(subset=["CustomerID"])
+           .assign(rev=lambda d: d["Quantity"] * d["Price"]))
+  ref = sales["InvoiceDate"].max().normalize() + pd.Timedelta(days=1)
+starter: |
+  rfm = sales.groupby("CustomerID").agg(monetary=("rev", "sum"))
+solution: |
+  rfm = sales.groupby("CustomerID").agg(
+      last=("InvoiceDate", "max"),
+      frequency=("Invoice", "nunique"),
+      monetary=("rev", "sum"),
+  )
+  rfm["recency"] = (ref - rfm["last"]).dt.days
+  rfm = rfm[["recency", "frequency", "monetary"]]
+checks:
+- kind: compare_object
+  name: rfm
+  options:
+    tolerance: 1.0e-06
+    ignore_col_order: true
+    check_types: false
+hints:
+- Aggregate the last date per customer, then subtract it from `ref` and take `.dt.days`.
+explanation: |
+  RFM is a strong, explainable baseline for customer value: recent, frequent, high-spending customers are
+  the most likely to buy again. Here the distribution of monetary value is very skewed (the top tenth of
+  customers bring about two thirds of revenue), so use ranks or log scales when scoring, not raw values.
+other_language:
+  r: |
+    rfm <- sales |> summarise(recency = as.numeric(ref - max(as.Date(InvoiceDate))), frequency = n_distinct(Invoice), monetary = sum(rev), .by = CustomerID)

@@ -1,0 +1,64 @@
+id: py-pipeline-cv-001
+title: Cross-validate a pipeline
+language: python
+type: write
+module: S5
+skills:
+- ml.pipelines
+- ml.cv
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 6
+packages:
+- pandas
+- scikit-learn
+datasets:
+- heart-disease
+sources:
+  course:
+  - Machine learning workflow
+prompt: |
+  Build `pipe`, a scikit-learn Pipeline that standardises the features and then fits a logistic regression
+  (`max_iter=1000`). Estimate its ROC AUC with 5-fold cross-validation on `X` and `y` and store the mean in
+  `cv_auc`.
+setup: |
+  import pandas as pd
+  from sklearn.model_selection import cross_val_score
+  from sklearn.pipeline import make_pipeline, Pipeline
+  from sklearn.preprocessing import StandardScaler
+  from sklearn.linear_model import LogisticRegression
+  heart = pd.read_csv("/data/heart-disease/cleveland.csv")
+  X = heart[["age", "sex", "cp", "trestbps", "chol", "thalach", "exang", "oldpeak"]]
+  y = heart["disease"]
+starter: |
+  pipe = None
+  cv_auc = None
+solution: |
+  pipe = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000))
+  cv_auc = cross_val_score(pipe, X, y, cv=5, scoring="roc_auc").mean()
+checks:
+- kind: custom
+  name: scaling inside the pipeline
+  code: |
+    from sklearn.pipeline import Pipeline
+    from sklearn.preprocessing import StandardScaler
+    p = user.pipe
+    passed = isinstance(p, Pipeline) and isinstance(p.steps[0][1], StandardScaler)
+    message = "Scaling is the first step of the pipeline." if passed else "`pipe` should be a Pipeline whose first step is a StandardScaler."
+- kind: value_range
+  name: cv_auc
+  min: 0.84
+  max: 0.91
+hints:
+- '`make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000))`.'
+- '`cross_val_score(pipe, X, y, cv=5, scoring="roc_auc")` returns one score per fold.'
+explanation: |
+  Cross-validating the whole pipeline refits the scaler inside each training fold, so the validation fold
+  never influences the preprocessing. That is the reason to put every learned step in the pipeline.
+other_language:
+  r: |
+    wf <- workflows::workflow() |>
+      workflows::add_recipe(recipes::recipe(disease ~ ., data = heart) |> recipes::step_normalize(recipes::all_predictors())) |>
+      workflows::add_model(parsnip::logistic_reg())

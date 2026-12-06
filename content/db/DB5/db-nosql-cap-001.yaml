@@ -1,0 +1,31 @@
+id: db-nosql-cap-001
+title: What the C in CAP means
+type: choose
+language: sql
+module: DB5
+skills:
+- nosql.cap
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 4
+sources:
+  course:
+  - 'Chapter 1: Intro to NoSQL'
+prompt: |
+  The C of CAP and the C of ACID are often confused. Which statement is correct?
+choices:
+- text: CAP's C is linearizability (every read sees the latest write, as if there were one copy); ACID's C means transactions
+    keep declared constraints true.
+  correct: true
+  why: They are different properties that share a letter.
+- text: Both mean that foreign keys and checks are enforced.
+  correct: false
+  why: That is only ACID's consistency.
+- text: Both mean that replicas eventually agree.
+  correct: false
+  why: That is eventual consistency, which CAP's C is stronger than.
+explanation: |
+  CAP: when the network partitions, a replicated system must either refuse some requests (keep C) or answer
+  with possibly stale data (keep A). Without partitions you can have both, which is why PACELC adds the
+  latency versus consistency trade-off of normal operation.

@@ -1,0 +1,52 @@
+id: r-s9-fastgreedy-001
+title: Communities with igraph
+language: r
+type: write
+module: S9
+skills:
+- net.communities
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 5
+packages:
+- igraph
+prompt: |
+  Detect communities in the karate club with the deterministic greedy algorithm `cluster_fast_greedy(g)`.
+  Store the result in `cl`, the number of communities in `k`, the modularity in `Q`, and the community of
+  vertex 1 and of vertex 34 in `c1` and `c34`.
+setup: |
+  library(igraph)
+  g <- make_graph("Zachary")
+starter: |
+  cl <- NULL
+  k <- Q <- c1 <- c34 <- NA
+solution: |
+  cl <- cluster_fast_greedy(g)
+  k <- length(cl)
+  Q <- modularity(cl)
+  c1 <- membership(cl)[1]
+  c34 <- membership(cl)[34]
+checks:
+- kind: compare_object
+  name: k
+- kind: compare_object
+  name: Q
+  options:
+    tolerance: 1.0e-09
+- kind: custom
+  name: leaders apart
+  code: |
+    passed <- isTRUE(user$c1 != user$c34) && isTRUE(user$c1 == sol$c1) && isTRUE(user$c34 == sol$c34)
+    message <- if (passed) "The two leaders are in different communities." else "Use `membership(cl)[1]` and `membership(cl)[34]`."
+hints:
+- '`length(cl)` is the number of communities; `membership(cl)` gives each vertex''s community.'
+explanation: |
+  Three communities with modularity about 0.38, and the two leaders land in different ones. Greedy
+  agglomeration is deterministic and fast but tends to find slightly lower modularity than Louvain. Use
+  community detection to explore structure, and validate any interpretation against what you know about
+  the people involved.
+other_language:
+  python: |
+    comms = nx.community.greedy_modularity_communities(G)

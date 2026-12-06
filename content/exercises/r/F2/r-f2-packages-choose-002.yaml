@@ -1,0 +1,29 @@
+id: r-f2-packages-choose-002
+title: install.packages() versus library()
+language: r
+type: choose
+module: F2
+skills:
+- r.packages
+- f1.environments
+tracks:
+- A
+difficulty: 1
+estimated_minutes: 2
+packages: []
+prompt: |
+  Where should `install.packages("dplyr")` and `library(dplyr)` go?
+choices:
+- text: Install once per machine (or project library), from the console or a setup script; call `library()` at the top of
+    every script that uses the package.
+  correct: true
+  why: Installing downloads files to disk; loading makes the functions available in the current session.
+- text: Both at the top of every script, so it always works.
+  correct: false
+  why: Installing on every run is slow, needs the internet, and can silently change package versions.
+- text: Only `install.packages()`; installed packages are loaded automatically.
+  correct: false
+  why: Installed packages must still be loaded (or called with `pkg::`) in each session.
+explanation: |
+  Think of installing as buying a book and `library()` as taking it off the shelf. Setup scripts or renv
+  handle installation; analysis scripts only load.

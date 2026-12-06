@@ -1,0 +1,65 @@
+id: r-s3-paired-001
+title: The same day, a year later
+language: r
+type: write
+module: S3
+skills:
+- stats.tests
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 6
+packages:
+- dplyr
+- readr
+datasets:
+- bike-sharing
+prompt: |
+  Pair each calendar day of 2011 (`yr == 0`) with the same month and day in 2012 (`yr == 1`), matching
+  on the "MM-DD" part of `dteday`. Store the paired data in `paired` with columns `md`, `cnt_2011` and
+  `cnt_2012`, then the mean paired difference (2012 minus 2011) in `mean_diff` and the paired t-test
+  p-value in `p_value`.
+setup: |
+  library(dplyr)
+  bike <- readr::read_csv("/data/bike-sharing/day.csv", show_col_types = FALSE)
+starter: |
+  paired <- NA
+  mean_diff <- NA
+  p_value <- NA
+solution: |
+  daily <- bike |> mutate(md = format(dteday, "%m-%d"))
+  paired <- inner_join(
+    daily |> filter(yr == 0) |> select(md, cnt_2011 = cnt),
+    daily |> filter(yr == 1) |> select(md, cnt_2012 = cnt),
+    by = "md"
+  )
+  test <- t.test(paired$cnt_2012, paired$cnt_2011, paired = TRUE)
+  mean_diff <- unname(test$estimate)
+  p_value <- test$p.value
+checks:
+- kind: custom
+  name: 365 paired days
+  code: |
+    ok <- is.data.frame(user$paired) && all(c("md", "cnt_2011", "cnt_2012") %in% names(user$paired))
+    passed <- ok && nrow(user$paired) == 365
+    message <- if (passed) "365 pairs (29 February has no partner)." else "`paired` needs columns md, cnt_2011, cnt_2012 and one row per matched day (365)."
+- kind: compare_object
+  name: mean_diff
+  options:
+    tolerance: 1.0e-06
+- kind: value_range
+  name: p_value
+  max: 1.0e-50
+hints:
+- '`format(dteday, "%m-%d")` extracts month and day.'
+- An inner join on `md` drops 29 February 2012, which has no partner.
+explanation: |
+  2012 had about 2,200 more rentals per day than the same day of 2011. Pairing removes the large
+  day-to-day variation due to season and weekday, so the comparison is much more precise than an
+  unpaired test. But pairing by date is imperfect: weather and weekdays differ between the two years.
+other_language:
+  python: |
+    d = bike.assign(md=bike["dteday"].str[5:])
+    paired = d[d.yr == 0][["md", "cnt"]].merge(d[d.yr == 1][["md", "cnt"]], on="md", suffixes=("_2011", "_2012"))
+    res = stats.ttest_rel(paired["cnt_2012"], paired["cnt_2011"])

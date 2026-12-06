@@ -1,0 +1,199 @@
+id: lab-product-network
+title: Which products are bought together?
+usecase: online-retail
+language: python
+tracks: [A, C, D]
+modules: [S9, T4, D4]
+skills: [net.graphs, net.degree, net.centrality, net.communities, group.count]
+estimated_minutes: 75
+datasets: [online-retail-sample]
+packages: [pandas, numpy, networkx, matplotlib]
+context: |
+  The online gift shop is redesigning its website. The merchandising lead asks: "Which of our best-selling
+  products are bought together? We want to group them into collections on the site and suggest
+  'customers also bought' items."
+
+  You will turn invoices into a co-purchase network of the 60 most popular products (two products are
+  linked when many invoices contain both), find the most connected and the bridging products, detect
+  communities that could become collections, and correct raw co-occurrence for popularity with lift.
+steps:
+  - id: s1
+    title: The 60 most popular products
+    task: |
+      Read `/data/online-retail-sample/transactions.csv` (with `Invoice` and `StockCode` as text) into `tx`.
+      Keep valid sales of real products in `sales`: invoices not starting with `C`, positive quantity and
+      price, and a `StockCode` starting with five digits (this drops postage, fees and manual lines). Store
+      in `top` the 60 stock codes that appear on the most distinct invoices (a Series of invoice counts,
+      largest first), and in `names` a Series mapping each stock code to its most frequent description,
+      stripped of spaces.
+    hints:
+      - "`tx[\"StockCode\"].str.match(r\"^\\d{5}\")` keeps codes starting with five digits."
+      - "`sales.groupby(\"StockCode\")[\"Invoice\"].nunique().nlargest(60)`."
+    explanation: |
+      A product's popularity is the number of invoices it appears on, not its quantity: one wholesale order
+      of 500 candles is one purchase decision. The white hanging heart T-light holder leads with 323
+      invoices; the 60th product still appears on 79.
+    starter: |
+      import itertools
+      import numpy as np
+      import pandas as pd
+      import networkx as nx
+      import matplotlib.pyplot as plt
+      tx = pd.read_csv("/data/online-retail-sample/transactions.csv", dtype={"Invoice": str, "StockCode": str})
+      sales = top = names = None
+    solution: |
+      import itertools
+      import numpy as np
+      import pandas as pd
+      import networkx as nx
+      import matplotlib.pyplot as plt
+      tx = pd.read_csv("/data/online-retail-sample/transactions.csv", dtype={"Invoice": str, "StockCode": str})
+      sales = tx[~tx["Invoice"].str.startswith("C") & (tx["Quantity"] > 0) & (tx["Price"] > 0)
+                 & tx["StockCode"].str.match(r"^\d{5}")]
+      top = sales.groupby("StockCode")["Invoice"].nunique().nlargest(60)
+      names = sales.groupby("StockCode")["Description"].agg(lambda d: d.str.strip().mode().iat[0])
+    checks:
+      - kind: compare_object
+        name: top
+        options: { check_types: false }
+  - id: s2
+    title: From invoices to edges
+    task: |
+      Build `edges`: one row per pair of top products bought on the same invoice, with columns `a`, `b`
+      (stock codes, `a < b`) and `weight` (the number of invoices containing both). Then build the undirected
+      graph `G` from the edges with `weight >= 15` (`nx.from_pandas_edgelist`, keeping the weight).
+    hints:
+      - "Keep one row per invoice and product first: `drop_duplicates([\"Invoice\", \"StockCode\"])`."
+      - "Per invoice, `itertools.combinations(sorted(codes), 2)` lists the pairs; count them with a Counter or a groupby."
+    explanation: |
+      The threshold keeps only pairs bought together on at least 15 invoices, which removes chance
+      co-occurrences and leaves about 300 edges among 59 products. Choosing it is a judgement call: lower
+      values make a hairball, higher ones split the network. Try 10 and 20 to see how robust later results
+      are.
+    solution: |
+      basket = sales[sales["StockCode"].isin(top.index)].drop_duplicates(["Invoice", "StockCode"])
+      pairs = [p for _, codes in basket.groupby("Invoice")["StockCode"]
+               for p in itertools.combinations(sorted(codes), 2)]
+      edges = (pd.DataFrame(pairs, columns=["a", "b"])
+               .value_counts().rename("weight").reset_index())
+      G = nx.from_pandas_edgelist(edges[edges["weight"] >= 15], "a", "b", edge_attr="weight")
+    checks:
+      - kind: custom
+        name: edge weights
+        code: |
+          u = user.edges.set_index(["a", "b"])["weight"].sort_index()
+          s = sol.edges.set_index(["a", "b"])["weight"].sort_index()
+          passed = u.index.equals(s.index) and (u.to_numpy() == s.to_numpy()).all()
+          message = "Pair counts match." if passed else f"Expected {len(s)} pairs with a < b; got {len(u)}. Count each invoice once per product."
+      - kind: custom
+        name: graph
+        code: |
+          g = user.G
+          passed = g.number_of_nodes() == sol.G.number_of_nodes() and g.number_of_edges() == sol.G.number_of_edges()
+          message = "Graph matches." if passed else f"Expected {sol.G.number_of_nodes()} nodes and {sol.G.number_of_edges()} edges with weight >= 15."
+  - id: s3
+    title: Hubs and bridges
+    task: |
+      Build `central`: a DataFrame indexed by stock code with columns `name`, `degree`, `strength` (weighted
+      degree) and `betweenness` (`nx.betweenness_centrality(G)`, unweighted), sorted by betweenness
+      descending.
+    hints:
+      - "`dict(G.degree())`, `dict(G.degree(weight=\"weight\"))`; build the DataFrame from a dict of Series."
+    explanation: |
+      The T-light holder and the red jumbo bag are both hubs (most links) and bridges (on most shortest
+      paths), because they are bought with almost everything. Degree in a co-purchase network largely
+      measures popularity, which is why the next steps look at communities and at lift.
+    solution: |
+      central = pd.DataFrame({
+          "degree": pd.Series(dict(G.degree())),
+          "strength": pd.Series(dict(G.degree(weight="weight"))),
+          "betweenness": pd.Series(nx.betweenness_centrality(G)),
+      })
+      central.insert(0, "name", names.reindex(central.index))
+      central = central.sort_values("betweenness", ascending=False)
+    checks:
+      - kind: compare_object
+        name: central
+        options: { tolerance: 1.0e-9, check_types: false, ignore_row_order: true }
+  - id: s4
+    title: Collections from communities
+    task: |
+      Detect communities with `nx.community.louvain_communities(G, weight="weight", seed=0)` and store them in
+      `communities`. Store the weighted modularity in `Q` and, in `sizes`, the community sizes sorted from
+      largest to smallest.
+    hints:
+      - "`nx.community.modularity(G, communities, weight=\"weight\")`."
+    explanation: |
+      The communities read like collections: home decoration (29 products: hearts, bunting, building-block words, hot water bottles), lunch and charlotte bags in matching prints (17), children's tins, snack boxes and baking cases (11), and a pair of parasols. A modularity of about 0.38 means real but overlapping structure: many customers buy across groups. Louvain is randomised, so fix
+      the seed and check that the main groups survive other seeds before redesigning a website around them.
+    solution: |
+      communities = nx.community.louvain_communities(G, weight="weight", seed=0)
+      Q = nx.community.modularity(G, communities, weight="weight")
+      sizes = sorted((len(c) for c in communities), reverse=True)
+    checks:
+      - kind: compare_object
+        name: sizes
+      - kind: compare_object
+        name: Q
+        options: { tolerance: 1.0e-9 }
+  - id: s5
+    title: Correct for popularity with lift
+    task: |
+      For the edges in `G`, compute lift: `weight × N / (n_a × n_b)`, where `N` is the number of distinct
+      invoices in `sales` and `n_a`, `n_b` the invoice counts of the two products (from `top`). Store
+      `pairs_lift`: the 10 pairs with the highest lift, with columns `name_a`, `name_b`, `weight` and `lift`,
+      sorted by lift descending.
+    hints:
+      - "Lift above 1 means the pair is bought together more often than if purchases were independent."
+      - "Map codes to counts with `top.reindex(...)` and to names with `names.reindex(...)`."
+    explanation: |
+      The highest-lift pairs are near-twins: the same product in another colour or print (the lunch bags and
+      jumbo bags in matching designs, the plasters in tins). Those are the best "customers also bought"
+      suggestions, because they are bought together far more often than popularity alone predicts, whereas
+      the hub products pair with everything simply because everybody buys them.
+    solution: |
+      N = sales["Invoice"].nunique()
+      e = nx.to_pandas_edgelist(G, "a", "b")
+      e["lift"] = e["weight"] * N / (top.reindex(e["a"]).to_numpy() * top.reindex(e["b"]).to_numpy())
+      e["name_a"] = names.reindex(e["a"]).to_numpy()
+      e["name_b"] = names.reindex(e["b"]).to_numpy()
+      pairs_lift = (e.sort_values("lift", ascending=False).head(10)
+                    [["name_a", "name_b", "weight", "lift"]].reset_index(drop=True))
+    checks:
+      - kind: custom
+        name: top lift pairs
+        code: |
+          import numpy as np
+          u, s = user.pairs_lift, sol.pairs_lift
+          ok = hasattr(u, "columns") and {"name_a", "name_b", "weight", "lift"} <= set(u.columns) and len(u) == 10
+          ok = ok and np.allclose(u["lift"].to_numpy(dtype=float), s["lift"].to_numpy(dtype=float), atol=1e-6)
+          ok = ok and all({a, b} == {c, d} for a, b, c, d in zip(u["name_a"], u["name_b"], s["name_a"], s["name_b"]))
+          passed = bool(ok)
+          message = "The ten highest-lift pairs match." if passed else "Compute lift for each edge of G with N distinct invoices, then keep the 10 largest."
+  - id: q1
+    type: interpret
+    title: Advice for the merchandising lead
+    question: |
+      The merchandising lead wants to show the T-light holder as the "customers also bought" suggestion on
+      every product page, because it has the most links in the network. What do you advise?
+    choices:
+      - text: "Its many links mostly reflect its popularity; suggest high-lift partners instead (products bought together more than chance), and test the suggestions with an A/B test on add-to-basket rates."
+        correct: true
+        why: "Lift separates affinity from popularity, and an experiment measures whether suggestions change behaviour."
+      - text: "Agree: the highest-degree product is the best recommendation for everyone."
+        correct: false
+        why: "Customers who want it already find it; it carries little information about a specific product page."
+      - text: "Recommend the product with the highest betweenness on each page."
+        correct: false
+        why: "Betweenness describes the network's structure, not which product a given customer will want next."
+conclusion_prompt: |
+  Write 3 to 5 sentences for the merchandising lead: which collections the data suggest, which products
+  connect them, how to choose "customers also bought" suggestions, and how to check that they work.
+model_conclusion: |
+  The 60 best-selling products fall into a few clear groups that could become collections: home decoration
+  (hanging hearts, bunting, hot water bottles), lunch and charlotte bags in matching prints, and children's
+  tins, snack boxes and baking cases. The white hanging heart T-light holder and the red jumbo bag connect these groups because almost
+  every type of customer buys them, so they make good homepage products but weak specific
+  recommendations. For "customers also bought", I recommend high-lift pairs, typically the same item in
+  another print or colour, which are bought together far more than their popularity predicts. We should test
+  the new collections and suggestions with an A/B test on add-to-basket and order value.

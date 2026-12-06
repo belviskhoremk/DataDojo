@@ -1,0 +1,32 @@
+id: db-pregel-combiner-002
+title: Which combiner is valid?
+type: choose
+language: sql
+module: DB10
+skills:
+- pregel.combiners
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 3
+sources:
+  course:
+  - 'Chapter 5-2: Pregel'
+prompt: |
+  Messages to a vertex are combined before delivery. For which algorithm is the combiner below valid?
+
+  `def combiner(a, b): return min(a, b)`
+choices:
+- text: Shortest paths, where a vertex only uses the smallest incoming distance.
+  correct: true
+  why: Min is associative and commutative, and the vertex only needs the minimum.
+- text: Counting in-degrees, where the vertex counts its messages.
+  correct: false
+  why: Combining with min reduces many messages to one, losing the count.
+- text: PageRank, where the vertex sums incoming shares.
+  correct: false
+  why: PageRank needs the sum, so the combiner must be addition.
+explanation: |
+  A combiner is valid when compute() only depends on the combined value: min for shortest paths, sum for counts and
+  PageRank, logical or for reachability. It must also be associative and commutative, since the system chooses
+  how to group messages.

@@ -1,0 +1,32 @@
+id: r-t3-natural-experiment-choose-001
+title: A natural experiment
+language: r
+type: choose
+module: T3
+skills:
+- causal.experiments
+- causal.confounding
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 2
+packages: []
+prompt: |
+  A city introduced free public transport on 1 March 2020 (Luxembourg did exactly this). You want its
+  effect on car traffic. Which design is the most convincing with observational data?
+choices:
+- text: 'Difference in differences: compare the change in traffic in Luxembourg before and after March 2020 with the change
+    over the same period in similar comparison regions without the policy.'
+  correct: true
+  why: The comparison regions absorb shared shocks, which matters a lot here because the COVID lockdown started the same month.
+- text: Compare traffic in March 2020 with February 2020.
+  correct: false
+  why: Any change that month (lockdowns, weather, seasonality) would be attributed to the policy.
+- text: Correlate traffic with the number of bus passengers across days.
+  correct: false
+  why: Both respond to many common causes; the correlation says nothing about the policy.
+explanation: |
+  Before-after comparisons confound the policy with everything else that changed. Difference in
+  differences relies on parallel trends: without the policy, both regions would have changed alike. Check
+  the trends before the policy and choose comparison regions carefully.

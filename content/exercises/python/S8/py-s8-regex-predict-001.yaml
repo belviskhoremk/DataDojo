@@ -1,0 +1,23 @@
+id: py-s8-regex-predict-001
+title: What the tokeniser keeps
+language: python
+type: predict
+module: S8
+skills:
+- text.tokenize
+- string.regex_extract
+tracks:
+- B
+- C
+difficulty: 2
+estimated_minutes: 2
+packages: []
+prompt: What does this code print?
+code: |
+  import re
+  print(re.findall(r"[a-z']+", "Don't call <NUM>! It's FREE 4 U".lower()))
+answer: '["don''t", ''call'', ''num'', "it''s", ''free'', ''u'']'
+explanation: |
+  The pattern keeps letters and apostrophes, so `don't` and `it's` stay whole, `<NUM>` becomes `num`, the
+  digit `4` disappears and `U` survives as `u`. In SMS, `4` and `u` carry meaning ("for you"), so a
+  tokeniser that drops digits loses some of it. There is no neutral choice; test what helps the task.

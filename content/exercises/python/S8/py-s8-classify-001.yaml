@@ -1,0 +1,61 @@
+id: py-s8-classify-001
+title: A spam filter with TF-IDF
+language: python
+type: write
+module: S8
+skills:
+- text.classify
+- text.tfidf
+- ml.pipelines
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 7
+packages:
+- pandas
+- scikit-learn
+datasets:
+- sms-spam
+prompt: |
+  Split the messages 75/25, stratified on the label, with `random_state=42`. Fit a pipeline of
+  `TfidfVectorizer()` and `LogisticRegression(max_iter=1000)` on the training texts, predict the test
+  texts, and store precision and recall for spam (`spam = 1`) in `precision` and `recall`.
+setup: |
+  import pandas as pd
+  from sklearn.model_selection import train_test_split
+  from sklearn.pipeline import make_pipeline
+  from sklearn.feature_extraction.text import TfidfVectorizer
+  from sklearn.linear_model import LogisticRegression
+  from sklearn.metrics import precision_score, recall_score
+  sms = pd.read_csv("/data/sms-spam/messages.csv")
+  y = (sms["label"] == "spam").astype(int)
+starter: |
+  precision = None
+  recall = None
+solution: |
+  X_train, X_test, y_train, y_test = train_test_split(sms["text"], y, test_size=0.25, stratify=y, random_state=42)
+  model = make_pipeline(TfidfVectorizer(), LogisticRegression(max_iter=1000)).fit(X_train, y_train)
+  pred = model.predict(X_test)
+  precision = precision_score(y_test, pred)
+  recall = recall_score(y_test, pred)
+checks:
+- kind: value_range
+  name: precision
+  min: 0.97
+  max: 1.0
+- kind: value_range
+  name: recall
+  min: 0.8
+  max: 0.89
+  hint: Fit the vectoriser inside the pipeline on the training texts only, and compute recall for the spam class.
+hints:
+- Pass raw texts to the pipeline; it builds the vocabulary from `X_train` only.
+explanation: |
+  Precision is perfect but recall is about 0.85: the model never flags ham, and misses roughly one spam
+  in seven. That trade-off fits a spam filter (losing a real message is worse than seeing some spam), and
+  the threshold can move it. Accuracy would read 98%, which sounds better than it is: always predicting
+  ham already scores 87%.
+other_language:
+  r: |
+    # R: a recipe with step_tokenize and step_tfidf (textrecipes) plus logistic_reg(); textrecipes is not in the browser runtime.

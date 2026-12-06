@@ -1,0 +1,35 @@
+id: py-f3-modules-choose-001
+title: What is if __name__ == "__main__" for?
+language: python
+type: choose
+module: F3
+skills:
+- py.modules
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 2
+packages: []
+prompt: |
+  `features.py` defines functions and ends with:
+
+  ```python
+  if __name__ == "__main__":
+      build_features("data/raw.csv", "data/features.parquet")
+  ```
+
+  What does the `if` achieve?
+choices:
+- text: '`python features.py` runs the pipeline, while `from features import build_features` (in a test or a notebook) only
+    defines the functions without running it.'
+  correct: true
+  why: '`__name__` is `"__main__"` only when the file is run as a script.'
+- text: It makes the functions private to the module.
+  correct: false
+  why: Nothing in the module becomes private; it only controls what runs on import.
+- text: It is required for Python to find the module.
+  correct: false
+  why: Modules are found through the import path, not through this check.
+explanation: |
+  Without the guard, importing the module for a test would run the whole pipeline. Keeping work in
+  functions and the script entry point in the guard makes the code both runnable and testable.

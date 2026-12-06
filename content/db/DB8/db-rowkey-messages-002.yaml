@@ -1,0 +1,31 @@
+id: db-rowkey-messages-002
+title: A global time order hurts
+type: db
+sandbox: rowkey
+module: DB8
+skills:
+- hbase.rowkey
+- hbase.architecture
+difficulty: 2
+estimated_minutes: 4
+fixture: rowkey/messages.json
+sources:
+  course:
+  - 'Chapter 4: Column-oriented, HBase'
+prompt: |
+  The first version of the chat table used `{ts}#{conversation}`. Exporting a conversation (q2) reads the
+  whole table, and writes pile into one region. Fix it: q2 must be one exact scan, and recent writes must reach at
+  least 3 of the 4 regions.
+starter: |
+  {ts}#{conversation}
+solution: |
+  {conversation}#{ts}
+checks:
+- kind: rowkey_scans
+  queries:
+  - q2
+- kind: rowkey_spread
+  min_regions: 3
+explanation: |
+  Leading with the entity (conversation) groups each entity's rows together for reads and spreads concurrent
+  writes across entities. Leading with time does the opposite on both counts.

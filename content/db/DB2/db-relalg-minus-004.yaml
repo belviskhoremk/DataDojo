@@ -1,0 +1,22 @@
+id: db-relalg-minus-004
+title: Cinemas without screenings
+type: db
+sandbox: relalg
+module: DB2
+skills:
+- relalg.set_ops
+difficulty: 1
+estimated_minutes: 2
+fixture: relalg/cinema.json
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Return the `cid` of cinemas that have no screening at all.
+solution: |
+  π[cid](Cinema) − π[cid](Shows)
+hints:
+- All cinemas minus cinemas that appear in Shows.
+explanation: |
+  Both operands are projected to the same single attribute, so the difference is well defined. This is the
+  algebra form of an anti-join.

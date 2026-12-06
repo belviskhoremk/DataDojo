@@ -1,0 +1,29 @@
+id: py-f3-files-choose-001
+title: An encoding surprise
+language: python
+type: choose
+module: F3
+skills:
+- py.files
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 2
+packages: []
+prompt: |
+  Reading a CSV exported on an old Windows machine gives
+  `UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe9`. What is the right fix?
+choices:
+- text: The file is not UTF-8; find its real encoding (often `cp1252` or `latin-1` for Western European text) and pass it,
+    for example `open(path, encoding="cp1252")` or `pd.read_csv(path, encoding="cp1252")`.
+  correct: true
+  why: 0xE9 is "é" in cp1252 and latin-1; reading with the right encoding gives the right characters.
+- text: Use `errors="ignore"` so the bad bytes are skipped.
+  correct: false
+  why: It silently deletes characters, turning "Société" into "Socit".
+- text: Delete the accented rows.
+  correct: false
+  why: That loses data to work around a reading problem.
+explanation: |
+  Always state the encoding when you open text files, and write UTF-8. When the encoding is unknown,
+  inspect a few problem bytes or try candidates on a sample and check the accented names by eye.

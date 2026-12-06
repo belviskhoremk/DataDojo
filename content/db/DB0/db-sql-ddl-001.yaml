@@ -1,0 +1,53 @@
+id: db-sql-ddl-001
+title: A table that protects itself
+type: db
+sandbox: sql
+module: DB0
+skills:
+- rdb.constraints
+- rdb.keys
+- sql.ddl
+difficulty: 2
+estimated_minutes: 5
+fixture: sql/empty.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+  docs:
+  - https://www.postgresql.org/docs/current/ddl-constraints.html
+prompt: |
+  Create a table `room` with `room_id` (integer, primary key), `name` (text, required, unique) and `capacity`
+  (integer, required, strictly positive). The checks insert good and bad rows.
+starter: |
+  CREATE TABLE room (
+    room_id  INTEGER,
+    name     TEXT,
+    capacity INTEGER
+  );
+solution_sql: |
+  CREATE TABLE room (
+    room_id  INTEGER PRIMARY KEY,
+    name     TEXT NOT NULL UNIQUE,
+    capacity INTEGER NOT NULL CHECK (capacity > 0)
+  );
+checks:
+- kind: sql_ok
+  statement: INSERT INTO room VALUES (1, 'Atelier', 12)
+- kind: sql_error
+  statement: INSERT INTO room VALUES (1, 'Studio', 8)
+  message: 'A second room with id 1 was accepted: room_id must be the primary key.'
+- kind: sql_error
+  statement: INSERT INTO room VALUES (2, 'Atelier', 20)
+  message: 'A second room named Atelier was accepted: name must be UNIQUE.'
+- kind: sql_error
+  statement: INSERT INTO room VALUES (3, NULL, 10)
+  message: 'A room without a name was accepted: name must be NOT NULL.'
+- kind: sql_error
+  statement: INSERT INTO room VALUES (4, 'Cellar', 0)
+  message: 'A room with capacity 0 was accepted: add CHECK (capacity > 0).'
+hints:
+- 'Constraints go after the column type: PRIMARY KEY, NOT NULL, UNIQUE, CHECK (...).'
+explanation: |
+  Constraints move rules from application code into the schema, where every program writing to the table must
+  obey them. A UNIQUE column still accepts several NULLs (NULL is not equal to NULL), which is why `name` also
+  needs NOT NULL.

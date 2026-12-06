@@ -1,0 +1,57 @@
+module: S9
+cards:
+- id: card-s9-graph
+  front: What defines a network dataset?
+  back: Nodes and edges, plus whether edges are directed and weighted. An edge list with node attributes is the
+    usual storage format.
+  code_r: igraph::graph_from_data_frame(edges, directed = FALSE)
+  code_python: nx.from_pandas_edgelist(edges)
+  skills:
+  - net.graphs
+  tracks:
+  - A
+  - C
+- id: card-s9-handshake
+  front: Sum of degrees in an undirected graph?
+  back: Twice the number of edges, since each edge adds one to the degree of both endpoints.
+  skills:
+  - net.degree
+  tracks:
+  - A
+  - C
+- id: card-s9-degree-dist
+  front: What do real network degree distributions look like?
+  back: 'Heavily skewed: most nodes have few links, a few hubs have many. Means are misleading; show the distribution
+    on log scales.'
+  skills:
+  - net.degree
+  tracks:
+  - A
+  - C
+- id: card-s9-betweenness
+  front: What does betweenness centrality measure?
+  back: 'How often a node lies on shortest paths between others: brokers that connect groups, even with few links.'
+  code_python: nx.betweenness_centrality(G)
+  skills:
+  - net.centrality
+  tracks:
+  - A
+  - C
+- id: card-s9-modularity
+  front: What is modularity?
+  back: How much denser edges are within communities than expected by chance. Algorithms like Louvain maximise it;
+    results depend on seeds and resolution.
+  skills:
+  - net.communities
+  tracks:
+  - A
+  - C
+- id: card-s9-centrality-choose
+  front: Degree, betweenness or eigenvector centrality?
+  back: 'Degree: direct reach. Betweenness: brokerage between groups. Eigenvector or PageRank: being connected to
+    well-connected nodes.'
+  skills:
+  - net.centrality
+  tracks:
+  - A
+  - C

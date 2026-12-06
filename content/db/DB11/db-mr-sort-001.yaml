@@ -1,0 +1,45 @@
+id: db-mr-sort-001
+title: A total order across reducers
+type: db
+sandbox: mapreduce
+language: python
+module: DB11
+skills:
+- mr.partitioners
+difficulty: 4
+estimated_minutes: 8
+fixture: mapreduce/numbers.json
+sources:
+  course:
+  - 'Course description: HDFS, GFS, MapReduce, Hadoop'
+  docs:
+  - https://hadoop.apache.org/docs/stable/api/org/apache/hadoop/mapreduce/lib/partition/TotalOrderPartitioner.html
+prompt: |
+  The input is 40 integers from 0 to 999. Sort them using 4 reducers, so that reading the output of reduce-0,
+  then reduce-1, reduce-2 and reduce-3 gives every number in ascending order. Each reducer's input is already
+  sorted by key; the problem is which reducer each key goes to.
+starter_python: |
+  def mapper(key, n):
+      yield n, None
+
+  def reducer(n, _):
+      yield n, None
+solution_python: |
+  def mapper(key, n):
+      yield n, None
+
+  def partitioner(n, num_reducers):
+      return n * num_reducers // 1000
+
+  def reducer(n, _):
+      yield n, None
+checks:
+- kind: mr_output
+- kind: mr_total_order
+hints:
+- Write `partitioner(key, num_reducers)` returning 0 to num_reducers - 1.
+- Map the range 0 to 999 onto 0 to 3.
+explanation: |
+  The default hash partitioner scatters keys, so each output file is sorted but the files do not follow each
+  other. A range partitioner (0 to 249 to reducer 0, and so on) gives a total order. Hadoop's TeraSort samples the
+  input to choose the split points, because fixed ranges on skewed data overload some reducers.

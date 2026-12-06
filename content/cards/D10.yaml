@@ -1,0 +1,66 @@
+module: D10
+cards:
+- id: card-d10-order
+  front: In which logical order does SQL evaluate a SELECT?
+  back: FROM and JOIN, WHERE, GROUP BY, HAVING, window functions, SELECT, ORDER BY, LIMIT.
+  skills:
+  - sql.select
+  tracks:
+  - B
+- id: card-d10-where-having
+  front: WHERE or HAVING?
+  back: WHERE filters rows before grouping; HAVING filters groups after aggregation.
+  skills:
+  - sql.groupby
+  tracks:
+  - B
+- id: card-d10-count
+  front: COUNT(*) versus COUNT(col)?
+  back: COUNT(*) counts rows; COUNT(col) counts non-NULL values of col.
+  skills:
+  - sql.groupby
+  tracks:
+  - B
+- id: card-d10-window-filter
+  front: Why can't you filter on a window function in WHERE?
+  back: Window functions are computed after WHERE. Use a subquery, a CTE, or QUALIFY (DuckDB).
+  skills:
+  - sql.window
+  tracks:
+  - B
+- id: card-d10-cte
+  front: What is a CTE good for?
+  back: Naming intermediate steps (`WITH a AS (...)`) so a long query reads top to bottom like a pipeline.
+  skills:
+  - sql.cte
+  tracks:
+  - B
+  - D
+- id: card-d10-null-eq
+  front: How do you test for NULL in SQL?
+  back: '`IS NULL` / `IS NOT NULL`. `x = NULL` is never true.'
+  skills:
+  - sql.select
+  tracks:
+  - B
+- id: card-d10-not-in-null
+  front: Why prefer NOT EXISTS to NOT IN (subquery)?
+  back: If the subquery returns a NULL, NOT IN returns no rows at all. NOT EXISTS handles NULLs as expected.
+  skills:
+  - sql.joins
+  tracks:
+  - B
+- id: card-d10-ranks
+  front: ROW_NUMBER, RANK or DENSE_RANK?
+  back: 'ROW_NUMBER: unique numbers, ties broken arbitrarily. RANK: ties share a rank, then a gap. DENSE_RANK: ties share a rank, no gap.'
+  skills:
+  - sql.window
+  tracks:
+  - B
+- id: card-d10-frame
+  front: Running total versus moving average frame?
+  back: ORDER BY in OVER gives a frame from the start to the current row (running). A moving window needs ROWS BETWEEN n PRECEDING AND CURRENT ROW.
+  skills:
+  - sql.window
+  tracks:
+  - B

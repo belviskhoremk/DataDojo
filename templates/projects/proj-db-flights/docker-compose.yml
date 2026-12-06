@@ -1,0 +1,23 @@
+# Neo4j for the flight network pack: `neo4j` holds your data, `neo4j-test` is wiped and reloaded by the tests.
+name: dojo-flights
+x-neo4j: &neo4j
+  image: neo4j:5.26-community
+  environment:
+    NEO4J_AUTH: neo4j/dojo-flights
+    NEO4J_server_memory_heap_max__size: 512m
+    NEO4J_server_memory_pagecache_size: 256m
+  healthcheck:
+    test: ["CMD", "cypher-shell", "-u", "neo4j", "-p", "dojo-flights", "RETURN 1"]
+    interval: 5s
+    timeout: 10s
+    retries: 40
+services:
+  neo4j:
+    <<: *neo4j
+    ports: ["127.0.0.1:7475:7474", "127.0.0.1:7688:7687"]
+    volumes: [neo4j-data:/data]
+  neo4j-test:
+    <<: *neo4j
+    ports: ["127.0.0.1:7689:7687"]
+volumes:
+  neo4j-data:

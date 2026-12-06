@@ -1,0 +1,49 @@
+id: sql-d10-pivot-001
+title: Conversion by device, side by side
+language: sql
+type: sql
+module: D10
+skills:
+- sql.groupby
+tracks:
+- A
+- B
+- D
+difficulty: 3
+estimated_minutes: 4
+interview: true
+packages:
+- duckdb
+- pandas
+schema_datasets:
+- ab-test-checkout
+prompt: |
+  Return one row per `variant` with the conversion rate on each device as its own column: `desktop`,
+  `mobile` and `tablet`. Sort by variant.
+starter: |
+  SELECT variant, device, AVG(converted) AS rate
+  FROM sessions
+  GROUP BY variant, device
+solution_sql: |
+  SELECT
+    variant,
+    AVG(CASE WHEN device = 'desktop' THEN converted END) AS desktop,
+    AVG(CASE WHEN device = 'mobile' THEN converted END) AS mobile,
+    AVG(CASE WHEN device = 'tablet' THEN converted END) AS tablet
+  FROM sessions
+  GROUP BY variant
+  ORDER BY variant
+solution_python: |
+  import pandas as pd
+  s = pd.read_csv("/data/ab-test-checkout/sessions.csv")
+  result = (
+      s.pivot_table(index="variant", columns="device", values="converted", aggfunc="mean")
+      .reset_index().rename_axis(columns=None)[["variant", "desktop", "mobile", "tablet"]]
+  )
+hints:
+- '`AVG(CASE WHEN device = ''desktop'' THEN converted END)` averages only desktop rows: the others become NULL and are skipped.'
+explanation: |
+  Conditional aggregation pivots in any SQL dialect. `ELSE 0` would be wrong here: it would count other
+  devices' sessions as non-conversions and dilute the rate. DuckDB and PostgreSQL also accept the
+  shorter `AVG(converted) FILTER (WHERE device = 'desktop')`. Treatment wins on desktop and loses
+  slightly on mobile, a hint that one average hides two stories.

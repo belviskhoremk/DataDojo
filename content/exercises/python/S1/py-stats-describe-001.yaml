@@ -1,0 +1,59 @@
+id: py-stats-describe-001
+title: Centre and spread of body mass
+language: python
+type: write
+module: S1
+skills:
+- stats.descriptive
+tracks:
+- A
+- B
+difficulty: 1
+estimated_minutes: 3
+packages:
+- pandas
+datasets:
+- penguins
+sources:
+  course:
+  - Descriptive statistics and distributions
+prompt: |
+  For penguin body mass, compute `mass_mean`, `mass_median` and `mass_iqr` (75th minus 25th
+  percentile). Missing values should be ignored.
+setup: |
+  import pandas as pd
+  penguins = pd.read_csv("/data/penguins/penguins.csv")
+starter: |
+  mass = penguins["body_mass_g"]
+  mass_mean = None
+  mass_median = None
+  mass_iqr = None
+solution: |
+  mass = penguins["body_mass_g"]
+  mass_mean = mass.mean()
+  mass_median = mass.median()
+  mass_iqr = mass.quantile(0.75) - mass.quantile(0.25)
+checks:
+- kind: compare_object
+  name: mass_mean
+  options:
+    tolerance: 1.0e-06
+- kind: compare_object
+  name: mass_median
+- kind: compare_object
+  name: mass_iqr
+  options:
+    tolerance: 1.0e-06
+hints:
+- pandas skips missing values in `mean()`, `median()` and `quantile()` by default.
+explanation: |
+  The mean is pulled by the heavy Gentoo penguins, the median is not. The IQR describes the spread of
+  the middle half and, like the median, is robust to outliers. Report a robust pair (median, IQR) for
+  skewed data and the mean with the standard deviation for roughly symmetric data.
+other_language:
+  r: |
+    mass_mean <- mean(penguins$body_mass_g, na.rm = TRUE)
+    mass_median <- median(penguins$body_mass_g, na.rm = TRUE)
+    mass_iqr <- IQR(penguins$body_mass_g, na.rm = TRUE)
+pitfalls:
+- numpy's `np.mean` on an array with NaN returns NaN; pandas methods skip NaN.

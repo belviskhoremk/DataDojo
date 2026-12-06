@@ -1,0 +1,59 @@
+{
+  "name": "online-retail-sample",
+  "retrieved": "2026-12-04",
+  "synthetic": false,
+  "bundled": true,
+  "full_local_only": false,
+  "title": "Online retail transactions (sample of customers)",
+  "description": "Line items of invoices from a UK-based online gift shop, December 2009 to December 2011. Invoices starting with C are cancellations (negative quantities). About a fifth of lines have no customer ID. Realistic mess: returns, postage lines, manual adjustments, duplicated lines.",
+  "source_url": "https://archive.ics.uci.edu/dataset/502/online+retail+ii",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": "Chen, D. (2012). Online Retail II [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5CG6D",
+  "processing": [
+    "Combined both yearly sheets of online_retail_ii.xlsx.",
+    "Kept every transaction of 400 customers drawn at random (seed 502) and 60 random guest invoices without a customer ID.",
+    "Renamed 'Customer ID' to CustomerID. Values are otherwise unchanged, including cancellations and errors."
+  ],
+  "files": [
+    {
+      "path": "transactions.csv",
+      "rows": 53298,
+      "columns": [
+        {
+          "name": "Invoice",
+          "type": "character"
+        },
+        {
+          "name": "StockCode",
+          "type": "character"
+        },
+        {
+          "name": "Description",
+          "type": "character"
+        },
+        {
+          "name": "Quantity",
+          "type": "integer"
+        },
+        {
+          "name": "InvoiceDate",
+          "type": "character"
+        },
+        {
+          "name": "Price",
+          "type": "double"
+        },
+        {
+          "name": "CustomerID",
+          "type": "integer"
+        },
+        {
+          "name": "Country",
+          "type": "character"
+        }
+      ],
+      "bytes": 4709037
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+id: g-dual-axis
+title: Two y axes with independent scales
+verdict: bad
+question_type: change_over_time
+chart_type: dual axis line
+language: python
+packages: [pandas, matplotlib]
+datasets: [bike-sharing]
+code: |
+  import pandas as pd
+  import matplotlib.pyplot as plt
+  day = pd.read_csv("/data/bike-sharing/day.csv", parse_dates=["dteday"])
+  m = day.set_index("dteday")[["cnt", "temp"]].resample("MS").mean()
+  fig, ax = plt.subplots(figsize=(7, 3.5))
+  ax.plot(m.index, m["cnt"], color="tab:blue")
+  ax2 = ax.twinx()
+  ax2.plot(m.index, m["temp"], color="tab:red")
+  ax.set_title("Rentals and temperature move together")
+alt: Two lines on one chart with separate left and right axes, rentals in blue and normalised temperature in red.
+explanation: |
+  With two independent axes, any two series can be made to look aligned or not by choosing the ranges.
+  The temperature is also in normalised units nobody can read.
+problems:
+  - "Independent axis ranges make the alignment arbitrary."
+  - "Temperature is in normalised units."
+  - "Neither axis is labelled."
+fix_code: |
+  import pandas as pd
+  import matplotlib.pyplot as plt
+  day = pd.read_csv("/data/bike-sharing/day.csv", parse_dates=["dteday"])
+  m = day.set_index("dteday")[["cnt", "temp"]].resample("MS").mean()
+  fig, axes = plt.subplots(2, 1, figsize=(7, 4.5), sharex=True)
+  axes[0].plot(m.index, m["cnt"])
+  axes[0].set_ylabel("Mean rentals per day")
+  axes[1].plot(m.index, m["temp"] * 41, color="tab:red")
+  axes[1].set_ylabel("Mean temperature (°C)")
+  fig.suptitle("Rentals follow the temperature, and grew from 2011 to 2012")

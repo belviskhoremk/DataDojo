@@ -1,0 +1,26 @@
+id: py-d7-categorical-empty-001
+title: The group that is not there
+language: python
+type: predict
+module: D7
+skills:
+- cat.categorical
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 3
+packages:
+- pandas
+prompt: What does this code print?
+code: |
+  import pandas as pd
+  size = pd.Categorical(["S", "M", "S"], categories=["S", "M", "L"])
+  df = pd.DataFrame({"size": size, "sold": [3, 5, 2]})
+  print(len(df.groupby("size", observed=True)), len(df.groupby("size", observed=False)))
+answer: 2 3
+explanation: |
+  A categorical column remembers all its categories, even those with no rows. With `observed=False` the
+  group-by returns one row per category, including `L` with a sum of 0 (or a mean of NaN). That is useful
+  for complete tables ("we sold no L shirts") and surprising in a big cross-tabulation of several
+  categoricals, where it can create thousands of empty combinations. pandas 3 defaults to
+  `observed=True`. In R, `count(.drop = FALSE)` keeps empty factor levels.

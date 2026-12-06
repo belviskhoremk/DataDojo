@@ -1,0 +1,32 @@
+id: db-rowkey-clicks-001
+title: Sequential ids are a hotspot
+type: db
+sandbox: rowkey
+module: DB8
+skills:
+- hbase.rowkey
+- hbase.architecture
+difficulty: 2
+estimated_minutes: 4
+fixture: rowkey/clicks.json
+sources:
+  course:
+  - 'Chapter 4: Column-oriented, HBase'
+prompt: |
+  Click events were keyed by their sequence number `{seq}`, which is unique and increasing. Redesign the key so
+  "every click of a user, oldest first" (q1) is one exact scan and recent writes reach at least 3 of the 4
+  regions.
+starter: |
+  {seq}
+solution: |
+  {user}#{ts}
+checks:
+- kind: rowkey_scans
+  queries:
+  - q1
+- kind: rowkey_spread
+  min_regions: 3
+explanation: |
+  Auto-increment ids are the relational habit that hurts most in a range-partitioned store: unique, yes, but
+  every insert goes to the last region and no query by user can use the key. If two clicks of one user could
+  share a second, add `pad(seq, 3)` at the end.

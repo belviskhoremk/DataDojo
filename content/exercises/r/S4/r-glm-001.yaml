@@ -1,0 +1,52 @@
+id: r-glm-001
+title: Logistic regression in R
+language: r
+type: write
+module: S4
+skills:
+- model.logistic
+tracks:
+- B
+- C
+difficulty: 2
+estimated_minutes: 4
+packages:
+- readr
+datasets:
+- heart-disease
+sources:
+  course:
+  - Logistic regression
+prompt: |
+  Fit `disease ~ age + sex + cp` as a logistic regression with `glm()` and store it in `fit`. Then store the
+  predicted probability of disease for every patient in `p_hat` (a numeric vector).
+setup: |
+  heart <- readr::read_csv("/data/heart-disease/cleveland.csv", show_col_types = FALSE)
+starter: |
+  fit <- lm(disease ~ age + sex + cp, data = heart)
+  p_hat <- predict(fit)
+solution: |
+  fit <- glm(disease ~ age + sex + cp, family = binomial, data = heart)
+  p_hat <- unname(predict(fit, type = "response"))
+checks:
+- kind: exists
+  name: fit
+  class: glm
+- kind: compare_object
+  name: p_hat
+  options:
+    tolerance: 1.0e-06
+    ignore_names: true
+hints:
+- Use `family = binomial`.
+- '`predict(fit)` returns log odds; `type = "response"` returns probabilities.'
+explanation: |
+  A linear model on a 0/1 outcome can predict probabilities below 0 or above 1. The logistic model keeps
+  predictions between 0 and 1. Note that `cp` (chest pain type) is coded 1 to 4: as a number it gets one
+  slope; `factor(cp)` would give each type its own effect, which is usually more sensible.
+other_language:
+  python: |
+    fit = smf.logit("disease ~ age + sex + cp", data=heart).fit(disp=0)
+    p_hat = fit.predict(heart)
+pitfalls:
+- Forgetting `type = "response"` and reading log odds as probabilities.

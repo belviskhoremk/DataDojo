@@ -1,0 +1,19 @@
+id: west-africa-development
+title: Development in West Africa
+story: |
+  A small NGO working in Togo and neighbouring countries prepares a briefing on development since 2000:
+  population, income, electricity, internet and child mortality. Luxembourg is included as a reference
+  point. The briefing must be honest about missing years and changing definitions.
+stakeholder: Programme officer of an NGO
+decision: Which indicators and comparisons to put in the briefing for donors.
+questions:
+  - Which countries and years have data for each indicator?
+  - How have electricity access and internet use changed since 2000?
+  - Where is child mortality falling fastest?
+  - How should the briefing show countries with very different income levels on one chart?
+datasets: [wdi-west-africa]
+license_notes: "World Bank World Development Indicators, CC BY 4.0. Attribute: The World Bank, World Development Indicators."
+skills: [tidy.pivot_wider, group.rank, viz.scales, viz.facets]
+tracks: [C, D]
+labs: [lab-west-africa-figure]
+projects: [proj-west-africa-briefing, proj-west-africa-maps]

@@ -1,0 +1,42 @@
+id: py-dist-binom-001
+title: At least three defects
+language: python
+type: write
+module: S1
+skills:
+- stats.distributions
+tracks:
+- B
+difficulty: 2
+estimated_minutes: 3
+packages:
+- scipy
+datasets: []
+sources:
+  course:
+  - Probability distributions
+prompt: |
+  A batch has 20 items, each defective with probability 0.1 independently. Store the probability of at
+  least 3 defective items in `p_at_least_3`, using `scipy.stats.binom`.
+starter: |
+  from scipy import stats
+  p_at_least_3 = None
+solution: |
+  from scipy import stats
+  p_at_least_3 = stats.binom.sf(2, n=20, p=0.1)
+checks:
+- kind: compare_object
+  name: p_at_least_3
+  options:
+    tolerance: 1.0e-09
+hints:
+- P(X >= 3) = 1 - P(X <= 2).
+- '`sf(k)` is the survival function, P(X > k).'
+explanation: |
+  The off-by-one is the classic trap: `cdf(3)` includes 3, so P(X >= 3) is `1 - cdf(2)`, or `sf(2)`.
+  `sf` is also numerically better than `1 - cdf` for very small tail probabilities.
+other_language:
+  r: |
+    p_at_least_3 <- pbinom(2, size = 20, prob = 0.1, lower.tail = FALSE)
+pitfalls:
+- '`1 - binom.cdf(3, ...)` gives P(X >= 4).'

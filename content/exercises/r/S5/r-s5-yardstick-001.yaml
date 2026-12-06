@@ -1,0 +1,53 @@
+id: r-s5-yardstick-001
+title: Sensitivity and specificity with yardstick
+language: r
+type: write
+module: S5
+skills:
+- ml.metrics
+tracks:
+- B
+- C
+difficulty: 2
+estimated_minutes: 4
+interview: true
+packages:
+- yardstick
+- dplyr
+prompt: |
+  `res` holds the true class and predicted class for 20 screened patients, with factor levels
+  `c("healthy", "sick")`. Compute sensitivity and specificity with yardstick, treating `"sick"` as the
+  event (it is the second level). Store the two numbers in `sens` and `spec`.
+setup: |
+  library(dplyr)
+  lv <- c("healthy", "sick")
+  res <- tibble(
+    truth = factor(c(rep("sick", 6), rep("healthy", 14)), levels = lv),
+    estimate = factor(c("sick", "sick", "sick", "sick", "healthy", "healthy",
+                        "sick", "sick", rep("healthy", 12)), levels = lv)
+  )
+starter: |
+  sens <- yardstick::sens(res, truth, estimate)$.estimate
+  spec <- yardstick::spec(res, truth, estimate)$.estimate
+solution: |
+  sens <- yardstick::sens(res, truth, estimate, event_level = "second")$.estimate
+  spec <- yardstick::spec(res, truth, estimate, event_level = "second")$.estimate
+checks:
+- kind: compare_object
+  name: sens
+  hint: yardstick treats the first factor level as the event by default; pass `event_level = "second"`.
+  options:
+    tolerance: 1.0e-09
+- kind: compare_object
+  name: spec
+  options:
+    tolerance: 1.0e-09
+hints:
+- Which level is the event? Check `levels(res$truth)`.
+explanation: |
+  4 of 6 sick patients are detected (sensitivity 0.67) and 12 of 14 healthy ones cleared (specificity
+  0.86). With the default event level, yardstick would report these swapped. Make the event explicit,
+  either with `event_level` or by ordering the factor levels with the event first.
+other_language:
+  python: |
+    sens = recall_score(truth, estimate, pos_label="sick"); spec = recall_score(truth, estimate, pos_label="healthy")

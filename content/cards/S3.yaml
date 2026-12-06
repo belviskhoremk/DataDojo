@@ -1,0 +1,52 @@
+module: S3
+cards:
+- id: card-s3-pvalue
+  front: What is a p-value?
+  back: The probability, if the null hypothesis were true, of data at least as extreme as observed. Not the probability that the null is true, and not an effect size.
+  skills:
+  - stats.pvalues
+  tracks: &id001
+  - A
+  - B
+- id: card-s3-power
+  front: What is statistical power and what raises it?
+  back: The probability of detecting a true effect of a given size. Higher with larger n, larger effects, less noise, a higher alpha.
+  skills:
+  - stats.power
+  tracks: *id001
+- id: card-s3-nonsig
+  front: What does a non-significant result mean?
+  back: 'The data are compatible with no effect, not that there is no effect. Look at the interval: it may include large effects too.'
+  skills:
+  - stats.pvalues
+  tracks: *id001
+- id: card-s3-peeking
+  front: Why not stop an A/B test as soon as p < 0.05?
+  back: Checking repeatedly inflates the false positive rate well above 5%. Fix the sample size in advance or use a sequential method designed for peeking.
+  skills:
+  - stats.ab
+  tracks: *id001
+- id: card-s3-multiple
+  front: Bonferroni versus Benjamini-Hochberg?
+  back: Bonferroni controls the chance of any false positive (alpha / m, conservative). BH controls the expected share of false discoveries, keeping more power with many tests.
+  skills:
+  - stats.multiple
+  tracks: *id001
+- id: card-s3-srm
+  front: What is a sample ratio mismatch?
+  back: Group sizes differ from the planned split by more than chance (check with a chi-square test). It signals a broken assignment or logging, so results cannot be trusted.
+  skills:
+  - stats.ab
+  tracks: *id001
+- id: card-s3-permutation
+  front: How does a permutation test work?
+  back: Shuffle the group labels many times, recompute the difference each time; the p-value is the share of shuffled differences at least as extreme as the observed one.
+  skills:
+  - stats.tests
+  tracks: *id001
+- id: card-s3-welch
+  front: Why prefer Welch's t-test by default?
+  back: It does not assume equal variances and loses almost nothing when they are equal.
+  skills:
+  - stats.tests
+  tracks: *id001

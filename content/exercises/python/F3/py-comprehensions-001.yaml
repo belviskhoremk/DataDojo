@@ -1,0 +1,42 @@
+id: py-comprehensions-001
+title: Comprehension with a filter
+language: python
+type: write
+module: F3
+skills:
+- py.comprehensions
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+sources:
+  pda:
+  - 3
+prompt: |
+  `trips` is a list of `(distance_km, minutes)` tuples. With comprehensions, create:
+
+  - `speeds`: average speed in km/h for each trip with a positive duration, rounded to 1 decimal,
+  - `long_trips`: a dict mapping the index of each trip longer than 10 km to its distance.
+setup: |
+  trips = [(4.2, 12), (15.0, 30), (0.8, 0), (22.5, 41), (9.9, 25)]
+starter: |
+  speeds = []
+  long_trips = {}
+solution: |
+  speeds = [round(d / m * 60, 1) for d, m in trips if m > 0]
+  long_trips = {i: d for i, (d, m) in enumerate(trips) if d > 10}
+checks:
+- kind: compare_object
+  name: speeds
+- kind: compare_object
+  name: long_trips
+hints:
+- 'Unpack tuples directly in the loop part: `for d, m in trips`.'
+- '`enumerate()` yields `(index, element)` pairs.'
+explanation: |
+  A comprehension reads as "expression for item in iterable if condition". Unpacking `(d, m)` and
+  `enumerate` keep it readable. The `if m > 0` filter avoids a ZeroDivisionError on the trip that took no time.
+other_language:
+  r: |
+    d <- sapply(trips, `[`, 1); m <- sapply(trips, `[`, 2)
+    speeds <- round((d / m * 60)[m > 0], 1)

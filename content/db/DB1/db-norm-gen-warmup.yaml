@@ -1,0 +1,24 @@
+id: db-norm-gen-warmup
+title: Closures and keys (generated)
+type: db
+sandbox: normalization
+module: DB1
+skills:
+- norm.closure
+- norm.keys
+- norm.fd
+difficulty: 1
+estimated_minutes: 4
+generator:
+  preset: warmup
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  A small relation and its functional dependencies are generated for you. Compute the closure asked for and
+  list every candidate key.
+explanation: |
+  The closure X+ is everything X determines: start from X and keep adding right-hand sides of FDs whose
+  left-hand side is already inside. X is a superkey when X+ contains every attribute, and a candidate key when
+  no proper subset of X is a superkey. Attributes that appear on no right-hand side belong to every key: start
+  from them.

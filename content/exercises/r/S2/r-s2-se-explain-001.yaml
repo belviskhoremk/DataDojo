@@ -1,0 +1,33 @@
+id: r-s2-se-explain-001
+title: SD or SE, for a product manager
+language: r
+type: explain
+module: S2
+skills:
+- stats.se
+tracks:
+- B
+- D
+difficulty: 2
+estimated_minutes: 4
+interview: true
+packages: []
+prompt: Explain, then compare with the model answer.
+question: |
+  A product manager asks why the dashboard shows "average order 52 EUR, SD 38" on one tile and "average
+  order 52 EUR, SE 0.4" on another. Explain the difference in two or three sentences, and say which one
+  answers "how much do customers usually spend?" and which one answers "how sure are we about the
+  average?".
+model_answer: |
+  The standard deviation describes how much individual orders vary: most orders are within a few tens of
+  euros of 52, so it answers "how much do customers usually spend". The standard error describes how
+  precisely we know the average itself: with many orders, the average is pinned down to within about a
+  euro (roughly 2 SE either side). The SE shrinks as we collect more orders; the SD does not.
+key_points:
+- SD is the spread of individual values
+- SE is the uncertainty of the estimate
+- SE = SD / sqrt(n), so it shrinks with more data
+- each answers a different business question
+explanation: |
+  Mixing up the two is one of the most common reporting errors: error bars drawn with SEs look
+  reassuringly tight while individual outcomes vary widely.

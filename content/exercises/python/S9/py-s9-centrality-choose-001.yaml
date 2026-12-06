@@ -1,0 +1,32 @@
+id: py-s9-centrality-choose-001
+title: Which centrality for which question?
+language: python
+type: choose
+module: S9
+skills:
+- net.centrality
+tracks:
+- B
+- C
+difficulty: 2
+estimated_minutes: 2
+interview: true
+packages: []
+prompt: |
+  A public health team wants to know which few people, if vaccinated first, would most disrupt the
+  spread of an infection between otherwise separate groups of a contact network. Which measure is the
+  most natural starting point?
+choices:
+- text: 'Betweenness centrality: people on many shortest paths connect groups, and removing them fragments the network.'
+  correct: true
+  why: Brokers between communities carry transmission across groups.
+- text: 'Degree centrality: the people with the most contacts.'
+  correct: false
+  why: Degree is a reasonable proxy for overall exposure, but it misses brokers with few contacts that bridge groups.
+- text: Alphabetical order, because centrality measures are unreliable.
+  correct: false
+  why: Measures are imperfect, but far better than ignoring the network.
+explanation: |
+  Degree measures exposure, betweenness brokerage, closeness reach, eigenvector influence through
+  well-connected contacts. In practice, compare a few measures and check how the network breaks up when
+  the top nodes are removed.

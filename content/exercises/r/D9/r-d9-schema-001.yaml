@@ -1,0 +1,49 @@
+id: r-d9-schema-001
+title: Column types against a specification
+language: r
+type: write
+module: D9
+skills:
+- validate.schema
+tracks:
+- A
+- C
+difficulty: 2
+estimated_minutes: 5
+packages:
+- dplyr
+- readr
+datasets:
+- messy-gauntlet
+prompt: |
+  The cleaned field log should have these column classes: `sample_id` character, `bill_length_mm`
+  numeric, `body_mass` numeric, `date_recorded` Date. Store a tibble `report` with one row per specified
+  column and columns `column`, `expected`, `actual` (the first class of the column in `log`) and `ok`
+  (logical).
+setup: |
+  library(dplyr)
+  log <- readr::read_csv("/data/messy-gauntlet/penguin_field_log.csv", show_col_types = FALSE)
+  spec <- c(sample_id = "character", bill_length_mm = "numeric", body_mass = "numeric", date_recorded = "Date")
+starter: |
+  report <- tibble(column = names(spec), expected = unname(spec))
+solution: |
+  report <- tibble(
+    column = names(spec),
+    expected = unname(spec),
+    actual = vapply(column, function(c) class(log[[c]])[1], character(1), USE.NAMES = FALSE),
+    ok = expected == actual
+  )
+checks:
+- kind: compare_object
+  name: report
+hints:
+- '`class(log[[c]])[1]` gives the main class; `vapply(..., character(1))` keeps the result a character vector.'
+explanation: |
+  Two columns fail: `body_mass` was read as character (because of `unknown`) and `date_recorded` as
+  character (because of the mixed formats). A schema report like this is the first thing to run on a new
+  delivery of a file: it catches the problems that silently change every later result, such as numbers
+  read as text.
+other_language:
+  python: |
+    report = pd.DataFrame({"column": list(spec), "expected": list(spec.values()),
+                           "actual": [str(log[c].dtype) for c in spec]})

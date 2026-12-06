@@ -1,0 +1,30 @@
+id: py-t1-median-sla-choose-001
+title: Which number for a delivery promise?
+language: python
+type: choose
+module: T1
+skills:
+- think.metrics
+- stats.descriptive
+tracks:
+- B
+- D
+difficulty: 2
+estimated_minutes: 2
+packages: []
+prompt: |
+  A delivery service wants to print "Delivered in X days" on its website, as a promise customers can
+  rely on. Delivery times are skewed: most take 2 days, some take 10. Which statistic fits?
+choices:
+- text: A high percentile, such as the 90th or 95th percentile, because a promise must hold for most customers.
+  correct: true
+  why: Promises are about the tail; the median would be broken for half the customers.
+- text: The mean, because it uses all the data.
+  correct: false
+  why: The mean is pulled by long deliveries but still breaks the promise for many customers.
+- text: The median, because it is robust.
+  correct: false
+  why: Robust for describing the typical case, wrong for a promise.
+explanation: |
+  Choose the statistic from the use: the median describes the typical case, a mean suits totals and costs
+  (total courier hours), and percentiles suit service levels. Report the definition with the number.

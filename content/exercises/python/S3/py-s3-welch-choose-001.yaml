@@ -1,0 +1,30 @@
+id: py-s3-welch-choose-001
+title: Student or Welch?
+language: python
+type: choose
+module: S3
+skills:
+- stats.tests
+tracks:
+- A
+- C
+difficulty: 2
+estimated_minutes: 2
+interview: true
+packages: []
+prompt: |
+  You compare mean session length between a group of 40 power users and 900 casual users. The power
+  users' standard deviation is three times larger. Which two-sample test do you use?
+choices:
+- text: Welch's t-test, which does not assume equal variances.
+  correct: true
+  why: With unequal variances and very unequal group sizes, the pooled test's error rate can be far from 5%.
+- text: Student's t-test with pooled variance, the scipy default.
+  correct: false
+  why: Its equal-variance assumption is violated here, and the small group has the larger variance, the worst case.
+- text: A paired t-test.
+  correct: false
+  why: The groups contain different users; nothing pairs them.
+explanation: |
+  Welch's test costs almost nothing when variances are equal, so many statisticians use it by default.
+  In scipy pass `equal_var=False`; R's `t.test()` already uses Welch by default.

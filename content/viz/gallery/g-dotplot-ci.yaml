@@ -1,0 +1,24 @@
+id: g-dotplot-ci
+title: Dot plot with confidence intervals
+verdict: good
+question_type: uncertainty
+chart_type: dot and interval
+language: r
+packages: [ggplot2, dplyr, readr]
+datasets: [penguins]
+code: |
+  library(ggplot2)
+  library(dplyr)
+  penguins <- readr::read_csv("/data/penguins/penguins.csv", show_col_types = FALSE)
+  s <- penguins |>
+    filter(!is.na(body_mass_g), !is.na(sex)) |>
+    summarise(m = mean(body_mass_g), se = sd(body_mass_g) / sqrt(n()), .by = c(species, sex))
+  ggplot(s, aes(m, species, colour = sex)) +
+    geom_pointrange(aes(xmin = m - 1.96 * se, xmax = m + 1.96 * se), position = position_dodge(width = 0.4)) +
+    labs(title = "Males are heavier than females in every species",
+         x = "Mean body mass (g) with 95% interval", y = NULL, colour = NULL) +
+    theme_minimal()
+alt: Dots with horizontal interval lines for mean body mass of males and females in three species.
+explanation: |
+  Dots do not need a zero baseline, so differences are visible without distorting them, and the intervals
+  show how precisely each mean is known.

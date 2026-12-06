@@ -1,0 +1,43 @@
+id: db-mr-skew-001
+title: The home page overloads one reducer
+type: db
+sandbox: mapreduce
+language: python
+module: DB11
+skills:
+- mr.partitioners
+- mr.combiners
+difficulty: 3
+estimated_minutes: 6
+fixture: mapreduce/clicks.json
+sources:
+  course:
+  - 'Course description: HDFS, GFS, MapReduce, Hadoop'
+prompt: |
+  Count page views per page. Two thirds of the views are of the home page "/", so the reducer that gets "/"
+  receives most records. Make sure at most 13 records are shuffled, without changing the output.
+starter_python: |
+  def mapper(key, page):
+      yield page, 1
+
+  def reducer(page, ones):
+      yield page, sum(ones)
+solution_python: |
+  def mapper(key, page):
+      yield page, 1
+
+  def reducer(page, ones):
+      yield page, sum(ones)
+
+  combiner = reducer
+checks:
+- kind: mr_output
+- kind: mr_shuffle_max
+  value: 13
+hints:
+- Look at the reduce tasks' record counts in the trace.
+explanation: |
+  All values of one key go to one reducer, so a hot key makes one reducer the straggler of the whole job. A
+  combiner shrinks a hot key to one record per map task. When the hot key's work cannot be combined (for example a
+  join), the usual fix is to split it: add a random suffix to the hot key, then merge the partial results in a
+  second step.

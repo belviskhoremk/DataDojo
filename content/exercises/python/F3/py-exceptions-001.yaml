@@ -1,0 +1,48 @@
+id: py-exceptions-001
+title: Parse what you can
+language: python
+type: write
+module: F3
+skills:
+- py.exceptions
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+prompt: |
+  Convert every string in `raw` to an `int`. Values that cannot be parsed become `None`, and their
+  positions (indices) are collected in `bad`. Store the converted list in `values`.
+  Catch only the exception that `int()` raises for bad text.
+setup: |
+  raw = ["12", "7", "n/a", "41", "4.5", ""]
+starter: |
+  values = [int(x) for x in raw]
+  bad = []
+solution: |
+  values, bad = [], []
+  for i, x in enumerate(raw):
+      try:
+          values.append(int(x))
+      except ValueError:
+          values.append(None)
+          bad.append(i)
+checks:
+- kind: compare_object
+  name: values
+- kind: compare_object
+  name: bad
+- kind: code_avoids
+  pattern: 'except\s*:'
+  message: A bare `except:` also hides typos and interruptions. Catch `ValueError`.
+hints:
+- Wrap only the risky call in `try`.
+- '`int(''4.5'')` raises ValueError too.'
+explanation: |
+  `try/except ValueError` handles the one failure you expect and lets other errors surface. Recording
+  the bad indices turns silent data loss into something you can report.
+other_language:
+  r: |
+    values <- suppressWarnings(as.integer(raw))  # NA where parsing fails, but "4.5" becomes 4!
+    bad <- which(is.na(values)) - 1
+pitfalls:
+- In R `as.integer("4.5")` silently truncates to 4; Python refuses.

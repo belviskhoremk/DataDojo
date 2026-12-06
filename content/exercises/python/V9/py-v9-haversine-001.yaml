@@ -1,0 +1,61 @@
+id: py-v9-haversine-001
+title: Check the distance column
+language: python
+type: write
+module: V9
+skills:
+- viz.maps
+- transform.mutate
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 6
+packages:
+- numpy
+- pandas
+datasets:
+- flights-sample
+prompt: |
+  `routes` has one row per route with the airports' coordinates (degrees). Compute the great-circle
+  distance in miles with the haversine formula (Earth radius 3,958.8 miles) into a column `gc_miles`, and
+  store the largest absolute difference between `gc_miles` and the table's `distance` column in
+  `max_diff`.
+setup: |
+  import numpy as np
+  import pandas as pd
+  flights = pd.read_csv("/data/flights-sample/flights.csv")
+  airports = pd.read_csv("/data/flights-sample/airports.csv")[["faa", "lat", "lon"]]
+  routes = (flights.groupby(["origin", "dest"], as_index=False)["distance"].first()
+            .merge(airports.add_prefix("o_"), left_on="origin", right_on="o_faa")
+            .merge(airports.add_prefix("d_"), left_on="dest", right_on="d_faa"))
+starter: |
+  routes["gc_miles"] = np.sqrt((routes["d_lat"] - routes["o_lat"]) ** 2 + (routes["d_lon"] - routes["o_lon"]) ** 2) * 69
+  max_diff = (routes["gc_miles"] - routes["distance"]).abs().max()
+solution: |
+  lat1, lon1, lat2, lon2 = (np.radians(routes[c]) for c in ["o_lat", "o_lon", "d_lat", "d_lon"])
+  a = np.sin((lat2 - lat1) / 2) ** 2 + np.cos(lat1) * np.cos(lat2) * np.sin((lon2 - lon1) / 2) ** 2
+  routes["gc_miles"] = 2 * 3958.8 * np.arcsin(np.sqrt(a))
+  max_diff = (routes["gc_miles"] - routes["distance"]).abs().max()
+checks:
+- kind: custom
+  name: great-circle distances
+  code: |
+    import numpy as np
+    r = user.routes
+    passed = "gc_miles" in r and np.allclose(r["gc_miles"].to_numpy(), sol.routes["gc_miles"].to_numpy(), atol=0.01)
+    message = "Haversine distances match." if passed else "Convert degrees to radians, then `2 * R * arcsin(sqrt(sin²(Δlat/2) + cos(lat1) cos(lat2) sin²(Δlon/2)))`."
+- kind: value_range
+  name: max_diff
+  min: 0
+  max: 15
+hints:
+- '`np.radians()` converts degrees; trigonometric functions expect radians.'
+explanation: |
+  The haversine distances agree with the table to within a few miles, so `distance` is the great-circle
+  distance between airports, not the distance actually flown. The flat "degrees times 69" shortcut fails
+  because a degree of longitude shrinks with latitude (cos 40° ≈ 0.77 in New York). Geographic data need
+  spherical (or ellipsoidal) geometry or a suitable projection.
+other_language:
+  r: |
+    sf::st_distance(origin_points, dest_points, by_element = TRUE)

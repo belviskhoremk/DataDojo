@@ -1,0 +1,71 @@
+module: V7
+cards:
+- id: card-v7-bars-zero
+  front: Why must bar charts start at zero?
+  back: Bar length encodes the value; a truncated axis exaggerates differences. Lines and dots may use a focused
+    range.
+  skills:
+  - viz.honest_axes
+  tracks:
+  - A
+  - B
+  - C
+  - D
+- id: card-v7-log-scale
+  front: When is a log scale honest?
+  back: When values span orders of magnitude or growth rates matter. Label it clearly; equal distances then mean
+    equal ratios.
+  code_r: scale_y_log10()
+  code_python: ax.set_yscale("log")
+  skills:
+  - viz.honest_axes
+  tracks:
+  - A
+  - B
+  - C
+  - D
+- id: card-v7-dual-axis
+  front: What is wrong with dual-axis charts?
+  back: The two scales are arbitrary, so the author can make any two series look correlated or crossed. Use an index
+    (base 100) or two aligned panels.
+  skills:
+  - viz.honest_dual
+  tracks:
+  - A
+  - B
+  - C
+  - D
+- id: card-v7-index-100
+  front: How do you compare growth of series with different units?
+  back: Divide each by its value in a base year and multiply by 100, then plot on one axis.
+  code_r: mutate(index = 100 * value / value[year == 2000])
+  skills:
+  - viz.honest_dual
+  tracks:
+  - A
+  - B
+  - C
+  - D
+- id: card-v7-bubble-area
+  front: How should bubble size map to a value?
+  back: Area proportional to the value. Scaling the radius makes a value twice as large look four times as large.
+  code_r: scale_size_area()
+  code_python: 's = value / value.max() * 300  # markersize is area'
+  skills:
+  - viz.honest_area
+  tracks:
+  - A
+  - B
+  - C
+  - D
+- id: card-v7-stacked-area
+  front: What is hard to read in a stacked area chart?
+  back: Every layer except the bottom one, because its baseline moves. Use lines or small multiples if layers must
+    be compared.
+  skills:
+  - viz.honest_area
+  tracks:
+  - A
+  - B
+  - C
+  - D

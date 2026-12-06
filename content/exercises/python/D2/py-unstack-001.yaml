@@ -1,0 +1,23 @@
+id: py-unstack-001
+title: Stack and unstack
+language: python
+type: predict
+module: D2
+skills:
+- tidy.stack_unstack
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 3
+packages:
+- pandas
+prompt: What does this code print?
+code: |
+  import pandas as pd
+  s = pd.Series([1, 2, 3, 4], index=pd.MultiIndex.from_product([["a", "b"], [2020, 2021]]))
+  w = s.unstack()
+  print(w.shape, list(w.columns))
+answer: (2, 2) [2020, 2021]
+explanation: |
+  `unstack()` moves the innermost index level (the years) into the columns, giving one row per letter and
+  one column per year. `stack()` goes back. They are pandas' index-based pivot operations.

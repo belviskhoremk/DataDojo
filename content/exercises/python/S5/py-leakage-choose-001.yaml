@@ -1,0 +1,32 @@
+id: py-leakage-choose-001
+title: Spot the leak
+language: python
+type: choose
+module: S5
+skills:
+- ml.leakage
+tracks:
+- B
+- C
+- D
+difficulty: 3
+estimated_minutes: 2
+interview: true
+packages: []
+datasets: []
+prompt: |
+  A churn model reaches an AUC of 0.99. Which feature is most likely the leak?
+choices:
+- text: '`days_since_last_login`, computed on the day the data were exported, after many customers had already left.'
+  correct: true
+  why: It is measured after the outcome, so it encodes whether the customer churned.
+- text: '`plan_type` at signup.'
+  correct: false
+  why: Known before the outcome; legitimate.
+- text: '`country`.'
+  correct: false
+  why: Known in advance; it may be weak, but it does not leak.
+explanation: |
+  For every feature ask: would I know this value at the moment I make the prediction? Features computed
+  after the prediction time, or from the target itself, are leakage, and too-good-to-be-true scores are the
+  usual symptom.

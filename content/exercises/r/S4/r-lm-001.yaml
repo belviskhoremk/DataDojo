@@ -1,0 +1,49 @@
+id: r-lm-001
+title: Mass and flipper length
+language: r
+type: write
+module: S4
+skills:
+- model.linear
+- model.interpret
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 4
+packages:
+- readr
+datasets:
+- penguins
+sources:
+  course:
+  - Linear regression
+prompt: |
+  Fit a linear model of body mass on flipper length. Store the model in `fit` and the slope in `slope`
+  (as a plain number, without its name).
+setup: |
+  penguins <- readr::read_csv("/data/penguins/penguins.csv", show_col_types = FALSE)
+starter: |
+  fit <- NULL
+  slope <- NA
+solution: |
+  fit <- lm(body_mass_g ~ flipper_length_mm, data = penguins)
+  slope <- unname(coef(fit)["flipper_length_mm"])
+checks:
+- kind: exists
+  name: fit
+  class: lm
+- kind: compare_object
+  name: slope
+  options:
+    tolerance: 1.0e-06
+hints:
+- '`coef(fit)` returns a named vector of coefficients.'
+explanation: |
+  About 50 g per extra millimetre of flipper: each additional mm is associated with roughly 50 g more body
+  mass, on average. The word "associated" matters: this is an observational comparison across penguins,
+  not what happens if one penguin's flipper grows.
+other_language:
+  python: |
+    fit = smf.ols("body_mass_g ~ flipper_length_mm", data=penguins).fit()
+    slope = fit.params["flipper_length_mm"]

@@ -1,0 +1,34 @@
+id: py-t5-summary-explain-001
+title: Write the executive summary
+language: python
+type: explain
+module: T5
+skills:
+- comm.summaries
+tracks:
+- B
+- D
+difficulty: 3
+estimated_minutes: 8
+prompt: Write, then compare with the model answer.
+question: |
+  Write a 4-sentence executive summary for the owner of the online gift shop, using these facts: revenue
+  peaks every November (about £73,000 in November 2011, up 27% on 2010); 69% of customers bought more than
+  once; the top 40 customers bring about two thirds of revenue; customers acquired after mid-2010 return
+  much less often than earlier ones.
+model_answer: |
+  The shop depends on a small group of loyal customers: the top 40 bring about two thirds of revenue, and
+  most customers buy more than once. Sales are growing (November 2011 was 27% above November 2010) and
+  remain strongly seasonal, so stock and staffing should keep planning for the November peak. The main
+  risk is that customers acquired since mid-2010 return far less often than earlier ones, so future
+  growth will depend on new customers unless retention improves. We recommend a named contact for the
+  top 40 customers and a test of a reorder reminder for new customers in their first three months.
+key_points:
+- opens with the most important fact
+- growth and seasonality with a number
+- names the main risk
+- concrete, testable recommendations
+- no method details
+explanation: |
+  Four sentences: the main point, the supporting evidence, the risk or caveat, the action. Everything
+  else (definitions, methods, charts) goes after the summary.

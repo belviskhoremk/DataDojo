@@ -1,0 +1,22 @@
+id: db-norm-gen-decomp
+title: Judge a decomposition (generated)
+type: db
+sandbox: normalization
+module: DB1
+skills:
+- norm.decomposition
+- norm.keys
+difficulty: 4
+estimated_minutes: 8
+generator:
+  preset: decomp
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  A decomposition of the generated relation is given. Decide whether it is lossless and whether it preserves
+  the dependencies.
+explanation: |
+  For two parts R1 and R2, the decomposition is lossless if R1 ∩ R2 determines R1 or R2. For more parts, run the
+  chase (tableau) test. A decomposition preserves dependencies if the union of the FDs projected on each part
+  implies every original FD; checking that each FD fits inside one part is sufficient but not necessary.

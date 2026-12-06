@@ -1,0 +1,55 @@
+id: py-s4-interaction-001
+title: Temperature matters more at weekends
+language: python
+type: write
+module: S4
+skills:
+- model.interactions
+- model.interpret
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 5
+packages:
+- pandas
+- statsmodels
+datasets:
+- bike-sharing
+prompt: |
+  Model casual rentals with `casual ~ temp * workingday`. Store the temperature slope on non-working
+  days in `slope_off` and on working days in `slope_work`.
+setup: |
+  import pandas as pd
+  import statsmodels.formula.api as smf
+  bike = pd.read_csv("/data/bike-sharing/day.csv")
+starter: |
+  model = smf.ols("casual ~ temp + workingday", data=bike).fit()
+  slope_off = None
+  slope_work = None
+solution: |
+  model = smf.ols("casual ~ temp * workingday", data=bike).fit()
+  slope_off = model.params["temp"]
+  slope_work = model.params["temp"] + model.params["temp:workingday"]
+checks:
+- kind: compare_object
+  name: slope_off
+  options:
+    tolerance: 1.0e-06
+- kind: compare_object
+  name: slope_work
+  hint: On working days (workingday = 1) the slope is the temp coefficient plus the interaction coefficient.
+  options:
+    tolerance: 1.0e-06
+hints:
+- '`a * b` expands to `a + b + a:b`.'
+- Write the model for workingday = 0 and for workingday = 1, and compare the temp terms.
+explanation: |
+  The temperature slope is about 3,300 on days off and 1,560 on working days. An interaction lets one
+  variable's effect depend on another: casual riders ride for leisure, so good weather matters most when
+  they are free. The `workingday` main effect alone (58) is the gap at temp = 0, which is outside the
+  data and meaningless on its own.
+other_language:
+  r: |
+    m <- lm(casual ~ temp * workingday, bike)
+    slope_work <- coef(m)[["temp"]] + coef(m)[["temp:workingday"]]

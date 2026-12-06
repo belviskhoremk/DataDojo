@@ -1,0 +1,43 @@
+id: r-group-cumulative-002
+title: Orders so far this month
+language: r
+type: write
+module: D4
+skills:
+- group.cumulative
+- group.window
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- dplyr
+- lubridate
+- readr
+datasets:
+- seasonal-demand
+prompt: |
+  Add `month_to_date` to `orders`: the cumulative sum of `orders` within each calendar month (it restarts
+  on the first of every month). The data is already sorted by date.
+setup: |
+  library(dplyr)
+  library(lubridate)
+  orders <- readr::read_csv("/data/seasonal-demand/daily_orders.csv", show_col_types = FALSE)
+starter: |
+  orders <- orders |> mutate(month_to_date = cumsum(orders))
+solution: |
+  orders <- orders |>
+    mutate(month = floor_date(date, "month")) |>
+    mutate(month_to_date = cumsum(orders), .by = month) |>
+    select(-month)
+checks:
+- kind: compare_object
+  name: orders
+hints:
+- Make a month column with `floor_date(date, "month")`, group by it with `.by =`, then drop it.
+explanation: |
+  `.by` takes columns, not expressions, so build the month first. Grouping by `month(date)` alone would merge January 2023 with January 2024. Cumulative functions depend on
+  row order, so sort by date before computing them in real data.
+other_language:
+  python: |
+    orders["month_to_date"] = orders.groupby(orders["date"].dt.to_period("M"))["orders"].cumsum()

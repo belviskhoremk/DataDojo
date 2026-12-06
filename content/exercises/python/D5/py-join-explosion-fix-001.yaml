@@ -1,0 +1,44 @@
+id: py-join-explosion-fix-001
+title: The join that multiplied the flights
+language: python
+type: fix
+module: D5
+skills:
+- join.cardinality
+- join.keys
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 5
+packages:
+- pandas
+datasets:
+- flights-sample
+prompt: |
+  This code should add the temperature at the origin airport in the hour of departure to each flight.
+  `fw` has about 8 times as many rows as `flights`. Fix the join.
+setup: |
+  import pandas as pd
+  flights = pd.read_csv("/data/flights-sample/flights.csv")
+  weather = pd.read_csv("/data/flights-sample/weather.csv")
+broken_code: |
+  fw = flights.merge(weather[["origin", "year", "month", "day", "hour", "temp"]],
+                     on=["origin", "year", "month", "day"], how="left")
+solution: |
+  fw = flights.merge(weather[["origin", "year", "month", "day", "hour", "temp"]],
+                     on=["origin", "year", "month", "day", "hour"], how="left")
+checks:
+- kind: compare_object
+  name: fw
+hints:
+- Weather has one row per hour. Which key column is missing from `on=`?
+explanation: |
+  Joining on the day matches every flight with every weather row of that day: a many-to-many join. Compare
+  row counts before and after every join, or pass `validate="many_to_one"` to make pandas raise when the
+  right side is not unique on the key.
+other_language:
+  r: |
+    fw <- flights |> left_join(weather |> select(origin, year, month, day, hour, temp),
+                               join_by(origin, year, month, day, hour))
+pitfalls:
+- 'A left join can still add rows: it guarantees every left row appears at least once, not exactly once.'

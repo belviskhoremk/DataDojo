@@ -1,0 +1,52 @@
+id: py-s9-louvain-001
+title: Communities in the karate club
+language: python
+type: write
+module: S9
+skills:
+- net.communities
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 6
+packages:
+- networkx
+- scikit-learn
+prompt: |
+  Detect communities with `nx.community.louvain_communities(G, seed=0)`. Store the list of communities in
+  `comms`, their modularity in `Q`, and the adjusted Rand index between your communities and the actual
+  split of the club (node attribute `club`, either `"Mr. Hi"` or `"Officer"`) in `ari`.
+setup: |
+  import networkx as nx
+  from sklearn.metrics import adjusted_rand_score
+  G = nx.karate_club_graph()
+starter: |
+  comms = []
+  Q = None
+  ari = None
+solution: |
+  comms = nx.community.louvain_communities(G, seed=0)
+  Q = nx.community.modularity(G, comms)
+  label = {node: i for i, c in enumerate(comms) for node in c}
+  nodes = sorted(G.nodes)
+  ari = adjusted_rand_score([G.nodes[n]["club"] for n in nodes], [label[n] for n in nodes])
+checks:
+- kind: compare_object
+  name: Q
+  options:
+    tolerance: 1.0e-09
+- kind: compare_object
+  name: ari
+  options:
+    tolerance: 1.0e-09
+hints:
+- Turn the list of sets into a node-to-community mapping before comparing labels.
+explanation: |
+  Louvain finds four communities with modularity about 0.44. The real club split into two, so the ARI is
+  well below 1: the algorithm splits each faction further into tighter subgroups. Modularity rewards
+  more within-group edges than expected by chance; it does not know how many groups matter to you, and
+  different seeds or resolutions can give different partitions.
+other_language:
+  r: |
+    comms <- igraph::cluster_louvain(g); igraph::modularity(comms)

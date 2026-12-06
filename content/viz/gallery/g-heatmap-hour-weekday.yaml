@@ -1,0 +1,25 @@
+id: g-heatmap-hour-weekday
+title: Heatmap for two time dimensions
+verdict: good
+question_type: change_over_time
+chart_type: heatmap
+language: python
+packages: [pandas, matplotlib]
+datasets: [bike-sharing]
+code: |
+  import pandas as pd
+  import matplotlib.pyplot as plt
+  hour = pd.read_csv("/data/bike-sharing/hour.csv")
+  t = hour.pivot_table(index="weekday", columns="hr", values="cnt", aggfunc="mean")
+  t.index = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+  fig, ax = plt.subplots(figsize=(8, 3))
+  im = ax.imshow(t, aspect="auto", cmap="viridis")
+  ax.set_yticks(range(7), t.index)
+  ax.set_xticks(range(0, 24, 3), range(0, 24, 3))
+  ax.set_xlabel("Hour of day")
+  fig.colorbar(im, ax=ax, label="Mean rentals per hour")
+  ax.set_title("Weekdays have two commuting peaks; weekends one long afternoon peak")
+alt: A grid of weekdays by hours coloured by mean rentals, with bright bands at 8 and 17 to 18 on weekdays.
+explanation: |
+  A heatmap shows a pattern across two time dimensions at once. viridis is perceptually uniform and readable
+  for most colour vision deficiencies.

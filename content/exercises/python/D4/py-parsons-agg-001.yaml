@@ -1,0 +1,42 @@
+id: py-parsons-agg-001
+title: Arrange a named aggregation
+language: python
+type: parsons
+module: D4
+skills:
+- group.summarise
+- transform.chaining
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+packages:
+- pandas
+datasets:
+- penguins
+prompt: |
+  Arrange the lines to build `result`: per species, the number of penguins with a known mass (`n`) and
+  their mean mass (`mean_mass`), with species as a column.
+setup: |
+  import pandas as pd
+  penguins = pd.read_csv("/data/penguins/penguins.csv")
+lines:
+- result = (
+- '    penguins.dropna(subset=["body_mass_g"])'
+- '    .groupby("species", as_index=False)'
+- '    .agg(n=("body_mass_g", "size"), mean_mass=("body_mass_g", "mean"))'
+- )
+distractors:
+- '    .agg({"body_mass_g": ["size", "mean"]})'
+- '    .groupby("species")["body_mass_g"].mean(as_index=False)'
+checks:
+- kind: compare_object
+  name: result
+  options:
+    tolerance: 1.0e-09
+explanation: |
+  Drop missing masses before counting, or `size` counts penguins without a mass too. The dict form of
+  `agg` works but produces two-level column names; named aggregation gives flat, chosen names.
+other_language:
+  r: |
+    result <- penguins |> filter(!is.na(body_mass_g)) |> summarise(n = n(), mean_mass = mean(body_mass_g), .by = species)

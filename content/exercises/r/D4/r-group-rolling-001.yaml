@@ -1,0 +1,49 @@
+id: r-group-rolling-001
+title: Seven-day moving average
+language: r
+type: write
+module: D4
+skills:
+- group.rolling
+tracks:
+- A
+- B
+- D
+difficulty: 3
+estimated_minutes: 5
+packages:
+- dplyr
+- readr
+- slider
+datasets:
+- seasonal-demand
+prompt: |
+  Add `ma7` to the daily orders: the mean of the current day and the 6 previous days, computed only when
+  all 7 values exist (otherwise NA). Use `slider::slide_dbl()`. Store the full data with the new column in
+  `orders_ma`.
+setup: |
+  library(dplyr)
+  orders <- readr::read_csv("/data/seasonal-demand/daily_orders.csv", show_col_types = FALSE)
+starter: |
+  orders_ma <- orders |> mutate(ma7 = mean(orders))
+solution: |
+  orders_ma <- orders |>
+    arrange(date) |>
+    mutate(ma7 = slider::slide_dbl(orders, mean, .before = 6, .complete = TRUE))
+checks:
+- kind: compare_object
+  name: orders_ma
+  options:
+    tolerance: 1.0e-09
+hints:
+- '`.before = 6` includes six earlier values plus the current one.'
+- '`.complete = TRUE` returns NA until the window is full.'
+explanation: |
+  A trailing 7-day mean removes the weekly cycle and shows the trend. Windows that touch the outage days
+  (missing values) become NA, which is honest: the average is unknown there. `mean(..., na.rm = TRUE)`
+  would hide the outage.
+other_language:
+  python: |
+    orders_ma = orders.sort_values("date").assign(ma7=lambda d: d["orders"].rolling(7).mean())
+pitfalls:
+- A centred window uses future values, which is not allowed when the average feeds a forecast.

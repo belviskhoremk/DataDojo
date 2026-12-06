@@ -1,0 +1,46 @@
+id: r-s4-glm-predict-001
+title: A predicted probability
+language: r
+type: write
+module: S4
+skills:
+- model.logistic
+tracks:
+- A
+- B
+- C
+difficulty: 2
+estimated_minutes: 4
+interview: true
+packages:
+- readr
+datasets:
+- heart-disease
+prompt: |
+  Fit a logistic regression of `disease` on `age`, `sex` and `thalach` with `glm()`. Store the model in
+  `fit` and the predicted probability of disease for a 60-year-old man (`sex = 1`) with a maximum heart
+  rate of 140 in `p_new`.
+setup: |
+  heart <- readr::read_csv("/data/heart-disease/cleveland.csv", show_col_types = FALSE)
+starter: |
+  fit <- glm(disease ~ age + sex + thalach, data = heart)
+  p_new <- NA
+solution: |
+  fit <- glm(disease ~ age + sex + thalach, data = heart, family = binomial)
+  p_new <- unname(predict(fit, newdata = data.frame(age = 60, sex = 1, thalach = 140), type = "response"))
+checks:
+- kind: value_range
+  name: p_new
+  min: 0.69
+  max: 0.71
+  hint: Use `family = binomial` and `type = "response"`; the default `type = "link"` gives log-odds.
+hints:
+- Without `family = binomial`, `glm()` fits an ordinary linear model.
+- '`predict(..., type = "response")` returns probabilities.'
+explanation: |
+  About 0.70. Forgetting `family = binomial` silently fits a linear probability model; forgetting
+  `type = "response"` returns log-odds (0.84 here), which look like a probability but are not.
+other_language:
+  python: |
+    m = smf.logit("disease ~ age + sex + thalach", heart).fit(disp=0)
+    p_new = m.predict(pd.DataFrame({"age": [60], "sex": [1], "thalach": [140]}))[0]

@@ -1,0 +1,30 @@
+id: db-rdb-model-003
+title: Atomic values
+type: choose
+language: sql
+module: DB0
+skills:
+- rdb.model
+- norm.normal_forms
+tracks:
+- A
+difficulty: 1
+estimated_minutes: 2
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  A table stores `phones = '0601 1111, 0602 2222'` in a single text column. What is wrong?
+choices:
+- text: 'The value is not atomic (violates 1NF): it is hard to query, update and constrain individual numbers.'
+  correct: true
+  why: A separate Phone(person_id, number) table stores one number per row.
+- text: Nothing, as long as the column is long enough.
+  correct: false
+  why: Searching for one number needs string matching, and a duplicate number cannot be prevented.
+- text: It violates BCNF but not 1NF.
+  correct: false
+  why: Higher normal forms assume 1NF; repeating groups break 1NF itself.
+explanation: |
+  Atomicity is relative to how the data is used: a date is atomic if you never query its parts on their own.
+  A list of values that you search, count or constrain individually is not.

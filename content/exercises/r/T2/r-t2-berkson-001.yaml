@@ -1,0 +1,48 @@
+id: r-t2-berkson-001
+title: Selected on the sum
+language: r
+type: write
+module: T2
+skills:
+- trap.selection
+- stats.simulation
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 5
+packages: []
+prompt: |
+  A restaurant guide lists restaurants whose `food + location` score is in the top 20%. Food and location
+  quality are independent in the simulated population. Store the correlation of food and location among all
+  restaurants in `r_all`, and among the listed restaurants in `r_listed`.
+setup: |
+  set.seed(14)
+  food <- rnorm(5000)
+  location <- rnorm(5000)
+starter: |
+  r_all <- cor(food, location)
+  r_listed <- r_all
+solution: |
+  r_all <- cor(food, location)
+  score <- food + location
+  listed <- score >= quantile(score, 0.8)
+  r_listed <- cor(food[listed], location[listed])
+checks:
+- kind: compare_object
+  name: r_all
+  options:
+    tolerance: 1.0e-09
+- kind: compare_object
+  name: r_listed
+  options:
+    tolerance: 1.0e-09
+hints:
+- '`quantile(score, 0.8)` is the cut-off for the top 20%.'
+explanation: |
+  Among listed restaurants, food and location are clearly negatively correlated (about -0.6), although they
+  are independent overall: a listed restaurant in a poor location must have excellent food. This is why
+  "restaurants in great locations have worse food" can be true of a guide and false of restaurants.
+other_language:
+  python: |
+    listed = score >= np.quantile(score, 0.8); r_listed = np.corrcoef(food[listed], location[listed])[0, 1]

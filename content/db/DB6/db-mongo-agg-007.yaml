@@ -1,0 +1,32 @@
+id: db-mongo-agg-007
+title: Trips per month
+type: db
+sandbox: mongo
+module: DB6
+skills:
+- mongo.aggregation
+difficulty: 3
+estimated_minutes: 5
+fixture: mongo/rides.json
+sources:
+  course:
+  - 'Chapter 2: MongoDB'
+  docs:
+  - https://www.mongodb.com/docs/manual/reference/operator/aggregation/month/
+prompt: |
+  Count trips per calendar month of `requested_at` (UTC). Output `{ _id: <month number>, trips: <count> }` sorted
+  by month.
+starter: |
+  db.trips.aggregate([{ $group: { _id: "$requested_at", trips: { $sum: 1 } } }, { $sort: { _id: 1 } }])
+solution: |
+  db.trips.aggregate([
+    { $group: { _id: { $month: "$requested_at" }, trips: { $sum: 1 } } },
+    { $sort: { _id: 1 } }
+  ])
+checks:
+- kind: mongo_result
+hints:
+- The group key can be an expression, such as a date part.
+explanation: |
+  `$month` extracts the month (1 to 12) of a date. Grouping on the raw timestamp makes one group per instant.
+  For data spanning several years, group on `{ y: { $year: ... }, m: { $month: ... } }` instead.

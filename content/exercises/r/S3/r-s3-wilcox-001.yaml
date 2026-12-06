@@ -1,0 +1,41 @@
+id: r-s3-wilcox-001
+title: A rank test for a skewed measure
+language: r
+type: write
+module: S3
+skills:
+- stats.tests
+tracks:
+- A
+- C
+difficulty: 2
+estimated_minutes: 3
+packages:
+- readr
+datasets:
+- heart-disease
+prompt: |
+  `oldpeak` (ST depression) is strongly skewed with many zeros. Compare it between patients with and
+  without disease using the Wilcoxon rank-sum test (`wilcox.test` with a formula). Store the p-value in
+  `p_value`.
+setup: |
+  heart <- readr::read_csv("/data/heart-disease/cleveland.csv", show_col_types = FALSE)
+starter: |
+  p_value <- NA
+solution: |
+  p_value <- suppressWarnings(wilcox.test(oldpeak ~ disease, data = heart))$p.value
+checks:
+- kind: compare_object
+  name: p_value
+  options:
+    tolerance: 1.0e-09
+hints:
+- '`wilcox.test(y ~ group, data = df)`.'
+- Ties trigger a warning that exact p-values cannot be computed; the normal approximation is used.
+explanation: |
+  p is about 7e-13. The rank-sum test compares whole distributions through ranks, so outliers and skew
+  do not dominate. It does not test medians unless the two distributions have the same shape; it asks
+  whether a random patient from one group tends to have a larger value than one from the other.
+other_language:
+  python: |
+    p_value = stats.mannwhitneyu(heart.loc[heart.disease == 0, "oldpeak"], heart.loc[heart.disease == 1, "oldpeak"]).pvalue

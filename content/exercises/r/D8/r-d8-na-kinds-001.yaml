@@ -1,0 +1,35 @@
+id: r-d8-na-kinds-001
+title: Three kinds of missing
+language: r
+type: choose
+module: D8
+skills:
+- clean.na_semantics
+- clean.impute
+tracks:
+- A
+- B
+- C
+difficulty: 3
+estimated_minutes: 3
+interview: true
+packages: []
+prompt: |
+  In a customer survey, the income question is blank for 18% of respondents. Blanks are much more common
+  among people who also report very high spending. Which description fits best?
+choices:
+- text: 'Probably missing not at random: whether income is reported likely depends on income itself, so complete-case averages
+    of income are biased.'
+  correct: true
+  why: High earners skipping the question is the classic MNAR case; the spending signal is a strong hint.
+- text: Missing completely at random, so dropping the rows is harmless.
+  correct: false
+  why: MCAR would mean blanks are unrelated to anything; here they are related to spending.
+- text: 'Not a missing data problem: blank means zero income.'
+  correct: false
+  why: Treating a blank as zero is a semantic error; a blank is unknown, not zero.
+explanation: |
+  Missing completely at random (MCAR) is unrelated to anything; missing at random (MAR) depends on observed
+  variables (you can adjust for it, for example by imputing from spending); missing not at random (MNAR)
+  depends on the unobserved value itself and cannot be fixed from the data alone. Also ask what the blank
+  means: "not asked", "refused" and "does not apply" are different values, not one NA.

@@ -1,0 +1,31 @@
+id: py-s10-nyquist-choose-001
+title: How often must you sample?
+language: python
+type: choose
+module: S10
+skills:
+- sig.sampling
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 2
+interview: true
+packages: []
+prompt: |
+  A building's electricity use has a cycle every 12 hours (heating schedule). You can afford one reading
+  every few hours. What is the longest sampling interval that still lets you see the 12-hour cycle?
+choices:
+- text: 'Just under 6 hours: you need more than two samples per period (the Nyquist rate).'
+  correct: true
+  why: The highest frequency you can represent is half the sampling rate.
+- text: '12 hours: one sample per cycle.'
+  correct: false
+  why: One sample per cycle always lands at the same phase; the cycle becomes invisible.
+- text: 24 hours, as long as you sample for many days.
+  correct: false
+  why: More days do not help; the sampling rate limits which frequencies you can see.
+explanation: |
+  The Nyquist frequency is half the sampling rate. Faster cycles do not vanish: they fold back
+  (alias) onto slower apparent frequencies, which can create fake patterns. In practice sample well above
+  the minimum (5 to 10 points per cycle) to see the cycle's shape, not just its existence.

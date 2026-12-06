@@ -1,0 +1,52 @@
+id: py-s4-ols-001
+title: Rentals, weather and wind
+language: python
+type: write
+module: S4
+skills:
+- model.linear
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 4
+packages:
+- pandas
+- statsmodels
+datasets:
+- bike-sharing
+prompt: |
+  Fit `cnt ~ temp + hum + windspeed` by ordinary least squares with the statsmodels formula API. Store
+  the fitted results in `model`, the coefficient of `temp` in `coef_temp`, and the R squared in `r2`.
+setup: |
+  import pandas as pd
+  import statsmodels.formula.api as smf
+  bike = pd.read_csv("/data/bike-sharing/day.csv")
+starter: |
+  model = None
+  coef_temp = None
+  r2 = None
+solution: |
+  model = smf.ols("cnt ~ temp + hum + windspeed", data=bike).fit()
+  coef_temp = model.params["temp"]
+  r2 = model.rsquared
+checks:
+- kind: compare_object
+  name: coef_temp
+  options:
+    tolerance: 1.0e-06
+- kind: compare_object
+  name: r2
+  options:
+    tolerance: 1.0e-09
+hints:
+- '`smf.ols(formula, data=...).fit()`, then `.params` and `.rsquared`.'
+explanation: |
+  `temp` is the temperature in Celsius divided by 41, so its coefficient, about 6,600, is the change in
+  daily rentals for 41 degrees, holding humidity and wind fixed. Rescale before interpreting: one degree
+  Celsius is about 160 rentals. R squared 0.46 means these three
+  variables explain under half of the day-to-day variation; the strong growth between years is missing.
+other_language:
+  r: |
+    model <- lm(cnt ~ temp + hum + windspeed, data = bike)
+    coef_temp <- coef(model)[["temp"]]; r2 <- summary(model)$r.squared

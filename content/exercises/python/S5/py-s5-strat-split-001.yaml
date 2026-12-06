@@ -1,0 +1,48 @@
+id: py-s5-strat-split-001
+title: A split that keeps the class balance
+language: python
+type: write
+module: S5
+skills:
+- ml.split
+tracks:
+- B
+- C
+difficulty: 1
+estimated_minutes: 3
+packages:
+- pandas
+- scikit-learn
+datasets:
+- heart-disease
+prompt: |
+  Split the complete-case heart data into 75% training and 25% test rows, stratified on `disease`, with
+  `random_state=42`. Use the numeric columns in `num_cols` as features. Store `X_train`, `X_test`,
+  `y_train` and `y_test`.
+setup: |
+  import pandas as pd
+  from sklearn.model_selection import train_test_split
+  heart = pd.read_csv("/data/heart-disease/cleveland.csv").dropna()
+  num_cols = ["age", "trestbps", "chol", "thalach", "oldpeak"]
+starter: |
+  X_train, X_test, y_train, y_test = train_test_split(heart[num_cols], heart["disease"], random_state=42)
+solution: |
+  X_train, X_test, y_train, y_test = train_test_split(
+      heart[num_cols], heart["disease"], test_size=0.25, stratify=heart["disease"], random_state=42
+  )
+checks:
+- kind: compare_object
+  name: y_test
+  hint: Pass `stratify=heart["disease"]` so both parts keep the 46% disease rate.
+- kind: compare_object
+  name: X_train
+hints:
+- '`train_test_split(X, y, test_size=..., stratify=y, random_state=...)`.'
+explanation: |
+  Stratifying keeps the disease rate at 46% in both parts. With 297 patients, an unlucky unstratified
+  split can shift the test set's base rate by several points, which moves every metric. Split first,
+  before any exploration that could shape modelling choices.
+other_language:
+  r: |
+    set.seed(42)
+    sp <- rsample::initial_split(heart, prop = 0.75, strata = disease)

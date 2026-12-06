@@ -1,0 +1,39 @@
+id: py-strings-001
+title: Format a report line
+language: python
+type: write
+module: F3
+skills:
+- py.strings
+tracks:
+- A
+difficulty: 1
+estimated_minutes: 3
+prompt: |
+  Using an f-string, create `line` from the variables below so that it reads exactly:
+
+  `Lomé: 31.2 °C max, 84% humidity (2024-03-05)`
+
+  The temperature must show one decimal and the humidity no decimals.
+setup: |
+  city = "Lomé"
+  tmax = 31.24
+  humidity = 0.8412
+  day = "2024-03-05"
+starter: |
+  line = city + ": " + str(tmax)
+solution: |
+  line = f"{city}: {tmax:.1f} °C max, {humidity:.0%} humidity ({day})"
+checks:
+- kind: compare_object
+  name: line
+hints:
+- 'Format specs go after a colon inside the braces: `{x:.1f}`.'
+- The `%` format multiplies by 100 and adds a percent sign.
+explanation: |
+  f-strings evaluate expressions inside braces and apply a format spec after the colon: `.1f` is one
+  decimal, `.0%` is a percentage with no decimals. This is clearer and safer than concatenating with `str()`.
+other_language:
+  r: |
+    line <- sprintf("%s: %.1f °C max, %.0f%% humidity (%s)", city, tmax, humidity * 100, day)
+    # or glue::glue("{city}: {round(tmax, 1)} ...")

@@ -1,0 +1,36 @@
+id: db-norm-nf-002
+title: In 3NF but not BCNF
+type: choose
+language: sql
+module: DB1
+skills:
+- norm.normal_forms
+- norm.bcnf
+tracks:
+- A
+difficulty: 4
+estimated_minutes: 5
+interview: true
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  `Coaching(player, skill, coach)`: each coach teaches exactly one skill (coach -> skill), and a player has one
+  coach per skill (player skill -> coach). Keys: (player, skill) and (player, coach). Which statement is true?
+choices:
+- text: It is in 3NF but not in BCNF, and every BCNF decomposition loses player skill -> coach.
+  correct: true
+  why: coach -> skill violates BCNF (coach is not a superkey) but skill is prime, so 3NF holds. Splitting on coach -> skill
+    gives (coach, skill) and (player, coach), where player skill -> coach no longer fits in one relation.
+- text: It is in BCNF because both keys are composite.
+  correct: false
+  why: BCNF requires every non-trivial FD's left side to be a superkey; coach alone is not.
+- text: It is only in 2NF.
+  correct: false
+  why: All attributes are prime (each is in some key), so 2NF and 3NF are satisfied automatically.
+- text: Decomposing into (player, skill) and (skill, coach) is lossless and in BCNF.
+  correct: false
+  why: The common attribute skill determines neither part, so that decomposition is lossy.
+explanation: |
+  This is the classic case where BCNF and dependency preservation conflict. Designers then either stay in 3NF
+  (and accept some redundancy) or go to BCNF and enforce the lost FD another way (a trigger or an assertion).

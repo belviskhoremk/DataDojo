@@ -1,0 +1,31 @@
+id: py-d8-duplicates-choose-001
+title: Same id, different values
+language: python
+type: choose
+module: D8
+skills:
+- clean.duplicates
+tracks:
+- A
+- C
+difficulty: 2
+estimated_minutes: 2
+packages: []
+prompt: |
+  After removing exact duplicates, `sample_id` PAL-0107 still appears twice: once with a mass of 3,950 g
+  and once with 395 g. What do you do?
+choices:
+- text: 'Investigate: check the field sheet or other measurements; 395 g looks like a missing digit, so keep the plausible
+    row only if the evidence supports it, and log the decision.'
+  correct: true
+  why: A key conflict needs a rule based on evidence, recorded so others can audit it.
+- text: '`drop_duplicates("sample_id")`, which keeps the first row.'
+  correct: false
+  why: Which row comes first is arbitrary; you might keep the wrong value.
+- text: Average the two masses.
+  correct: false
+  why: Averaging a correct and a wrong value gives a value that is certainly wrong.
+explanation: |
+  Exact duplicates are cheap to remove. Key conflicts (same id, different content) are data quality
+  findings: count them, look for a pattern (one observer, one day, one device) and resolve them with an
+  explicit rule. Write the rule in the cleaning script and its result in the report.

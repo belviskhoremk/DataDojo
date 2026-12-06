@@ -1,0 +1,31 @@
+id: py-s9-graph-choose-001
+title: Which kind of graph?
+language: python
+type: choose
+module: S9
+skills:
+- net.graphs
+tracks:
+- B
+- C
+difficulty: 2
+estimated_minutes: 2
+packages: []
+prompt: |
+  You analyse who emails whom in a company, to find teams and the people who connect them. Which
+  representation fits best?
+choices:
+- text: A directed, weighted graph (edge from sender to recipient, weight = number of emails); collapse to undirected for
+    community detection if needed.
+  correct: true
+  why: Direction and volume carry information; many community algorithms then work on the undirected version.
+- text: 'An undirected, unweighted graph: an edge if two people ever emailed.'
+  correct: false
+  why: One automated message would count like daily collaboration.
+- text: A table with one row per person and their number of emails.
+  correct: false
+  why: That loses who is connected to whom, which is the point of a network.
+explanation: |
+  Decide nodes, edges, direction and weights before computing anything: these choices determine every
+  measure. Also decide on a time window and remove broadcast messages, which connect everyone and hide
+  the real structure.

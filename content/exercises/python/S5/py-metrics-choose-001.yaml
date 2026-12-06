@@ -1,0 +1,31 @@
+id: py-metrics-choose-001
+title: 99% accuracy on fraud
+language: python
+type: choose
+module: S5
+skills:
+- ml.metrics
+tracks:
+- B
+- C
+- D
+difficulty: 2
+estimated_minutes: 2
+interview: true
+packages: []
+datasets: []
+prompt: |
+  1% of transactions are fraud. A model reaches 99% accuracy on the test set. What do you conclude?
+choices:
+- text: Nothing yet; predicting "not fraud" for everything also scores 99%. Look at recall, precision and PR AUC.
+  correct: true
+  why: Accuracy is dominated by the majority class when classes are imbalanced.
+- text: The model is excellent and ready for production.
+  correct: false
+  why: It may catch no fraud at all.
+- text: The model overfits.
+  correct: false
+  why: Accuracy on a test set says nothing about overfitting without the training score, and here it is not informative anyway.
+explanation: |
+  Always compare with a trivial baseline (the majority class, or last value for forecasts). For rare
+  positives, the precision-recall curve is more informative than the ROC curve.

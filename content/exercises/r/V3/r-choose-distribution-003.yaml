@@ -1,0 +1,27 @@
+id: r-choose-distribution-003
+title: Five groups, one distribution each
+language: r
+type: choose
+module: V3
+skills:
+- viz.choose_distribution
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 2
+prompt: |
+  You want to compare the distribution of trip durations across five cities, each with a few thousand trips
+  and a long right tail. Which chart works best?
+choices:
+- text: One box plot or violin per city on a shared axis, possibly on a log scale.
+  correct: true
+  why: Aligned summaries on a common axis compare centre, spread and tails directly.
+- text: Five overlapping histograms in different colours.
+  correct: false
+  why: Overlapping bars hide each other; beyond two or three groups this becomes unreadable.
+- text: A bar chart of the mean duration per city.
+  correct: false
+  why: A mean hides the spread and is pulled by the long tail, which is what you wanted to see.
+explanation: |
+  For many groups, use aligned summaries (box plots, violins, ridgelines) or small multiples of histograms.
+  For skewed durations, a log axis shows the bulk and the tail together.

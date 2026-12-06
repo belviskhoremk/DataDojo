@@ -1,0 +1,48 @@
+id: r-t8-bayes-001
+title: A positive screening test
+language: r
+type: write
+module: T8
+skills:
+- interview.stats
+- stats.distributions
+tracks:
+- B
+- C
+difficulty: 2
+estimated_minutes: 3
+interview: true
+packages: []
+prompt: |
+  A disease affects 1% of people. A test detects 99% of cases (sensitivity) and correctly clears 95% of
+  healthy people (specificity). Store the probability that a person who tests positive has the disease
+  in `ppv`.
+starter: |
+  prevalence <- 0.01
+  sens <- 0.99
+  spec <- 0.95
+  ppv <- NA
+solution: |
+  prevalence <- 0.01
+  sens <- 0.99
+  spec <- 0.95
+  true_pos <- prevalence * sens
+  false_pos <- (1 - prevalence) * (1 - spec)
+  ppv <- true_pos / (true_pos + false_pos)
+checks:
+- kind: compare_object
+  name: ppv
+  hint: P(disease | positive) = P(positive and disease) / P(positive), and P(positive) includes false positives from the 99%
+    who are healthy.
+  options:
+    tolerance: 1.0e-09
+hints:
+- 'Think of 10,000 people: how many sick test positive, how many healthy test positive?'
+explanation: |
+  About 17%. Of 10,000 people, 99 sick people test positive and 495 healthy people do too, so most
+  positives are false. The base rate dominates when the condition is rare, which is why screening tests
+  are followed by confirmatory tests. The "natural frequencies" framing (counts out of 10,000) is the
+  clearest way to explain it in an interview.
+other_language:
+  python: |
+    ppv = 0.01 * 0.99 / (0.01 * 0.99 + 0.99 * 0.05)

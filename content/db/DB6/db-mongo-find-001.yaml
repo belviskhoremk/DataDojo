@@ -1,0 +1,31 @@
+id: db-mongo-find-001
+title: Completed trips in Kara
+type: db
+sandbox: mongo
+module: DB6
+skills:
+- mongo.crud
+- mongo.model
+difficulty: 1
+estimated_minutes: 3
+fixture: mongo/rides.json
+sources:
+  course:
+  - 'Chapter 2: MongoDB'
+  docs:
+  - https://www.mongodb.com/docs/manual/tutorial/query-documents/
+prompt: |
+  Return the trips in the city of Kara whose status is "completed". Return whole documents.
+starter: |
+  db.trips.find({})
+solution: |
+  db.trips.find({ city: "Kara", status: "completed" })
+checks:
+- kind: mongo_result
+hints:
+- A filter document with two fields means both conditions must hold.
+explanation: |
+  `find(filter)` returns the documents that match every field of the filter: listing two fields is an
+  implicit AND. Field values are compared exactly, so "kara" would not match "Kara".
+other_language:
+  sql: SELECT * FROM trips WHERE city = 'Kara' AND status = 'completed';

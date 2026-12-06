@@ -1,0 +1,19 @@
+id: income-model-audit
+title: Auditing an income model for fairness
+story: |
+  A bank's marketing team wants to target credit card offers with a model that predicts whether a person
+  earns more than 50,000 dollars a year. The ethics board asks for an independent audit of how the model
+  treats different groups before it is used.
+stakeholder: The bank's ethics board
+decision: Whether the model may be used, with which threshold and safeguards.
+questions:
+  - Who is in the training data, and how do base rates differ by group?
+  - Does leaving protected attributes out of the features prevent group differences?
+  - How do selection and error rates differ by sex and race, and how certain are those differences?
+  - Which fairness criterion fits this use, and what does satisfying it cost?
+datasets: ["external:uci-adult"]
+license_notes: UCI Machine Learning Repository, CC BY 4.0 (Becker and Kohavi, 1996). 1994 US Census extract, anonymised by the source. Not bundled; the project pack downloads it.
+skills: [ethics.fairness, ethics.bias, ml.metrics]
+tracks: [B, C]
+labs: []
+projects: [proj-fairness-audit]

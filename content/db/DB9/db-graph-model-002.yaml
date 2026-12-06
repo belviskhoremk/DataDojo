@@ -1,0 +1,32 @@
+id: db-graph-model-002
+title: Index-free adjacency
+type: choose
+language: sql
+module: DB9
+skills:
+- graph.model
+- graph.scaling
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 4
+sources:
+  course:
+  - 'Chapter 5: Graph, Neo4j'
+  docs:
+  - https://neo4j.com/docs/cypher-manual/current/
+prompt: Why is a deep traversal (friends of friends of friends) fast in a native graph database compared with joins in a relational
+  database?
+choices:
+- text: Each node stores direct pointers to its relationships, so each hop costs in proportion to the neighbours visited,
+    not to the table size.
+  correct: true
+  why: Index-free adjacency makes traversal local.
+- text: Graph databases keep all data in memory.
+  correct: false
+  why: Many do cache heavily, but the reason is the storage layout.
+- text: Graph databases precompute every path.
+  correct: false
+  why: Paths are computed at query time.
+explanation: A relational join on a self-referencing table looks up an index at each hop (log n each, and intermediate results
+  grow). A native graph follows stored pointers, so query time depends on the part of the graph touched.

@@ -1,0 +1,43 @@
+id: py-d8-duplicates-001
+title: Exact duplicates in the field log
+language: python
+type: write
+module: D8
+skills:
+- clean.duplicates
+tracks:
+- A
+- C
+difficulty: 1
+estimated_minutes: 3
+packages:
+- pandas
+datasets:
+- messy-gauntlet
+prompt: |
+  Some field records were entered twice. Store the number of rows that are exact copies of an earlier row
+  in `n_dupes`, and the log without them in `dedup` (keep the first copy).
+setup: |
+  import pandas as pd
+  log = pd.read_csv("/data/messy-gauntlet/penguin_field_log.csv")
+starter: |
+  n_dupes = None
+  dedup = log
+solution: |
+  n_dupes = int(log.duplicated().sum())
+  dedup = log.drop_duplicates()
+checks:
+- kind: compare_object
+  name: n_dupes
+- kind: compare_object
+  name: dedup
+hints:
+- '`duplicated()` marks every repeat after the first.'
+explanation: |
+  Nine rows are exact copies, and each repeats a `sample_id`, which should be a unique key. After
+  deduplicating, assert that the key is unique (`dedup["sample_id"].is_unique`); if it were not, two rows
+  share an id with different values, and you have to decide which is right instead of dropping blindly.
+other_language:
+  r: |
+    n_dupes <- sum(duplicated(log))
+    dedup <- distinct(log)

@@ -1,0 +1,52 @@
+id: r-df-indexing-001
+title: Base R subsetting of penguins
+language: r
+type: write
+module: F2
+skills:
+- r.df_indexing
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 5
+packages:
+- readr
+datasets:
+- penguins
+sources:
+  r4ds:
+  - 27
+prompt: |
+  Without dplyr, use base R indexing to create `big_gentoo`: the `species`, `island` and `body_mass_g`
+  columns of Gentoo penguins heavier than 5500 g. Rows with a missing mass must not appear.
+setup: |
+  penguins <- readr::read_csv("/data/penguins/penguins.csv", show_col_types = FALSE)
+starter: |
+  big_gentoo <- penguins[penguins$species == "Gentoo", ]
+solution: |
+  keep <- penguins$species == "Gentoo" & !is.na(penguins$body_mass_g) & penguins$body_mass_g > 5500
+  big_gentoo <- penguins[keep, c("species", "island", "body_mass_g")]
+checks:
+- kind: columns
+  name: big_gentoo
+  columns:
+  - species
+  - island
+  - body_mass_g
+- kind: compare_object
+  name: big_gentoo
+  options:
+    ignore_row_order: true
+hints:
+- '`df[rows, cols]`: the rows part can be a logical vector, the cols part a character vector of names.'
+- Combine conditions with `&`, and exclude NA explicitly with `!is.na()`.
+explanation: |
+  `df[rows, cols]` is the base R way to subset. With a logical row index, an NA produces a row of NAs
+  in the result, so add `!is.na(...)` (or use `which()`). `dplyr::filter()` drops NA rows for you,
+  which is one reason it is popular.
+other_language:
+  python: |
+    keep = (penguins["species"] == "Gentoo") & (penguins["body_mass_g"] > 5500)
+    big_gentoo = penguins.loc[keep, ["species", "island", "body_mass_g"]]
+pitfalls:
+- 'Forgetting the comma: `penguins[keep]` selects columns, not rows.'

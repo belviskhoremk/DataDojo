@@ -1,0 +1,46 @@
+id: py-s7-rolling-001
+title: A 7-day rolling mean
+language: python
+type: write
+module: S7
+skills:
+- ts.rolling
+tracks:
+- B
+- C
+difficulty: 2
+estimated_minutes: 4
+packages:
+- pandas
+datasets:
+- seasonal-demand
+prompt: |
+  Add two columns to `daily`: `trailing7`, the mean of the current and previous six days, and
+  `centered7`, the mean of a 7-day window centred on each day. Both should still give a value when one or
+  two days in the window are missing (require at least 5 known values).
+setup: |
+  import pandas as pd
+  daily = pd.read_csv("/data/seasonal-demand/daily_orders.csv", parse_dates=["date"]).set_index("date")
+  daily["orders"] = daily["orders"].astype(float)
+starter: |
+  daily["trailing7"] = daily["orders"].rolling(7).mean()
+  daily["centered7"] = daily["trailing7"]
+solution: |
+  daily["trailing7"] = daily["orders"].rolling(7, min_periods=5).mean()
+  daily["centered7"] = daily["orders"].rolling(7, center=True, min_periods=5).mean()
+checks:
+- kind: compare_object
+  name: daily
+  options:
+    tolerance: 1.0e-09
+  hint: Pass `min_periods=5`, and `center=True` for the centred version.
+hints:
+- '`rolling(7, min_periods=5)` needs only 5 non-missing values in the window.'
+explanation: |
+  A 7-day window removes the weekly cycle exactly, because each window contains every weekday once. The
+  trailing mean uses only past days, so it can be computed in real time but lags turning points by about
+  three days; the centred mean is aligned with the data but needs three future days. Without
+  `min_periods`, a single missing day blanks out seven values.
+other_language:
+  r: |
+    daily <- daily |> mutate(trailing7 = slider::slide_dbl(orders, \(x) if (sum(!is.na(x)) >= 5) mean(x, na.rm = TRUE) else NA, .before = 6, .complete = TRUE))

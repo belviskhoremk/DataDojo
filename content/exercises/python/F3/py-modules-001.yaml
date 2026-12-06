@@ -1,0 +1,25 @@
+id: py-modules-001
+title: Import conventions
+language: python
+type: choose
+module: F3
+skills:
+- py.modules
+tracks:
+- A
+difficulty: 1
+estimated_minutes: 2
+prompt: Which import style is the most common and readable in data science code?
+choices:
+- text: '`import numpy as np` and `import pandas as pd`, then `np.mean(...)`, `pd.read_csv(...)`'
+  correct: true
+  why: Short conventional aliases keep the origin of every function visible.
+- text: '`from pandas import *`'
+  correct: false
+  why: Star imports dump many names into your namespace and hide where functions come from; they can silently replace built-ins.
+- text: '`import pandas` and always write `pandas.read_csv`'
+  correct: false
+  why: Correct but unusual; readers expect `pd`.
+explanation: |
+  The aliases `np`, `pd`, `plt` and `sns` are near-universal conventions. Following them makes your code
+  instantly readable to others.

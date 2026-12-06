@@ -1,0 +1,31 @@
+id: r-types-001
+title: What type wins?
+language: r
+type: predict
+module: F2
+skills:
+- r.types
+tracks:
+- A
+difficulty: 1
+estimated_minutes: 2
+sources:
+  r4ds:
+  - 27
+prompt: What does this code print?
+code: |
+  x <- c(1, TRUE, "3")
+  print(typeof(x))
+answer: '"character"'
+accept:
+- character
+explanation: |
+  An atomic vector holds one type. When types are combined, R coerces to the most flexible one in the
+  order logical < integer < double < character. Here `"3"` forces everything to character, so `TRUE`
+  becomes `"TRUE"` and `1` becomes `"1"`.
+other_language:
+  python: |
+    import numpy as np
+    np.array([1, True, "3"]).dtype  # <U32, a string dtype: the same idea
+pitfalls:
+- A single text value in a numeric column (for example `"n/a"`) makes the whole column character after import.

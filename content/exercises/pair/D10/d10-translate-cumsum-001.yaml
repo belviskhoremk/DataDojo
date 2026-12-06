@@ -1,0 +1,50 @@
+id: d10-translate-cumsum-001
+title: A running total per airport, in dplyr
+language: r
+type: translate
+module: D10
+skills: [sql.translate, sql.window]
+tracks: [A, B]
+difficulty: 3
+estimated_minutes: 5
+packages: [dplyr, readr, pandas]
+datasets: [flights-sample]
+from: python
+to: r
+prompt: |
+  The pandas code computes, for each origin, the cumulative number of flights month by month: in SQL,
+  `SUM(n) OVER (PARTITION BY origin ORDER BY month)`. Translate it to dplyr so that `result` matches.
+  `flights` is loaded.
+source_setup: |
+  import pandas as pd
+  flights = pd.read_csv("/data/flights-sample/flights.csv")
+setup: |
+  library(dplyr)
+  flights <- readr::read_csv("/data/flights-sample/flights.csv", show_col_types = FALSE)
+source_code: |
+  result = (
+      flights.groupby(["origin", "month"], as_index=False).size()
+      .rename(columns={"size": "n"})
+      .sort_values(["origin", "month"])
+      .assign(cum_n=lambda d: d.groupby("origin")["n"].cumsum())
+  )
+starter: |
+  result <- flights |> count(origin, month)
+solution: |
+  result <- flights |>
+    count(origin, month) |>
+    arrange(origin, month) |>
+    mutate(cum_n = cumsum(n), .by = origin)
+compare:
+  - name: result
+    options: { ignore_row_order: true }
+hints:
+  - "`count(origin, month)` gives a column `n`."
+  - "Sort first: `cumsum()` runs in row order, like ORDER BY inside OVER."
+explanation: |
+  In all three, the running total needs a partition (origin) and an order (month). SQL states the order
+  inside OVER; dplyr and pandas use the current row order, so `arrange()` (or `sort_values`) must come
+  before `cumsum()`. Forgetting it gives totals that depend on how the data happened to be stored.
+other_language:
+  python: |
+    result["cum_n"] = result.groupby("origin")["n"].cumsum()

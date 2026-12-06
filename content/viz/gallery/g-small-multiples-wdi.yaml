@@ -1,0 +1,25 @@
+id: g-small-multiples-wdi
+title: Small multiples instead of a spaghetti chart
+verdict: good
+question_type: change_over_time
+chart_type: line facets
+language: r
+packages: [ggplot2, dplyr, readr]
+datasets: [wdi-west-africa]
+code: |
+  library(ggplot2)
+  library(dplyr)
+  wdi <- readr::read_csv("/data/wdi-west-africa/indicators_long.csv", show_col_types = FALSE)
+  d <- filter(wdi, indicator == "IT.NET.USER.ZS", iso3 != "LUX", !is.na(value))
+  ggplot(d, aes(year, value)) +
+    geom_line(data = rename(d, other = iso3), aes(group = other), colour = "grey85") +
+    geom_line(colour = "#1f4e79", linewidth = 0.9) +
+    facet_wrap(~iso3, nrow = 2) +
+    scale_x_continuous(breaks = c(2005, 2020)) +
+    labs(title = "Internet use took off everywhere after 2010",
+         x = NULL, y = "% of population using the internet") +
+    theme_minimal()
+alt: Nine small line charts of internet use, one per country, each with the other countries in light grey behind.
+explanation: |
+  One line per panel, with the other countries in grey for context, reads far better than nine coloured
+  lines on one chart.

@@ -1,0 +1,54 @@
+id: py-v6-export-001
+title: Save a figure for a report
+language: python
+type: write
+module: V6
+skills:
+- viz.export
+tracks:
+- A
+- B
+- D
+difficulty: 2
+estimated_minutes: 4
+packages:
+- matplotlib
+prompt: |
+  The figure `fig` is 6 × 4 inches. Save it as a PNG at 200 dots per inch to `/tmp/figure.png`, and as a
+  vector PDF to `/tmp/figure.pdf`. Store the PNG's width and height in pixels (read the file back with
+  `matplotlib.image.imread`) in `png_size` as a tuple `(width, height)`.
+setup: |
+  import matplotlib.pyplot as plt
+  fig, ax = plt.subplots(figsize=(6, 4))
+  ax.plot([2019, 2020, 2021, 2022], [3.1, 2.4, 2.9, 3.6], marker="o")
+  ax.set_title("Orders recovered fully by 2022")
+starter: |
+  fig.savefig("/tmp/figure.png")
+  png_size = None
+solution: |
+  import matplotlib.image as mpimg
+  fig.savefig("/tmp/figure.png", dpi=200)
+  fig.savefig("/tmp/figure.pdf")
+  img = mpimg.imread("/tmp/figure.png")
+  png_size = (img.shape[1], img.shape[0])
+checks:
+- kind: compare_object
+  name: png_size
+  hint: 'Pass `dpi=200`: 6 × 4 inches at 200 dpi is 1200 × 800 pixels.'
+- kind: custom
+  name: PDF written
+  code: |
+    import os
+    passed = os.path.exists("/tmp/figure.pdf") and open("/tmp/figure.pdf", "rb").read(4) == b"%PDF"
+    message = "The PDF exists." if passed else "Also save `fig.savefig(\"/tmp/figure.pdf\")`; the extension chooses the format."
+hints:
+- The file extension selects the format; `dpi=` sets the raster resolution.
+- An image array has shape (height, width, channels).
+explanation: |
+  Size the figure in inches at the size it will be printed or shown, then choose the resolution: 150 to
+  300 dpi for print, about 100 to 150 for screens. Use vector formats (PDF, SVG) for line charts in
+  reports and papers: they stay sharp at any zoom. Avoid `bbox_inches="tight"` when exact pixel sizes
+  matter, because it changes the size.
+other_language:
+  r: |
+    ggsave("figure.png", p, width = 6, height = 4, dpi = 200); ggsave("figure.pdf", p, width = 6, height = 4)

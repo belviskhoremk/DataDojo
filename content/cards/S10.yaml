@@ -1,0 +1,58 @@
+module: S10
+cards:
+- id: card-s10-nyquist
+  front: What is the Nyquist frequency?
+  back: Half the sampling rate. Frequencies above it cannot be represented and fold back as false lower frequencies
+    (aliasing).
+  skills:
+  - sig.sampling
+  tracks:
+  - A
+  - C
+- id: card-s10-fft
+  front: What does the FFT of a series show?
+  back: How much of each frequency the series contains. Peaks at 1/24 per hour in hourly data reveal a daily cycle.
+  code_python: np.fft.rfft(x - x.mean())
+  skills:
+  - sig.fft
+  tracks:
+  - A
+  - C
+- id: card-s10-detrend
+  front: Why remove the mean before an FFT?
+  back: The mean appears as a huge zero-frequency peak that dwarfs the interesting ones; removing it (and the trend)
+    makes cycles visible.
+  skills:
+  - sig.fft
+  tracks:
+  - A
+  - C
+- id: card-s10-filtfilt
+  front: Why `filtfilt` rather than `lfilter`?
+  back: Filtering forward and backward cancels the phase shift, so peaks stay at the right time. Fine for analysis,
+    impossible in real time.
+  code_python: signal.filtfilt(b, a, x)
+  skills:
+  - sig.filter
+  tracks:
+  - A
+  - C
+- id: card-s10-spectrogram
+  front: What does a spectrogram add to an FFT?
+  back: 'Time: it shows how the frequency content changes, by computing spectra on sliding windows. Longer windows
+    give finer frequency, coarser time.'
+  skills:
+  - sig.spectrogram
+  tracks:
+  - A
+  - C
+- id: card-s10-diff-filter
+  front: What does differencing do to a signal?
+  back: 'It is a high-pass filter: it removes slow trends and keeps fast changes.'
+  code_r: diff(x)
+  code_python: np.diff(x)
+  skills:
+  - sig.filter
+  tracks:
+  - A
+  - C

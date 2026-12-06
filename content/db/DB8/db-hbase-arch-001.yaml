@@ -1,0 +1,33 @@
+id: db-hbase-arch-001
+title: The write path
+type: choose
+language: sql
+module: DB8
+skills:
+- hbase.architecture
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 4
+sources:
+  course:
+  - 'Chapter 4: Column-oriented, HBase'
+  docs:
+  - https://hbase.apache.org/book.html#arch.overview
+prompt: |
+  In what order does a RegionServer handle a put, so that it is both fast and durable?
+choices:
+- text: Append to the write-ahead log (WAL) on HDFS, write to the MemStore in memory, acknowledge; later flush MemStores to
+    immutable HFiles.
+  correct: true
+  why: The log makes the write durable; memory makes it fast; sorted files are written in bulk.
+- text: Find the HFile that holds the row and update it in place.
+  correct: false
+  why: HFiles are immutable; HBase never updates in place.
+- text: Write to the MemStore only and replicate it to two other servers' memory.
+  correct: false
+  why: Without the WAL a crash would lose the MemStore.
+explanation: |
+  This is the log-structured merge (LSM) design. Flushes create more HFiles over time, so reads may check several
+  files (helped by Bloom filters), and compactions merge them, dropping deleted cells (tombstones) and old
+  versions.

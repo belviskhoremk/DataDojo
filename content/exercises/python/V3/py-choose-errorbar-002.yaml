@@ -1,0 +1,52 @@
+id: py-choose-errorbar-002
+title: Means with their uncertainty
+language: python
+type: write
+module: V3
+skills:
+- viz.choose_uncertainty
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 5
+packages:
+- pandas
+- numpy
+- matplotlib
+datasets:
+- penguins
+prompt: |
+  For each species, compute the mean body mass and a 95% confidence interval (mean ± 1.96 standard errors,
+  where the standard error is the standard deviation divided by the square root of n). Plot the means as
+  points with error bars (`ax.errorbar`), with a y label.
+setup: |
+  import numpy as np
+  import pandas as pd
+  import matplotlib.pyplot as plt
+  penguins = pd.read_csv("/data/penguins/penguins.csv")
+starter: |
+  means = penguins.groupby("species")["body_mass_g"].mean()
+  fig, ax = plt.subplots()
+  ax.bar(means.index, means.values)
+solution: |
+  s = penguins.groupby("species")["body_mass_g"].agg(["mean", "std", "count"])
+  s["se"] = s["std"] / np.sqrt(s["count"])
+  fig, ax = plt.subplots()
+  ax.errorbar(s.index, s["mean"], yerr=1.96 * s["se"], fmt="o", capsize=4)
+  ax.set_ylabel("Mean body mass (g), 95% CI")
+checks:
+- kind: plot
+  expect:
+    geoms:
+    - errorbar
+    labels:
+    - y
+hints:
+- '`agg(["mean", "std", "count"])` gives what you need; `ax.errorbar(x, y, yerr=..., fmt="o")` draws points with bars.'
+explanation: |
+  A bar of a mean shows nothing about precision. Error bars do, but always say what they are (standard
+  deviation, standard error or confidence interval), because they differ a lot. Here the intervals for
+  Adelie and Chinstrap overlap, and Gentoo is far above both.
+other_language:
+  r: |
+    ggplot(penguins, aes(species, body_mass_g)) + stat_summary(fun.data = mean_cl_normal)

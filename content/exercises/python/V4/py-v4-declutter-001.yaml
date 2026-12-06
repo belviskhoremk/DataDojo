@@ -1,0 +1,70 @@
+id: py-v4-declutter-001
+title: Declutter a line chart
+language: python
+type: fix
+module: V4
+skills:
+- viz.clutter
+- viz.annotation
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 6
+packages:
+- pandas
+- matplotlib
+datasets:
+- weather-lome-lux
+prompt: |
+  The chart below shows monthly mean temperature in Lomé and Luxembourg, but it is cluttered: heavy grid,
+  a boxed legend far from the lines, all four spines and no title. Fix it so that: the top and right
+  spines are hidden, there is no legend, each line is labelled directly with its city name (a text at its
+  right end), the grid is gone, and the title states the finding.
+setup: |
+  import pandas as pd
+  import matplotlib.pyplot as plt
+  daily = pd.read_csv("/data/weather-lome-lux/daily.csv", parse_dates=["date"])
+  monthly = daily.groupby(["city", daily["date"].dt.month])["temperature_2m_mean"].mean().unstack(0)
+broken_code: |
+  fig, ax = plt.subplots(figsize=(7, 4))
+  for city in monthly.columns:
+      ax.plot(monthly.index, monthly[city], marker="o", label=city)
+  ax.grid(True, linewidth=1.5)
+  ax.legend(loc="lower center", frameon=True, shadow=True)
+  ax.set_xlabel("Month")
+  ax.set_ylabel("Temperature (°C)")
+solution: |
+  fig, ax = plt.subplots(figsize=(7, 4))
+  for city in monthly.columns:
+      ax.plot(monthly.index, monthly[city], linewidth=2)
+      ax.text(12.2, monthly[city].iloc[-1], city, va="center")
+  ax.spines[["top", "right"]].set_visible(False)
+  ax.set_xticks(range(1, 13), ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"])
+  ax.set_xlabel("Month")
+  ax.set_ylabel("Temperature (°C)")
+  ax.set_title("Lomé stays between 25 and 28 °C all year; Luxembourg swings by 17 °C")
+checks:
+- kind: custom
+  name: decluttered
+  code: |
+    ax = user.fig.axes[0]
+    spines_off = not ax.spines["top"].get_visible() and not ax.spines["right"].get_visible()
+    no_legend = ax.get_legend() is None
+    grid_on = any(l.get_visible() for l in ax.xaxis.get_gridlines() + ax.yaxis.get_gridlines())
+    labels = {t.get_text() for t in ax.texts}
+    direct = {"Lome", "Luxembourg"} <= labels
+    titled = ax.get_title().strip() != ""
+    passed = spines_off and no_legend and not grid_on and direct and titled
+    problems = [m for ok, m in [(spines_off, "hide the top and right spines"), (no_legend, "remove the legend"), (not grid_on, "remove the grid"), (direct, "label each line with `ax.text` using its city name"), (titled, "add a title that states the finding")] if not ok]
+    message = "Clean, directly labelled chart." if passed else "Still to do: " + "; ".join(problems) + "."
+hints:
+- '`ax.spines[["top", "right"]].set_visible(False)` hides two spines at once.'
+- '`ax.text(x, y, label, va="center")` at the last point labels a line; then drop `ax.legend`.'
+explanation: |
+  Every element should earn its ink. Direct labels remove the back-and-forth between legend and lines;
+  without a heavy grid and box, the two curves are the first thing the eye sees. Lomé barely moves
+  (about 25 to 28 °C), while Luxembourg runs from about 2 to 19 °C, which the title now says.
+other_language:
+  r: |
+    p + theme_minimal() + theme(legend.position = "none", panel.grid = element_blank()) + geom_text(data = last_points, aes(label = city), hjust = 0)

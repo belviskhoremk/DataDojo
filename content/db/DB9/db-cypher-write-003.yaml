@@ -1,0 +1,179 @@
+id: db-cypher-write-003
+title: MERGE on a path
+type: predict
+language: sql
+module: DB9
+skills:
+- graph.cypher_write
+tracks:
+- A
+difficulty: 4
+estimated_minutes: 3
+sources:
+  course:
+  - 'Chapter 5: Graph, Neo4j'
+  docs:
+  - https://neo4j.com/docs/cypher-manual/current/
+prompt: Zoe does not exist yet. How many nodes named Ama exist afterwards?
+code: |
+  MERGE (:Person {name: 'Ama'})-[:KNOWS]->(:Person {name: 'Zoe'})
+code_language: cypher
+graph:
+  description: 'A cycling club: people who know each other, the routes they rode (and how many times), and where they live.'
+  nodes:
+  - id: ama
+    labels:
+    - Person
+    props:
+      name: Ama
+      age: 24
+  - id: kofi
+    labels:
+    - Person
+    props:
+      name: Kofi
+      age: 31
+  - id: lea
+    labels:
+    - Person
+    props:
+      name: Lea
+      age: 28
+  - id: tom
+    labels:
+    - Person
+    props:
+      name: Tom
+      age: 35
+  - id: ines
+    labels:
+    - Person
+    props:
+      name: Ines
+      age: 22
+  - id: r1
+    labels:
+    - Route
+    props:
+      name: Moselle loop
+      km: 62
+  - id: r2
+    labels:
+    - Route
+    props:
+      name: Ardennes climb
+      km: 85
+  - id: lux
+    labels:
+    - City
+    props:
+      name: Luxembourg
+  - id: esch
+    labels:
+    - City
+    props:
+      name: Esch
+  rels:
+  - from: ama
+    to: kofi
+    type: KNOWS
+    props: {}
+  - from: kofi
+    to: lea
+    type: KNOWS
+    props: {}
+  - from: lea
+    to: tom
+    type: KNOWS
+    props: {}
+  - from: ama
+    to: ines
+    type: KNOWS
+    props: {}
+  - from: ama
+    to: r1
+    type: RODE
+    props:
+      times: 3
+  - from: kofi
+    to: r2
+    type: RODE
+    props:
+      times: 1
+  - from: lea
+    to: r1
+    type: RODE
+    props:
+      times: 2
+  - from: tom
+    to: r2
+    type: RODE
+    props:
+      times: 5
+  - from: tom
+    to: r1
+    type: RODE
+    props:
+      times: 2
+  - from: ama
+    to: lux
+    type: LIVES_IN
+    props: {}
+  - from: kofi
+    to: lux
+    type: LIVES_IN
+    props: {}
+  - from: lea
+    to: esch
+    type: LIVES_IN
+    props: {}
+  - from: ines
+    to: esch
+    type: LIVES_IN
+    props: {}
+  - from: tom
+    to: lux
+    type: LIVES_IN
+    props: {}
+  - from: r1
+    to: lux
+    type: STARTS_IN
+    props: {}
+  - from: r2
+    to: esch
+    type: STARTS_IN
+    props: {}
+  positions:
+    ama:
+    - 0.3
+    - 0.45
+    kofi:
+    - 0.55
+    - 0.22
+    lea:
+    - 0.72
+    - 0.5
+    tom:
+    - 0.55
+    - 0.85
+    ines:
+    - 0.1
+    - 0.2
+    r1:
+    - 0.33
+    - 0.85
+    r2:
+    - 0.88
+    - 0.15
+    lux:
+    - 0.1
+    - 0.72
+    esch:
+    - 0.9
+    - 0.85
+answer: '2'
+verify_output: false
+explanation: 'If the whole pattern does not exist, MERGE creates the whole pattern, including a new Ama. The safe form merges
+  each node first, then the relationship: `MERGE (a:Person {name: ''Ama''}) MERGE (z:Person {name: ''Zoe''}) MERGE (a)-[:KNOWS]->(z)`.'
+pitfalls:
+- MERGE of a path with unbound nodes duplicates nodes.

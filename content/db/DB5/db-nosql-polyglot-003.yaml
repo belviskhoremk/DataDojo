@@ -1,0 +1,30 @@
+id: db-nosql-polyglot-003
+title: Too many databases
+type: choose
+language: sql
+module: DB5
+skills:
+- nosql.polyglot
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+sources:
+  course:
+  - 'Chapter 1: Intro to NoSQL'
+prompt: |
+  A three-person startup with 5,000 users plans PostgreSQL, MongoDB, Redis, Cassandra and Neo4j from day one.
+  What is the main risk?
+choices:
+- text: The operational load (backups, upgrades, monitoring, security, sync between stores) outweighs any gain at this scale.
+  correct: true
+  why: One well-used PostgreSQL (with JSONB) usually covers all of this at 5,000 users.
+- text: The databases will conflict on the same port.
+  correct: false
+  why: Ports are configurable; the cost is people's time.
+- text: There is no risk; more databases mean more performance.
+  correct: false
+  why: Performance comes from matching workloads to stores, which this scale does not need yet.
+explanation: |
+  Start with the simplest store that meets today's needs, and add specialised stores when a measured need
+  appears. "Polyglot" is a tool, not a goal.

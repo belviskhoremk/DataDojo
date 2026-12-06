@@ -1,0 +1,53 @@
+id: py-join-mutating-002
+title: Delays by airline name
+language: python
+type: write
+module: D5
+skills:
+- join.mutating
+- group.summarise
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- pandas
+datasets:
+- flights-sample
+prompt: |
+  Create `delays`: the mean `arr_delay` per airline, labelled by the airline's full `name` (from
+  `airlines`), as a DataFrame with columns `name` and `mean_delay`, sorted from worst to best.
+setup: |
+  import pandas as pd
+  flights = pd.read_csv("/data/flights-sample/flights.csv")
+  airlines = pd.read_csv("/data/flights-sample/airlines.csv")
+starter: |
+  delays = flights.groupby("carrier")["arr_delay"].mean()
+solution: |
+  delays = (
+      flights.merge(airlines, on="carrier", how="left")
+      .groupby("name", as_index=False)
+      .agg(mean_delay=("arr_delay", "mean"))
+      .sort_values("mean_delay", ascending=False)
+      .reset_index(drop=True)
+  )
+checks:
+- kind: columns
+  name: delays
+  columns:
+  - name
+  - mean_delay
+- kind: compare_object
+  name: delays
+  options:
+    tolerance: 1.0e-06
+hints:
+- Merge on `carrier`, then group by `name` with named aggregation.
+explanation: |
+  A left join keeps every flight even if a carrier code were missing from `airlines` (its name would be
+  NaN and the group by would drop it, so check `name.isna().sum()` after joining). Joining before
+  aggregating is simple; aggregating by code and joining the 16 names afterwards is cheaper on big data.
+other_language:
+  r: |
+    delays <- flights |> left_join(airlines, join_by(carrier)) |>
+      summarise(mean_delay = mean(arr_delay, na.rm = TRUE), .by = name) |> arrange(desc(mean_delay))

@@ -1,0 +1,24 @@
+id: db-redis-bit-002
+title: Did user 41 visit on July 1?
+type: db
+sandbox: redis
+module: DB7
+skills:
+- redis.probabilistic
+difficulty: 1
+estimated_minutes: 2
+fixture: redis/shop.redis
+sources:
+  course:
+  - 'Chapter 3: Redis'
+prompt: |
+  User 41 was active on 2025-07-02 only. Record that user 41 was also active on 2025-07-01, then return whether
+  user 41 is now marked active on 2025-07-01.
+starter: |
+  GETBIT active:2025-07-01 41
+solution: |
+  SETBIT active:2025-07-01 41 1
+  GETBIT active:2025-07-01 41
+explanation: |
+  `SETBIT` returns the previous bit, which is handy for "first time today?" checks. Setting bit n grows the
+  string to n/8 bytes if needed, so a huge id allocates a huge string.

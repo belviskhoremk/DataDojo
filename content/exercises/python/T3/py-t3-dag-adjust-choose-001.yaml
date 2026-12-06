@@ -1,0 +1,35 @@
+id: py-t3-dag-adjust-choose-001
+title: What to adjust for
+language: python
+type: choose
+module: T3
+skills:
+- causal.dags
+- causal.confounding
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 3
+interview: true
+packages: []
+prompt: |
+  You estimate the effect of a training programme (T) on salary (Y). Your causal diagram has: prior
+  education (E) affects both T and Y; T raises a skills test score (S), which raises Y; and both T and Y
+  affect whether the person answers your follow-up survey (R). To estimate the **total** effect of T on Y,
+  which variables should you adjust for?
+choices:
+- text: 'E only: it is a confounder; S is a mediator (adjusting removes part of the effect) and R is a collider (adjusting
+    creates bias).'
+  correct: true
+  why: Block back-door paths (E), do not block causal paths (S), do not condition on colliders (R).
+- text: E, S and R, to control for as much as possible.
+  correct: false
+  why: 'More controls is not better: S removes part of the effect and R opens a spurious path.'
+- text: Nothing, because the programme was voluntary.
+  correct: false
+  why: Voluntary participation is exactly why confounding by E is likely.
+explanation: |
+  DAGs make adjustment choices explicit. The rules: adjust for common causes (confounders), not for
+  consequences of the treatment (mediators) when you want the total effect, and never for common effects
+  (colliders). Restricting the analysis to survey respondents is itself conditioning on R.

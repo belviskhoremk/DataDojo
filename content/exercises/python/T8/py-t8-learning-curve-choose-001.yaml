@@ -1,0 +1,31 @@
+id: py-t8-learning-curve-choose-001
+title: Will more data help?
+language: python
+type: choose
+module: T8
+skills:
+- interview.ml
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 2
+interview: true
+packages: []
+prompt: |
+  Learning curves for a model: training error is low (3%) and stays low as data grow; validation error
+  is high (18%) but keeps falling as more training data are added. What is the diagnosis?
+choices:
+- text: High variance (overfitting); more data, regularisation or a simpler model should help.
+  correct: true
+  why: A large gap between training and validation error that shrinks with data is the signature of variance.
+- text: High bias (underfitting); use a more complex model.
+  correct: false
+  why: Underfitting shows high training error too, with both curves flat and close together.
+- text: The validation set is mislabelled.
+  correct: false
+  why: Possible, but a falling validation curve points to the model, not the labels.
+explanation: |
+  High bias: both errors high and close, more data does not help, add capacity or features. High
+  variance: big gap, more data or regularisation help. Learning curves cost a few model fits and settle
+  "should we collect more data?" with evidence.

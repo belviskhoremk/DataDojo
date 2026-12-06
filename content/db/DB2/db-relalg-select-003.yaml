@@ -1,0 +1,21 @@
+id: db-relalg-select-003
+title: Middling grades
+type: db
+sandbox: relalg
+module: DB2
+skills:
+- relalg.basic
+difficulty: 1
+estimated_minutes: 2
+fixture: relalg/campus.json
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Return `sid` and `cid` of enrolments with a grade from 10 to 14 inclusive.
+solution: |
+  π[sid, cid](σ[grade >= 10 ∧ grade <= 14](Enrolled))
+hints:
+- Combine two comparisons with ∧ (or `and`).
+explanation: |
+  Relational algebra has no BETWEEN: a range is a conjunction of two comparisons.

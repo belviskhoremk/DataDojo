@@ -1,0 +1,60 @@
+id: r-recreate-simpson-001
+title: Recreate the bill chart
+language: r
+type: recreate_chart
+module: V1
+skills:
+- viz.ggplot_layers
+- viz.aesthetics
+- trap.simpson
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 6
+packages:
+- ggplot2
+- readr
+datasets:
+- penguins
+prompt: |
+  Recreate the target chart and store it in `p`: bill length (x) against bill depth (y), points coloured by
+  species, plus one straight trend line per species (`geom_smooth(method = "lm", se = FALSE)`) and a
+  title.
+setup: |
+  library(ggplot2)
+  penguins <- readr::read_csv("/data/penguins/penguins.csv", show_col_types = FALSE)
+starter: |
+  p <- ggplot(penguins, aes(bill_length_mm, bill_depth_mm)) + geom_point()
+  p
+solution: |
+  p <- ggplot(penguins, aes(bill_length_mm, bill_depth_mm, colour = species)) +
+    geom_point(alpha = 0.7) +
+    geom_smooth(method = "lm", se = FALSE, formula = y ~ x) +
+    labs(title = "Within each species, longer bills are also deeper",
+         x = "Bill length (mm)", y = "Bill depth (mm)", colour = "Species")
+  p
+checks:
+- kind: plot
+  object: p
+  expect:
+    geoms:
+    - point
+    - smooth
+    aes:
+      x: bill_length_mm
+      y: bill_depth_mm
+      colour: species
+    labels:
+    - title
+hints:
+- Map colour in the main `aes()` so both layers inherit it and fit one line per species.
+explanation: |
+  Across all penguins, bill length and depth are negatively correlated (about -0.24). Within each species the
+  relationship is positive (0.4 to 0.65). The overall trend comes from Gentoos having long but shallow bills.
+  That is Simpson's paradox, and colouring by group is how you see it.
+other_language:
+  python: |
+    sns.lmplot(data=penguins, x="bill_length_mm", y="bill_depth_mm", hue="species", ci=None)
+pitfalls:
+- Mapping colour only in `geom_point()` gives one overall smooth line with the wrong sign.

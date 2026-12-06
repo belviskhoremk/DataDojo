@@ -1,0 +1,67 @@
+id: r-v4-dotplot-001
+title: A dot plot instead of a pie
+language: r
+type: write
+module: V4
+skills:
+- viz.encoding
+- viz.choose_comparison
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 5
+packages:
+- dplyr
+- readr
+- ggplot2
+- forcats
+datasets:
+- wdi-west-africa
+prompt: |
+  A draft report shows life expectancy in 2022 for the ten countries as a pie chart, which makes no sense
+  (the values do not add up to a whole). Make `p`: a dot plot with one point per country, countries on
+  the y axis ordered by life expectancy, life expectancy on the x axis, and a title that states the
+  finding.
+setup: |
+  library(dplyr)
+  library(ggplot2)
+  library(forcats)
+  wdi <- readr::read_csv("/data/wdi-west-africa/indicators_long.csv", show_col_types = FALSE)
+  countries <- readr::read_csv("/data/wdi-west-africa/countries.csv", show_col_types = FALSE)
+  le <- wdi |> filter(indicator == "SP.DYN.LE00.IN", year == 2022) |> inner_join(countries, by = "iso3")
+starter: |
+  p <- ggplot(le, aes(x = "", y = value, fill = country)) + geom_col() + coord_polar(theta = "y")
+solution: |
+  p <- ggplot(le, aes(x = value, y = fct_reorder(country, value))) +
+    geom_point(size = 3) +
+    labs(
+      title = "Life expectancy in Luxembourg is 15 to 29 years longer than in the West African countries",
+      x = "Life expectancy at birth in 2022 (years)", y = NULL
+    )
+checks:
+- kind: plot
+  object: p
+  expect:
+    geoms:
+    - point
+    labels:
+    - title
+- kind: custom
+  name: ordered countries on y
+  code: |
+    b <- ggplot2::ggplot_build(user$p)
+    d <- b$data[[1]]
+    ord <- d[order(d$y), "x"]
+    passed <- nrow(d) == 10 && !is.unsorted(ord) && is.null(user$p$coordinates$theta)
+    message <- if (passed) "Countries ordered by life expectancy." else "Put countries on y with `fct_reorder(country, value)` and use plain Cartesian coordinates (no `coord_polar`)."
+hints:
+- '`fct_reorder(country, value)` orders the axis by the value.'
+explanation: |
+  Position along a common scale is the most accurate visual encoding; angle and area (pies) are among the
+  least. A pie also implies parts of a whole, which life expectancies are not. Sorting turns the chart
+  into a ranking at a glance, and the dot plot does not need a zero baseline because it encodes position,
+  not length.
+other_language:
+  python: |
+    le = le.sort_values("value"); ax.scatter(le["value"], le["country"])

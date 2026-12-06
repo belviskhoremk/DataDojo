@@ -1,0 +1,48 @@
+id: d4-translate-002
+title: Species shares per island, in R
+language: r
+type: translate
+module: D4
+skills:
+- group.count
+- group.window
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- dplyr
+- readr
+- pandas
+datasets:
+- penguins
+from: python
+to: r
+prompt: |
+  Translate to dplyr: `result` has one row per island and species with the count `n` and the species'
+  `share` of that island's penguins.
+source_setup: |
+  import pandas as pd
+  penguins = pd.read_csv("/data/penguins/penguins.csv")
+setup: |
+  library(dplyr)
+  penguins <- readr::read_csv("/data/penguins/penguins.csv", show_col_types = FALSE)
+source_code: |
+  result = penguins.groupby(["island", "species"]).size().reset_index(name="n")
+  result["share"] = result["n"] / result.groupby("island")["n"].transform("sum")
+starter: |
+  result <- penguins |> count(island, species)
+solution: |
+  result <- penguins |>
+    count(island, species) |>
+    mutate(share = n / sum(n), .by = island)
+compare:
+- name: result
+  options:
+    ignore_row_order: true
+    tolerance: 1.0e-09
+hints:
+- A grouped `mutate()` (`.by = island`) is pandas' `transform`.
+explanation: |
+  `count()` is `groupby().size()`; dividing by a group total is a grouped `mutate` in dplyr and a
+  `transform` in pandas. Both keep one row per input row of the summary.

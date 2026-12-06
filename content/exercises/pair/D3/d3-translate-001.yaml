@@ -1,0 +1,60 @@
+id: d3-translate-001
+title: Translate a dplyr pipeline to pandas
+language: python
+type: translate
+module: D3
+skills:
+- transform.chaining
+- sql.translate
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 6
+packages:
+- dplyr
+- readr
+- pandas
+datasets:
+- penguins
+from: r
+to: python
+prompt: |
+  Translate the R pipeline to pandas so that `result` has the same rows and values. `penguins` is
+  already loaded.
+source_setup: |
+  library(dplyr)
+  penguins <- readr::read_csv("/data/penguins/penguins.csv", show_col_types = FALSE)
+setup: |
+  import pandas as pd
+  penguins = pd.read_csv("/data/penguins/penguins.csv")
+source_code: |
+  result <- penguins |>
+    filter(island == "Dream", !is.na(bill_length_mm)) |>
+    mutate(bill_ratio = round(bill_length_mm / bill_depth_mm, 3)) |>
+    select(species, sex, bill_ratio) |>
+    arrange(desc(bill_ratio))
+starter: |
+  result = penguins
+solution: |
+  result = (
+      penguins
+      .loc[(penguins["island"] == "Dream") & penguins["bill_length_mm"].notna()]
+      .assign(bill_ratio=lambda d: (d["bill_length_mm"] / d["bill_depth_mm"]).round(3))
+      [["species", "sex", "bill_ratio"]]
+      .sort_values("bill_ratio", ascending=False)
+  )
+compare:
+- name: result
+  options:
+    ignore_row_order: true
+    tolerance: 1.0e-09
+hints:
+- filter is a boolean mask, mutate is `.assign`, select is a list of columns, arrange is `.sort_values`.
+explanation: |
+  The verbs map one to one: `filter`/`.loc[mask]`, `mutate`/`.assign`, `select`/`[[...]]`,
+  `arrange(desc())`/`.sort_values(ascending=False)`. One difference: pandas rounds half to even, R
+  rounds half away from zero in most cases, which can differ in the last digit.
+other_language:
+  r: |
+    result <- penguins |> filter(island == "Dream", !is.na(bill_length_mm)) |> mutate(bill_ratio = round(bill_length_mm / bill_depth_mm, 3))

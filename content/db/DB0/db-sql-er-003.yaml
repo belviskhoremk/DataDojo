@@ -1,0 +1,44 @@
+id: db-sql-er-003
+title: A one-to-one relationship
+type: db
+sandbox: sql
+module: DB0
+skills:
+- rdb.er_mapping
+- rdb.constraints
+difficulty: 3
+estimated_minutes: 6
+fixture: sql/empty.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  ER model: a **Person** (`person_id`, `name`) can rent at most one **Locker** (`locker_no`), and a locker is
+  rented by at most one person; lockers can be free. Create `person` and `locker(locker_no, person_id)`.
+starter: ''
+solution_sql: |
+  CREATE TABLE person (
+    person_id INTEGER PRIMARY KEY,
+    name      TEXT NOT NULL
+  );
+  CREATE TABLE locker (
+    locker_no INTEGER PRIMARY KEY,
+    person_id INTEGER UNIQUE REFERENCES person (person_id)
+  );
+checks:
+- kind: sql_ok
+  statement: |
+    INSERT INTO person VALUES (1, 'Lea'), (2, 'Tom');
+    INSERT INTO locker VALUES (10, 1), (11, NULL), (12, NULL)
+  message: A rented locker and two free lockers should be accepted.
+- kind: sql_error
+  statement: INSERT INTO locker VALUES (13, 1)
+  message: 'Lea got a second locker: person_id must be UNIQUE in locker.'
+- kind: sql_error
+  statement: INSERT INTO locker VALUES (14, 9)
+  message: A locker rented by a person who does not exist was accepted.
+hints:
+- A 1:1 relationship is a 1:N one whose foreign key is also UNIQUE.
+explanation: |
+  Putting the foreign key on the optional side (locker) and making it UNIQUE enforces "at most one" in both
+  directions, while NULLs leave lockers free (UNIQUE allows several NULLs).

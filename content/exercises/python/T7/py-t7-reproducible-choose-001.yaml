@@ -1,0 +1,32 @@
+id: py-t7-reproducible-choose-001
+title: It worked on my laptop
+language: python
+type: choose
+module: T7
+skills:
+- eng.reproducible
+tracks:
+- A
+- C
+difficulty: 2
+estimated_minutes: 2
+interview: true
+packages: []
+prompt: |
+  A colleague cannot reproduce your model's numbers from your repository: they get a different accuracy and
+  a warning about a deprecated pandas function. What would have prevented this most effectively?
+choices:
+- text: A locked environment (for example `uv.lock` or `renv.lock`) committed with the code, seeds set everywhere, and one
+    command that runs the pipeline from raw data.
+  correct: true
+  why: Pinned versions remove library drift; seeds remove randomness; one command removes manual steps.
+- text: A README saying "install the latest pandas".
+  correct: false
+  why: The latest version changes over time, which is the problem.
+- text: Sending them the trained model file.
+  correct: false
+  why: That shares a result, not the way to reproduce it.
+explanation: |
+  Reproducibility has layers: the same code (version control), the same data (raw data kept read-only,
+  with a checksum or version), the same environment (lock files, containers), the same randomness (seeds),
+  and the same steps (a Makefile, `targets`, a script). The project packs in this app follow that pattern.

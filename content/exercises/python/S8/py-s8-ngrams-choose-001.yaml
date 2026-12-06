@@ -1,0 +1,31 @@
+id: py-s8-ngrams-choose-001
+title: How many features do n-grams add?
+language: python
+type: choose
+module: S8
+skills:
+- text.ngrams
+tracks:
+- B
+- C
+difficulty: 2
+estimated_minutes: 2
+packages: []
+prompt: |
+  A vocabulary of single words has 8,000 terms. You switch to `ngram_range=(1, 3)`. What usually
+  happens, and what helps?
+choices:
+- text: The vocabulary grows many times over, mostly with phrases seen once; set `min_df` (for example 2 or 3) to drop rare
+    n-grams.
+  correct: true
+  why: Most bigrams and trigrams are rare; `min_df` keeps the informative ones and the model smaller.
+- text: The vocabulary grows to at most 8,000 × 3 terms.
+  correct: false
+  why: Each distinct sequence is a new feature; there can be far more than three times as many.
+- text: Nothing, since n-grams are computed only at prediction time.
+  correct: false
+  why: They are features learnt from the training data like single words.
+explanation: |
+  N-grams trade vocabulary size for word order. In practice bigrams help sentiment and phrase-like
+  signals; trigrams rarely pay off on short texts. Always fit the vectoriser inside the cross-validation
+  pipeline so the vocabulary is learnt only from training folds.

@@ -1,0 +1,30 @@
+id: db-pregel-bsp-003
+title: Why not plain MapReduce for graphs?
+type: choose
+language: sql
+module: DB10
+skills:
+- pregel.bsp
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 3
+sources:
+  course:
+  - 'Chapter 5-2: Pregel'
+prompt: |
+  PageRank for 30 iterations can be written as 30 chained MapReduce jobs. Why did Google build Pregel instead?
+choices:
+- text: Each MapReduce job re-reads and re-shuffles the whole graph structure from disk; Pregel keeps the graph partitioned
+    in memory and only sends messages.
+  correct: true
+  why: Iterative algorithms pay the I/O and shuffle cost once per iteration in MapReduce.
+- text: MapReduce cannot express PageRank.
+  correct: false
+  why: It can; it is just slow when iterated.
+- text: Pregel avoids network traffic entirely.
+  correct: false
+  why: Messages between workers still cross the network.
+explanation: |
+  Pregel's "think like a vertex" model keeps state where it is used. Spark GraphX and Apache Giraph follow the same
+  idea; Giraph is what Facebook used for graphs with a trillion edges.

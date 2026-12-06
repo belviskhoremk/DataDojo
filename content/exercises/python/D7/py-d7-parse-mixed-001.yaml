@@ -1,0 +1,54 @@
+id: py-d7-parse-mixed-001
+title: Two date formats in one column
+language: python
+type: write
+module: D7
+skills:
+- time.parse
+- clean.labels
+tracks:
+- A
+- C
+difficulty: 3
+estimated_minutes: 5
+packages:
+- pandas
+datasets:
+- messy-gauntlet
+prompt: |
+  The field log's `date_recorded` mixes ISO dates (`2008-11-17`) and day-first dates (`22/11/2009`). Parse
+  both into `dates`, a datetime Series with no missing values, and store the number of records per year
+  in `per_year` (a Series indexed by year).
+setup: |
+  import pandas as pd
+  log = pd.read_csv("/data/messy-gauntlet/penguin_field_log.csv")
+starter: |
+  dates = pd.to_datetime(log["date_recorded"], errors="coerce")
+  per_year = dates.dt.year.value_counts().sort_index()
+solution: |
+  iso = pd.to_datetime(log["date_recorded"], format="%Y-%m-%d", errors="coerce")
+  dmy = pd.to_datetime(log["date_recorded"], format="%d/%m/%Y", errors="coerce")
+  dates = iso.fillna(dmy)
+  per_year = dates.dt.year.value_counts().sort_index()
+checks:
+- kind: custom
+  name: every date parsed
+  code: |
+    d = getattr(user, "dates", None)
+    passed = d is not None and len(d) == len(sol.dates) and d.notna().all() and (d.reset_index(drop=True) == sol.dates.reset_index(drop=True)).all()
+    message = "All dates parsed correctly." if passed else "Some dates are missing or wrong. Parse each format explicitly (`format=\"%Y-%m-%d\"` and `format=\"%d/%m/%Y\"`, both with `errors=\"coerce\"`) and combine them with `fillna`."
+- kind: compare_object
+  name: per_year
+  options:
+    check_types: false
+hints:
+- Parse twice with explicit formats and `errors="coerce"`; each attempt leaves the other format as NaT.
+- '`a.fillna(b)` takes `b` where `a` is missing.'
+explanation: |
+  Letting pandas guess infers one format from the first value and turns everything else into NaT (or,
+  worse, swaps day and month where both are 12 or less). Explicit formats make the rule visible and
+  testable: after combining, check that no value is still missing. 2007, 2008 and 2009 each have
+  between 110 and 125 records.
+other_language:
+  r: |
+    log <- log |> mutate(date = lubridate::parse_date_time(date_recorded, orders = c("Ymd", "dmY")))

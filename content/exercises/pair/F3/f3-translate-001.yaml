@@ -1,0 +1,42 @@
+id: f3-translate-001
+title: Translate a comprehension to R
+language: r
+type: translate
+module: F3
+skills:
+- py.comprehensions
+- fn.functional
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+from: python
+to: r
+prompt: |
+  Translate the Python code to R. Create `long_words` (a character vector) and `lengths_by_word`
+  (a named integer vector, names are the words) with the same values.
+source_setup: |
+  words = ["data", "science", "in", "Lomé", "and", "Luxembourg"]
+setup: |
+  words <- c("data", "science", "in", "Lomé", "and", "Luxembourg")
+source_code: |
+  long_words = [w.upper() for w in words if len(w) > 3]
+  lengths_by_word = {w: len(w) for w in words}
+starter: |
+  long_words <- character(0)
+  lengths_by_word <- integer(0)
+solution: |
+  long_words <- toupper(words[nchar(words) > 3])
+  lengths_by_word <- setNames(nchar(words), words)
+compare:
+- name: long_words
+- name: lengths_by_word
+hints:
+- 'In R, vectorised functions replace most comprehensions: filter with a logical index, then transform.'
+- '`setNames(values, names)` attaches names to a vector.'
+explanation: |
+  A Python comprehension with a filter maps to "index with a condition, then apply a vectorised function"
+  in R. A dict of scalars corresponds to a named vector.
+other_language:
+  python: |
+    long_words = [w.upper() for w in words if len(w) > 3]

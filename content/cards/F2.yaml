@@ -1,0 +1,89 @@
+module: F2
+cards:
+  - id: card-f2-001
+    front: In what order does R coerce types when you combine them in one vector?
+    back: logical < integer < double < character. The result takes the most flexible type present.
+    code_r: 'c(TRUE, 2L, 3.5, "x")  # all character'
+    skills: [r.types]
+  - id: card-f2-002
+    front: What does `NA == NA` return in R, and how do you test for missing values?
+    back: "`NA`, because comparing two unknowns gives an unknown. Use `is.na(x)`."
+    code_r: is.na(c(1, NA, 3))
+    skills: [r.na]
+  - id: card-f2-003
+    front: How do you count the missing values in a vector `x`?
+    back: "`sum(is.na(x))`: TRUE counts as 1."
+    code_r: sum(is.na(x))
+    code_python: s.isna().sum()
+    skills: [r.na]
+  - id: card-f2-004
+    front: What is the difference between `l["a"]` and `l[["a"]]` for a list `l`?
+    back: "`l[\"a\"]` returns a list containing element a; `l[[\"a\"]]` (or `l$a`) returns the element itself."
+    skills: [r.lists]
+  - id: card-f2-005
+    front: What does a negative index do in R, for example `x[-1]`?
+    back: It drops that position. `x[-1]` is everything except the first element (in Python, `x[-1]` is the last element).
+    skills: [r.indexing]
+  - id: card-f2-006
+    front: Why should you prefer `seq_along(x)` to `1:length(x)` in a loop?
+    back: When x is empty, `1:length(x)` is `c(1, 0)` and the loop runs twice. `seq_along(x)` is empty.
+    skills: [r.control]
+  - id: card-f2-007
+    front: What happens when you index a vector with a logical vector that contains NA?
+    back: The NA position produces an NA in the result. Use `which()` or add `!is.na()` to drop it.
+    code_r: x[which(x > 6)]
+    skills: [r.na, r.indexing]
+  - id: card-f2-008
+    front: How does `as.numeric()` behave on a factor?
+    back: It returns the internal level codes, not the labels. Use `as.numeric(as.character(f))`.
+    skills: [r.types]
+  - id: card-f2-009
+    front: What does `x |> f(y)` mean?
+    back: "`f(x, y)`: the left side becomes the first argument of the call on the right."
+    skills: [r.pipe]
+  - id: card-f2-010
+    front: Name three ways tibbles differ from base data frames.
+    back: They print compactly, never convert strings to factors, and never partially match column names (`df$na` will not find `name`). Subsetting with `[` always returns a tibble.
+    skills: [r.dataframes]
+  - id: card-f2-011
+    front: How do you extract one column of a data frame as a vector?
+    back: "`df$col`, `df[[\"col\"]]` or `dplyr::pull(df, col)`."
+    skills: [r.df_indexing]
+  - id: card-f2-012
+    front: When is `if (x > 0)` an error in R?
+    back: When `x` has length greater than one (an error since R 4.2) or is NA. Use `if_else()` or `case_when()` for vectors.
+    skills: [r.control]
+  - id: card-f2-013
+    front: What is recycling in R?
+    back: A shorter vector is repeated to match a longer one in element-wise operations. R only warns when the lengths are not multiples.
+    code_r: c(1, 2, 3, 4) + c(10, 20)  # 11 22 13 24
+    skills: [r.vectors]
+  - id: card-f2-014
+    front: What does `pkg::fun()` do, and why use it?
+    back: Calls `fun` from `pkg` without attaching the package. It avoids masking conflicts and documents where the function comes from.
+    skills: [r.packages]
+  - id: card-f2-015
+    front: What is the difference between `typeof()` and `class()`?
+    back: "`typeof()` gives the storage type (double, integer, character, list...); `class()` gives the object class used for method dispatch (factor, Date, data.frame...)."
+    code_r: typeof(Sys.Date()); class(Sys.Date())
+    skills: [r.types]
+  - id: card-f2-016
+    front: How does `case_when()` choose a value?
+    back: It checks conditions in order and uses the first TRUE one for each element. Use `.default` for everything else; unmatched elements are NA.
+    skills: [r.control]
+  - id: card-f2-017
+    front: What does `mean(x, na.rm = TRUE)` decide for you, and what should you report?
+    back: It averages only the observed values. Report how many were excluded, and think about why they are missing.
+    skills: [r.na]
+  - id: card-f2-018
+    front: What is a data frame, structurally?
+    back: A list of equal-length vectors (columns), with column names and row count.
+    skills: [r.dataframes, r.lists]
+  - id: card-f2-019
+    front: How do you select rows of `df` where `x > 1` and only columns `a` and `b`, in base R?
+    back: "`df[df$x > 1 & !is.na(df$x), c(\"a\", \"b\")]`"
+    skills: [r.df_indexing]
+  - id: card-f2-020
+    front: How do you write an anonymous function in modern R?
+    back: "`\\(x) x + 1`, shorthand for `function(x) x + 1` (R 4.1 and later)."
+    skills: [r.pipe, fn.lambdas]

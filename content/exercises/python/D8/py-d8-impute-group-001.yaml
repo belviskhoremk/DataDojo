@@ -1,0 +1,46 @@
+id: py-d8-impute-group-001
+title: Impute within species
+language: python
+type: write
+module: D8
+skills:
+- clean.impute
+- group.window
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 4
+packages:
+- pandas
+datasets:
+- penguins
+prompt: |
+  Fill missing `bill_length_mm` values with the median of the penguin's own species, and add a boolean
+  column `bill_imputed` that is `True` for the rows you filled. Modify `penguins` in place.
+setup: |
+  import pandas as pd
+  penguins = pd.read_csv("/data/penguins/penguins.csv")
+starter: |
+  penguins["bill_length_mm"] = penguins["bill_length_mm"].fillna(penguins["bill_length_mm"].median())
+solution: |
+  penguins["bill_imputed"] = penguins["bill_length_mm"].isna()
+  species_median = penguins.groupby("species")["bill_length_mm"].transform("median")
+  penguins["bill_length_mm"] = penguins["bill_length_mm"].fillna(species_median)
+checks:
+- kind: compare_object
+  name: penguins
+  options:
+    tolerance: 1.0e-09
+  hint: Record the flag before filling, and use `groupby("species").transform("median")` as the fill values.
+hints:
+- '`transform("median")` returns a Series aligned with the original rows.'
+explanation: |
+  The overall median (44.5 mm) would give an Adelie (typically 38.8 mm) a Gentoo-like bill. Group medians
+  use what we know about the row. The flag keeps the decision visible: later analyses can exclude or
+  check imputed rows, and a model can learn whether missingness itself carries information. Only two
+  penguins are affected here, so the choice barely matters; with 20% missing it would.
+other_language:
+  r: |
+    penguins <- penguins |> mutate(bill_imputed = is.na(bill_length_mm),
+      bill_length_mm = coalesce(bill_length_mm, median(bill_length_mm, na.rm = TRUE)), .by = species)

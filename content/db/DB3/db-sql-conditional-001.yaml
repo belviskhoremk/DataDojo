@@ -1,0 +1,30 @@
+id: db-sql-conditional-001
+title: Delivered and open orders
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.aggregation
+difficulty: 2
+estimated_minutes: 4
+fixture: sql/shop.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  For each customer who placed orders, return `customer_id`, `delivered` (number of delivered orders) and
+  `open_orders` (pending or shipped). Order by `customer_id`.
+starter: ''
+solution_sql: |
+  SELECT customer_id,
+         COUNT(*) FILTER (WHERE status = 'delivered') AS delivered,
+         COUNT(*) FILTER (WHERE status IN ('pending', 'shipped')) AS open_orders
+  FROM orders
+  GROUP BY customer_id
+  ORDER BY customer_id;
+hints:
+- 'Conditional counting: `SUM(CASE WHEN ... THEN 1 ELSE 0 END)` or `COUNT(*) FILTER (WHERE ...)`.'
+explanation: |
+  Conditional aggregation pivots categories into columns in one pass. The FILTER clause is standard SQL and
+  supported by PostgreSQL; the SUM(CASE ...) form works everywhere.
+dialect_note: Oracle does not support FILTER; use SUM(CASE WHEN status = 'delivered' THEN 1 ELSE 0 END).

@@ -1,0 +1,24 @@
+id: py-t4-unit-predict-001
+title: Growth that loses money
+language: python
+type: predict
+module: T4
+skills:
+- biz.unit_economics
+tracks:
+- B
+- D
+difficulty: 2
+estimated_minutes: 2
+packages: []
+prompt: What does this code print?
+code: |
+  price, cost_goods, delivery, payment_fee = 30.0, 17.0, 9.5, 0.03
+  contribution = price - cost_goods - delivery - payment_fee * price
+  orders = [10_000, 20_000]
+  print(round(contribution, 2), [round(contribution * n) for n in orders])
+answer: 2.6 [26000, 52000]
+explanation: |
+  Each order contributes only £2.60 after variable costs, so doubling orders adds just £26,000 to cover
+  fixed costs and marketing. If acquiring an order costs more than £2.60 in marketing, growth deepens the
+  loss. Unit economics ask "do we make money on each unit?" before "how many units?".

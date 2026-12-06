@@ -1,0 +1,57 @@
+id: py-d11-parquet-001
+title: CSV to Parquet and back
+language: python
+type: write
+module: D11
+skills:
+- scale.parquet
+tracks:
+- A
+- C
+difficulty: 2
+estimated_minutes: 4
+packages:
+- pandas
+- pyarrow
+datasets:
+- online-retail-sample
+prompt: |
+  Write `retail` to `/tmp/retail.parquet` without the index. In this browser build `DataFrame.to_parquet`
+  is not available, so write through pyarrow: `pq.write_table(pa.Table.from_pandas(retail, preserve_index=False), path)`.
+  Then read back only the columns `InvoiceDate`, `Quantity` and `Price` with `pd.read_parquet` into `slim`.
+setup: |
+  import pandas as pd
+  retail = pd.read_csv("/data/online-retail-sample/transactions.csv", parse_dates=["InvoiceDate"])
+  import pyarrow as pa
+  import pyarrow.parquet as pq
+starter: |
+  retail.to_csv("/tmp/retail.csv", index=False)
+  slim = pd.read_csv("/tmp/retail.csv")
+solution: |
+  pq.write_table(pa.Table.from_pandas(retail, preserve_index=False), "/tmp/retail.parquet")
+  slim = pd.read_parquet("/tmp/retail.parquet", columns=["InvoiceDate", "Quantity", "Price"])
+checks:
+- kind: columns
+  name: slim
+  columns:
+  - InvoiceDate
+  - Quantity
+  - Price
+- kind: custom
+  name: types survive the round trip
+  code: |
+    import os
+    import pandas as pd
+    s = user.slim
+    passed = os.path.exists("/tmp/retail.parquet") and pd.api.types.is_datetime64_any_dtype(s["InvoiceDate"])
+    message = "Written to Parquet; the dates are still dates." if passed else "Write with pyarrow and read back with `columns=[...]`."
+hints:
+- '`pd.read_parquet(path, columns=[...])` reads only those columns from disk.'
+explanation: |
+  Parquet stores data by column, with types and compression. Reading three columns reads only those
+  three from disk, and `InvoiceDate` comes back as a datetime without any parsing. A CSV round trip loses
+  types (dates become text) and must read every byte of every row.
+  On your own machine, `retail.to_parquet(path, index=False)` does the same in one call.
+other_language:
+  r: |
+    DBI::dbExecute(con, "COPY retail TO '/tmp/retail.parquet' (FORMAT parquet)")

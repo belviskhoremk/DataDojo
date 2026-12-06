@@ -1,0 +1,22 @@
+id: g-ecdf-delays
+title: ECDF to read percentiles of a skewed variable
+verdict: good
+question_type: distribution
+chart_type: ecdf
+language: r
+packages: [ggplot2, readr]
+datasets: [flights-sample]
+code: |
+  library(ggplot2)
+  flights <- readr::read_csv("/data/flights-sample/flights.csv", show_col_types = FALSE)
+  ggplot(subset(flights, !is.na(arr_delay)), aes(arr_delay)) +
+    stat_ecdf() +
+    geom_vline(xintercept = 15, linetype = 2, colour = "grey40") +
+    coord_cartesian(xlim = c(-60, 180)) +
+    labs(title = "About three in four flights arrive no more than 15 minutes late",
+         x = "Arrival delay (minutes, axis cut at 180)", y = "Share of flights") +
+    theme_minimal()
+alt: A cumulative distribution curve of arrival delays rising steeply around zero, with a dashed line at 15 minutes.
+explanation: |
+  An ECDF answers "what share is below x?" directly, and handles long tails without choosing bins. The axis
+  is cut, and the label says so.

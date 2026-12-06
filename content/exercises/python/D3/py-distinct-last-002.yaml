@@ -1,0 +1,47 @@
+id: py-distinct-last-002
+title: Each customer's latest purchase
+language: python
+type: write
+module: D3
+skills:
+- transform.distinct
+- transform.arrange
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 5
+packages:
+- pandas
+datasets:
+- online-retail-sample
+prompt: |
+  Create `last_seen`: one row per `CustomerID` (ignore rows without a customer) holding that customer's most
+  recent transaction line, with `CustomerID`, `InvoiceDate` and `Country`, sorted by `CustomerID`, fresh
+  index. If a customer has several lines at the latest time, keep any one of them.
+setup: |
+  import pandas as pd
+  t = pd.read_csv("/data/online-retail-sample/transactions.csv", dtype={"StockCode": str, "Invoice": str},
+                  parse_dates=["InvoiceDate"])
+starter: |
+  last_seen = t[["CustomerID", "InvoiceDate", "Country"]].drop_duplicates("CustomerID")
+solution: |
+  last_seen = (
+      t.dropna(subset=["CustomerID"])
+      .sort_values("InvoiceDate")
+      .drop_duplicates("CustomerID", keep="last")
+      .sort_values("CustomerID")[["CustomerID", "InvoiceDate", "Country"]]
+      .reset_index(drop=True)
+  )
+checks:
+- kind: compare_object
+  name: last_seen
+hints:
+- Sort by date first, then `drop_duplicates("CustomerID", keep="last")`.
+explanation: |
+  `drop_duplicates` keeps the first (or last) row it meets, so the order you sort in decides which row
+  survives. Without sorting first, "first" means first in file order, which is an accident of the export.
+  `groupby("CustomerID")["InvoiceDate"].idxmax()` is the alternative.
+other_language:
+  r: |
+    last_seen <- t |> filter(!is.na(CustomerID)) |> slice_max(InvoiceDate, n = 1, with_ties = FALSE, by = CustomerID) |>
+      select(CustomerID, InvoiceDate, Country) |> arrange(CustomerID)

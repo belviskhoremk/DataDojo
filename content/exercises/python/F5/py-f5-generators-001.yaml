@@ -1,0 +1,48 @@
+id: py-f5-generators-001
+title: Process data in chunks
+language: python
+type: write
+module: F5
+skills:
+- fn.generators
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 5
+packages: []
+prompt: |
+  Write a generator function `chunks(items, size)` that yields consecutive lists of at most `size` items.
+  Then store in `totals` the list of sums of `range(1, 11)` in chunks of 4.
+starter: |
+  def chunks(items, size):
+      return [list(items)]
+solution: |
+  def chunks(items, size):
+      batch = []
+      for item in items:
+          batch.append(item)
+          if len(batch) == size:
+              yield batch
+              batch = []
+      if batch:
+          yield batch
+
+  totals = [sum(c) for c in chunks(range(1, 11), 4)]
+checks:
+- kind: compare_object
+  name: totals
+- kind: custom
+  name: a lazy generator
+  code: |
+    import inspect, itertools
+    gen = user.chunks(itertools.count(), 3)
+    first = next(gen) if inspect.isgenerator(gen) else None
+    passed = inspect.isgeneratorfunction(user.chunks) and first == [0, 1, 2] and list(user.chunks([], 2)) == []
+    message = "chunks() yields batches lazily, even from an endless input." if passed else "Use `yield` so chunks() works on an endless iterator: the first chunk of `itertools.count()` in size 3 is [0, 1, 2], and an empty input yields nothing."
+hints:
+- Collect items in a list; `yield` it when it reaches `size`, then start a new one.
+- Do not forget the last, shorter batch.
+explanation: |
+  A generator produces values on demand, so `chunks` works on inputs that do not fit in memory, including
+  endless ones, which is how chunked reading of large files (`pd.read_csv(..., chunksize=)`) and batched
+  model training work.

@@ -1,0 +1,21 @@
+id: g-hexbin
+title: 2D binning for dense relationships
+verdict: good
+question_type: relationship
+chart_type: 2D bins
+language: r
+packages: [ggplot2, readr]
+datasets: [flights-sample]
+code: |
+  library(ggplot2)
+  flights <- readr::read_csv("/data/flights-sample/flights.csv", show_col_types = FALSE)
+  ggplot(subset(flights, !is.na(arr_delay) & dep_delay < 200 & arr_delay < 200), aes(dep_delay, arr_delay)) +
+    geom_bin_2d(bins = 60) +
+    scale_fill_viridis_c(trans = "log10") +
+    labs(title = "Arrival delay tracks departure delay almost one to one",
+         x = "Departure delay (min)", y = "Arrival delay (min)", fill = "Flights") +
+    theme_minimal()
+alt: A binned density map with a bright diagonal band from the origin upward.
+explanation: |
+  Binning shows where most flights are; the log colour scale keeps both the dense core and the tail visible.
+  The axes are cut at 200 minutes, which the code makes explicit.

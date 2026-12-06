@@ -1,0 +1,56 @@
+id: sql-d10-latest-value-001
+title: The latest electricity access figure
+language: sql
+type: sql
+module: D10
+skills:
+- sql.window
+- sql.cte
+- sql.joins
+tracks:
+- A
+- C
+difficulty: 3
+estimated_minutes: 5
+interview: true
+packages:
+- duckdb
+- pandas
+schema_datasets:
+- wdi-west-africa
+prompt: |
+  For indicator `EG.ELC.ACCS.ZS` (access to electricity, % of population), return each country's most
+  recent non-missing value with its name: `country`, `year` and `value`, highest value first.
+starter: |
+  SELECT iso3, MAX(year) AS year
+  FROM indicators_long
+  WHERE indicator = 'EG.ELC.ACCS.ZS'
+  GROUP BY iso3
+solution_sql: |
+  WITH ranked AS (
+    SELECT
+      iso3, year, value,
+      ROW_NUMBER() OVER (PARTITION BY iso3 ORDER BY year DESC) AS rn
+    FROM indicators_long
+    WHERE indicator = 'EG.ELC.ACCS.ZS' AND value IS NOT NULL
+  )
+  SELECT c.country, r.year, r.value
+  FROM ranked r
+  JOIN countries c USING (iso3)
+  WHERE r.rn = 1
+  ORDER BY r.value DESC
+solution_python: |
+  import pandas as pd
+  ind = pd.read_csv("/data/wdi-west-africa/indicators_long.csv")
+  countries = pd.read_csv("/data/wdi-west-africa/countries.csv")
+  latest = (
+      ind[(ind["indicator"] == "EG.ELC.ACCS.ZS") & ind["value"].notna()]
+      .sort_values("year").groupby("iso3").tail(1)
+  )
+  result = latest.merge(countries, on="iso3")[["country", "year", "value"]].sort_values("value", ascending=False)
+hints:
+- Filter missing values before ranking, or the latest row may be an empty one.
+explanation: |
+  Ghana leads West Africa at 89.5% in 2023; Niger and Burkina Faso are near 20%. Development indicators
+  are reported with gaps and delays, so "latest year" differs by country; always show the year next to
+  the value.

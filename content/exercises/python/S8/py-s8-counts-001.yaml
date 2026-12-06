@@ -1,0 +1,43 @@
+id: py-s8-counts-001
+title: The most frequent spam words
+language: python
+type: write
+module: S8
+skills:
+- text.counts
+tracks:
+- B
+- C
+difficulty: 2
+estimated_minutes: 4
+packages:
+- pandas
+datasets:
+- sms-spam
+prompt: |
+  Count the tokens in spam messages only, leaving out the words in `stop`. Store the 10 most frequent
+  words and their counts in `top_spam` (a Series indexed by word, sorted by count, highest first).
+setup: |
+  import pandas as pd
+  sms = pd.read_csv("/data/sms-spam/messages.csv")
+  sms["tokens"] = sms["text"].str.lower().str.findall(r"[a-z']+")
+  stop = {"to", "a", "you", "your", "the", "for", "or", "u", "is", "in", "and", "of", "on", "be", "are", "with", "this", "i", "it", "me", "my"}
+starter: |
+  top_spam = sms["tokens"].explode().value_counts().head(10)
+solution: |
+  spam_words = sms.loc[sms["label"] == "spam", "tokens"].explode()
+  top_spam = spam_words[~spam_words.isin(stop)].value_counts().head(10)
+checks:
+- kind: compare_object
+  name: top_spam
+  options:
+    check_types: false
+hints:
+- '`explode()` turns a column of lists into one row per element, keeping the index.'
+explanation: |
+  `num` (the masked phone numbers), `call`, `free`, `now`, `p` (from prices such as 150p) and `txt` lead: spam asks you to act
+  and to pay. Raw counts favour long messages and common words, which is why stop words are removed
+  here and why the next step is usually a rate (per message or per 1,000 words) or TF-IDF.
+other_language:
+  r: |
+    top_spam <- words |> filter(label == "spam", !word %in% stop) |> count(word, sort = TRUE) |> slice_head(n = 10)

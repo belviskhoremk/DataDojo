@@ -1,0 +1,18 @@
+id: relational-to-documents
+title: From 3NF to documents
+story: |
+  The bike-parts web shop of the SQL track runs on a normalised PostgreSQL schema. Its product pages and order
+  history pages need five joins each, and a new team wants to try a document store. Before migrating, they need to
+  know which aggregates to build, what gets duplicated, and which reports become harder.
+stakeholder: Lead developer of the shop
+decision: Whether to move orders and products to documents, and with which aggregate boundaries.
+questions:
+  - Which relational tables become embedded arrays, and which stay referenced collections?
+  - Which values are snapshots (a customer's country at order time) and which must stay live?
+  - Rewrite the best-sellers report as an aggregation pipeline. What changed?
+  - Which queries became harder, and is that acceptable for this shop?
+  - On the full UCI Online Retail II data, how large would one customer's document grow if orders were embedded in customers?
+datasets: [online-retail-sample]
+license_notes: The shop data is invented by DataDojo (CC0). Online Retail II is from the UCI Machine Learning Repository under CC BY 4.0 (see public/data/README.md).
+skills: [norm.bcnf, mongo.design, mongo.model, mongo.aggregation, sql.joins, nosql.families]
+tracks: [A, B]

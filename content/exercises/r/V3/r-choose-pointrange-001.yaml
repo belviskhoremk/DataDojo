@@ -1,0 +1,63 @@
+id: r-choose-pointrange-001
+title: Point and range in ggplot
+language: r
+type: write
+module: V3
+skills:
+- viz.choose_uncertainty
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 5
+packages:
+- ggplot2
+- dplyr
+- readr
+datasets:
+- penguins
+prompt: |
+  Compute `s`: per species the mean body mass `m` and the 95% interval bounds `lo` and `hi`
+  (m ± 1.96 sd / sqrt(n)), ignoring missing masses. Then create `p` with `geom_pointrange()` showing `m`
+  with its interval per species.
+setup: |
+  library(ggplot2)
+  library(dplyr)
+  penguins <- readr::read_csv("/data/penguins/penguins.csv", show_col_types = FALSE)
+starter: |
+  s <- penguins |> summarise(m = mean(body_mass_g, na.rm = TRUE), .by = species)
+  p <- ggplot(s, aes(species, m)) + geom_col()
+  p
+solution: |
+  s <- penguins |>
+    filter(!is.na(body_mass_g)) |>
+    summarise(m = mean(body_mass_g), se = sd(body_mass_g) / sqrt(n()), .by = species) |>
+    mutate(lo = m - 1.96 * se, hi = m + 1.96 * se)
+  p <- ggplot(s, aes(species, m, ymin = lo, ymax = hi)) +
+    geom_pointrange() +
+    labs(y = "Mean body mass (g), 95% CI", x = NULL)
+  p
+checks:
+- kind: columns
+  name: s
+  columns:
+  - species
+  - m
+  - lo
+  - hi
+  mode: at_least
+- kind: plot
+  object: p
+  expect:
+    geoms:
+    - errorbar
+    aes:
+      ymin: lo
+      ymax: hi
+hints:
+- '`geom_pointrange()` needs `ymin` and `ymax` aesthetics.'
+explanation: |
+  `geom_pointrange` draws the estimate and its interval together, and avoids the bar chart's implication
+  that the quantity starts at zero and fills the bar. Label what the interval is.
+other_language:
+  python: |
+    ax.errorbar(s["species"], s["m"], yerr=1.96 * s["se"], fmt="o")

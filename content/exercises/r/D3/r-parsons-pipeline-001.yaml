@@ -1,0 +1,45 @@
+id: r-parsons-pipeline-001
+title: Arrange a dplyr pipeline
+language: r
+type: parsons
+module: D3
+skills:
+- transform.chaining
+- transform.filter
+- transform.arrange
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+packages:
+- dplyr
+- readr
+datasets:
+- flights-sample
+prompt: |
+  Arrange the lines to build `result`: for July, each carrier's mean arrival delay (flights with a known
+  delay only), from worst to best.
+setup: |
+  library(dplyr)
+  flights <- readr::read_csv("/data/flights-sample/flights.csv", show_col_types = FALSE)
+lines:
+- result <- flights |>
+- '  filter(month == 7, !is.na(arr_delay)) |>'
+- '  summarise(mean_delay = mean(arr_delay), .by = carrier) |>'
+- '  arrange(desc(mean_delay))'
+distractors:
+- '  arrange(mean_delay, desc = TRUE)'
+- '  group_by(carrier, mean_delay) |>'
+checks:
+- kind: compare_object
+  name: result
+  options:
+    tolerance: 1.0e-09
+explanation: |
+  Filter rows first, summarise per group, then sort the summary. `arrange()` has no `desc =` argument;
+  descending order is `desc(column)`. Grouping by `mean_delay` is impossible before it exists.
+other_language:
+  python: |
+    result = (flights.query("month == 7").dropna(subset=["arr_delay"])
+              .groupby("carrier", as_index=False).agg(mean_delay=("arr_delay", "mean"))
+              .sort_values("mean_delay", ascending=False))

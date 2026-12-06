@@ -1,0 +1,45 @@
+id: r-s2-t-ci-001
+title: An interval for a mean
+language: r
+type: write
+module: S2
+skills:
+- stats.ci
+tracks:
+- A
+- C
+difficulty: 1
+estimated_minutes: 3
+packages:
+- readr
+datasets:
+- penguins
+prompt: |
+  Compute the 95% t interval for the mean flipper length of Chinstrap penguins with `t.test()`. Store
+  the two bounds as a plain numeric vector in `ci`.
+setup: |
+  penguins <- readr::read_csv("/data/penguins/penguins.csv", show_col_types = FALSE)
+starter: |
+  x <- penguins$flipper_length_mm[penguins$species == "Chinstrap"]
+  ci <- NA
+solution: |
+  x <- penguins$flipper_length_mm[penguins$species == "Chinstrap"]
+  ci <- as.numeric(t.test(x)$conf.int)
+checks:
+- kind: compare_object
+  name: ci
+  hint: Use `t.test(x)$conf.int` and drop its attribute with `as.numeric()`.
+  options:
+    tolerance: 1.0e-06
+hints:
+- '`t.test()` returns a list; the interval is `$conf.int`.'
+- '`as.numeric()` removes the `conf.level` attribute.'
+explanation: |
+  194.1 to 197.5 mm. The t interval is mean plus or minus t(0.975, n - 1) times sd / sqrt(n). With 68
+  birds the t quantile (2.00) is close to 1.96; with 10 it would be 2.26, which is how the t interval
+  accounts for estimating the standard deviation.
+other_language:
+  python: |
+    from scipy import stats
+    x = penguins.loc[penguins["species"] == "Chinstrap", "flipper_length_mm"].dropna()
+    ci = stats.t.interval(0.95, len(x) - 1, loc=x.mean(), scale=stats.sem(x))

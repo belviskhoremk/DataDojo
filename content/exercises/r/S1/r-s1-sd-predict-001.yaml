@@ -1,0 +1,22 @@
+id: r-s1-sd-predict-001
+title: Which standard deviation?
+language: r
+type: predict
+module: S1
+skills:
+- stats.descriptive
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 2
+interview: true
+packages: []
+prompt: What does this code print?
+code: |
+  x <- c(2, 4, 4, 4, 5, 5, 7, 9)
+  print(round(sd(x), 2))
+answer: '2.14'
+explanation: |
+  `sd()` divides by n - 1 (the sample standard deviation), which gives 2.14. Dividing by n gives exactly
+  2. The n - 1 corrects for measuring spread around the sample mean, which is closer to the data than
+  the unknown true mean.

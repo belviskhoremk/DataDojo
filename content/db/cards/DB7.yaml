@@ -1,0 +1,63 @@
+module: DB7
+cards:
+- id: card-db7-single
+  front: Why are Redis commands atomic without locks?
+  back: Commands execute one at a time on a single thread, so each command sees no interleaving.
+  skills:
+  - redis.strings
+  interview: true
+- id: card-db7-setnx
+  front: Which command takes a lock with expiry in one step?
+  back: 'SET key value NX EX seconds: sets only if absent, with a TTL.'
+  skills:
+  - redis.strings
+  - redis.patterns
+  interview: true
+- id: card-db7-ttl
+  front: What do TTL replies -1 and -2 mean?
+  back: '-1: the key exists without expiry. -2: the key does not exist.'
+  skills:
+  - redis.strings
+- id: card-db7-zset
+  front: How is a sorted set ordered, and how do you read a top 10?
+  back: By score, then member. ZRANGE key 0 9 REV WITHSCORES.
+  skills:
+  - redis.structures
+  interview: true
+- id: card-db7-queue
+  front: Which list commands make a FIFO queue?
+  back: RPUSH to enqueue, LPOP (or blocking BLPOP) to dequeue.
+  skills:
+  - redis.structures
+- id: card-db7-hll
+  front: What does a HyperLogLog cost and estimate?
+  back: About 12 KB per key, any cardinality, with about 0.81% standard error. Counts and merges only; members cannot be listed.
+  skills:
+  - redis.probabilistic
+  interview: true
+- id: card-db7-bitmap
+  front: How do bitmaps track daily active users?
+  back: SETBIT dau:<date> <user id> 1; BITCOUNT counts actives; BITOP AND or OR combines days. Needs dense integer ids.
+  skills:
+  - redis.probabilistic
+- id: card-db7-hashtag
+  front: What is a hash tag in Redis Cluster?
+  back: 'The part of a key inside {...}: only it is hashed, so keys sharing a tag land in the same slot and can be used together.'
+  skills:
+  - redis.keys
+  interview: true
+- id: card-db7-persistence
+  front: RDB versus AOF.
+  back: 'RDB: periodic snapshots, compact, may lose minutes. AOF: logs every write, with appendfsync everysec loses about
+    one second.'
+  skills:
+  - redis.ops
+  interview: true
+- id: card-db7-multi
+  front: Do Redis transactions roll back?
+  back: No. MULTI and EXEC run queued commands together without interleaving, but a failing command does not undo the others.
+    WATCH adds optimistic locking.
+  skills:
+  - redis.ops
+  - redis.patterns
+  interview: true

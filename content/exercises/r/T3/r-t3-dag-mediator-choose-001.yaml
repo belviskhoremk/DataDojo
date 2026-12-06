@@ -1,0 +1,32 @@
+id: r-t3-dag-mediator-choose-001
+title: A mediator in the model
+language: r
+type: choose
+module: T3
+skills:
+- causal.dags
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 2
+packages: []
+prompt: |
+  A study asks whether a new drug lowers heart attacks. The drug works by lowering blood pressure. The
+  analyst includes blood pressure measured **after** treatment as a covariate, and the drug's effect
+  shrinks to almost zero. What went wrong?
+choices:
+- text: Blood pressure after treatment is a mediator; adjusting for it removes the part of the effect that flows through it,
+    so the model estimates only the direct effect.
+  correct: true
+  why: The drug's main pathway is through blood pressure, so the direct effect is small.
+- text: The drug does not work.
+  correct: false
+  why: The total effect may be large; the model asked a different question.
+- text: Blood pressure is a confounder and must be included.
+  correct: false
+  why: It is affected by the treatment, so it cannot be a common cause of treatment and outcome.
+explanation: |
+  Do not adjust for variables measured after the treatment that the treatment may have changed, unless you
+  want a direct effect and understand the assumptions. Baseline (pre-treatment) blood pressure, by
+  contrast, can be a valid covariate.

@@ -1,0 +1,48 @@
+id: py-d7-cut-001
+title: Short, medium and long haul
+language: python
+type: write
+module: D7
+skills:
+- cat.categorical
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- pandas
+datasets:
+- flights-sample
+prompt: |
+  Add a column `haul` to `flights`: `"short"` for distances under 500 miles, `"medium"` from 500 up to
+  (but not including) 1,500, and `"long"` from 1,500. Use `pd.cut`. Then store `share`, the share of
+  flights in each haul class (a Series indexed by haul, in the order short, medium, long).
+setup: |
+  import pandas as pd
+  flights = pd.read_csv("/data/flights-sample/flights.csv")
+starter: |
+  flights["haul"] = pd.cut(flights["distance"], bins=3, labels=["short", "medium", "long"])
+  share = flights["haul"].value_counts(normalize=True)
+solution: |
+  flights["haul"] = pd.cut(flights["distance"], bins=[0, 500, 1500, float("inf")],
+                           labels=["short", "medium", "long"], right=False)
+  share = flights["haul"].value_counts(normalize=True, sort=False)
+checks:
+- kind: compare_object
+  name: share
+  options:
+    tolerance: 1.0e-09
+    check_types: false
+  hint: Give explicit `bins=[0, 500, 1500, float("inf")]` and `right=False`, so 500 falls in medium.
+hints:
+- '`right=False` makes intervals closed on the left: [0, 500), [500, 1500), [1500, inf).'
+- '`value_counts(normalize=True, sort=False)` keeps the category order.'
+explanation: |
+  About 24% of flights are short, 54% medium and 22% long. `bins=3` would cut the range into
+  three equal widths (80 to 4,983 miles), which has nothing to do with the question. Check the boundary
+  rule: by default `pd.cut` closes intervals on the right, so a 500-mile flight would be "short".
+other_language:
+  r: |
+    flights <- flights |> mutate(haul = cut(distance, c(0, 500, 1500, Inf), labels = c("short", "medium", "long"), right = FALSE))
+pitfalls:
+- R's `cut()` and pandas' `pd.cut` both default to right-closed intervals.

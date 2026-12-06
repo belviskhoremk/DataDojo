@@ -1,0 +1,59 @@
+id: py-v7-dual-fix-001
+title: Replace the dual axis with two panels
+language: python
+type: write
+module: V7
+skills:
+- viz.honest_dual
+- viz.mpl_subplots
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 6
+packages:
+- pandas
+- matplotlib
+datasets:
+- wdi-west-africa
+prompt: |
+  Redraw the Ghana chart honestly as `fig`: two panels stacked vertically with a shared x axis
+  (`plt.subplots(2, 1, sharex=True)`), internet users (%) on top and life expectancy (years) below, each
+  with its own y label, and an overall title that makes no causal claim.
+setup: |
+  import pandas as pd
+  import matplotlib.pyplot as plt
+  wdi = pd.read_csv("/data/wdi-west-africa/indicators_long.csv")
+  gh = wdi[wdi["iso3"] == "GHA"].pivot(index="year", columns="indicator", values="value")
+starter: |
+  fig, ax = plt.subplots()
+  ax.plot(gh.index, gh["IT.NET.USER.ZS"])
+  ax.twinx().plot(gh.index, gh["SP.DYN.LE00.IN"])
+solution: |
+  fig, (top, bottom) = plt.subplots(2, 1, figsize=(7, 5), sharex=True)
+  top.plot(gh.index, gh["IT.NET.USER.ZS"], color="#0072B2")
+  top.set_ylabel("Internet users (%)")
+  bottom.plot(gh.index, gh["SP.DYN.LE00.IN"], color="#D55E00")
+  bottom.set_ylabel("Life expectancy (years)")
+  fig.suptitle("Internet use and life expectancy both rose in Ghana since 2000")
+checks:
+- kind: custom
+  name: two stacked panels, no twin axis
+  code: |
+    axs = user.fig.axes
+    ok_n = len(axs) == 2
+    stacked = ok_n and axs[0].get_position().y0 > axs[1].get_position().y0 + 0.05
+    shared = ok_n and axs[0].get_shared_x_axes().joined(axs[0], axs[1])
+    labels = ok_n and all(a.get_ylabel().strip() for a in axs)
+    supt = user.fig._suptitle is not None and not any(w in user.fig._suptitle.get_text().lower() for w in ["drive", "cause", "because"])
+    passed = ok_n and stacked and shared and labels and supt
+    message = "Two honest panels." if passed else ("Use `plt.subplots(2, 1, sharex=True)`: two panels, one above the other, not a twin axis." if not (ok_n and stacked and shared) else "Label each y axis and add a `fig.suptitle` without a causal claim.")
+hints:
+- '`fig, (top, bottom) = plt.subplots(2, 1, sharex=True)`.'
+explanation: |
+  Separate panels let each variable use its natural scale without implying that the scales are linked.
+  The shared x axis keeps the time alignment, which was the only legitimate reason for the dual axis. If
+  the point is relative growth, index both series to 100 in 2000 and draw them on one axis.
+other_language:
+  r: |
+    ggplot(long, aes(year, value)) + geom_line() + facet_wrap(~ indicator, ncol = 1, scales = "free_y")

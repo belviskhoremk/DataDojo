@@ -1,0 +1,30 @@
+id: db-hbase-compare-001
+title: HBase or Cassandra?
+type: choose
+language: sql
+module: DB8
+skills:
+- hbase.compare
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 4
+sources:
+  course:
+  - 'Chapter 4: Column-oriented, HBase'
+prompt: |
+  Which statement about HBase and Cassandra is correct?
+choices:
+- text: HBase partitions by key range with one server per region (strong consistency per row), Cassandra partitions by hash
+    on a leaderless ring with tunable consistency.
+  correct: true
+  why: 'That difference drives everything else: scans, hotspots, availability under partition.'
+- text: Both are leaderless and eventually consistent.
+  correct: false
+  why: HBase has a single serving RegionServer per region and is CP.
+- text: Cassandra supports range scans over all keys of a table more efficiently than HBase.
+  correct: false
+  why: Hash partitioning scatters adjacent keys; Cassandra only orders rows inside a partition (by clustering columns).
+explanation: |
+  HBase sits on HDFS and leans CP; Cassandra replicates itself and leans AP with tunable R and W. Cassandra's
+  partition key plus clustering columns play the role of HBase's row key prefix plus suffix.

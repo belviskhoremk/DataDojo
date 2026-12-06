@@ -1,0 +1,30 @@
+id: r-import-excel-001
+title: Reading a messy spreadsheet
+language: r
+type: choose
+module: D1
+skills:
+- import.excel
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+sources:
+  r4ds:
+  - 20
+prompt: |
+  A ministry spreadsheet has a title in A1, notes in A2:A3, the header in row 4, data from row 5, and a
+  "Total" row at the bottom. The data you need is on the sheet named "2023". Which approach is best?
+choices:
+- text: '`readxl::read_excel(path, sheet = "2023", skip = 3)`, then remove the Total row and check types.'
+  correct: true
+  why: Name the sheet, skip the lines above the header, and clean the summary row explicitly.
+- text: Copy the cells by hand into a new CSV.
+  correct: false
+  why: 'Manual steps are not reproducible: next year''s file needs the same work, and mistakes go unnoticed.'
+- text: '`read_excel(path)` and hope the defaults work.'
+  correct: false
+  why: It reads the first sheet and uses row 1 (the title) as the header.
+explanation: |
+  Spreadsheets mix data with layout. Reading with `sheet`, `skip` or `range` and then dropping totals and
+  notes in code keeps the cleaning documented. pandas: `pd.read_excel(path, sheet_name="2023", skiprows=3)`.

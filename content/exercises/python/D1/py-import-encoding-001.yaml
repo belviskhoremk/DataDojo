@@ -1,0 +1,40 @@
+id: py-import-encoding-001
+title: Mojibake
+language: python
+type: fix
+module: D1
+skills:
+- import.encodings
+tracks:
+- A
+- C
+difficulty: 2
+estimated_minutes: 4
+packages:
+- pandas
+prompt: |
+  An old export of town names was saved in Latin-1. Reading it as UTF-8 fails. Fix the call so that
+  `towns["name"]` contains `Atakpamé`, `Sokodé` and `Lomé` correctly.
+setup: |
+  with open("/tmp/towns.csv", "wb") as f:
+      f.write("name,region\nAtakpamé,Plateaux\nSokodé,Centrale\nLomé,Maritime\n".encode("latin-1"))
+broken_code: |
+  import pandas as pd
+  towns = pd.read_csv("/tmp/towns.csv", encoding="utf-8", encoding_errors="replace")
+solution: |
+  import pandas as pd
+  towns = pd.read_csv("/tmp/towns.csv", encoding="latin-1")
+checks:
+- kind: compare_object
+  name: towns
+hints:
+- The bytes are fine; the decoder is wrong. Which encoding was used to write the file?
+explanation: |
+  Text files are bytes plus an encoding. Decoding Latin-1 bytes as UTF-8 fails on `é` (or produces
+  replacement characters), while decoding UTF-8 as Latin-1 produces mojibake like `LomÃ©`. Know or detect
+  the encoding, then convert everything to UTF-8 once.
+other_language:
+  r: |
+    towns <- readr::read_csv("/tmp/towns.csv", locale = readr::locale(encoding = "latin1"))
+pitfalls:
+- '`encoding_errors="replace"` hides the problem: the names now contain a replacement character.'

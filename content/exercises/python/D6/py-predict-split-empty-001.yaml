@@ -1,0 +1,19 @@
+id: py-predict-split-empty-001
+title: Splitting with an empty piece
+language: python
+type: predict
+module: D6
+skills:
+- string.split
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 1
+prompt: What does this code print?
+code: |
+  print("lome;kara;;sokode".split(";"))
+answer: '[''lome'', ''kara'', '''', ''sokode'']'
+explanation: |
+  Two separators in a row produce an empty string between them; `split` does not skip it. Filter empty
+  pieces explicitly (`[p for p in parts if p]`) when they mean "nothing", or keep them when the position
+  matters, as in CSV fields.

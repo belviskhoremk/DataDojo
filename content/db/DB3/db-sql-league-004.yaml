@@ -1,0 +1,27 @@
+id: db-sql-league-004
+title: Players who never scored
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.not_exists
+difficulty: 2
+estimated_minutes: 3
+fixture: sql/league.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Return the `name` of every player who has not scored a (regular, not own) goal.
+starter: ''
+solution_sql: |
+  SELECT p.name
+  FROM player p
+  WHERE NOT EXISTS (
+    SELECT 1 FROM goal g WHERE g.player_id = p.player_id AND NOT g.own_goal);
+hints:
+- Put the own-goal condition inside the subquery.
+explanation: |
+  Joao Silva scored one regular goal and one own goal: he must not appear. Filtering own goals inside the
+  subquery says "there is no regular goal by this player", which is the question. Players without a team are
+  included: the question did not exclude them.

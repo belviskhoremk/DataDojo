@@ -1,0 +1,33 @@
+id: db-norm-armstrong-001
+title: Derive with Armstrong's axioms
+type: choose
+language: sql
+module: DB1
+skills:
+- norm.armstrong
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 4
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Given F = { A -> B, BC -> D, D -> E }, which FD is **not** implied by F?
+choices:
+- text: B -> E
+  correct: true
+  why: 'B+ = {B}: no FD has a left-hand side inside {B} except the trivial ones, so B determines nothing else.'
+- text: AC -> E
+  correct: false
+  why: AC -> B (augmentation of A -> B), so AC -> BC, then BC -> D -> E by transitivity.
+- text: AC -> D
+  correct: false
+  why: AC+ = {A, B, C, D, E}, which contains D.
+- text: BC -> BE
+  correct: false
+  why: BC -> D -> E gives BC -> E, and BC -> B is trivial; union gives BC -> BE.
+explanation: |
+  To test X -> Y, compute X+ and check that Y is inside: it is the efficient version of searching for a proof
+  with reflexivity, augmentation and transitivity. The derived rules (union, decomposition, pseudo-transitivity)
+  follow from those three.

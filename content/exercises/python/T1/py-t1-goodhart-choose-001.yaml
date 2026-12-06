@@ -1,0 +1,31 @@
+id: py-t1-goodhart-choose-001
+title: A metric that becomes a target
+language: python
+type: choose
+module: T1
+skills:
+- think.metrics
+tracks:
+- B
+- D
+difficulty: 2
+estimated_minutes: 2
+interview: true
+packages: []
+prompt: |
+  A support centre rewards agents for a short average call duration. Six months later calls are shorter,
+  but repeat calls from the same customers have doubled. What happened?
+choices:
+- text: The metric became a target and agents optimised it at the expense of the real goal (solving problems); pair it with
+    a counter-metric such as first-contact resolution.
+  correct: true
+  why: 'Goodhart''s law: once a measure is rewarded, people change behaviour to move the measure.'
+- text: Customers became more demanding by chance.
+  correct: false
+  why: The timing and mechanism point to the incentive.
+- text: Call duration is a bad metric and should never be measured.
+  correct: false
+  why: It is useful as a diagnostic; the problem is using it alone as a target.
+explanation: |
+  Every metric is a proxy for a goal. Pair a target metric with guardrail metrics that would reveal
+  gaming (quality, repeat contacts, satisfaction), and revisit metrics when behaviour changes.

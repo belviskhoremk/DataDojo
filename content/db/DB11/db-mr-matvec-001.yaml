@@ -1,0 +1,43 @@
+id: db-mr-matvec-001
+title: Matrix times vector
+type: db
+sandbox: mapreduce
+language: python
+module: DB11
+skills:
+- mr.model
+difficulty: 3
+estimated_minutes: 6
+fixture: mapreduce/matrix.json
+sources:
+  course:
+  - 'Course description: HDFS, GFS, MapReduce, Hadoop'
+prompt: |
+  Each record is ("A", [i, j, a_ij]), an entry of a sparse 4 x 4 matrix. The vector v = [1, 2, 3, 4] is small, so
+  every mapper knows it. Output (i, y_i) for y = A v, for rows with at least one entry.
+starter_python: |
+  V = [1, 2, 3, 4]
+
+  def mapper(name, entry):
+      i, j, a = entry
+      yield j, a * V[i]
+
+  def reducer(i, products):
+      yield i, sum(products)
+solution_python: |
+  V = [1, 2, 3, 4]
+
+  def mapper(name, entry):
+      i, j, a = entry
+      yield i, a * V[j]
+
+  def reducer(i, products):
+      yield i, sum(products)
+checks:
+- kind: mr_output
+hints:
+- Which index does y_i sum over?
+explanation: |
+  y_i = sum over j of a_ij v_j, so each entry contributes a_ij v_j to row i: key by i. This was the core of
+  PageRank at Google's scale. When v is too large for memory, the matrix and vector are split into stripes and the
+  job runs once per stripe.

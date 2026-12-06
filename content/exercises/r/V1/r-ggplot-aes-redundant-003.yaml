@@ -1,0 +1,46 @@
+id: r-ggplot-aes-redundant-003
+title: Colour and shape for the same variable
+language: r
+type: write
+module: V1
+skills:
+- viz.aesthetics
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+packages:
+- ggplot2
+- readr
+datasets:
+- penguins
+prompt: |
+  Readers who cannot tell your colours apart should still read the chart. Create `p`: flipper length (x)
+  against body mass (y), with species mapped to both `colour` and `shape`.
+setup: |
+  library(ggplot2)
+  penguins <- readr::read_csv("/data/penguins/penguins.csv", show_col_types = FALSE)
+starter: |
+  p <- ggplot(penguins, aes(flipper_length_mm, body_mass_g, colour = species)) + geom_point()
+  p
+solution: |
+  p <- ggplot(penguins, aes(flipper_length_mm, body_mass_g, colour = species, shape = species)) +
+    geom_point()
+  p
+checks:
+- kind: plot
+  object: p
+  expect:
+    geoms:
+    - point
+    aes:
+      colour: species
+      shape: species
+hints:
+- Add `shape = species` next to `colour = species` inside `aes()`.
+explanation: |
+  Encoding one variable twice (redundant encoding) costs nothing and makes the chart work in greyscale and
+  for colour-vision deficiencies. ggplot merges the two legends because they share a variable and a title.
+other_language:
+  python: |
+    sns.scatterplot(data=penguins, x="flipper_length_mm", y="body_mass_g", hue="species", style="species")

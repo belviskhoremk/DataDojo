@@ -1,0 +1,33 @@
+id: py-t2-phacking-choose-001
+title: A finding in one subgroup
+language: python
+type: choose
+module: T2
+skills:
+- trap.phacking
+tracks:
+- B
+- C
+- D
+difficulty: 2
+estimated_minutes: 2
+packages: []
+prompt: |
+  An A/B test shows no overall effect. The analyst then splits results by 12 countries, 3 devices and new
+  versus returning users, and finds that the treatment wins for returning tablet users in Belgium
+  (p = 0.03). What should happen next?
+choices:
+- text: Treat it as a hypothesis to test in a new experiment; with 72 subgroups, a few p-values below 0.05 are expected by
+    chance.
+  correct: true
+  why: Post hoc subgroups need confirmation on fresh data.
+- text: Launch the treatment for returning tablet users in Belgium.
+  correct: false
+  why: The result is likely a false positive from searching many subgroups.
+- text: Report it as the main finding with p = 0.03.
+  correct: false
+  why: The p-value ignores the search that produced it.
+explanation: |
+  Exploratory subgroup analysis is fine as long as it is labelled as such. Decide the primary metric and
+  any subgroups of interest before the test, and use multiple-testing corrections or a holdout replication
+  for discoveries.

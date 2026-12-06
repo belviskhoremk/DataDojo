@@ -1,0 +1,33 @@
+id: db-mongo-scaling-002
+title: Targeted or scatter-gather?
+type: choose
+language: sql
+module: DB6
+skills:
+- mongo.scaling
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 4
+sources:
+  course:
+  - 'Chapter 2: MongoDB'
+  docs:
+  - https://www.mongodb.com/docs/manual/core/sharded-cluster-query-router/
+prompt: |
+  The trips collection is sharded on `{ city: 1, requested_at: 1 }` over 6 shards. Which query can mongos send
+  to a single shard (or a few)?
+choices:
+- text: '`find({ city: "Kara", requested_at: { $gte: ISODate("2026-03-01") } })`'
+  correct: true
+  why: It fixes the shard key prefix, so mongos only contacts the shards that own those chunks.
+- text: '`find({ rider_id: "r04" })`'
+  correct: false
+  why: rider_id is not in the shard key, so every shard must be asked (scatter-gather).
+- text: '`find({ requested_at: { $gte: ISODate("2026-03-01") } })`'
+  correct: false
+  why: Without the leading field city, the range cannot be located; all shards are asked.
+explanation: |
+  Queries that include the shard key (or its prefix) are targeted. Others are broadcast to every shard and merged
+  by mongos, which is fine for rare queries and painful for frequent ones. Choose the shard key from the most
+  frequent queries.

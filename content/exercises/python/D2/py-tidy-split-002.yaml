@@ -1,0 +1,48 @@
+id: py-tidy-split-002
+title: Site and number from an ID
+language: python
+type: write
+module: D2
+skills:
+- tidy.separate_unite
+- string.split
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+packages:
+- pandas
+datasets:
+- messy-gauntlet
+prompt: |
+  Sample IDs look like `PAL-0285`. Add two columns to `log`: `site` (the letters before the dash) and
+  `number` (the digits after it, as an integer).
+setup: |
+  import pandas as pd
+  log = pd.read_csv("/data/messy-gauntlet/penguin_field_log.csv")
+starter: |
+  log["site"] = log["sample_id"]
+solution: |
+  parts = log["sample_id"].str.split("-", expand=True)
+  log["site"] = parts[0]
+  log["number"] = parts[1].astype(int)
+checks:
+- kind: columns
+  name: log
+  columns:
+  - site
+  - number
+  mode: at_least
+- kind: compare_object
+  name: log
+  options:
+    check_types: true
+hints:
+- '`str.split("-", expand=True)` returns a DataFrame with one column per part.'
+explanation: |
+  `expand=True` turns the pieces into columns. Convert the numeric part explicitly: leading zeros are part of
+  the text ("0285") but not of the number. Keep the original ID too; it is the key.
+other_language:
+  r: |
+    log <- log |> separate_wider_delim(sample_id, "-", names = c("site", "number"), cols_remove = FALSE) |>
+      mutate(number = as.integer(number))

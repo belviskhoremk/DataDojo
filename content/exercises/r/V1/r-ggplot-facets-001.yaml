@@ -1,0 +1,46 @@
+id: r-ggplot-facets-001
+title: Small multiples
+language: r
+type: write
+module: V1
+skills:
+- viz.facets
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- ggplot2
+- readr
+datasets:
+- penguins
+prompt: |
+  Create `p`: histograms of body mass with `binwidth = 200`, one panel per species (`facet_wrap`), stacked
+  in one column so the x axes line up.
+setup: |
+  library(ggplot2)
+  penguins <- readr::read_csv("/data/penguins/penguins.csv", show_col_types = FALSE)
+starter: |
+  p <- ggplot(penguins, aes(body_mass_g)) + geom_histogram()
+  p
+solution: |
+  p <- ggplot(penguins, aes(body_mass_g)) +
+    geom_histogram(binwidth = 200) +
+    facet_wrap(~species, ncol = 1)
+  p
+checks:
+- kind: plot
+  object: p
+  expect:
+    geoms:
+    - histogram
+    facets:
+    - species
+hints:
+- '`facet_wrap(~species, ncol = 1)` gives one row per panel.'
+explanation: |
+  Facets repeat the same plot for subsets with shared scales, so comparisons are fair. Stacking panels
+  vertically aligns the x axes, which is what you compare for distributions.
+other_language:
+  python: |
+    sns.displot(penguins, x="body_mass_g", row="species", binwidth=200)

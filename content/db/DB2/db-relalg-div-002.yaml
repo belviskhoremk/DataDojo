@@ -1,0 +1,22 @@
+id: db-relalg-div-002
+title: Cinemas with every comedy
+type: db
+sandbox: relalg
+module: DB2
+skills:
+- relalg.division
+difficulty: 3
+estimated_minutes: 5
+fixture: relalg/cinema.json
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Return the `name` of cinemas that show every comedy.
+solution: |
+  π[name](Cinema ⋈ (π[cid, fid](Shows) ÷ π[fid](σ[genre = 'comedy'](Film))))
+hints:
+- 'Dividend: (cid, fid) pairs. Divisor: the fids of comedies.'
+explanation: |
+  Projecting Shows to (cid, fid) first matters: with `day` left in, a cinema showing two comedies on different
+  days would not match the divisor as a group of (cid, day) and would be lost.

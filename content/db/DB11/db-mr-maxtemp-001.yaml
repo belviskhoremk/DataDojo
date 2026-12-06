@@ -1,0 +1,37 @@
+id: db-mr-maxtemp-001
+title: Hottest month per station
+type: db
+sandbox: mapreduce
+language: python
+module: DB11
+skills:
+- mr.model
+difficulty: 1
+estimated_minutes: 4
+fixture: mapreduce/temps.json
+sources:
+  course:
+  - 'Course description: HDFS, GFS, MapReduce, Hadoop'
+prompt: |
+  Each record is (station-year-month, {station, year, month, tmax}). Output (station, highest tmax over all
+  months).
+starter_python: |
+  def mapper(key, rec):
+      yield rec["station"], rec["tmax"]
+
+  def reducer(station, temps):
+      yield station, next(temps)
+solution_python: |
+  def mapper(key, rec):
+      yield rec["station"], rec["tmax"]
+
+  def reducer(station, temps):
+      yield station, max(temps)
+checks:
+- kind: mr_output
+hints:
+- '`values` is an iterator; the built-in `max` consumes it.'
+explanation: |
+  The reducer receives an iterator over all values of the key: here, every monthly maximum of one station. The
+  values arrive in no guaranteed order, so taking the first is not the maximum. This is the classic NCDC weather
+  example in the Hadoop literature.

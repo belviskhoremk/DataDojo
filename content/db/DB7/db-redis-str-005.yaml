@@ -1,0 +1,27 @@
+id: db-redis-str-005
+title: Read several prices at once
+type: db
+sandbox: redis
+module: DB7
+skills:
+- redis.strings
+- redis.keys
+difficulty: 1
+estimated_minutes: 3
+fixture: redis/shop.redis
+sources:
+  course:
+  - 'Chapter 3: Redis'
+  docs:
+  - https://redis.io/docs/latest/commands/mget/
+prompt: |
+  The product cache holds JSON strings under `product:<id>`. Read products 101, 105 and 109 in one round trip.
+starter: |
+  GET product:101
+solution: |
+  MGET product:101 product:105 product:109
+hints:
+- There is a multi-key version of GET.
+explanation: |
+  `MGET` returns one reply per key, with nil for missing keys (109 is not cached). One round trip instead of
+  three matters more than the server work: network latency dominates small Redis commands.

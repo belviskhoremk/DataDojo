@@ -1,0 +1,51 @@
+id: r-na-001
+title: Average with gaps
+language: r
+type: write
+module: F2
+skills:
+- r.na
+tracks:
+- A
+difficulty: 1
+estimated_minutes: 3
+sources:
+  course:
+  - 'R basics: vectors, types and missing values'
+  r4ds:
+  - 18
+prompt: |
+  `rain_mm` holds daily rainfall with some days missing (`NA`). Compute:
+
+  - `n_missing`: the number of missing days,
+  - `mean_rain`: the mean rainfall over the days that were measured.
+setup: |
+  rain_mm <- c(0, 12.4, NA, 3.1, 0, NA, 25.8, 7.2, NA, 0)
+starter: |
+  n_missing <- NA
+  mean_rain <- mean(rain_mm)
+solution: |
+  n_missing <- sum(is.na(rain_mm))
+  mean_rain <- mean(rain_mm, na.rm = TRUE)
+checks:
+- kind: compare_object
+  name: n_missing
+- kind: compare_object
+  name: mean_rain
+  options:
+    tolerance: 0.0001
+hints:
+- '`is.na()` returns TRUE or FALSE for each element. What does `sum()` do with logicals?'
+- Most summary functions have an `na.rm` argument.
+explanation: |
+  `is.na(rain_mm)` is a logical vector; `sum()` counts the TRUEs because TRUE is 1 and FALSE is 0.
+  `mean()` returns NA when any value is NA, because the true mean is unknown. `na.rm = TRUE` says
+  "average the values we have", which is a decision you should be able to justify.
+other_language:
+  python: |
+    s = pd.Series(rain_mm)
+    n_missing = s.isna().sum()
+    mean_rain = s.mean()  # pandas skips NaN by default
+pitfalls:
+- '`rain_mm == NA` is NA for every element, so `sum(rain_mm == NA)` is NA.'
+- pandas skips missing values silently; R makes you say so.

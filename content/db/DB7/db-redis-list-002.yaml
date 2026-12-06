@@ -1,0 +1,31 @@
+id: db-redis-list-002
+title: The last two recent orders
+type: db
+sandbox: redis
+module: DB7
+skills:
+- redis.structures
+difficulty: 2
+estimated_minutes: 3
+fixture: redis/shop.redis
+sources:
+  course:
+  - 'Chapter 3: Redis'
+  docs:
+  - https://redis.io/docs/latest/commands/lrange/
+prompt: |
+  `orders:recent` keeps order ids, newest first. Order 1011 was just placed: put it at the front. Then return the
+  two newest orders.
+starter: |
+  RPUSH orders:recent 1011
+  LRANGE orders:recent 0 2
+solution: |
+  LPUSH orders:recent 1011
+  LRANGE orders:recent 0 1
+hints:
+- LRANGE bounds are inclusive.
+explanation: |
+  `LRANGE key 0 1` returns indexes 0 and 1: both ends are inclusive, unlike Python slices. Negative indexes count
+  from the end, so `LRANGE key 0 -1` is the whole list.
+pitfalls:
+- '`LRANGE key 0 2` returns three elements.'

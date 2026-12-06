@@ -1,0 +1,47 @@
+id: r-s4-log-outcome-001
+title: Percent change per unit
+language: r
+type: write
+module: S4
+skills:
+- model.linear
+- model.interpret
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 4
+interview: true
+packages:
+- readr
+datasets:
+- bike-sharing
+prompt: |
+  Fit `log(cnt) ~ temp`. Store the slope in `b` and the percent change in rentals for an increase of
+  0.1 in `temp` (4.1 C) in `pct_per_0.1`, computed exactly as `100 * (exp(0.1 * b) - 1)`.
+setup: |
+  bike <- readr::read_csv("/data/bike-sharing/day.csv", show_col_types = FALSE)
+starter: |
+  b <- NA
+  pct_per_0.1 <- NA
+solution: |
+  b <- coef(lm(log(cnt) ~ temp, data = bike))[["temp"]]
+  pct_per_0.1 <- 100 * (exp(0.1 * b) - 1)
+checks:
+- kind: compare_object
+  name: b
+  options:
+    tolerance: 1.0e-06
+- kind: compare_object
+  name: pct_per_0.1
+  options:
+    tolerance: 1.0e-06
+hints:
+- '`coef(model)[["temp"]]` extracts a single number.'
+explanation: |
+  b = 1.93, so 0.1 more in `temp` multiplies rentals by exp(0.193) = 1.21: about 21% more. The shortcut
+  "100 * b * 0.1 = 19%" works only for small changes. Logging the outcome turns additive effects into
+  multiplicative ones, often more natural for counts and money.
+other_language:
+  python: |
+    b = smf.ols("np.log(cnt) ~ temp", bike).fit().params["temp"]

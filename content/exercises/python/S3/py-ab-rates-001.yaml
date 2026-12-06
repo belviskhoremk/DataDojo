@@ -1,0 +1,54 @@
+id: py-ab-rates-001
+title: Conversion per variant
+language: python
+type: write
+module: S3
+skills:
+- stats.ab
+tracks:
+- B
+- D
+difficulty: 1
+estimated_minutes: 3
+packages:
+- pandas
+datasets:
+- ab-test-checkout
+sources:
+  course:
+  - A/B testing
+prompt: |
+  Create `rates` with one row per `variant` and columns `variant`, `n` (sessions), `conversions` and
+  `rate` (conversions divided by sessions).
+setup: |
+  import pandas as pd
+  sessions = pd.read_csv("/data/ab-test-checkout/sessions.csv")
+starter: |
+  rates = sessions
+solution: |
+  rates = (sessions.groupby("variant", as_index=False)
+           .agg(n=("converted", "size"), conversions=("converted", "sum"))
+           .assign(rate=lambda d: d["conversions"] / d["n"]))
+checks:
+- kind: columns
+  name: rates
+  columns:
+  - variant
+  - n
+  - conversions
+  - rate
+- kind: compare_object
+  name: rates
+  options:
+    tolerance: 1.0e-09
+    ignore_row_order: true
+    ignore_index: true
+hints:
+- 'Named aggregation: `agg(n=("converted", "size"), ...)`.'
+explanation: |
+  Always look at the counts next to the rates: a rate means little without its denominator, and unequal
+  group sizes can hint at a broken randomisation (sample ratio mismatch).
+other_language:
+  r: |
+    rates <- sessions |> summarise(n = n(), conversions = sum(converted), .by = variant) |>
+      mutate(rate = conversions / n)

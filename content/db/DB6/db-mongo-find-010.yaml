@@ -1,0 +1,32 @@
+id: db-mongo-find-010
+title: Trips requested in February
+type: db
+sandbox: mongo
+module: DB6
+skills:
+- mongo.crud
+difficulty: 2
+estimated_minutes: 4
+fixture: mongo/rides.json
+sources:
+  course:
+  - 'Chapter 2: MongoDB'
+  docs:
+  - https://www.mongodb.com/docs/manual/reference/method/Date/
+prompt: |
+  `requested_at` is a date (stored in UTC). Count the trips requested in February 2026. End with the count.
+starter: |
+  db.trips.countDocuments({ requested_at: { $gte: "2026-02-01", $lt: "2026-03-01" } })
+solution: |
+  db.trips.countDocuments({ requested_at: { $gte: ISODate("2026-02-01T00:00:00Z"), $lt: ISODate("2026-03-01T00:00:00Z") } })
+checks:
+- kind: mongo_result
+hints:
+- 'A date and a string never compare equal or in range: MongoDB compares by type first.'
+- 'Use a half-open range: from the first instant of the month to the first instant of the next.'
+explanation: |
+  BSON values of different types sort by type before value, so a date is never between two strings. Wrap the
+  bounds in `ISODate(...)`. The half-open range `[1 Feb, 1 Mar)` includes every instant of February without
+  needing to know the last second of the month.
+pitfalls:
+- Comparing dates with strings silently matches nothing.

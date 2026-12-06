@@ -1,0 +1,49 @@
+id: py-s8-bigrams-001
+title: Two-word phrases in spam
+language: python
+type: write
+module: S8
+skills:
+- text.ngrams
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 5
+packages:
+- pandas
+- numpy
+- scikit-learn
+datasets:
+- sms-spam
+prompt: |
+  With `CountVectorizer(ngram_range=(2, 2))`, count bigrams in the spam messages only. Store the 5 most
+  frequent bigrams and their counts in `top_bigrams` (a Series indexed by bigram, highest first).
+setup: |
+  import numpy as np
+  import pandas as pd
+  from sklearn.feature_extraction.text import CountVectorizer
+  sms = pd.read_csv("/data/sms-spam/messages.csv")
+starter: |
+  top_bigrams = None
+solution: |
+  vec = CountVectorizer(ngram_range=(2, 2))
+  B = vec.fit_transform(sms.loc[sms["label"] == "spam", "text"])
+  counts = pd.Series(np.asarray(B.sum(axis=0)).ravel(), index=vec.get_feature_names_out())
+  top_bigrams = counts.sort_values(ascending=False, kind="stable").head(5)
+checks:
+- kind: custom
+  name: top five bigrams
+  code: |
+    t = getattr(user, "top_bigrams", None)
+    passed = t is not None and len(t) == 5 and list(map(int, t.values)) == list(map(int, sol.top_bigrams.values)) and set(t.index[:2]) == set(sol.top_bigrams.index[:2])
+    message = "Right bigrams and counts." if passed else "Sum the bigram matrix over rows (`B.sum(axis=0)`), label by `get_feature_names_out()` and sort descending."
+hints:
+- '`np.asarray(B.sum(axis=0)).ravel()` gives one total per bigram.'
+explanation: |
+  `call num` (call followed by a masked number) and `to num` lead, followed by phrases like `you have`
+  and `have won`. Bigrams capture order that single words lose: `not good` versus `good`. The cost is the
+  vocabulary: with bigrams the number of features grows several-fold, most of them seen once.
+other_language:
+  r: |
+    bigrams <- words |> mutate(next_word = lead(word), .by = id) |> filter(!is.na(next_word)) |> count(bigram = paste(word, next_word), sort = TRUE)

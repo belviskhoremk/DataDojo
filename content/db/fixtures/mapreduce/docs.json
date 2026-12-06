@@ -1,0 +1,31 @@
+{
+ "description": "Six short documents about storage systems, keyed by document id.",
+ "records": [
+  [
+   "d1",
+   "redis keeps data in memory and can persist it to disk"
+  ],
+  [
+   "d2",
+   "hbase stores sparse tables sorted by row key on hdfs"
+  ],
+  [
+   "d3",
+   "mongodb stores documents and can shard them by key"
+  ],
+  [
+   "d4",
+   "hdfs splits files into blocks and replicates every block"
+  ],
+  [
+   "d5",
+   "a combiner reduces data on the map side before the shuffle"
+  ],
+  [
+   "d6",
+   "redis cluster shards keys into hash slots"
+  ]
+ ],
+ "splits": 2,
+ "reducers": 2
+}

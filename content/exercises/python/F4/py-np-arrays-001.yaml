@@ -1,0 +1,65 @@
+id: py-np-arrays-001
+title: Arrays from a grid of readings
+language: python
+type: write
+module: F4
+skills:
+- np.arrays
+- np.aggregation
+tracks:
+- A
+difficulty: 1
+estimated_minutes: 4
+packages:
+- numpy
+sources:
+  course:
+  - NumPy arrays and vectorization
+  pda:
+  - 4
+prompt: |
+  `readings` is a list of lists: 4 sensors (rows) by 6 hours (columns). Create:
+
+  - `a`: a NumPy array of the readings,
+  - `shape`: its shape as a tuple,
+  - `sensor_means`: the mean of each sensor (one value per row),
+  - `hour_max`: the maximum of each hour (one value per column).
+setup: |
+  readings = [
+      [12.1, 12.4, 13.0, 14.2, 15.1, 15.0],
+      [11.8, 11.9, 12.6, 13.9, 14.8, 14.9],
+      [13.0, 13.4, 14.1, 15.5, 16.2, 16.0],
+      [12.5, 12.6, 13.3, 14.4, 15.3, 15.5],
+  ]
+starter: |
+  import numpy as np
+  a = readings
+  shape = None
+  sensor_means = None
+  hour_max = None
+solution: |
+  import numpy as np
+  a = np.array(readings)
+  shape = a.shape
+  sensor_means = a.mean(axis=1)
+  hour_max = a.max(axis=0)
+checks:
+- kind: compare_object
+  name: shape
+- kind: compare_object
+  name: sensor_means
+  options:
+    tolerance: 1.0e-09
+- kind: compare_object
+  name: hour_max
+hints:
+- '`axis=0` collapses the rows (one result per column); `axis=1` collapses the columns (one per row).'
+explanation: |
+  The `axis` argument names the dimension that disappears. With shape (4, 6), `mean(axis=1)` collapses
+  the 6 hours and leaves 4 sensor means; `max(axis=0)` collapses the 4 sensors and leaves 6 hourly maxima.
+other_language:
+  r: |
+    a <- matrix(unlist(readings), nrow = 4, byrow = TRUE)
+    sensor_means <- rowMeans(a); hour_max <- apply(a, 2, max)
+pitfalls:
+- Mixing up axes gives a result of the wrong length, which is the quickest way to notice.

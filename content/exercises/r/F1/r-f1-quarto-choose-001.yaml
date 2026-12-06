@@ -1,0 +1,28 @@
+id: r-f1-quarto-choose-001
+title: echo, include and eval
+language: r
+type: choose
+module: F1
+skills:
+- f1.quarto
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 2
+packages: []
+prompt: |
+  In a Quarto report for a manager, a chunk loads packages and reads the data. You want it to run but show
+  neither the code nor any output or messages. Which chunk option?
+choices:
+- text: '`#| include: false`'
+  correct: true
+  why: The chunk runs, and nothing from it (code, output, messages) appears in the document.
+- text: '`#| echo: false`'
+  correct: false
+  why: It hides the code but still shows the chunk's output and messages.
+- text: '`#| eval: false`'
+  correct: false
+  why: The code is not run, so the data would not be loaded for later chunks.
+explanation: |
+  `echo` controls the code, `eval` whether it runs, `include` whether anything from the chunk appears.
+  Reports for decision makers usually set `echo: false` for the whole document and show results only.

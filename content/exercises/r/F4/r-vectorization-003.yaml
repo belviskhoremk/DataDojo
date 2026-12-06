@@ -1,0 +1,53 @@
+id: r-vectorization-003
+title: Matrix arithmetic in R
+language: r
+type: write
+module: F4
+skills:
+- r.vectorization
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+prompt: |
+  `sales` is a matrix with 3 shops (rows) and 4 quarters (columns). Create:
+
+  - `shop_total`: total per shop (named by shop),
+  - `share`: each value divided by its column total (each column sums to 1),
+  - `growth`: the change from each quarter to the next, per shop (a 3 x 3 matrix).
+setup: |
+  sales <- matrix(c(120, 135, 150, 160,
+                    80, 82, 90, 85,
+                    200, 190, 210, 240),
+                  nrow = 3, byrow = TRUE,
+                  dimnames = list(c("Lomé", "Kara", "Accra"), paste0("Q", 1:4)))
+starter: |
+  shop_total <- sum(sales)
+  share <- sales
+  growth <- sales
+solution: |
+  shop_total <- rowSums(sales)
+  share <- sweep(sales, 2, colSums(sales), "/")
+  growth <- sales[, -1] - sales[, -ncol(sales)]
+checks:
+- kind: compare_object
+  name: shop_total
+- kind: compare_object
+  name: share
+  options:
+    tolerance: 1.0e-09
+- kind: compare_object
+  name: growth
+hints:
+- '`rowSums` and `colSums` are fast summaries for matrices.'
+- '`sweep(m, 2, v, "/")` divides each column by the matching element of v.'
+- Drop the first column and subtract the matrix without the last column.
+explanation: |
+  `sales / colSums(sales)` would be wrong: R recycles the vector down the columns (column-major), not
+  across them. `sweep()` states the margin explicitly. Subtracting shifted matrices computes all
+  differences at once.
+other_language:
+  python: |
+    shop_total = sales.sum(axis=1); share = sales / sales.sum(axis=0); growth = np.diff(sales, axis=1)
+pitfalls:
+- R recycles vectors column-wise; NumPy broadcasts row-wise. The same-looking expression differs.

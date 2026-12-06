@@ -1,0 +1,40 @@
+id: py-t2-simpson-interpret-001
+title: Deeper bills, shorter or longer?
+language: python
+type: interpret
+module: T2
+skills:
+- trap.simpson
+- model.interpret
+tracks:
+- A
+- B
+- C
+difficulty: 3
+estimated_minutes: 3
+interview: true
+packages: []
+prompt: |
+  Regressing bill depth on bill length for all penguins, then within each species, gives these slopes
+  (mm of depth per mm of length). What should you report?
+output: |
+  data          slope    n
+  all penguins  -0.085   342
+  Adelie        +0.179   151
+  Chinstrap     +0.222    68
+  Gentoo        +0.205   123
+choices:
+- text: Within each species, longer bills are deeper; the negative overall slope comes from mixing species (Gentoo have long
+    but shallow bills), an instance of Simpson's paradox.
+  correct: true
+  why: Species is a confounder of the bill length and depth relationship.
+- text: Longer bills are shallower, as the overall regression shows.
+  correct: false
+  why: That slope reflects differences between species, not the relationship within any group.
+- text: The within-species slopes are wrong because their samples are smaller.
+  correct: false
+  why: Smaller samples widen intervals, but all three agree in sign and size.
+explanation: |
+  When a grouping variable affects both variables, pooled and within-group relationships can disagree in
+  sign. Decide which question you are asking: within a species (individual biology) or across the whole
+  population (description of the mix). Usually the within-group relationship is the one that generalises.

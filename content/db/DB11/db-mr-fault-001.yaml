@@ -1,0 +1,54 @@
+id: db-mr-fault-001
+title: A mapper that gives the same answer twice
+type: db
+sandbox: mapreduce
+language: python
+module: DB11
+skills:
+- mr.fault_tolerance
+- mr.model
+difficulty: 3
+estimated_minutes: 6
+fixture: mapreduce/books-failure.json
+sources:
+  course:
+  - 'Course description: HDFS, GFS, MapReduce, Hadoop'
+prompt: |
+  To test a pipeline cheaply, the team keeps a sample of about half of the lines and counts their words. In this run, map task
+  map-1 crashes once and is re-executed (see the log). Make the sample deterministic: keep a line when the CRC32 of
+  its text is even (`zlib.crc32(line.encode()) % 2 == 0`), so a rerun keeps exactly the same lines.
+starter_python: |
+  import random
+  import re
+
+  def mapper(key, line):
+      if random.random() < 0.5:
+          for word in re.findall(r"[a-z']+", line.lower()):
+              yield word, 1
+
+  def reducer(word, counts):
+      yield word, sum(counts)
+solution_python: |
+  import re
+  import zlib
+
+  def mapper(key, line):
+      if zlib.crc32(line.encode()) % 2 == 0:
+          for word in re.findall(r"[a-z']+", line.lower()):
+              yield word, 1
+
+  def reducer(word, counts):
+      yield word, sum(counts)
+checks:
+- kind: mr_output
+- kind: code_avoids
+  pattern: random
+  message: 'Do not use random numbers: a re-executed task must produce the same output.'
+hints:
+- A rerun must make the same decision for the same line.
+- Derive the decision from the input itself.
+explanation: |
+  MapReduce recovers from failures by re-executing tasks from their input split, and from slow tasks by running
+  backup copies and keeping the first to finish. Both are only correct if a task's output depends on nothing but
+  its input: no random numbers without a fixed seed, no clock, no external state. A hash of the record is a
+  reproducible way to sample, and it gives the same sample in every run, which also makes results comparable.

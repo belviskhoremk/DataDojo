@@ -1,0 +1,61 @@
+id: py-functions-001
+title: A function with a default argument
+language: python
+type: write
+module: F3
+skills:
+- py.functions_basic
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+prompt: |
+  Write a function `normalize(values, lo=0.0, hi=1.0)` that rescales a list of numbers linearly so the
+  smallest becomes `lo` and the largest becomes `hi`, returning a new list. If all values are equal,
+  return a list of `lo`. Then compute `a = normalize([2, 4, 6])` and `b = normalize([10, 20, 15], 0, 100)`.
+starter: |
+  def normalize(values, lo=0.0, hi=1.0):
+      pass
+
+  a = normalize([2, 4, 6])
+  b = normalize([10, 20, 15], 0, 100)
+solution: |
+  def normalize(values, lo=0.0, hi=1.0):
+      vmin, vmax = min(values), max(values)
+      if vmax == vmin:
+          return [lo for _ in values]
+      return [lo + (v - vmin) / (vmax - vmin) * (hi - lo) for v in values]
+
+  a = normalize([2, 4, 6])
+  b = normalize([10, 20, 15], 0, 100)
+checks:
+- kind: compare_object
+  name: a
+  options:
+    tolerance: 1.0e-09
+- kind: compare_object
+  name: b
+  options:
+    tolerance: 1.0e-09
+- kind: custom
+  name: handles constant input
+  code: |
+    out = user.normalize([3, 3, 3], 5, 9)
+    passed = out == [5, 5, 5]
+    message = "Constant input returns `lo` for every value." if passed else f"`normalize([3, 3, 3], 5, 9)` returned {out}, expected [5, 5, 5]. Guard against dividing by zero."
+hints:
+- The formula is `lo + (v - min) / (max - min) * (hi - lo)`.
+- 'When max equals min the denominator is zero: handle that case first.'
+explanation: |
+  Default arguments make the common case short (`normalize(xs)`) while allowing others. The guard clause
+  for constant input avoids a ZeroDivisionError. Returning a new list instead of modifying the input keeps
+  the function free of side effects.
+other_language:
+  r: |
+    normalize <- function(values, lo = 0, hi = 1) {
+      r <- range(values)
+      if (r[1] == r[2]) return(rep(lo, length(values)))
+      lo + (values - r[1]) / diff(r) * (hi - lo)
+    }
+pitfalls:
+- 'Never use a mutable default like `def f(x=[])`: the same list is shared between calls.'

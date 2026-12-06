@@ -1,0 +1,32 @@
+id: r-s3-bonferroni-choose-001
+title: One p-value among twenty
+language: r
+type: choose
+module: S3
+skills:
+- stats.multiple
+- stats.pvalues
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 2
+interview: true
+packages: []
+prompt: |
+  An analyst tests 20 customer segments for a difference in churn after a price change. One segment
+  (students in Lyon) has p = 0.03; the rest are above 0.05. How should this be reported?
+choices:
+- text: As a lead to confirm with new data; with 20 tests at least one p below 0.05 is expected about 64% of the time even
+    if nothing changed.
+  correct: true
+  why: 1 - 0.95 to the power 20 = 0.64. After Bonferroni the threshold would be 0.0025.
+- text: As a finding, because 0.03 is below 0.05.
+  correct: false
+  why: The threshold applies to a single pre-planned test, not to the best of twenty.
+- text: As proof that the price change had no effect anywhere.
+  correct: false
+  why: Non-significant subgroup tests are usually underpowered; they cannot show "no effect".
+explanation: |
+  This is the garden of forking paths: the more comparisons, the more spurious winners. Pre-register the
+  segments that matter, correct for multiplicity, and confirm surprising subgroup effects on fresh data.

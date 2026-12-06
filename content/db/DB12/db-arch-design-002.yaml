@@ -1,0 +1,34 @@
+id: db-arch-design-002
+title: Event-driven architecture
+type: choose
+language: sql
+module: DB12
+skills:
+- arch.design
+- nosql.polyglot
+tracks:
+- A
+- B
+difficulty: 4
+estimated_minutes: 5
+sources:
+  course:
+  - 'Chapter 1: Intro to NoSQL'
+beyond_course: true
+prompt: |
+  The ride-hailing app writes trips to MongoDB and must also update Redis leaderboards, a search index and a data
+  warehouse. Which design keeps them consistent with the least coupling?
+choices:
+- text: Publish each change as an event to a log such as Kafka (from the database's change stream), and let each consumer
+    update its own store at its own pace.
+  correct: true
+  why: The log is the source of change; consumers can replay and catch up after failures.
+- text: Have the API write to all four stores in each request.
+  correct: false
+  why: Partial failures leave the stores inconsistent, and the API slows down with every new store.
+- text: Have every store poll MongoDB every second.
+  correct: false
+  why: Polling is wasteful and misses intermediate changes.
+explanation: |
+  Change data capture plus a durable log turns derived stores into views that can be rebuilt by replaying events.
+  The price is eventual consistency between them.

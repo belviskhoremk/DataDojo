@@ -1,0 +1,45 @@
+id: r-dplyr-across-001
+title: Round many columns at once
+language: r
+type: write
+module: D3
+skills:
+- transform.mutate
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 5
+packages:
+- dplyr
+- readr
+datasets:
+- bike-sharing
+prompt: |
+  The weather columns `temp`, `atemp`, `hum` and `windspeed` are normalised to 0 to 1. With
+  `mutate(across(...))`, convert them to percentages rounded to 1 decimal (multiply by 100) and keep
+  only `dteday` and those four columns, in `result`.
+setup: |
+  library(dplyr)
+  day <- readr::read_csv("/data/bike-sharing/day.csv", show_col_types = FALSE)
+starter: |
+  result <- day |> mutate(temp = round(temp * 100, 1))
+solution: |
+  result <- day |>
+    mutate(across(c(temp, atemp, hum, windspeed), \(x) round(x * 100, 1))) |>
+    select(dteday, temp, atemp, hum, windspeed)
+checks:
+- kind: compare_object
+  name: result
+- kind: code_uses
+  pattern: across\(
+  message: Use `across()` instead of repeating the same expression for each column.
+hints:
+- '`across(columns, function)` applies the function to each selected column.'
+explanation: |
+  `across()` removes copy-paste: one expression for several columns, and the column set can be chosen with
+  helpers such as `where(is.numeric)`. Copy-pasted code is where typos hide (`round(hum * 10, 1)`).
+other_language:
+  python: |
+    cols = ["temp", "atemp", "hum", "windspeed"]
+    result = day.assign(**{c: (day[c] * 100).round(1) for c in cols})[["dteday", *cols]]

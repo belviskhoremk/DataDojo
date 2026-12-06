@@ -1,0 +1,35 @@
+id: db-sql-league-001
+title: Top scorers
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.aggregation
+- sql.multi_joins
+difficulty: 2
+estimated_minutes: 4
+fixture: sql/league.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Return `name` and `goals` for every player who scored at least once, **not counting own goals**. Order by
+  `goals` descending, then `name`.
+starter: |
+  SELECT p.name, COUNT(*) AS goals
+  FROM goal g JOIN player p ON p.player_id = g.player_id
+  GROUP BY p.name
+  ORDER BY goals DESC, p.name;
+solution_sql: |
+  SELECT p.name, COUNT(*) AS goals
+  FROM goal g
+  JOIN player p ON p.player_id = g.player_id
+  WHERE NOT g.own_goal
+  GROUP BY p.player_id, p.name
+  ORDER BY goals DESC, p.name;
+hints:
+- Own goals are rows with `own_goal = TRUE`.
+explanation: |
+  Grouping by the key (player_id) as well as the name protects against two players with the same name being
+  merged. PostgreSQL even lets you select `p.name` when only `p.player_id` is grouped, because the name is
+  functionally dependent on the primary key.

@@ -1,0 +1,41 @@
+id: r-import-options-001
+title: Semicolons and decimal commas in R
+language: r
+type: write
+module: D1
+skills:
+- import.options
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- readr
+prompt: |
+  Read `/tmp/prices.csv` (semicolon separated, decimal commas, two lines of notes before the header,
+  dates as day/month/year) into `prices`, with `date` as Date and `price` as double.
+setup: |
+  writeLines(c("Export from the shop system", "Generated automatically", "date;product;price",
+               "03/02/2024;Café;3,20", "15/02/2024;Thé;2,85", "01/03/2024;Crémant;14,90"),
+             "/tmp/prices.csv", useBytes = TRUE)
+starter: |
+  prices <- readr::read_csv("/tmp/prices.csv")
+solution: |
+  prices <- readr::read_delim(
+    "/tmp/prices.csv", delim = ";", skip = 2,
+    locale = readr::locale(decimal_mark = ",", date_format = "%d/%m/%Y"),
+    col_types = readr::cols(date = readr::col_date(), product = readr::col_character(), price = readr::col_double())
+  )
+checks:
+- kind: compare_object
+  name: prices
+  options:
+    check_types: true
+hints:
+- '`read_csv2()` assumes `;` and `,` decimals, but you still need `skip` and the date format.'
+explanation: |
+  A `locale` bundles the regional conventions: decimal mark, grouping mark, date format, encoding.
+  Setting it once keeps the column specification simple.
+other_language:
+  python: |
+    prices = pd.read_csv("/tmp/prices.csv", sep=";", decimal=",", skiprows=2)

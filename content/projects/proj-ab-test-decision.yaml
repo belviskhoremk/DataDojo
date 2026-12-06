@@ -1,0 +1,46 @@
+id: proj-ab-test-decision
+title: Ship it or not? An A/B test decision memo
+usecase: ab-test-checkout
+language: python
+tracks: [D, B]
+modules: [S2, S3, T3, T4, T5]
+skills: [stats.ab, stats.power, stats.ci, stats.bootstrap, stats.multiple]
+estimated_hours: 10
+requires: [python, uv, quarto]
+summary: |
+  Plan and analyse a four-week experiment on a free shipping banner: power analysis before looking,
+  health checks, effects on conversion and revenue per user with intervals, novelty over time, and a
+  one-page decision memo.
+deliverables:
+  - "src/abdecision implemented and tested"
+  - "outputs/metrics.json and figures/effect_by_week.png"
+  - "report.qmd rendered as a decision memo"
+milestones:
+  - id: m1
+    title: Analysis plan
+    description: Primary metric, minimum effect of interest and sample size, written before looking.
+  - id: m2
+    title: Health and main effects
+    description: Sample ratio check, conversion and revenue effects with intervals.
+  - id: m3
+    title: Time and segments
+    description: Weekly effects and device breakdown, labelled as exploratory.
+  - id: m4
+    title: Decision memo
+    description: Recommendation first, evidence, risks and follow-up.
+rubric:
+  - criterion: Correctness
+    excellent: Sound method, no leakage or double counting, results reproducible from a clean checkout.
+    adequate: Results correct, with minor reproducibility gaps.
+  - criterion: Code quality
+    excellent: Small tested functions, one command reproduces every output, all acceptance tests pass.
+    adequate: Code works and tests pass, but some logic lives in the report.
+  - criterion: Figures
+    excellent: Few honest figures with titles that state the finding, readable labels and a source line.
+    adequate: Readable figures with descriptive titles.
+  - criterion: Reasoning
+    excellent: Explains why results hold, where they fail, and what the data cannot show.
+    adequate: Reports results with brief interpretation.
+  - criterion: Written conclusion
+    excellent: A clear recommendation for the stakeholder in plain language, with stated uncertainty.
+    adequate: A summary of results without a clear recommendation.

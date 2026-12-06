@@ -1,0 +1,36 @@
+id: py-f5-scoping-choose-001
+title: Changing a global inside a function
+language: python
+type: choose
+module: F5
+skills:
+- fn.scoping
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 2
+packages: []
+prompt: |
+  What happens when this code runs?
+
+  ```python
+  total = 0
+  def add(n):
+      total += n
+      return total
+  add(5)
+  ```
+choices:
+- text: '`UnboundLocalError`: because `total` is assigned inside `add`, Python treats it as a local variable everywhere in
+    the function, and it has no value when `total + n` is computed.'
+  correct: true
+  why: Assignment anywhere in a function makes the name local for the whole function.
+- text: It returns 5 and sets the global `total` to 5.
+  correct: false
+  why: Only with `global total` would the function change the global name.
+- text: It returns 5 but leaves the global `total` at 0.
+  correct: false
+  why: The function fails before returning.
+explanation: |
+  The better fix is usually not `global` but passing state in and out: `def add(total, n): return total +
+  n`. Functions that change globals are hard to test and to reason about.

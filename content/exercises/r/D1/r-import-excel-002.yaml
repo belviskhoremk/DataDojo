@@ -1,0 +1,32 @@
+id: r-import-excel-002
+title: A table in the middle of a sheet
+language: r
+type: choose
+module: D1
+skills:
+- import.excel
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 2
+sources:
+  r4ds:
+  - 20
+prompt: |
+  On the sheet "Rainfall", a table with its header sits in cells B6 to H40, with notes to its right in
+  column J and a chart below it. Which call reads exactly that table?
+choices:
+- text: '`read_excel(path, sheet = "Rainfall", range = "B6:H40")`'
+  correct: true
+  why: '`range` fixes both rows and columns, so the notes and the chart area are ignored.'
+- text: '`read_excel(path, sheet = "Rainfall", skip = 5)`'
+  correct: false
+  why: '`skip` drops rows but still reads columns A to J and everything below the table.'
+- text: '`read_excel(path, range = "B6:H40")`'
+  correct: false
+  why: Without `sheet`, the range applies to the first sheet, which is probably not "Rainfall". (A range like "Rainfall!B6:H40"
+    would work.)
+explanation: |
+  `range` accepts cell ranges such as "B6:H40", with an optional sheet prefix. It is the most precise way
+  to read a table embedded in a layout. pandas: `pd.read_excel(path, sheet_name="Rainfall", usecols="B:H",
+  skiprows=5, nrows=34)`.

@@ -1,0 +1,31 @@
+id: db-sql-league-006
+title: Youngest player per position
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.windows_db
+difficulty: 3
+estimated_minutes: 5
+fixture: sql/league.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Return `position`, `name` and `birth_year` of the youngest player of each position, keeping all players
+  in case of a tie. Order by `position`, then `name`.
+starter: ''
+solution_sql: |
+  SELECT position, name, birth_year
+  FROM (
+    SELECT position, name, birth_year,
+           RANK() OVER (PARTITION BY position ORDER BY birth_year DESC) AS r
+    FROM player
+  ) x
+  WHERE r = 1
+  ORDER BY position, name;
+hints:
+- RANK keeps ties at the same rank; ROW_NUMBER would drop one of them.
+explanation: |
+  Two midfielders were born in 1999, so the youngest midfielders are a tie. RANK (or a correlated MAX
+  subquery) keeps both; ROW_NUMBER would pick one arbitrarily, which is a silent bug in reports.

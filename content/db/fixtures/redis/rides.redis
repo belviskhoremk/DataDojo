@@ -1,0 +1,20 @@
+# Ride-hailing data layer in Lomé (synthetic). Driver positions, sessions, a ride queue, ratings.
+GEOADD drivers:lome 1.20871 6.11655 d01
+GEOADD drivers:lome 1.23487 6.11185 d02
+GEOADD drivers:lome 1.22567 6.12944 d03
+GEOADD drivers:lome 1.18744 6.13795 d04
+GEOADD drivers:lome 1.1858 6.13352 d05
+GEOADD drivers:lome 1.18839 6.11294 d06
+GEOADD drivers:lome 1.21676 6.15711 d07
+GEOADD drivers:lome 1.1927 6.12089 d08
+HSET driver:d01 name "Koffi Amouzou" status available seats 5 rating 4.8
+HSET driver:d02 name "Edem Agbo" status on_trip seats 5 rating 4.6
+HSET driver:d03 name "Kossi Mensah" status available seats 5 rating 4.9
+HSET driver:d05 name "Messan Ayivi" status offline seats 12 rating 4.4
+ZADD drivers:rating 4.8 d01 4.6 d02 4.9 d03 4.2 d04 4.4 d05 4.7 d06 4.5 d07 4.1 d08
+RPUSH rides:pending ride:9001 ride:9002 ride:9003
+SET session:7f3a r01 EX 1800
+SET session:91bc r04 EX 600
+SET trips:count:2026-03-02 418
+SADD rider:r01:favorites d03 d06
+SADD rider:r04:favorites d03 d01 d07

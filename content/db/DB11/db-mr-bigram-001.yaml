@@ -1,0 +1,57 @@
+id: db-mr-bigram-001
+title: Frequent word pairs
+type: db
+sandbox: mapreduce
+language: python
+module: DB11
+skills:
+- mr.combiners
+difficulty: 4
+estimated_minutes: 8
+fixture: mapreduce/books.json
+sources:
+  course:
+  - 'Course description: HDFS, GFS, MapReduce, Hadoop'
+prompt: |
+  Output each pair of consecutive words in a line (bigram, as "w1 w2") that appears at least twice in the whole
+  input, with its count. Words as in the word count exercise. The job uses a combiner, and something about it is
+  wrong.
+starter_python: |
+  import re
+
+  def mapper(key, line):
+      words = re.findall(r"[a-z']+", line.lower())
+      for a, b in zip(words, words[1:]):
+          yield a + " " + b, 1
+
+  def reducer(bigram, counts):
+      total = sum(counts)
+      if total >= 2:
+          yield bigram, total
+
+  combiner = reducer
+solution_python: |
+  import re
+
+  def mapper(key, line):
+      words = re.findall(r"[a-z']+", line.lower())
+      for a, b in zip(words, words[1:]):
+          yield a + " " + b, 1
+
+  def reducer(bigram, counts):
+      total = sum(counts)
+      if total >= 2:
+          yield bigram, total
+
+  def combiner(bigram, counts):
+      yield bigram, sum(counts)
+checks:
+- kind: mr_output
+hints:
+- What does the combiner see, compared with the reducer?
+explanation: |
+  A combiner sees only one map task's data. Filtering "at least twice" inside it drops bigrams that appear once in
+  each of two splits, which together appear twice. A combiner may only do what the reducer can safely redo:
+  partial sums yes, final filters no. The rule: combine the aggregate, filter in the reducer.
+pitfalls:
+- Filtering or thresholding in a combiner.

@@ -1,0 +1,46 @@
+id: db-pregel-agg-001
+title: Global counts with aggregators
+type: db
+sandbox: pregel
+language: python
+module: DB10
+skills:
+- pregel.combiners
+- pregel.bsp
+difficulty: 3
+estimated_minutes: 6
+fixture: pregel/friends.json
+sources:
+  course:
+  - 'Chapter 5-2: Pregel'
+prompt: |
+  Every vertex must end with a dict `{"isolated": <number of people who know nobody>, "edges": <number of
+  acquaintance pairs>}`. The graph is undirected, so each pair appears in the edges of both people.
+starter_python: |
+  AGGREGATORS = {"isolated": "sum", "edges": "sum"}
+
+  def compute(vertex, messages, superstep):
+      if superstep == 0:
+          vertex.aggregate("isolated", 1 if vertex.out_degree == 0 else 0)
+          vertex.aggregate("edges", vertex.out_degree)
+      else:
+          vertex.value = {"isolated": vertex.get_aggregate("isolated"), "edges": vertex.get_aggregate("edges")}
+          vertex.vote_to_halt()
+solution_python: |
+  AGGREGATORS = {"isolated": "sum", "edges": "sum"}
+
+  def compute(vertex, messages, superstep):
+      if superstep == 0:
+          vertex.aggregate("isolated", 1 if vertex.out_degree == 0 else 0)
+          vertex.aggregate("edges", vertex.out_degree)
+      else:
+          vertex.value = {"isolated": vertex.get_aggregate("isolated"), "edges": vertex.get_aggregate("edges") // 2}
+          vertex.vote_to_halt()
+checks:
+- kind: pregel_result
+hints:
+- The sum of all degrees counts every pair twice.
+explanation: |
+  Aggregators combine one value from every vertex into a global value, visible to all vertices in the next
+  superstep. They suit global statistics, convergence tests ("did anything change?") and phase switches. Each
+  undirected edge is stored twice, once per endpoint, so the sum of degrees is twice the number of edges.

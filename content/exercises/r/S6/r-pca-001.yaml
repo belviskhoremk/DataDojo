@@ -1,0 +1,52 @@
+id: r-pca-001
+title: PCA with prcomp
+language: r
+type: write
+module: S6
+skills:
+- ml.pca
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 4
+packages:
+- dplyr
+- readr
+- tidyr
+datasets:
+- penguins
+sources:
+  course:
+  - Unsupervised learning
+prompt: |
+  Run `prcomp()` with `scale. = TRUE` on bill length, bill depth, flipper length and body mass for complete
+  rows. Store the result in `pc` and the proportion of variance explained per component in `pve`.
+setup: |
+  library(dplyr)
+  penguins <- readr::read_csv("/data/penguins/penguins.csv", show_col_types = FALSE)
+starter: |
+  pc <- NULL
+  pve <- NA
+solution: |
+  X <- penguins |>
+    select(bill_length_mm, bill_depth_mm, flipper_length_mm, body_mass_g) |>
+    tidyr::drop_na()
+  pc <- prcomp(X, scale. = TRUE)
+  pve <- pc$sdev^2 / sum(pc$sdev^2)
+checks:
+- kind: exists
+  name: pc
+  class: prcomp
+- kind: compare_object
+  name: pve
+  options:
+    tolerance: 1.0e-06
+hints:
+- The variances of the components are `pc$sdev^2`.
+explanation: |
+  `summary(pc)` prints the same proportions. A scree plot of `pve` shows how many components are worth
+  keeping; here the first two capture almost 90%.
+other_language:
+  python: |
+    explained = PCA().fit(StandardScaler().fit_transform(X)).explained_variance_ratio_

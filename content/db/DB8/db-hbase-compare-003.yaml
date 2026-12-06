@@ -1,0 +1,33 @@
+id: db-hbase-compare-003
+title: Wide-column is not columnar
+type: choose
+language: sql
+module: DB8
+skills:
+- hbase.compare
+- col.storage
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 4
+sources:
+  course:
+  - 'Chapter 4: Column-oriented, HBase'
+prompt: |
+  HBase is often called "column-oriented". How does it differ from an analytical column store such as Parquet
+  files or DuckDB?
+choices:
+- text: HBase stores data by column family, but within a family all columns of a row are stored together, sorted by row key;
+    it is built for key lookups and scans, not for scanning one column of every row.
+  correct: true
+  why: The grouping unit is the family, not the individual column.
+- text: There is no difference; both store each column separately.
+  correct: false
+  why: Only analytical column stores separate every column.
+- text: Analytical column stores are distributed, HBase is not.
+  correct: false
+  why: HBase is distributed by design; DuckDB is a single-process engine.
+explanation: |
+  "Wide-column" (HBase, Cassandra, Bigtable) and "columnar" (Parquet, Vertica, DuckDB) are different ideas
+  sharing a word. The first is about sparse rows with flexible columns; the second about physical layout for
+  analytics.

@@ -1,0 +1,27 @@
+id: r-ggplot-bar-col-004
+title: geom_bar or geom_col?
+language: r
+type: choose
+module: V1
+skills:
+- viz.ggplot_layers
+tracks:
+- A
+difficulty: 1
+estimated_minutes: 2
+prompt: |
+  You already have `totals`, a tibble with one row per island and a column `n`. Which code draws one bar
+  per island with height `n`?
+choices:
+- text: '`ggplot(totals, aes(island, n)) + geom_col()`'
+  correct: true
+  why: '`geom_col` uses the y values as they are.'
+- text: '`ggplot(totals, aes(island)) + geom_bar()`'
+  correct: false
+  why: '`geom_bar` counts rows, so every bar would have height 1.'
+- text: '`ggplot(totals, aes(island, n)) + geom_bar()`'
+  correct: false
+  why: '`geom_bar` uses `stat_count`, which cannot take a y aesthetic and raises an error.'
+explanation: |
+  `geom_bar()` counts rows for you (stat "count"); `geom_col()` draws values you computed (stat
+  "identity"). Use `geom_bar` on raw data and `geom_col` on a summary.

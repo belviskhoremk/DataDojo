@@ -1,0 +1,55 @@
+id: py-s9-graph-001
+title: The route network from New York
+language: python
+type: write
+module: S9
+skills:
+- net.graphs
+tracks:
+- B
+- C
+difficulty: 2
+estimated_minutes: 4
+packages:
+- pandas
+- networkx
+datasets:
+- flights-sample
+prompt: |
+  Build an undirected graph `G` whose nodes are airports and whose edges connect each origin to each
+  destination it flies to, with an edge attribute `flights` (number of flights on that route). Store the
+  number of nodes in `n_nodes` and of edges in `n_edges`.
+setup: |
+  import pandas as pd
+  import networkx as nx
+  flights = pd.read_csv("/data/flights-sample/flights.csv")
+starter: |
+  G = nx.Graph()
+  n_nodes = n_edges = 0
+solution: |
+  routes = flights.groupby(["origin", "dest"]).size().reset_index(name="flights")
+  G = nx.from_pandas_edgelist(routes, "origin", "dest", edge_attr="flights")
+  n_nodes = G.number_of_nodes()
+  n_edges = G.number_of_edges()
+checks:
+- kind: compare_object
+  name: n_nodes
+- kind: compare_object
+  name: n_edges
+- kind: custom
+  name: edge weights
+  code: |
+    G = user.G
+    passed = G.has_edge("JFK", "LAX") and G.edges["JFK", "LAX"].get("flights") == sol.G.edges["JFK", "LAX"]["flights"]
+    message = "Edges carry the number of flights." if passed else "Aggregate routes first and pass `edge_attr=\"flights\"`."
+hints:
+- Count flights per (origin, dest), then `nx.from_pandas_edgelist(df, source, target, edge_attr=...)`.
+explanation: |
+  106 airports and 219 routes. An edge list (one row per connection) is the natural table form of a
+  network. Aggregating first matters: one edge per route with a weight, instead of thousands of parallel
+  edges. Because every flight here leaves New York, the graph is almost a star with three centres, which
+  limits what network measures can show.
+other_language:
+  r: |
+    routes <- count(flights, origin, dest, name = "flights")
+    g <- igraph::graph_from_data_frame(routes, directed = FALSE)

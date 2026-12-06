@@ -1,0 +1,59 @@
+id: r-s2-bootstrap-ratio-001
+title: Bootstrap a ratio of totals
+language: r
+type: write
+module: S2
+skills:
+- stats.bootstrap
+- stats.ci
+tracks:
+- B
+- D
+difficulty: 3
+estimated_minutes: 6
+packages:
+- readr
+datasets:
+- bike-sharing
+prompt: |
+  For summer days (`season == 3`) of the second year (`yr == 1`), the ratio of casual to registered
+  rentals is `sum(casual) / sum(registered)`. Store it in `ratio`, and a 95% percentile bootstrap
+  interval that resamples days (`set.seed(11)`, 2,000 resamples) in `ci` (a numeric vector of two).
+setup: |
+  bike <- readr::read_csv("/data/bike-sharing/day.csv", show_col_types = FALSE)
+  summer <- bike[bike$yr == 1 & bike$season == 3, ]
+starter: |
+  ratio <- NA
+  ci <- NA
+solution: |
+  ratio <- sum(summer$casual) / sum(summer$registered)
+  set.seed(11)
+  boots <- replicate(2000, {
+    i <- sample(nrow(summer), replace = TRUE)
+    sum(summer$casual[i]) / sum(summer$registered[i])
+  })
+  ci <- as.numeric(quantile(boots, c(0.025, 0.975)))
+checks:
+- kind: compare_object
+  name: ratio
+  options:
+    tolerance: 1.0e-09
+- kind: custom
+  name: interval around the ratio
+  code: |
+    ci <- user$ci
+    passed <- is.numeric(ci) && length(ci) == 2 && ci[1] > 0.22 && ci[1] < 0.24 && ci[2] > 0.272 && ci[2] < 0.292
+    message <- if (passed) "A sensible interval." else "Resample whole days (row indices) with replacement, recompute the ratio of sums each time, and take the 2.5% and 97.5% quantiles."
+hints:
+- Resample row indices, so each day's casual and registered counts stay together.
+- '`quantile(boots, c(0.025, 0.975))`, then `as.numeric()`.'
+explanation: |
+  About 0.26 (0.23 to 0.28). Resampling rows keeps the pairing between the two counts of a day, which a
+  ratio of totals needs. The bootstrap handles a ratio, which has no simple standard-error formula,
+  exactly like a mean. Days are not independent (weeks, weather spells), so the true uncertainty is
+  somewhat larger; a block bootstrap would resample whole weeks.
+other_language:
+  python: |
+    rng = np.random.default_rng(11)
+    idx = rng.integers(0, len(summer), size=(2000, len(summer)))
+    boots = summer["casual"].to_numpy()[idx].sum(1) / summer["registered"].to_numpy()[idx].sum(1)

@@ -1,0 +1,36 @@
+id: py-t3-dag-explain-001
+title: Draw the diagram first
+language: python
+type: explain
+module: T3
+skills:
+- causal.dags
+- causal.confounding
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 6
+prompt: Explain, then compare with the model answer.
+question: |
+  Your company wants to know whether customers who use the mobile app spend more because of the app.
+  Sketch a causal diagram in words, name the confounders, and say how you would estimate the effect.
+model_answer: |
+  Nodes: app use (treatment), spending (outcome), and common causes such as customer engagement or loyalty
+  before the app, income, age, location and past purchase frequency, which make people both install the
+  app and spend more. Possible mediators: notifications and saved payment details (part of the app's
+  effect; do not adjust for them). Possible collider: being in a survey sample. Estimate by comparing
+  similar customers (adjust for pre-app spending and engagement, or match on them), ideally with a
+  before-and-after design (difference in differences around installation), and check sensitivity to
+  unmeasured confounding. Best of all, run an experiment: randomly offer an incentive to install the app
+  and use it as an instrument, or roll the app out to random regions.
+key_points:
+- name the treatment and outcome
+- prior engagement and spending as confounders
+- mediators not adjusted for
+- adjust for or match on pre-treatment variables
+- difference in differences or randomised encouragement
+- sensitivity to unmeasured confounding
+explanation: |
+  Self-selected treatments (app users, programme participants) are almost always confounded by prior
+  behaviour. The diagram turns "control for everything" into a principled list of what to adjust for.

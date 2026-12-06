@@ -1,0 +1,30 @@
+id: py-v7-zero-choose-001
+title: Must every axis start at zero?
+language: python
+type: choose
+module: V7
+skills:
+- viz.honest_axes
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 2
+interview: true
+packages: []
+prompt: |
+  Which chart is honest with a y axis that does **not** start at zero?
+choices:
+- text: A line chart of body temperature in a patient, between 36 and 40 °C.
+  correct: true
+  why: Lines encode change through position and slope; zero °C is meaningless for body temperature.
+- text: A bar chart of revenue by quarter, starting at 900k.
+  correct: false
+  why: Bar length encodes the value, so the baseline must be zero.
+- text: An area chart of market share, starting at 40%.
+  correct: false
+  why: Filled areas encode amounts like bars do; a cut baseline distorts them.
+explanation: |
+  The rule depends on the mark: lengths and areas (bars, filled areas) need a zero baseline; positions
+  (dots, lines) do not, and zooming to the relevant range is often the honest choice. In all cases label
+  the axis clearly and avoid zooming so far that noise looks like signal.

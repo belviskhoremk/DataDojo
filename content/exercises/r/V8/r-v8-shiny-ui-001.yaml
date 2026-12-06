@@ -1,0 +1,55 @@
+id: r-v8-shiny-ui-001
+title: A Shiny user interface
+language: r
+type: write
+module: V8
+skills:
+- viz.apps
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 4
+beyond_course: true
+packages:
+- shiny
+prompt: |
+  Build `ui`, the user interface of a small Shiny app: a `fluidPage` with a title panel `"City weather"`, a
+  `selectInput` with id `city` offering `"Lome"` and `"Luxembourg"`, a `textOutput` with id `summary` and a
+  `plotOutput` with id `temp_plot`. (The app is not run here; the UI is just HTML that the check inspects.)
+setup: |
+  library(shiny)
+starter: |
+  ui <- fluidPage()
+solution: |
+  ui <- fluidPage(
+    titlePanel("City weather"),
+    selectInput("city", "City", choices = c("Lome", "Luxembourg")),
+    textOutput("summary"),
+    plotOutput("temp_plot")
+  )
+checks:
+- kind: custom
+  name: inputs and outputs
+  code: |
+    html <- as.character(user$ui)
+    has <- function(p) grepl(p, html, fixed = TRUE)
+    ok <- c(
+      title = has("City weather"),
+      city = has("id=\"city\"") && has("Lome") && has("Luxembourg"),
+      summary = has("id=\"summary\"") && has("shiny-text-output"),
+      plot = has("id=\"temp_plot\"") && has("shiny-plot-output")
+    )
+    passed <- all(ok)
+    message <- if (passed) "The UI has the title, the input and both outputs." else paste("Missing or wrong:", paste(names(ok)[!ok], collapse = ", "))
+hints:
+- 'Inputs take an id, a label and choices: `selectInput("city", "City", choices = ...)`.'
+- 'Outputs are placeholders that the server fills: `textOutput("summary")`, `plotOutput("temp_plot")`.'
+explanation: |
+  A Shiny app has two halves: the UI declares inputs and output placeholders by id, and the server
+  computes each output from the inputs. Matching ids are the contract between them: `input$city` in the
+  server reads the select box, and `output$summary` fills `textOutput("summary")`.
+other_language:
+  python: |
+    import streamlit as st
+    city = st.selectbox("City", ["Lome", "Luxembourg"])

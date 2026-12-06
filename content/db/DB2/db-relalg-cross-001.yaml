@@ -1,0 +1,31 @@
+id: db-relalg-cross-001
+title: Join from a product
+type: db
+sandbox: relalg
+module: DB2
+skills:
+- relalg.joins
+- relalg.trees
+difficulty: 3
+estimated_minutes: 5
+fixture: relalg/campus.json
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Using only ×, σ and π (no join operator), return `name` and `title` for the courses taken by second-year
+  students.
+solution: |
+  π[name, title](σ[Student.sid = Enrolled.sid ∧ Enrolled.cid = Course.cid ∧ year = 2](Student × Enrolled × Course))
+checks:
+- kind: code_uses
+  pattern: ×|\bcross\b
+  message: Use the Cartesian product.
+- kind: code_avoids
+  pattern: ⋈|⟕|⟖|⟗|\bjoin\b
+  message: Do not use a join operator here.
+hints:
+- 'Qualify attributes with the relation name: `Student.sid`, `Enrolled.sid`.'
+explanation: |
+  Every join is a selection over a product. The product here has 6 × 13 × 4 = 312 tuples before the selection
+  keeps 3: this is why optimizers never evaluate a join this way.

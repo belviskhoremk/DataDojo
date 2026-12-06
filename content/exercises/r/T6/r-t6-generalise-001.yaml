@@ -1,0 +1,56 @@
+id: r-t6-generalise-001
+title: Generalise until k is at least 5
+language: r
+type: write
+module: T6
+skills:
+- ethics.privacy
+- transform.mutate
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 6
+packages:
+- dplyr
+prompt: |
+  For the survey `resp` (columns `age`, `town`, `job`), find the smallest band width among
+  `c(5, 10, 20)` years such that grouping by (`age` floored to the band, `town`, `job`) gives k-anonymity of
+  at least 5. Store the band width in `width` and the resulting k in `k`.
+setup: |
+  library(dplyr)
+  set.seed(4)
+  resp <- tibble(
+    age = sample(20:79, 900, TRUE),
+    town = sample(c("Esch", "Differdange", "Dudelange"), 900, TRUE),
+    job = sample(c("student", "employee", "self-employed"), 900, TRUE, prob = c(0.3, 0.55, 0.15))
+  )
+starter: |
+  width <- 5
+  k <- resp |> count(age, town, job) |> pull(n) |> min()
+solution: |
+  k_for <- function(w) {
+    resp |> count(band = age %/% w * w, town, job) |> pull(n) |> min()
+  }
+  ks <- vapply(c(5, 10, 20), k_for, integer(1))
+  width <- c(5, 10, 20)[which(ks >= 5)[1]]
+  k <- ks[which(ks >= 5)[1]]
+checks:
+- kind: compare_object
+  name: width
+  options:
+    check_types: false
+- kind: compare_object
+  name: k
+  options:
+    check_types: false
+hints:
+- Write a function of the band width that returns the smallest group size, then try each width.
+- '`age %/% w * w` floors age to a band of width w.'
+explanation: |
+  Five-year and ten-year bands still leave groups of one or two people (self-employed people of one
+  age band in one town), so only 20-year bands reach k = 8. Generalisation is a trade-off: the coarsest bands protect best but blur age effects. The
+  rarest combination, not the average, sets the risk; suppressing a few rare rows is the other lever.
+other_language:
+  python: |
+    k_for = lambda w: resp.assign(band=resp["age"] // w * w).groupby(["band", "town", "job"]).size().min()

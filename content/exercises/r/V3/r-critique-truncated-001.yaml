@@ -1,0 +1,50 @@
+id: r-critique-truncated-001
+title: Critique the truncated bars
+language: r
+type: critique_chart
+module: V3
+skills:
+- viz.choose_comparison
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 4
+packages:
+- ggplot2
+- dplyr
+- readr
+datasets:
+- penguins
+prompt: |
+  A report uses this chart to argue that Chinstrap penguins are "much heavier" than Adelie penguins. Select
+  every real problem.
+figure:
+  language: r
+  alt: Bar chart of mean body mass for Adelie and Chinstrap with the y axis starting at 3690 g, making a small difference
+    look large.
+  code: |
+    library(ggplot2)
+    library(dplyr)
+    penguins <- readr::read_csv("/data/penguins/penguins.csv", show_col_types = FALSE)
+    m <- penguins |> filter(species != "Gentoo") |> summarise(mass = mean(body_mass_g, na.rm = TRUE), .by = species)
+    ggplot(m, aes(species, mass, fill = species)) +
+      geom_col() +
+      coord_cartesian(ylim = c(3690, 3740)) +
+      labs(title = "Chinstraps are much heavier", y = "Mean body mass (g)")
+problems:
+- text: The y axis starts at 3690 g, so a difference of about 32 g (under 1%) looks like a factor of three.
+  correct: true
+  why: Bar length encodes value; bars must start at zero.
+- text: There is no indication of variability or sample size.
+  correct: true
+  why: Within-species spread is about 400 to 500 g, far larger than the difference of means.
+- text: The fill colour repeats the x axis information and adds a needless legend.
+  correct: true
+  why: Redundant encodings add clutter.
+- text: Bar charts can never show means.
+  correct: false
+  why: They can, from zero, ideally with intervals; dots with intervals are often better.
+explanation: |
+  Start bars at zero, show spread or intervals, and let the title state what the data support: "Adelie and
+  Chinstrap penguins weigh about the same".

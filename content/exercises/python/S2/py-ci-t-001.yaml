@@ -1,0 +1,57 @@
+id: py-ci-t-001
+title: A t interval for a mean
+language: python
+type: write
+module: S2
+skills:
+- stats.ci
+- stats.se
+tracks:
+- B
+difficulty: 3
+estimated_minutes: 5
+packages:
+- pandas
+- scipy
+datasets:
+- penguins
+sources:
+  course:
+  - Confidence intervals
+prompt: |
+  Compute a 95% t confidence interval for the mean bill length of Adelie penguins (drop missing values).
+  Store the bounds in `ci_low` and `ci_high`.
+setup: |
+  import numpy as np
+  import pandas as pd
+  from scipy import stats
+  penguins = pd.read_csv("/data/penguins/penguins.csv")
+starter: |
+  bill = penguins.loc[penguins["species"] == "Adelie", "bill_length_mm"].dropna()
+  ci_low, ci_high = None, None
+solution: |
+  bill = penguins.loc[penguins["species"] == "Adelie", "bill_length_mm"].dropna()
+  n = len(bill)
+  se = bill.std(ddof=1) / np.sqrt(n)
+  t_crit = stats.t.ppf(0.975, df=n - 1)
+  ci_low, ci_high = bill.mean() - t_crit * se, bill.mean() + t_crit * se
+checks:
+- kind: compare_object
+  name: ci_low
+  options:
+    tolerance: 1.0e-06
+- kind: compare_object
+  name: ci_high
+  options:
+    tolerance: 1.0e-06
+hints:
+- mean plus or minus t(0.975, n - 1) times the standard error.
+- '`stats.t.interval(0.95, df, loc=mean, scale=se)` gives both bounds at once.'
+explanation: |
+  The t distribution accounts for estimating the standard deviation from the same sample. With about
+  150 penguins the critical value is 1.98, almost the normal 1.96; with n = 4 it would be 3.18.
+other_language:
+  r: |
+    ci <- t.test(bill)$conf.int
+pitfalls:
+- pandas `std()` uses ddof=1 by default; numpy `np.std()` uses ddof=0.

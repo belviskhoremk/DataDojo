@@ -1,0 +1,46 @@
+id: proj-fairness-audit
+title: Fairness audit of an income classifier
+usecase: income-model-audit
+language: python
+tracks: [B, C]
+modules: [T6, S5, T2, T5]
+skills: [ethics.fairness, ethics.bias, ml.metrics, ml.pipelines, trap.base_rates, comm.findings]
+estimated_hours: 11
+requires: [python, uv, quarto]
+summary: |
+  Audit an income classifier trained without sex or race as features: compare selection rates and error
+  rates by group with bootstrap intervals, find the proxies, choose a fairness criterion that fits the use,
+  and write a balanced recommendation for an ethics board.
+deliverables:
+  - "src/audit implemented and tested (uv run pytest)"
+  - "outputs/summary.json and group metric tables from one command"
+  - "report.qmd rendered as an audit note"
+milestones:
+  - id: m1
+    title: Data and base rates
+    description: Load both file formats; who is in the data and the outcome's base rate by group.
+  - id: m2
+    title: Model
+    description: Pipeline without protected attributes, overall performance on the test file.
+  - id: m3
+    title: Group metrics
+    description: Selection, error rates and precision by group with bootstrap intervals; proxy analysis.
+  - id: m4
+    title: Audit note
+    description: Criterion, trade-offs, options and recommendation.
+rubric:
+  - criterion: Correctness
+    excellent: Metrics verified by hand on a toy case, intervals reported, test data used once.
+    adequate: Correct metrics without uncertainty.
+  - criterion: Code quality
+    excellent: Small tested functions, one command reproduces every output, all acceptance tests pass.
+    adequate: Code works and tests pass, but some logic lives in the report.
+  - criterion: Figures
+    excellent: Error rates by group with intervals and a finding as title.
+    adequate: Readable figures with descriptive titles.
+  - criterion: Reasoning
+    excellent: Explains why unawareness fails, which criterion fits the harm, and the limits of 1994 census data.
+    adequate: Reports group differences with brief interpretation.
+  - criterion: Written conclusion
+    excellent: A balanced recommendation with options and their costs.
+    adequate: A summary of results without a clear recommendation.

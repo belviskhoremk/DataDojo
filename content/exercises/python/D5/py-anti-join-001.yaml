@@ -1,0 +1,48 @@
+id: py-anti-join-001
+title: Anti join in pandas
+language: python
+type: write
+module: D5
+skills:
+- join.filtering
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 4
+packages:
+- pandas
+datasets:
+- flights-sample
+prompt: |
+  Create `unknown_planes`: flights whose `tailnum` is not missing but has no match in `planes`. Then
+  `share_unknown`: the share of all flights with a non-missing tailnum that are unknown (float).
+setup: |
+  import pandas as pd
+  flights = pd.read_csv("/data/flights-sample/flights.csv")
+  planes = pd.read_csv("/data/flights-sample/planes.csv")
+starter: |
+  unknown_planes = flights
+  share_unknown = 0
+solution: |
+  has_tail = flights["tailnum"].notna()
+  unknown = has_tail & ~flights["tailnum"].isin(planes["tailnum"])
+  unknown_planes = flights[unknown]
+  share_unknown = float(unknown.sum() / has_tail.sum())
+checks:
+- kind: compare_object
+  name: unknown_planes
+- kind: compare_object
+  name: share_unknown
+  options:
+    tolerance: 1.0e-09
+hints:
+- '`~s.isin(other)` is the anti join mask.'
+explanation: |
+  `isin` gives a semi join, and its negation an anti join. An alternative is
+  `merge(..., how="left", indicator=True)` and keeping `_merge == "left_only"`. About 15% of
+  flights with a tail number (mostly Envoy, MQ, and American, AA) use aircraft missing from the planes table, so analyses by plane age
+  are biased toward the other carriers.
+other_language:
+  r: |
+    unknown_planes <- flights |> filter(!is.na(tailnum)) |> anti_join(planes, by = join_by(tailnum))

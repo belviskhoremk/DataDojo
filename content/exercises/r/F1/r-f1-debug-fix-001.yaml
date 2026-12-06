@@ -1,0 +1,40 @@
+id: r-f1-debug-fix-001
+title: A mean that returns NA
+language: r
+type: fix
+module: F1
+skills:
+- f1.debugging
+- r.na
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages: []
+prompt: |
+  The analyst expected the average daily rainfall, but `avg` comes out as `NA` with a warning. Inspect the
+  data, find the cause and fix the code so that `avg` is the mean of the valid numeric readings.
+setup: |
+  rain <- c("0.2", "1.5", "n/a", "0", "3.1", "")
+broken_code: |
+  avg <- mean(rain)
+solution: |
+  avg <- mean(suppressWarnings(as.numeric(rain)), na.rm = TRUE)
+checks:
+- kind: compare_object
+  name: avg
+  options:
+    tolerance: 1.0e-09
+hints:
+- Look at the warning, then at `class(rain)` and `unique(rain)`.
+- Convert with `as.numeric()` (which turns "n/a" and "" into NA), then drop the NAs.
+explanation: |
+  The warning ("argument is not numeric or logical") is the clue: the readings were read as text because
+  some of them are not numbers. Reading the warning, then checking the type and the distinct values, finds
+  the cause in seconds. Converting turns the non-numbers into NA, which `na.rm = TRUE` then drops; at the
+  import step, `na = c("", "n/a")` in `readr::read_csv()` avoids the problem altogether.
+other_language:
+  python: |
+    avg = pd.to_numeric(pd.Series(rain), errors="coerce").mean()
+pitfalls:
+- Do not hide warnings before you understand them; here we only suppress the one we expect.

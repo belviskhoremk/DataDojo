@@ -1,0 +1,72 @@
+# Default goal tracks and milestones. Target dates and progress can be edited in the app (Goals page).
+weekly_targets:
+  drill_minutes: 150
+  labs: 1
+  project_hours: 3
+tracks:
+  - id: A
+    title: Master and exams
+    why: Master Programming with R and Python and support the other MADS courses (probability, SQL, signal processing, networks, then statistical learning, visualization, ML and big data).
+    modules: [F2, F3, F4, F5, D1, D2, D3, D4, D5, D6, V1, V2, S1, S9, S10, D10]
+    milestones:
+      - id: a-foundations
+        title: R and Python foundations practiced
+        description: F2 to F4 at least Practiced in both languages.
+        criteria: { kind: modules_mastered, modules: [F2, F3, F4] }
+      - id: a-wrangling
+        title: Data wrangling fluency
+        description: D1 to D6 practiced; you can import, reshape, transform, aggregate and join without looking things up.
+        criteria: { kind: modules_mastered, modules: [D1, D2, D3, D4, D5, D6] }
+      - id: a-viz
+        title: Visualization with ggplot2 and matplotlib
+        criteria: { kind: modules_mastered, modules: [V1, V2, V3] }
+      - id: a-exam
+        title: Course exam ready
+        description: Two timed course exam sets above 80% in the week before the exam.
+        criteria: { kind: manual }
+  - id: B
+    title: Internship ready
+    why: Be a strong candidate for the S4 data science internship with a portfolio of solid projects and interview fluency.
+    modules: [D3, D4, D5, D10, S3, S4, S5, S6, T4, T8]
+    milestones:
+      - id: b-200
+        title: 200 exercises solved
+        criteria: { kind: items_solved, count: 200 }
+      - id: b-labs
+        title: Six labs completed
+        criteria: { kind: labs_done, count: 6 }
+      - id: b-portfolio
+        title: Six portfolio projects
+        criteria: { kind: projects_done, count: 6 }
+      - id: b-interview
+        title: SQL, statistics and ML interview sets
+        criteria: { kind: modules_mastered, modules: [D10, S3, S5, T8] }
+  - id: C
+    title: Research and expertise
+    why: Rigorous, reproducible research and expertise in speech and NLP for West African languages.
+    modules: [S2, S3, S4, S8, S10, T3, T5, T7]
+    milestones:
+      - id: c-stats
+        title: Inference you can defend
+        criteria: { kind: modules_mastered, modules: [S1, S2, S3, S4] }
+      - id: c-text-signal
+        title: Text and signal toolkit
+        criteria: { kind: modules_mastered, modules: [S8, S10] }
+      - id: c-corpus
+        title: Corpus statistics project published
+        description: Finish the African languages corpus project with a reproducible report.
+        criteria: { kind: manual }
+  - id: D
+    title: Builder and founder
+    why: Build and run AI and data products with sound product and business analytics.
+    modules: [T4, S3, S7, V6, V8, D11]
+    milestones:
+      - id: d-analytics
+        title: Product analytics basics
+        criteria: { kind: modules_mastered, modules: [T4, S3, S7] }
+      - id: d-projects
+        title: Two product projects shipped
+        criteria: { kind: projects_done, count: 2 }
+      - id: d-app
+        title: One data app or dashboard deployed
+        criteria: { kind: manual }

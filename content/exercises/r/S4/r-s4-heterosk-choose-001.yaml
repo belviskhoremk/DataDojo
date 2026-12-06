@@ -1,0 +1,33 @@
+id: r-s4-heterosk-choose-001
+title: A residual plot shaped like a funnel
+language: r
+type: choose
+module: S4
+skills:
+- model.diagnostics
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 2
+interview: true
+packages: []
+prompt: |
+  Residuals of a model of order value plotted against fitted values spread out like a funnel: small for
+  small orders, much larger for large orders. The coefficients look sensible. What does the funnel
+  mean, and what helps?
+choices:
+- text: Heteroscedasticity; coefficients stay unbiased but the usual standard errors are wrong. Model log(order value) or
+    use robust (sandwich) standard errors.
+  correct: true
+  why: Non-constant variance breaks the standard error formula, not the estimate itself.
+- text: The coefficients are biased; the model must be discarded.
+  correct: false
+  why: Unequal variance alone does not bias OLS coefficients.
+- text: Nothing; residual plots only matter for prediction.
+  correct: false
+  why: Tests and intervals rely on the variance assumption.
+explanation: |
+  Money and counts often have variance growing with the mean, and a log transform often stabilises it.
+  Robust standard errors (`sandwich::vcovHC` in R, `fit(cov_type="HC3")` in statsmodels) fix inference
+  without changing the model.

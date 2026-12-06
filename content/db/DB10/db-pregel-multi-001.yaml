@@ -1,0 +1,49 @@
+id: db-pregel-multi-001
+title: Hops to the nearest depot
+type: db
+sandbox: pregel
+language: python
+module: DB10
+skills:
+- pregel.algorithms
+difficulty: 3
+estimated_minutes: 5
+fixture: pregel/metro.json
+sources:
+  course:
+  - 'Chapter 5-2: Pregel'
+prompt: |
+  Trams start from two depots, Gare and Kirchberg. Every stop must end with the number of stops to the nearest
+  depot (0 at a depot).
+starter_python: |
+  SOURCE = "Gare"
+
+  def compute(vertex, messages, superstep):
+      if superstep == 0:
+          vertex.value = 0 if vertex.id == SOURCE else inf
+          if vertex.id == SOURCE:
+              vertex.send_to_neighbors(1)
+      elif messages and min(messages) < vertex.value:
+          vertex.value = min(messages)
+          vertex.send_to_neighbors(vertex.value + 1)
+      vertex.vote_to_halt()
+solution_python: |
+  DEPOTS = {"Gare", "Kirchberg"}
+
+  def compute(vertex, messages, superstep):
+      if superstep == 0:
+          vertex.value = 0 if vertex.id in DEPOTS else inf
+          if vertex.id in DEPOTS:
+              vertex.send_to_neighbors(1)
+      elif messages and min(messages) < vertex.value:
+          vertex.value = min(messages)
+          vertex.send_to_neighbors(vertex.value + 1)
+      vertex.vote_to_halt()
+checks:
+- kind: pregel_result
+hints:
+- Several vertices can be sources in superstep 0.
+explanation: |
+  Multi-source BFS starts with every source at distance 0 in the same superstep. The minimum rule then gives each
+  vertex the distance to its nearest source, in as many supersteps as the largest such distance plus one, not
+  one BFS per source.

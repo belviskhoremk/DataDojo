@@ -1,0 +1,52 @@
+id: py-s6-ari-001
+title: Do clusters recover species?
+language: python
+type: write
+module: S6
+skills:
+- ml.kmeans
+tracks:
+- B
+- C
+difficulty: 2
+estimated_minutes: 4
+interview: true
+packages:
+- pandas
+- scikit-learn
+datasets:
+- penguins
+prompt: |
+  Cluster the penguins into 3 groups with `KMeans(3, n_init=10, random_state=0)`, once on the raw
+  measurements `X` and once on the standardised `Z`. Store the adjusted Rand index between each
+  clustering and the species in `ari_raw` and `ari_scaled`.
+setup: |
+  import pandas as pd
+  from sklearn.cluster import KMeans
+  from sklearn.metrics import adjusted_rand_score
+  from sklearn.preprocessing import StandardScaler
+  cols = ["bill_length_mm", "bill_depth_mm", "flipper_length_mm", "body_mass_g"]
+  penguins = pd.read_csv("/data/penguins/penguins.csv").dropna(subset=cols)
+  X = penguins[cols]
+  Z = StandardScaler().fit_transform(X)
+starter: |
+  ari_raw = None
+  ari_scaled = None
+solution: |
+  ari_raw = adjusted_rand_score(penguins["species"], KMeans(3, n_init=10, random_state=0).fit_predict(X))
+  ari_scaled = adjusted_rand_score(penguins["species"], KMeans(3, n_init=10, random_state=0).fit_predict(Z))
+checks:
+- kind: value_range
+  name: ari_raw
+  min: 0.25
+  max: 0.45
+- kind: value_range
+  name: ari_scaled
+  min: 0.75
+  max: 0.85
+hints:
+- '`adjusted_rand_score(labels_true, labels_pred)` ignores how clusters are numbered.'
+explanation: |
+  0.33 raw, 0.79 scaled. The adjusted Rand index is 1 for identical partitions and about 0 for random
+  ones, and it does not care that cluster 0 might be "Gentoo". Using known labels to judge an
+  unsupervised method is only possible in teaching data; in real work the labels are what you lack.

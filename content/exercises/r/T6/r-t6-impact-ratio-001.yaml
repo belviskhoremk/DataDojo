@@ -1,0 +1,50 @@
+id: r-t6-impact-ratio-001
+title: The four-fifths rule
+language: r
+type: write
+module: T6
+skills:
+- ethics.fairness
+tracks:
+- B
+- C
+difficulty: 2
+estimated_minutes: 4
+packages:
+- dplyr
+prompt: |
+  `decisions` holds loan decisions (`approved`, TRUE or FALSE) by `group`. Store `rates` (one row per
+  group with `n` and `approval_rate`) and `impact_ratio`, the lowest approval rate divided by the highest.
+setup: |
+  library(dplyr)
+  set.seed(31)
+  decisions <- tibble(
+    group = sample(c("A", "B", "C"), 2000, TRUE, prob = c(0.6, 0.3, 0.1)),
+    approved = runif(2000) < c(A = 0.62, B = 0.55, C = 0.41)[group]
+  )
+starter: |
+  rates <- decisions |> count(group)
+  impact_ratio <- NA
+solution: |
+  rates <- decisions |> summarise(n = n(), approval_rate = mean(approved), .by = group) |> arrange(group)
+  impact_ratio <- min(rates$approval_rate) / max(rates$approval_rate)
+checks:
+- kind: compare_object
+  name: rates
+  options:
+    ignore_row_order: true
+    tolerance: 1.0e-09
+    check_types: false
+- kind: compare_object
+  name: impact_ratio
+  options:
+    tolerance: 1.0e-09
+hints:
+- '`mean(approved)` of a logical column is the approval rate.'
+explanation: |
+  The ratio is well below 0.8, the "four-fifths" threshold used in US employment guidance as a red flag for
+  adverse impact. It is a screening rule, not proof of discrimination: groups may differ in legitimate
+  ways, and group C is small, so its rate is uncertain. A low ratio calls for an investigation of why.
+other_language:
+  python: |
+    rates = decisions.groupby("group")["approved"].agg(n="size", approval_rate="mean"); impact_ratio = rates["approval_rate"].min() / rates["approval_rate"].max()

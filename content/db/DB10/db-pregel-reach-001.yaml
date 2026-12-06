@@ -1,0 +1,45 @@
+id: db-pregel-reach-001
+title: What depends on the export?
+type: db
+sandbox: pregel
+language: python
+module: DB10
+skills:
+- pregel.algorithms
+difficulty: 2
+estimated_minutes: 5
+fixture: pregel/tasks.json
+sources:
+  course:
+  - 'Chapter 5-2: Pregel'
+prompt: |
+  If the export task is delayed, which tasks are affected? Every vertex must end with True if it can be reached
+  from `export` (export itself included), else False. The program stops too early.
+starter_python: |
+  SOURCE = "export"
+
+  def compute(vertex, messages, superstep):
+      if superstep == 0:
+          vertex.value = vertex.id == SOURCE
+          if vertex.value:
+              vertex.send_to_neighbors(True)
+      elif messages:
+          vertex.value = True
+      vertex.vote_to_halt()
+solution_python: |
+  SOURCE = "export"
+
+  def compute(vertex, messages, superstep):
+      if superstep == 0:
+          vertex.value = vertex.id == SOURCE
+          if vertex.value:
+              vertex.send_to_neighbors(True)
+      elif messages and not vertex.value:
+          vertex.value = True
+          vertex.send_to_neighbors(True)
+      vertex.vote_to_halt()
+checks:
+- kind: pregel_result
+explanation: |
+  Reachability floods the graph from the source. A vertex that becomes reached must pass the news on, otherwise the
+  flood stops after one hop. Like BFS, it sends only on change, so it terminates.

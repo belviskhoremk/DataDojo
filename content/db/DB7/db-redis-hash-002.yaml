@@ -1,0 +1,31 @@
+id: db-redis-hash-002
+title: Add to a cart
+type: db
+sandbox: redis
+module: DB7
+skills:
+- redis.structures
+- redis.patterns
+difficulty: 2
+estimated_minutes: 3
+fixture: redis/shop.redis
+sources:
+  course:
+  - 'Chapter 3: Redis'
+  docs:
+  - https://redis.io/docs/latest/commands/hincrby/
+prompt: |
+  The cart `cart:u17` maps product id to quantity. User u17 adds 3 more of product 105 and 1 of product 111 (not
+  yet in the cart). End with `HGETALL cart:u17`.
+starter: |
+  HSET cart:u17 105 3 111 1
+  HGETALL cart:u17
+solution: |
+  HINCRBY cart:u17 105 3
+  HINCRBY cart:u17 111 1
+  HGETALL cart:u17
+hints:
+- HSET replaces the quantity; another command adds to it.
+explanation: |
+  `HINCRBY` adds to a field and creates it at 0 if missing, atomically. A cart as a hash makes "change one line"
+  and "read the whole cart" both one command.

@@ -1,0 +1,84 @@
+id: py-d9-assert-001
+title: A validation function for the clean log
+language: python
+type: write
+module: D9
+skills:
+- validate.assertions
+tracks:
+- A
+- C
+difficulty: 3
+estimated_minutes: 6
+packages:
+- pandas
+prompt: |
+  Write `check_log(df)` for a cleaned penguin field log. It must raise an `AssertionError` (with a
+  helpful message) if any of these rules is broken, and return `True` otherwise:
+
+  - `sample_id` is unique and never missing;
+  - `species` only contains `Adelie`, `Chinstrap` or `Gentoo`;
+  - `body_mass_g` is missing or between 2,000 and 7,000.
+setup: |
+  import pandas as pd
+starter: |
+  def check_log(df):
+      return True
+solution: |
+  def check_log(df):
+      assert df["sample_id"].notna().all(), "sample_id has missing values"
+      assert df["sample_id"].is_unique, "sample_id is not unique"
+      bad = set(df["species"].dropna()) - {"Adelie", "Chinstrap", "Gentoo"}
+      assert not bad, f"unexpected species: {sorted(bad)}"
+      m = df["body_mass_g"].dropna()
+      assert m.between(2000, 7000).all(), f"{(~m.between(2000, 7000)).sum()} masses outside 2000 to 7000 g"
+      return True
+checks:
+- kind: custom
+  name: accepts good data, rejects each problem
+  code: |
+    import pandas as pd
+    good = pd.DataFrame({"sample_id": ["A1", "A2", "A3"], "species": ["Adelie", "Gentoo", None],
+                         "body_mass_g": [3800.0, None, 5200.0]})
+    cases = {
+        "a duplicated sample_id": good.assign(sample_id=["A1", "A1", "A3"]),
+        "a missing sample_id": good.assign(sample_id=["A1", None, "A3"]),
+        "the species 'adelie'": good.assign(species=["adelie", "Gentoo", None]),
+        "a mass of -999": good.assign(body_mass_g=[3800.0, -999.0, 5200.0]),
+        "a mass of 3.8 (kg)": good.assign(body_mass_g=[3.8, None, 5200.0]),
+    }
+    f = getattr(user, "check_log", None)
+    message = ""
+    try:
+        ok = f(good) is True
+    except Exception as e:
+        ok = False
+        message = f"`check_log` rejected valid data ({type(e).__name__}: {e}). Missing species and masses are allowed."
+    if ok:
+        for label, df in cases.items():
+            try:
+                f(df)
+                message = f"`check_log` accepted data with {label}."
+                break
+            except AssertionError:
+                pass
+            except Exception as e:
+                message = f"With {label}, `check_log` raised {type(e).__name__} instead of AssertionError."
+                break
+    passed = ok and message == ""
+    if passed:
+        message = "Valid data pass and each broken rule raises an AssertionError."
+hints:
+- '`assert condition, "message"` raises `AssertionError(message)` when the condition is False.'
+- '`Series.between(a, b)` is False for NaN, so drop missing masses before testing the range.'
+explanation: |
+  A validation function turns your assumptions into code that runs every time the data change. Write
+  messages that say what is wrong and how much (`3 masses outside ...`), because the person reading them
+  is often you, months later. Validate after cleaning and before analysis; a failing check should stop
+  the pipeline rather than produce a quietly wrong report.
+other_language:
+  r: |
+    check_log <- function(df) {
+      stopifnot("sample_id must be unique" = !anyDuplicated(df$sample_id), ...)
+      TRUE
+    }

@@ -1,0 +1,37 @@
+---
+title: "Fairness audit of the income model"
+format:
+  html:
+    embed-resources: true
+execute:
+  echo: false
+  warning: false
+jupyter: python3
+---
+
+```{python}
+import json
+from pathlib import Path
+
+import pandas as pd
+
+summary = json.loads(Path("outputs/summary.json").read_text())
+by_sex = pd.read_csv("outputs/group_metrics_sex.csv", index_col="group")
+```
+
+## Findings
+
+<!-- Lead with the answer for the ethics board. -->
+
+The model's accuracy on the held-out data is `{python} f"{summary['accuracy']:.0%}"`. The ratio of the
+lowest to the highest selection rate by sex is `{python} f"{summary['impact_ratio_sex']:.2f}"`.
+
+## Error rates by group
+
+<!-- One figure with intervals; title states the finding. -->
+
+## Which fairness criterion, and why
+
+## Options and recommendation
+
+## Limits

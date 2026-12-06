@@ -1,0 +1,3413 @@
+# Curriculum: goal tracks, course and book mapping, modules and skills. Lecture titles are an editable approximation of the course outline.
+tracks:
+- id: A
+  title: Master and exams
+  goal: Master Programming with R and Python and support the other MADS courses
+- id: B
+  title: Internship ready
+  goal: Be a strong candidate for the S4 data science internship
+- id: C
+  title: Research and expertise
+  goal: Reproducible research; speech and NLP for West African languages
+- id: D
+  title: Builder and founder
+  goal: Build and run AI and data products
+course:
+  title: Programming with R and Python (MADS)
+  lectures:
+  - id: L01
+    title: Course introduction, tools and workflow
+    modules:
+    - F1
+  - id: L02
+    title: 'R basics: vectors, types and missing values'
+    modules:
+    - F2
+  - id: L03
+    title: 'R data structures: lists, data frames, tibbles'
+    modules:
+    - F2
+  - id: L04
+    title: R control flow and functions
+    modules:
+    - F2
+    - F5
+  - id: L05
+    title: 'Python basics: types and built-in structures'
+    modules:
+    - F3
+  - id: L06
+    title: Python functions, comprehensions and files
+    modules:
+    - F3
+    - F5
+  - id: L07
+    title: NumPy arrays and vectorization
+    modules:
+    - F4
+  - id: L08
+    title: Importing data in R and Python
+    modules:
+    - D1
+  - id: L09
+    title: Tidy data and reshaping
+    modules:
+    - D2
+  - id: L10
+    title: 'Data wrangling with dplyr: selection and transformation'
+    modules:
+    - D3
+  - id: L11
+    title: 'pandas fundamentals: Series, DataFrame, indexing'
+    modules:
+    - D3
+  - id: L12
+    title: Grouping and aggregation in dplyr and pandas
+    modules:
+    - D4
+  - id: L13
+    title: Joins and combining data
+    modules:
+    - D5
+  - id: L14
+    title: Strings and regular expressions
+    modules:
+    - D6
+  - id: L15
+    title: Factors, categoricals, dates and times
+    modules:
+    - D7
+  - id: L16
+    title: Missing values and data cleaning
+    modules:
+    - D8
+  - id: L17
+    title: The grammar of graphics with ggplot2
+    modules:
+    - V1
+  - id: L18
+    title: 'ggplot2: scales, facets and themes'
+    modules:
+    - V1
+  - id: L19
+    title: matplotlib and seaborn
+    modules:
+    - V2
+  - id: L20
+    title: Exploratory data analysis
+    modules:
+    - V3
+    - V5
+  - id: L21
+    title: 'Functional programming: purrr and apply'
+    modules:
+    - F5
+  - id: L22
+    title: Modeling basics in R and Python
+    modules:
+    - S4
+  - id: L23
+    title: Reproducible reports with Quarto
+    modules:
+    - T5
+    - F1
+  - id: L24
+    title: Project work and review
+    modules:
+    - T7
+other_courses:
+- id: advdb
+  title: 'Advanced Databases: SQL, NoSQL and Cloud Systems (MADS)'
+  lectures:
+  - id: C0
+    title: 'Chapter 0: Intro to RDBMS'
+    modules:
+    - DB0
+    - DB1
+    - DB2
+    - DB3
+    - DB4
+  - id: C1
+    title: 'Chapter 1: Intro to NoSQL'
+    modules:
+    - DB5
+  - id: C2
+    title: 'Chapter 2: MongoDB'
+    modules:
+    - DB6
+  - id: C3
+    title: 'Chapter 3: Redis'
+    modules:
+    - DB7
+  - id: C4
+    title: 'Chapter 4: Column-oriented, HBase'
+    modules:
+    - DB8
+  - id: C5
+    title: 'Chapter 5: Graph, Neo4j'
+    modules:
+    - DB9
+  - id: C6
+    title: 'Chapter 5-2: Pregel'
+    modules:
+    - DB10
+  - id: C7
+    title: 'Course description: HDFS, GFS, MapReduce, Hadoop'
+    modules:
+    - DB11
+  - id: C8
+    title: All chapters
+    modules:
+    - DB12
+books:
+  r4ds:
+  - n: 1
+    title: Data visualization
+    modules:
+    - V1
+  - n: 2
+    title: 'Workflow: basics'
+    modules:
+    - F1
+    - F2
+  - n: 3
+    title: Data transformation
+    modules:
+    - D3
+    - D4
+  - n: 4
+    title: 'Workflow: code style'
+    modules:
+    - T7
+  - n: 5
+    title: Data tidying
+    modules:
+    - D2
+  - n: 6
+    title: 'Workflow: scripts and projects'
+    modules:
+    - F1
+  - n: 7
+    title: Data import
+    modules:
+    - D1
+  - n: 8
+    title: 'Workflow: getting help'
+    modules:
+    - F1
+  - n: 9
+    title: Layers
+    modules:
+    - V1
+  - n: 10
+    title: Exploratory data analysis
+    modules:
+    - V5
+    - T1
+  - n: 11
+    title: Communication
+    modules:
+    - V6
+  - n: 12
+    title: Logical vectors
+    modules:
+    - D3
+  - n: 13
+    title: Numbers
+    modules:
+    - D4
+  - n: 14
+    title: Strings
+    modules:
+    - D6
+  - n: 15
+    title: Regular expressions
+    modules:
+    - D6
+  - n: 16
+    title: Factors
+    modules:
+    - D7
+  - n: 17
+    title: Dates and times
+    modules:
+    - D7
+  - n: 18
+    title: Missing values
+    modules:
+    - D8
+  - n: 19
+    title: Joins
+    modules:
+    - D5
+  - n: 20
+    title: Spreadsheets
+    modules:
+    - D1
+  - n: 21
+    title: Databases
+    modules:
+    - D10
+  - n: 22
+    title: Arrow
+    modules:
+    - D11
+  - n: 23
+    title: Hierarchical data
+    modules:
+    - D1
+  - n: 24
+    title: Web scraping
+    modules:
+    - D1
+  - n: 25
+    title: Functions
+    modules:
+    - F5
+  - n: 26
+    title: Iteration
+    modules:
+    - F5
+  - n: 27
+    title: A field guide to base R
+    modules:
+    - F2
+  - n: 28
+    title: Quarto
+    modules:
+    - T5
+  - n: 29
+    title: Quarto formats
+    modules:
+    - T5
+  pda:
+  - n: 1
+    title: Preliminaries
+    modules:
+    - F1
+  - n: 2
+    title: Python Language Basics, IPython, and Jupyter Notebooks
+    modules:
+    - F3
+  - n: 3
+    title: Built-In Data Structures, Functions, and Files
+    modules:
+    - F3
+    - F5
+  - n: 4
+    title: 'NumPy Basics: Arrays and Vectorized Computation'
+    modules:
+    - F4
+  - n: 5
+    title: Getting Started with pandas
+    modules:
+    - D3
+  - n: 6
+    title: Data Loading, Storage, and File Formats
+    modules:
+    - D1
+  - n: 7
+    title: Data Cleaning and Preparation
+    modules:
+    - D8
+    - D6
+  - n: 8
+    title: 'Data Wrangling: Join, Combine, and Reshape'
+    modules:
+    - D5
+    - D2
+  - n: 9
+    title: Plotting and Visualization
+    modules:
+    - V2
+  - n: 10
+    title: Data Aggregation and Group Operations
+    modules:
+    - D4
+  - n: 11
+    title: Time Series
+    modules:
+    - D7
+    - S7
+  - n: 12
+    title: Introduction to Modeling Libraries in Python
+    modules:
+    - S4
+    - S5
+  - n: 13
+    title: Data Analysis Examples
+    modules:
+    - T1
+  - n: A
+    title: Advanced NumPy
+    modules:
+    - F4
+  - n: B
+    title: More on the IPython System
+    modules:
+    - F1
+modules:
+- id: F1
+  title: Workflow
+  group: foundations
+  description: Positron and VS Code, Jupyter, Quarto, Git and GitHub, project structure, environments (renv, uv),
+    getting help, debugging and backups. Most of this is practised on your machine; the app trains the concepts.
+  tracks:
+  - A
+  - B
+  - C
+  - D
+  status: complete
+  beyond_course: false
+  local_only: false
+  sources:
+    course:
+    - Course introduction, tools and workflow
+  skills:
+  - id: f1.projects
+    title: Project structure
+    prereqs: []
+    summary: Keep each analysis in one folder with data, code and outputs separated, and use paths relative to the
+      project root.
+    r: here::here("data", "raw.csv")
+    python: 'from pathlib import Path
+
+      ROOT = Path(__file__).resolve().parents[1]
+
+      ROOT / "data" / "raw.csv"'
+    pitfalls:
+    - '`setwd()` and absolute paths make code that only runs on your laptop.'
+  - id: f1.environments
+    title: Reproducible environments
+    prereqs:
+    - f1.projects
+    summary: Pin package versions per project (renv for R, uv for Python) so the analysis runs the same way next
+      year.
+    r: 'renv::init()
+
+      renv::snapshot()'
+    python: 'uv init
+
+      uv add pandas
+
+      uv lock'
+  - id: f1.git
+    title: Git basics
+    prereqs:
+    - f1.projects
+    summary: Commit small, meaningful changes; never commit secrets or large raw data; branch for experiments.
+    pitfalls:
+    - Committing a 2 GB CSV makes the repository painful forever, even after deleting it.
+  - id: f1.quarto
+    title: Quarto documents
+    prereqs:
+    - f1.projects
+    summary: Mix prose, code and output in one reproducible report that renders to HTML, PDF or slides.
+  - id: f1.debugging
+    title: Reading errors and debugging
+    prereqs: []
+    summary: Read the last line of a traceback first, reproduce with a minimal example, then inspect objects step
+      by step.
+    r: 'traceback()
+
+      browser()'
+    python: 'import pdb; pdb.pm()
+
+      breakpoint()'
+  - id: f1.help
+    title: Getting help
+    prereqs: []
+    summary: Use the documentation, examples and a minimal reproducible example before asking others.
+    r: '?dplyr::filter
+
+      example(mean)'
+    python: 'help(pd.DataFrame.merge)
+
+      pd.DataFrame.merge?'
+- id: F2
+  title: R core
+  group: foundations
+  description: Vectors, types and coercion, NA, lists, data frames and tibbles, indexing, the native pipe, control
+    flow and packages. The base R you need to read any R code.
+  tracks:
+  - A
+  - B
+  status: complete
+  beyond_course: false
+  local_only: false
+  sources:
+    r4ds:
+    - 2
+    - 27
+  skills:
+  - id: r.vectors
+    title: Atomic vectors
+    prereqs: []
+    summary: 'An R vector holds values of one type. Most functions are vectorised: they work on every element at
+      once.'
+    r: 'x <- c(3, 1, 4)
+
+      x * 2
+
+      length(x)
+
+      seq(1, 10, by = 3)'
+    pitfalls:
+    - '`c(1, "a")` silently turns the number into text.'
+    sources:
+      r4ds:
+      - 27
+      course:
+      - 'R basics: vectors, types and missing values'
+  - id: r.types
+    title: Types and coercion
+    prereqs:
+    - r.vectors
+    summary: 'logical < integer < double < character: combining types coerces to the most flexible one. Check with
+      `typeof()` and `class()`.'
+    r: 'typeof(1L); typeof(1); class(Sys.Date())
+
+      as.numeric("3.5")'
+    pitfalls:
+    - '`as.numeric(factor(c("10","20")))` returns the level codes 1, 2, not 10, 20.'
+  - id: r.na
+    title: Missing values in R
+    prereqs:
+    - r.vectors
+    summary: '`NA` is contagious: most operations with NA give NA. Use `is.na()` to test and `na.rm = TRUE` to skip.'
+    r: 'mean(c(1, NA, 3), na.rm = TRUE)
+
+      NA == NA  # NA, not TRUE
+
+      is.na(x)'
+    pitfalls:
+    - '`x == NA` is always NA; use `is.na(x)`.'
+    - '`NA > 1` is NA, so `filter()` drops those rows.'
+    sources:
+      r4ds:
+      - 18
+  - id: r.indexing
+    title: Indexing vectors
+    prereqs:
+    - r.vectors
+    summary: Index by position, by negative position (drop), by logical vector or by name. R starts counting at
+      1.
+    r: 'x[2]
+
+      x[-1]
+
+      x[x > 2]
+
+      x[c("a", "b")]'
+    pitfalls:
+    - '`x[0]` returns an empty vector, not the first element.'
+  - id: r.lists
+    title: Lists
+    prereqs:
+    - r.vectors
+    summary: Lists hold elements of any type, including other lists. `[` returns a list, `[[` and `$` return the
+      element itself.
+    r: 'l <- list(a = 1, b = "x")
+
+      l[["a"]]
+
+      l["a"]  # still a list
+
+      str(l)'
+    pitfalls:
+    - Confusing `l["a"]` (a list) with `l[["a"]]` (the value).
+  - id: r.dataframes
+    title: Data frames and tibbles
+    prereqs:
+    - r.lists
+    summary: A data frame is a list of equal-length columns. Tibbles print better and never convert strings or partially
+      match names.
+    r: 'df <- tibble::tibble(x = 1:3, y = c("a", "b", "c"))
+
+      nrow(df); names(df)
+
+      df$x'
+  - id: r.df_indexing
+    title: Indexing data frames
+    prereqs:
+    - r.dataframes
+    - r.indexing
+    summary: '`df[rows, cols]` subsets by position, name or condition; `df[["col"]]` extracts one column as a vector.'
+    r: 'df[df$x > 1, c("x", "y")]
+
+      df[["y"]]'
+  - id: r.pipe
+    title: The native pipe
+    prereqs:
+    - r.dataframes
+    summary: '`x |> f(y)` means `f(x, y)`. Pipes make a sequence of steps read top to bottom.'
+    r: mtcars |> subset(cyl == 4) |> nrow()
+    pitfalls:
+    - 'The native pipe needs parentheses: `x |> f()`, not `x |> f`.'
+  - id: r.control
+    title: Control flow in R
+    prereqs:
+    - r.vectors
+    summary: '`if` needs a single TRUE or FALSE; `ifelse()` and `dplyr::if_else()` are the vectorised versions.
+      `for` loops are fine when the work per iteration is large.'
+    r: 'for (i in seq_along(x)) print(x[i])
+
+      if_else(x > 2, "big", "small")'
+    pitfalls:
+    - '`if (c(TRUE, FALSE))` is an error since R 4.2.'
+    - '`1:length(x)` breaks when x is empty; use `seq_along(x)`.'
+  - id: r.packages
+    title: Packages and namespaces
+    prereqs: []
+    summary: '`library()` attaches a package; `pkg::fun()` calls one function without attaching and makes the origin
+      explicit.'
+    r: 'library(dplyr)
+
+      stats::filter  # not dplyr::filter'
+- id: F3
+  title: Python core
+  group: foundations
+  description: Types, lists, dicts, sets, tuples, comprehensions, strings, files, modules, exceptions and the basics
+    of classes.
+  tracks:
+  - A
+  - B
+  - C
+  - D
+  status: complete
+  beyond_course: false
+  local_only: false
+  sources:
+    pda:
+    - 2
+    - 3
+  skills:
+  - id: py.types
+    title: Python types
+    prereqs: []
+    summary: 'Every value has a type: int, float, bool, str, None. Python never mixes them silently except int and
+      float in arithmetic.'
+    python: 'type(3), type(3.0), type("3")
+
+      int("3") + 1
+
+      0.1 + 0.2 == 0.3  # False'
+    pitfalls:
+    - '`0.1 + 0.2 != 0.3`: compare floats with `math.isclose`.'
+  - id: py.lists
+    title: Lists
+    prereqs:
+    - py.types
+    summary: Ordered, mutable sequences. Index from 0, slice with `[start:stop]` (stop excluded), negative indices
+      count from the end.
+    python: 'xs = [3, 1, 4]
+
+      xs[0], xs[-1], xs[1:]
+
+      xs.append(5)
+
+      sorted(xs)'
+    pitfalls:
+    - '`b = a` does not copy a list; both names point to the same object.'
+    sources:
+      pda:
+      - 3
+  - id: py.dicts
+    title: Dictionaries
+    prereqs:
+    - py.types
+    summary: Key to value maps with fast lookup. Keys must be hashable. Iteration follows insertion order.
+    python: 'd = {"a": 1}
+
+      d.get("b", 0)
+
+      for k, v in d.items(): ...'
+    pitfalls:
+    - '`d["missing"]` raises KeyError; use `.get()` when absence is normal.'
+  - id: py.sets_tuples
+    title: Sets and tuples
+    prereqs:
+    - py.lists
+    summary: Tuples are immutable sequences (use them for records and dict keys). Sets hold unique elements and
+      support union, intersection and difference.
+    python: 'point = (2, 3)
+
+      set([1, 2, 2]) | {5}
+
+      {1, 2} & {2, 3}'
+  - id: py.comprehensions
+    title: Comprehensions
+    prereqs:
+    - py.lists
+    - py.dicts
+    summary: Build lists, dicts and sets from an iterable in one expression, with an optional filter.
+    python: '[x**2 for x in xs if x > 1]
+
+      {k: v for k, v in pairs}
+
+      {w.lower() for w in words}'
+    pitfalls:
+    - Long nested comprehensions are harder to read than a loop.
+  - id: py.strings
+    title: Strings and f-strings
+    prereqs:
+    - py.types
+    summary: Strings are immutable sequences of characters with many methods. f-strings format values inline.
+    python: 'name = "Lomé"
+
+      f"{name} has {len(name)} characters"
+
+      " a,b ".strip().split(",")'
+  - id: py.control
+    title: Control flow in Python
+    prereqs:
+    - py.types
+    summary: '`if/elif/else`, `for` over any iterable, `while`, `break`, `continue`. `enumerate` and `zip` avoid
+      index bookkeeping.'
+    python: "for i, x in enumerate(xs):\n    if x < 0:\n        continue"
+    pitfalls:
+    - Modifying a list while iterating over it skips elements.
+  - id: py.functions_basic
+    title: Defining functions
+    prereqs:
+    - py.control
+    summary: '`def` with positional, keyword and default arguments; return values explicitly.'
+    python: "def scale(x, factor=2):\n    return x * factor"
+    pitfalls:
+    - A mutable default (`def f(x=[])`) is shared between calls.
+  - id: py.exceptions
+    title: Exceptions
+    prereqs:
+    - py.functions_basic
+    summary: Raise errors early with a clear message; catch only the exceptions you can handle.
+    python: "try:\n    v = float(s)\nexcept ValueError:\n    v = None"
+    pitfalls:
+    - A bare `except:` also hides typos and KeyboardInterrupt.
+  - id: py.files
+    title: Files and paths
+    prereqs:
+    - py.strings
+    summary: Open files with a context manager so they always close; use pathlib for paths.
+    python: "from pathlib import Path\nwith open(Path(\"data\") / \"a.txt\", encoding=\"utf-8\") as f:\n    lines\
+      \ = f.read().splitlines()"
+  - id: py.classes
+    title: Classes basics
+    prereqs:
+    - py.functions_basic
+    summary: A class bundles data and behaviour. Dataclasses remove the boilerplate for simple records.
+    python: "from dataclasses import dataclass\n@dataclass\nclass Trip:\n    km: float\n    minutes: float"
+  - id: py.modules
+    title: Modules and imports
+    prereqs:
+    - py.functions_basic
+    summary: Import what you use, with conventional aliases (`np`, `pd`, `plt`). Avoid `from x import *`.
+    python: 'import numpy as np
+
+      import pandas as pd'
+- id: F4
+  title: Arrays and vectorization
+  group: foundations
+  description: NumPy arrays, dtypes, broadcasting, views and copies, boolean masks, why loops are slow, and the
+    same ideas in R.
+  tracks:
+  - A
+  - B
+  - C
+  status: complete
+  beyond_course: false
+  local_only: false
+  sources:
+    pda:
+    - 4
+    - A
+  skills:
+  - id: np.arrays
+    title: Creating arrays
+    prereqs:
+    - py.lists
+    summary: An ndarray is a typed, fixed-size block of numbers with a shape. Create from lists or with `arange`,
+      `linspace`, `zeros`.
+    python: 'a = np.array([[1, 2], [3, 4]])
+
+      a.shape, a.ndim, a.dtype
+
+      np.arange(0, 1, 0.25)'
+    sources:
+      pda:
+      - 4
+  - id: np.dtypes
+    title: dtypes
+    prereqs:
+    - np.arrays
+    summary: All elements share one dtype. Integer arrays cannot hold NaN; mixing types upcasts.
+    python: 'np.array([1, 2]).dtype  # int64
+
+      np.array([1, 2.5]).dtype  # float64'
+    pitfalls:
+    - Assigning 2.7 into an int array truncates to 2 silently.
+  - id: np.indexing
+    title: Indexing and slicing
+    prereqs:
+    - np.arrays
+    summary: Slices `a[1:3, :]` select rows and columns; fancy indexing with integer arrays picks arbitrary elements.
+    python: 'a[0, 1]
+
+      a[:, 0]
+
+      a[[0, 1], [1, 0]]'
+  - id: np.boolean_masks
+    title: Boolean masks
+    prereqs:
+    - np.indexing
+    summary: Comparisons produce boolean arrays; use them to filter. Combine with `&`, `|`, `~` and parentheses.
+    python: 'x[(x > 0) & (x < 10)]
+
+      (x > 0).mean()  # share of positives'
+    pitfalls:
+    - '`and`/`or` do not work element-wise on arrays; use `&` and `|` with parentheses.'
+  - id: np.broadcasting
+    title: Broadcasting
+    prereqs:
+    - np.arrays
+    summary: 'Arrays with compatible shapes combine element-wise: dimensions are matched from the right and size-1
+      dimensions stretch.'
+    python: 'X - X.mean(axis=0)  # centre each column
+
+      row[:, None] * col[None, :]'
+    pitfalls:
+    - Shapes (3,) and (3,1) broadcast to (3,3), which is rarely what you meant.
+  - id: np.views_copies
+    title: Views and copies
+    prereqs:
+    - np.indexing
+    summary: Basic slices are views that share memory; fancy indexing and masks return copies.
+    python: 'v = a[:2]
+
+      v[0] = 99  # changes a too
+
+      c = a[:2].copy()'
+  - id: np.aggregation
+    title: Aggregation along axes
+    prereqs:
+    - np.arrays
+    summary: '`sum`, `mean`, `std`, `argmax` reduce along an axis: axis=0 collapses rows (one result per column).'
+    python: 'a.sum(axis=0)
+
+      a.mean(axis=1)
+
+      np.argmax(a, axis=1)'
+  - id: np.vectorization
+    title: Vectorization over loops
+    prereqs:
+    - np.aggregation
+    summary: Whole-array operations run in compiled code and are often 10 to 100 times faster than Python loops.
+    python: 'np.where(x > 0, x, 0)
+
+      np.cumsum(x)'
+  - id: r.vectorization
+    title: Vectorization in R
+    prereqs:
+    - r.vectors
+    summary: R functions work on whole vectors; prefer vector operations and `ifelse`, `cumsum`, `pmin` over loops
+      that grow objects.
+    r: 'pmax(x, 0)
+
+      cumsum(x)
+
+      rowMeans(m)'
+    pitfalls:
+    - Growing a vector inside a loop (`out <- c(out, v)`) is quadratic.
+- id: F5
+  title: Functions and iteration
+  group: foundations
+  description: Writing functions, scoping, functional style with purrr and map/apply, lambdas, closures and generators.
+  tracks:
+  - A
+  - B
+  - C
+  - D
+  status: complete
+  beyond_course: false
+  local_only: false
+  sources:
+    r4ds:
+    - 25
+    - 26
+    pda:
+    - 3
+  skills:
+  - id: fn.write
+    title: Writing functions
+    prereqs:
+    - r.control
+    - py.functions_basic
+    summary: A good function does one thing, has a clear name, validates its inputs and returns a value instead
+      of printing.
+    r: zscore <- function(x) (x - mean(x, na.rm = TRUE)) / sd(x, na.rm = TRUE)
+    python: "def zscore(x):\n    return (x - x.mean()) / x.std()"
+    sources:
+      r4ds:
+      - 25
+  - id: fn.scoping
+    title: Scope
+    prereqs:
+    - fn.write
+    summary: Functions look up names in their own environment first, then where they were defined. Avoid relying
+      on global variables.
+    pitfalls:
+    - A function that reads a global data frame gives different results when the global changes.
+  - id: fn.functional
+    title: Map and apply
+    prereqs:
+    - fn.write
+    summary: 'Apply a function to each element and collect the results: `purrr::map_*` in R, comprehensions or `map`
+      in Python, `.apply` in pandas as a last resort.'
+    r: purrr::map_dbl(df, mean)
+    python: '[f(x) for x in xs]
+
+      df.agg("mean")'
+    sources:
+      r4ds:
+      - 26
+  - id: fn.purrr
+    title: purrr type-stable maps
+    prereqs:
+    - fn.functional
+    summary: '`map_dbl`, `map_chr`, `map_lgl` guarantee the output type; `map2` and `pmap` iterate over several
+      inputs.'
+    r: purrr::map2_dbl(a, b, \(x, y) x + y)
+  - id: fn.lambdas
+    title: Anonymous functions
+    prereqs:
+    - fn.write
+    summary: 'Short inline functions: `\(x) x + 1` in R, `lambda x: x + 1` in Python.'
+    r: sapply(1:3, \(x) x^2)
+    python: 'sorted(rows, key=lambda r: r["age"])'
+  - id: fn.closures
+    title: Closures and function factories
+    prereqs:
+    - fn.scoping
+    summary: A function can return another function that remembers values from the enclosing scope.
+    r: 'power <- function(p) function(x) x^p
+
+      square <- power(2)'
+    python: "def power(p):\n    return lambda x: x ** p"
+  - id: fn.generators
+    title: Generators
+    prereqs:
+    - py.functions_basic
+    summary: '`yield` produces values lazily, one at a time, which keeps memory flat for large streams.'
+    python: "def chunks(xs, n):\n    for i in range(0, len(xs), n):\n        yield xs[i:i+n]"
+- id: D1
+  title: Import
+  group: processing
+  description: CSV, Excel, JSON and nested data, Parquet, APIs and encodings. Import with explicit types and check
+    what you got.
+  tracks:
+  - A
+  - B
+  - C
+  - D
+  status: complete
+  beyond_course: false
+  local_only: false
+  sources:
+    r4ds:
+    - 7
+    - 20
+    - 22
+    - 23
+    - 24
+    pda:
+    - 6
+  skills:
+  - id: import.csv
+    title: Reading CSV files
+    prereqs:
+    - r.dataframes
+    - py.modules
+    summary: Read CSVs with explicit column types and missing-value markers, then check rows, columns and types
+      immediately.
+    r: readr::read_csv("f.csv", na = c("", "NA", "-"), col_types = cols(id = col_character()))
+    python: 'pd.read_csv("f.csv", na_values=["-"], dtype={"id": "string"})'
+    pitfalls:
+    - IDs with leading zeros (postcodes, product codes) lose them when parsed as numbers.
+    sources:
+      r4ds:
+      - 7
+      pda:
+      - 6
+  - id: import.options
+    title: Parsing options
+    prereqs:
+    - import.csv
+    summary: Handle separators, decimal commas, skipped header lines and dates while reading rather than after.
+    r: readr::read_delim("f.csv", delim = ";", locale = locale(decimal_mark = ","))
+    python: pd.read_csv("f.csv", sep=";", decimal=",", parse_dates=["date"])
+  - id: import.excel
+    title: Excel files
+    prereqs:
+    - import.csv
+    summary: Read a named sheet and range; spreadsheets often have notes above the header and merged cells.
+    r: readxl::read_excel("f.xlsx", sheet = "2024", skip = 2)
+    python: pd.read_excel("f.xlsx", sheet_name="2024", skiprows=2)
+    sources:
+      r4ds:
+      - 20
+  - id: import.json
+    title: JSON and nested data
+    prereqs:
+    - import.csv
+    - r.lists
+    - py.dicts
+    summary: JSON maps to nested lists and dicts. Flatten (rectangle) it into a table with one row per record.
+    r: 'jsonlite::fromJSON("f.json", flatten = TRUE)
+
+      tidyr::unnest_wider(df, col)'
+    python: pd.json_normalize(records, record_path="events", meta=["id"])
+    sources:
+      r4ds:
+      - 23
+  - id: import.parquet
+    title: Parquet and Arrow
+    prereqs:
+    - import.csv
+    summary: 'Parquet is a typed, compressed, columnar format: smaller and faster than CSV, and it keeps types.'
+    r: arrow::read_parquet("f.parquet")
+    python: pd.read_parquet("f.parquet")
+    sources:
+      r4ds:
+      - 22
+  - id: import.encodings
+    title: Encodings
+    prereqs:
+    - import.csv
+    summary: Text files are bytes; the encoding says how to turn them into characters. UTF-8 is the default; old
+      files may be Latin-1.
+    r: readr::read_csv("f.csv", locale = locale(encoding = "latin1"))
+    python: pd.read_csv("f.csv", encoding="latin-1")
+    pitfalls:
+    - Mojibake like `Ã©` means UTF-8 bytes were read as Latin-1.
+  - id: import.api
+    title: Web APIs
+    prereqs:
+    - import.json
+    summary: Request JSON from an API with parameters, respect rate limits, and cache raw responses on disk.
+    r: httr2::request(url) |> httr2::req_url_query(q = "x") |> httr2::req_perform()
+    python: 'requests.get(url, params={"q": "x"}, timeout=30).json()'
+- id: D2
+  title: Tidy data and reshaping
+  group: processing
+  description: Tidy principles, pivoting longer and wider, melt and pivot_table, stack and unstack, separate and
+    unite.
+  tracks:
+  - A
+  - B
+  - C
+  - D
+  status: complete
+  beyond_course: false
+  local_only: false
+  sources:
+    r4ds:
+    - 5
+    pda:
+    - 8
+  skills:
+  - id: tidy.principles
+    title: Tidy data principles
+    prereqs:
+    - r.dataframes
+    summary: Each variable a column, each observation a row, each value a cell. Most tools assume it.
+    pitfalls:
+    - Years spread across columns (2019, 2020, ...) are values, not variables.
+    sources:
+      r4ds:
+      - 5
+  - id: tidy.pivot_longer
+    title: Pivot longer / melt
+    prereqs:
+    - tidy.principles
+    summary: 'Turn columns that are values of a variable into rows: many columns become a name column and a value
+      column.'
+    r: pivot_longer(df, cols = `2019`:`2023`, names_to = "year", values_to = "gdp")
+    python: df.melt(id_vars="country", var_name="year", value_name="gdp")
+    sources:
+      r4ds:
+      - 5
+      pda:
+      - 8
+  - id: tidy.pivot_wider
+    title: Pivot wider / pivot_table
+    prereqs:
+    - tidy.pivot_longer
+    summary: Spread a key column into several columns, one per distinct key; aggregate if keys repeat.
+    r: pivot_wider(df, names_from = indicator, values_from = value)
+    python: df.pivot_table(index="country", columns="indicator", values="value", aggfunc="mean")
+    pitfalls:
+    - '`df.pivot` fails on duplicate keys; `pivot_table` aggregates them silently with the mean.'
+  - id: tidy.separate_unite
+    title: Separate and unite
+    prereqs:
+    - tidy.principles
+    summary: Split one column into several on a delimiter or pattern, or paste several into one.
+    r: separate_wider_delim(df, code, delim = "-", names = c("region", "id"))
+    python: df[["region", "id"]] = df["code"].str.split("-", expand=True)
+  - id: tidy.stack_unstack
+    title: Stack and unstack
+    prereqs:
+    - tidy.pivot_wider
+    summary: In pandas, `stack` moves a column level into the index and `unstack` does the reverse.
+    python: 's = df.set_index(["country", "year"])["gdp"]
+
+      s.unstack("year")'
+- id: D3
+  title: Transform
+  group: processing
+  description: Select, filter, mutate and arrange in dplyr; `.loc`, `.assign`, `.query` and method chaining in pandas.
+  tracks:
+  - A
+  - B
+  - C
+  - D
+  status: complete
+  beyond_course: false
+  local_only: false
+  sources:
+    r4ds:
+    - 3
+    - 12
+    - 13
+    pda:
+    - 5
+  skills:
+  - id: transform.select
+    title: Selecting columns
+    prereqs:
+    - r.dataframes
+    - py.lists
+    summary: Keep, drop, reorder or rename columns, by name or with helpers such as `starts_with()`.
+    r: 'select(df, species, starts_with("bill"))
+
+      rename(df, mass = body_mass_g)'
+    python: 'df[["species", "bill_length_mm"]]
+
+      df.filter(like="bill")
+
+      df.rename(columns={"body_mass_g": "mass"})'
+    sources:
+      r4ds:
+      - 3
+      pda:
+      - 5
+  - id: transform.filter
+    title: Filtering rows
+    prereqs:
+    - transform.select
+    - r.na
+    summary: Keep rows where a condition is TRUE. Rows where the condition is NA are dropped.
+    r: filter(df, species == "Adelie", body_mass_g > 4000)
+    python: 'df.loc[(df["species"] == "Adelie") & (df["body_mass_g"] > 4000)]
+
+      df.query("species == ''Adelie'' and body_mass_g > 4000")'
+    pitfalls:
+    - '`filter(x == 1 | 2)` is always TRUE; write `x %in% c(1, 2)`.'
+  - id: logical.combine
+    title: Combining conditions
+    prereqs:
+    - transform.filter
+    summary: AND, OR, NOT, `%in%` / `isin`, and `between`. In pandas wrap each comparison in parentheses.
+    r: filter(df, month %in% c(1, 2), !is.na(dep_delay))
+    python: df[df["month"].isin([1, 2]) & df["dep_delay"].notna()]
+    sources:
+      r4ds:
+      - 12
+  - id: transform.mutate
+    title: Creating columns
+    prereqs:
+    - transform.select
+    summary: Add or modify columns computed from others. New columns can use columns created earlier in the same
+      call.
+    r: mutate(df, ratio = bill_length_mm / bill_depth_mm, heavy = body_mass_g > 4500)
+    python: 'df.assign(ratio=lambda d: d["bill_length_mm"] / d["bill_depth_mm"])'
+  - id: transform.conditional
+    title: Conditional values
+    prereqs:
+    - transform.mutate
+    summary: '`if_else` and `case_when` in R; `np.where`, `np.select` and `pd.cut` in Python.'
+    r: case_when(x < 10 ~ "low", x < 20 ~ "mid", .default = "high")
+    python: np.select([x < 10, x < 20], ["low", "mid"], default="high")
+  - id: transform.arrange
+    title: Sorting rows
+    prereqs:
+    - transform.select
+    summary: Sort by one or more columns, ascending or descending. Missing values go last.
+    r: arrange(df, desc(body_mass_g), species)
+    python: df.sort_values(["body_mass_g", "species"], ascending=[False, True])
+  - id: transform.chaining
+    title: Pipelines and method chaining
+    prereqs:
+    - transform.filter
+    - transform.mutate
+    - r.pipe
+    summary: Write an analysis as one readable chain of verbs, one step per line.
+    r: "df |>\n  filter(!is.na(sex)) |>\n  mutate(kg = body_mass_g / 1000) |>\n  arrange(desc(kg))"
+    python: "(df.dropna(subset=[\"sex\"])\n   .assign(kg=lambda d: d[\"body_mass_g\"] / 1000)\n   .sort_values(\"\
+      kg\", ascending=False))"
+  - id: transform.distinct
+    title: Distinct rows and slicing
+    prereqs:
+    - transform.filter
+    summary: Remove duplicate rows or keep the top rows per criterion.
+    r: 'distinct(df, species, island)
+
+      slice_max(df, body_mass_g, n = 3)'
+    python: 'df.drop_duplicates(["species", "island"])
+
+      df.nlargest(3, "body_mass_g")'
+- id: D4
+  title: Group and aggregate
+  group: processing
+  description: group_by and summarise, groupby and agg, counting, window functions, ranking, cumulative and rolling
+    operations.
+  tracks:
+  - A
+  - B
+  - C
+  - D
+  status: complete
+  beyond_course: false
+  local_only: false
+  sources:
+    r4ds:
+    - 3
+    - 13
+    pda:
+    - 10
+  skills:
+  - id: group.summarise
+    title: Grouped summaries
+    prereqs:
+    - transform.chaining
+    summary: Split rows into groups, compute one summary row per group, combine. Named aggregation keeps the output
+      readable.
+    r: df |> group_by(species) |> summarise(mean_mass = mean(body_mass_g, na.rm = TRUE), n = n())
+    python: df.groupby("species", as_index=False).agg(mean_mass=("body_mass_g", "mean"), n=("body_mass_g", "size"))
+    pitfalls:
+    - pandas `mean` skips NaN by default; R's `mean` does not.
+    - '`size` counts rows, `count` counts non-missing values.'
+    sources:
+      r4ds:
+      - 3
+      pda:
+      - 10
+  - id: group.count
+    title: Counting
+    prereqs:
+    - group.summarise
+    summary: Count rows per category (and proportions) in one step.
+    r: 'count(df, species, sort = TRUE)
+
+      df |> count(island) |> mutate(prop = n / sum(n))'
+    python: 'df["species"].value_counts()
+
+      df.value_counts("island", normalize=True)'
+  - id: group.window
+    title: Grouped mutate (window)
+    prereqs:
+    - group.summarise
+    summary: 'Compute a per-group value but keep every row: share of group total, difference from group mean.'
+    r: df |> group_by(species) |> mutate(dev = body_mass_g - mean(body_mass_g, na.rm = TRUE)) |> ungroup()
+    python: df.assign(dev=df["body_mass_g"] - df.groupby("species")["body_mass_g"].transform("mean"))
+    pitfalls:
+    - Forgetting `ungroup()` makes later steps run per group.
+  - id: group.rank
+    title: Ranking
+    prereqs:
+    - group.window
+    summary: Rank within groups; choose how ties are handled (`min_rank`, `dense_rank`, `row_number`).
+    r: mutate(df, r = min_rank(desc(x)), .by = g)
+    python: df.groupby("g")["x"].rank(method="min", ascending=False)
+  - id: group.cumulative
+    title: Cumulative and lagged values
+    prereqs:
+    - group.window
+    summary: Running totals, previous values and changes between consecutive rows, after sorting.
+    r: mutate(df, total = cumsum(n), change = n - lag(n), .by = g)
+    python: 'df.sort_values("t").groupby("g")["n"].cumsum()
+
+      df.groupby("g")["n"].diff()'
+    pitfalls:
+    - Lags on unsorted data compare random rows.
+  - id: group.rolling
+    title: Rolling windows
+    prereqs:
+    - group.cumulative
+    summary: Moving averages smooth noise; choose the window and whether it is centred.
+    r: slider::slide_dbl(x, mean, .before = 6)
+    python: s.rolling(7, min_periods=7).mean()
+- id: D5
+  title: Joins and combining
+  group: processing
+  description: Mutating and filtering joins, merge and concat, keys, join cardinality checks and anti joins for
+    data quality.
+  tracks:
+  - A
+  - B
+  - C
+  - D
+  status: complete
+  beyond_course: false
+  local_only: false
+  sources:
+    r4ds:
+    - 19
+    pda:
+    - 8
+  skills:
+  - id: join.keys
+    title: Keys
+    prereqs:
+    - transform.distinct
+    summary: A primary key identifies each row uniquely; a foreign key points to another table. Check uniqueness
+      before joining.
+    r: df |> count(id) |> filter(n > 1)
+    python: 'df["id"].is_unique
+
+      df[df.duplicated("id", keep=False)]'
+    sources:
+      r4ds:
+      - 19
+  - id: join.mutating
+    title: Mutating joins
+    prereqs:
+    - join.keys
+    summary: 'Add columns from another table by matching keys: left join keeps every row of the left table.'
+    r: left_join(flights, airlines, by = join_by(carrier))
+    python: flights.merge(airlines, on="carrier", how="left")
+    pitfalls:
+    - Key columns with different types (int vs string) match nothing.
+    sources:
+      pda:
+      - 8
+  - id: join.filtering
+    title: Filtering joins
+    prereqs:
+    - join.mutating
+    summary: '`semi_join` keeps rows with a match, `anti_join` keeps rows without one. Anti joins find orphan records.'
+    r: anti_join(orders, customers, by = join_by(customer_id))
+    python: orders[~orders["customer_id"].isin(customers["customer_id"])]
+  - id: join.cardinality
+    title: Join cardinality
+    prereqs:
+    - join.mutating
+    summary: 'One-to-one, one-to-many or many-to-many: a join on a non-unique key duplicates rows. Assert what you
+      expect.'
+    r: left_join(a, b, by = "id", relationship = "many-to-one")
+    python: a.merge(b, on="id", how="left", validate="many_to_one")
+    pitfalls:
+    - Row counts that grow after a left join mean the right key was not unique.
+  - id: join.concat
+    title: Binding rows and columns
+    prereqs:
+    - r.dataframes
+    summary: Stack tables with the same columns (`bind_rows`, `pd.concat`), keeping a column that says where each
+      row came from.
+    r: bind_rows(list(a = df1, b = df2), .id = "source")
+    python: 'pd.concat({"a": df1, "b": df2}, names=["source"]).reset_index(level=0)'
+- id: D6
+  title: Strings and regex
+  group: processing
+  description: stringr and Python string methods, regular expressions, extraction and cleaning of text fields.
+  tracks:
+  - A
+  - B
+  - C
+  - D
+  status: complete
+  beyond_course: false
+  local_only: false
+  sources:
+    r4ds:
+    - 14
+    - 15
+    pda:
+    - 7
+  skills:
+  - id: string.basics
+    title: String basics
+    prereqs:
+    - r.vectors
+    - py.strings
+    summary: Length, case, trimming, padding, concatenation and substrings, vectorised over a column.
+    r: 'str_to_lower(x)
+
+      str_trim(x)
+
+      str_c(a, "-", b)
+
+      str_sub(x, 1, 3)'
+    python: 's.str.lower()
+
+      s.str.strip()
+
+      a + "-" + b
+
+      s.str[:3]'
+    sources:
+      r4ds:
+      - 14
+      pda:
+      - 7
+  - id: string.regex_detect
+    title: Detecting patterns
+    prereqs:
+    - string.basics
+    summary: 'Regular expressions describe patterns: character classes, quantifiers, anchors. Detect or count matches.'
+    r: str_detect(x, "^[A-Z]{2}\\d+$")
+    python: s.str.contains(r"^[A-Z]{2}\d+$")
+    pitfalls:
+    - '`.` matches any character; escape it as `\\.` to match a dot.'
+    sources:
+      r4ds:
+      - 15
+  - id: string.regex_extract
+    title: Extracting with groups
+    prereqs:
+    - string.regex_detect
+    summary: Capture groups pull structured pieces out of text (codes, numbers, dates).
+    r: 'str_match(x, "(\\d{4})-(\\d{2})")
+
+      separate_wider_regex()'
+    python: s.str.extract(r"(?P<year>\d{4})-(?P<month>\d{2})")
+  - id: string.clean
+    title: Cleaning text fields
+    prereqs:
+    - string.regex_detect
+    summary: 'Normalise spelling variants: case, whitespace, punctuation, accents, then map to canonical labels.'
+    r: str_squish(str_to_lower(x))
+    python: s.str.lower().str.replace(r"\s+", " ", regex=True).str.strip()
+  - id: string.split
+    title: Splitting strings
+    prereqs:
+    - string.basics
+    summary: Split on a delimiter into pieces or rows; multi-answer survey fields are a classic case.
+    r: separate_longer_delim(df, langs, delim = ";")
+    python: df.assign(lang=df["langs"].str.split(";")).explode("lang")
+- id: D7
+  title: Categories and time
+  group: processing
+  description: Factors and categoricals, parsing dates and times, components, time zones, durations and periods.
+  tracks:
+  - A
+  - B
+  - C
+  - D
+  status: complete
+  beyond_course: false
+  local_only: false
+  sources:
+    r4ds:
+    - 16
+    - 17
+    pda:
+    - 11
+  skills:
+  - id: cat.factors
+    title: Factors in R
+    prereqs:
+    - r.types
+    summary: Factors store categories with a fixed set of levels and an order. forcats reorders, lumps and recodes
+      them.
+    r: 'fct_infreq(x)
+
+      fct_lump_n(x, 5)
+
+      fct_reorder(species, mass)'
+    pitfalls:
+    - Plot categories alphabetically only when that order means something.
+    sources:
+      r4ds:
+      - 16
+  - id: cat.categorical
+    title: pandas categoricals
+    prereqs:
+    - py.types
+    summary: The category dtype saves memory and keeps a level order, useful for sorting and plotting.
+    python: pd.Categorical(s, categories=["low", "mid", "high"], ordered=True)
+  - id: time.parse
+    title: Parsing dates and times
+    prereqs:
+    - import.csv
+    summary: Turn text into date or date-time values with an explicit format.
+    r: 'lubridate::ymd("2024-03-05")
+
+      lubridate::dmy_hm("05/03/2024 14:30")'
+    python: pd.to_datetime(s, format="%d/%m/%Y %H:%M")
+    pitfalls:
+    - '03/05 is March 5 in the US and 3 May in Europe: always give the format.'
+    sources:
+      r4ds:
+      - 17
+      pda:
+      - 11
+  - id: time.components
+    title: Date components
+    prereqs:
+    - time.parse
+    summary: Extract year, month, weekday or hour to group by them.
+    r: 'wday(d, label = TRUE)
+
+      floor_date(d, "week")'
+    python: 's.dt.day_name()
+
+      s.dt.to_period("W")'
+  - id: time.zones
+    title: Time zones
+    prereqs:
+    - time.parse
+    summary: Store instants in UTC, convert to local time for display and for hour-of-day questions.
+    r: with_tz(t, "Europe/Luxembourg")
+    python: s.dt.tz_localize("UTC").dt.tz_convert("Europe/Luxembourg")
+  - id: time.arithmetic
+    title: Durations and differences
+    prereqs:
+    - time.parse
+    summary: Differences between instants are durations; adding a month is a period with calendar rules.
+    r: as.numeric(difftime(t2, t1, units = "mins"))
+    python: (t2 - t1).dt.total_seconds() / 60
+- id: D8
+  title: Missing values and cleaning
+  group: processing
+  description: NA semantics in both languages, imputation choices, duplicates, outliers, inconsistent labels and
+    unit problems.
+  tracks:
+  - A
+  - B
+  - C
+  - D
+  status: complete
+  beyond_course: false
+  local_only: false
+  sources:
+    r4ds:
+    - 18
+    pda:
+    - 7
+  skills:
+  - id: clean.na_semantics
+    title: NA semantics in R and pandas
+    prereqs:
+    - r.na
+    - py.types
+    summary: R has typed NA; pandas uses NaN, None, pd.NA and NaT. Aggregations treat them differently by default.
+    r: 'sum(is.na(x))
+
+      mean(x, na.rm = TRUE)'
+    python: 's.isna().sum()
+
+      s.mean()  # skips NaN'
+    sources:
+      r4ds:
+      - 18
+      pda:
+      - 7
+  - id: clean.impute
+    title: Handling missing values
+    prereqs:
+    - clean.na_semantics
+    - group.window
+    summary: Drop, impute or model missingness; record what you did. Know why values are missing before choosing.
+    r: 'replace_na(x, 0)
+
+      coalesce(a, b)
+
+      tidyr::fill(df, x)'
+    python: 's.fillna(0)
+
+      df["a"].fillna(df["b"])
+
+      s.ffill()'
+    pitfalls:
+    - Mean imputation shrinks variance and hides that data were missing.
+  - id: clean.duplicates
+    title: Duplicates
+    prereqs:
+    - transform.distinct
+    summary: Find exact and near duplicates; decide which record to keep and why.
+    r: df |> count(across(everything())) |> filter(n > 1)
+    python: df[df.duplicated(keep=False)]
+  - id: clean.outliers
+    title: Outliers and impossible values
+    prereqs:
+    - group.summarise
+    summary: Separate errors (negative ages) from genuine extremes; flag before you drop.
+    r: filter(df, between(age, 0, 110))
+    python: df[df["age"].between(0, 110)]
+  - id: clean.labels
+    title: Inconsistent labels
+    prereqs:
+    - string.clean
+    summary: Map variant spellings to one label with a lookup table and check that nothing is left unmapped.
+    r: recode(x, "Lux" = "Luxembourg", "LU" = "Luxembourg")
+    python: 's.replace({"Lux": "Luxembourg", "LU": "Luxembourg"})'
+  - id: clean.units
+    title: Units and scales
+    prereqs:
+    - transform.mutate
+    summary: Mixed units (grams and kilograms, percent and fraction) hide in numeric columns; detect them with distributions.
+    pitfalls:
+    - A column whose values cluster around 0.5 and around 50 probably mixes fractions and percentages.
+- id: D9
+  title: Data validation
+  group: processing
+  description: Assertions, schema checks (pointblank, pandera) and testing data pipelines.
+  tracks:
+  - B
+  - C
+  - D
+  status: complete
+  beyond_course: true
+  local_only: false
+  sources: {}
+  skills:
+  - id: validate.assertions
+    title: Assertions
+    prereqs:
+    - transform.filter
+    summary: 'Fail loudly when an assumption breaks: unique keys, no missing IDs, values in range.'
+    r: stopifnot(!anyNA(df$id), !anyDuplicated(df$id))
+    python: assert df["id"].notna().all() and df["id"].is_unique
+  - id: validate.schema
+    title: Schema checks
+    prereqs:
+    - validate.assertions
+    summary: Declare the expected columns, types and rules once, then validate every new batch against them.
+    r: pointblank::col_vals_between(df, age, 0, 110)
+    python: 'pandera.DataFrameSchema({"age": pa.Column(int, pa.Check.in_range(0, 110))})'
+  - id: validate.tests
+    title: Testing pipelines
+    prereqs:
+    - validate.schema
+    - fn.write
+    summary: Unit-test cleaning functions on tiny hand-made inputs, including the edge cases.
+    r: testthat::expect_equal(clean(x), expected)
+    python: "def test_clean():\n    assert clean(df_in).equals(df_out)"
+- id: D10
+  title: SQL for data science
+  group: processing
+  description: SQL with DuckDB from R and Python, joins, window functions, CTEs, dbplyr, and translating between
+    SQL, dplyr and pandas.
+  tracks:
+  - A
+  - B
+  - D
+  status: complete
+  beyond_course: true
+  local_only: false
+  sources:
+    r4ds:
+    - 21
+  skills:
+  - id: sql.select
+    title: SELECT and WHERE
+    prereqs:
+    - transform.filter
+    summary: Choose columns, filter rows, compute expressions. SQL describes the result, the engine decides how.
+    python: SELECT species, body_mass_g / 1000 AS kg FROM penguins WHERE island = 'Biscoe'
+    sources:
+      r4ds:
+      - 21
+  - id: sql.groupby
+    title: GROUP BY and HAVING
+    prereqs:
+    - sql.select
+    - group.summarise
+    summary: Aggregate per group; filter groups after aggregation with HAVING.
+    python: SELECT species, AVG(body_mass_g) AS m FROM penguins GROUP BY species HAVING COUNT(*) > 100
+  - id: sql.joins
+    title: Joins in SQL
+    prereqs:
+    - sql.select
+    - join.mutating
+    summary: INNER, LEFT and anti joins (`LEFT JOIN ... WHERE right.key IS NULL`).
+    python: SELECT f.*, a.name FROM flights f LEFT JOIN airlines a USING (carrier)
+  - id: sql.window
+    title: Window functions
+    prereqs:
+    - sql.groupby
+    - group.window
+    summary: 'Compute per-row values over a partition: ranks, running totals, lags, shares.'
+    python: SELECT *, RANK() OVER (PARTITION BY species ORDER BY body_mass_g DESC) AS r FROM penguins
+  - id: sql.cte
+    title: CTEs
+    prereqs:
+    - sql.groupby
+    summary: '`WITH` names intermediate results so long queries read like a pipeline.'
+    python: 'WITH by_day AS (SELECT day, SUM(n) AS n FROM t GROUP BY day)
+
+      SELECT * FROM by_day WHERE n > 100'
+  - id: sql.translate
+    title: SQL vs dplyr vs pandas
+    prereqs:
+    - sql.groupby
+    summary: Every dplyr verb has a SQL clause and a pandas method; dbplyr writes the SQL for you.
+    r: dplyr::show_query(tbl(con, "t") |> filter(x > 1))
+- id: D11
+  title: Scale and performance
+  group: processing
+  description: Profiling, vectorization, Arrow and Parquet, DuckDB, polars, data.table and chunking. Big data work
+    happens in local projects.
+  tracks:
+  - B
+  - D
+  status: complete
+  beyond_course: true
+  local_only: true
+  sources:
+    r4ds:
+    - 22
+  skills:
+  - id: scale.profiling
+    title: Profiling
+    prereqs:
+    - np.vectorization
+    summary: 'Measure before optimising: time the steps and find the one that dominates.'
+    r: bench::mark(f(x))
+    python: '%timeit f(x)'
+  - id: scale.parquet
+    title: Columnar formats
+    prereqs:
+    - import.parquet
+    summary: Read only the columns and row groups you need; partition large datasets on disk.
+  - id: scale.duckdb
+    title: DuckDB for larger-than-memory data
+    prereqs:
+    - sql.groupby
+    summary: Query Parquet and CSV files in place with SQL, without loading everything into memory.
+    python: duckdb.sql("SELECT COUNT(*) FROM 'trips/*.parquet'")
+  - id: scale.polars
+    title: polars and data.table
+    prereqs:
+    - group.summarise
+    summary: Fast data frame libraries with lazy evaluation (polars) or in-place updates (data.table).
+  - id: scale.chunking
+    title: Chunked processing
+    prereqs:
+    - fn.generators
+    summary: Process a file in pieces and combine partial aggregates.
+    python: 'for chunk in pd.read_csv(f, chunksize=100_000): ...'
+- id: V1
+  title: Grammar of graphics
+  group: visualization
+  description: ggplot2 layers, aesthetics, scales, facets, themes and labels; plotnine and seaborn objects as Python
+    equivalents.
+  tracks:
+  - A
+  - B
+  - C
+  - D
+  status: complete
+  beyond_course: false
+  local_only: false
+  sources:
+    r4ds:
+    - 1
+    - 9
+    - 11
+  skills:
+  - id: viz.ggplot_layers
+    title: Layers
+    prereqs:
+    - r.dataframes
+    summary: A ggplot is data + aesthetic mappings + one or more geoms. Each `+` adds a layer or a setting.
+    r: "ggplot(penguins, aes(flipper_length_mm, body_mass_g)) +\n  geom_point() +\n  geom_smooth(method = \"lm\"\
+      )"
+    sources:
+      r4ds:
+      - 1
+      - 9
+  - id: viz.aesthetics
+    title: Mapping vs setting
+    prereqs:
+    - viz.ggplot_layers
+    summary: Map a variable inside `aes()`; set a constant outside it.
+    r: 'geom_point(aes(colour = species))  # mapped
+
+      geom_point(colour = "steelblue")  # set'
+    pitfalls:
+    - '`aes(colour = "blue")` creates a legend entry called "blue".'
+  - id: viz.scales
+    title: Scales
+    prereqs:
+    - viz.aesthetics
+    summary: 'Scales control how data values become positions, colours and sizes: log axes, limits, breaks, palettes.'
+    r: 'scale_x_log10()
+
+      scale_colour_viridis_d()'
+    sources:
+      r4ds:
+      - 11
+  - id: viz.facets
+    title: Facets
+    prereqs:
+    - viz.ggplot_layers
+    summary: 'Small multiples: one panel per level of a variable, with shared scales for honest comparison.'
+    r: 'facet_wrap(~ island)
+
+      facet_grid(sex ~ species)'
+  - id: viz.labels
+    title: Titles and labels
+    prereqs:
+    - viz.ggplot_layers
+    summary: Every explanatory chart needs a title that states the finding and axis labels with units.
+    r: labs(title = "Gentoo penguins are the heaviest", x = "Flipper length (mm)", y = "Body mass (g)")
+    python: ax.set(title="...", xlabel="...", ylabel="...")
+  - id: viz.themes
+    title: Themes
+    prereqs:
+    - viz.labels
+    summary: 'Themes change non-data ink: background, grid, fonts, legend position.'
+    r: theme_minimal(base_size = 12) + theme(legend.position = "bottom")
+- id: V2
+  title: matplotlib and seaborn
+  group: visualization
+  description: Figure and axes anatomy, subplots, styling, and seaborn statistical plots.
+  tracks:
+  - A
+  - B
+  - C
+  - D
+  status: complete
+  beyond_course: false
+  local_only: false
+  sources:
+    pda:
+    - 9
+  skills:
+  - id: viz.mpl_anatomy
+    title: Figure and axes
+    prereqs:
+    - py.modules
+    summary: A Figure holds one or more Axes; draw on an Axes object explicitly instead of the global pyplot state.
+    python: 'fig, ax = plt.subplots(figsize=(6, 4))
+
+      ax.scatter(x, y)
+
+      ax.set_xlabel("x")'
+    sources:
+      pda:
+      - 9
+  - id: viz.mpl_subplots
+    title: Subplots
+    prereqs:
+    - viz.mpl_anatomy
+    summary: A grid of axes with shared x or y for comparison.
+    python: 'fig, axes = plt.subplots(1, 3, sharey=True)
+
+      for ax, (name, g) in zip(axes, df.groupby("island")): ...'
+  - id: viz.mpl_styling
+    title: Styling and scales
+    prereqs:
+    - viz.mpl_anatomy
+    summary: Log scales, limits, ticks, colours and removing chart junk.
+    python: 'ax.set_xscale("log")
+
+      ax.spines[["top", "right"]].set_visible(False)'
+  - id: viz.seaborn
+    title: seaborn
+    prereqs:
+    - viz.mpl_anatomy
+    - transform.select
+    summary: Statistical plots from tidy data frames with `hue`, `col` and `row` mappings, drawn on matplotlib axes.
+    python: sns.scatterplot(data=df, x="flipper_length_mm", y="body_mass_g", hue="species", ax=ax)
+  - id: viz.pandas_plot
+    title: Plotting from pandas
+    prereqs:
+    - viz.mpl_anatomy
+    summary: '`df.plot` and `s.plot.hist` are quick for exploration and return a matplotlib Axes.'
+    python: ax = df.plot.scatter(x="a", y="b")
+- id: V3
+  title: Choosing the chart
+  group: visualization
+  description: 'Pick the chart from the question: distribution, comparison, relationship, composition, change over
+    time, ranking, geography, uncertainty.'
+  tracks:
+  - A
+  - B
+  - C
+  - D
+  status: complete
+  beyond_course: false
+  local_only: false
+  sources:
+    r4ds:
+    - 1
+    - 10
+  skills:
+  - id: viz.choose_distribution
+    title: Showing distributions
+    prereqs:
+    - viz.ggplot_layers
+    summary: Histogram, density, box plot, violin or ECDF, depending on what you need to see and how many groups.
+    r: ggplot(df, aes(x)) + geom_histogram(binwidth = 50)
+    python: ax.hist(x, bins=30)
+  - id: viz.choose_comparison
+    title: Comparing groups
+    prereqs:
+    - viz.choose_distribution
+    summary: Bars from zero for totals, dots for averages, boxes or strips when spread matters. Sort categories
+      by value.
+  - id: viz.choose_relationship
+    title: Showing relationships
+    prereqs:
+    - viz.ggplot_layers
+    summary: Scatter plots for two numeric variables; add transparency, smoothing or binning as the data grow.
+  - id: viz.choose_time
+    title: Change over time
+    prereqs:
+    - viz.ggplot_layers
+    summary: Lines for continuous time, small multiples for many series, highlighting for the one that matters.
+  - id: viz.choose_composition
+    title: Parts of a whole
+    prereqs:
+    - viz.choose_comparison
+    summary: Stacked or 100% bars for a few parts; avoid pies with many slices.
+  - id: viz.choose_uncertainty
+    title: Showing uncertainty
+    prereqs:
+    - viz.choose_comparison
+    summary: Show intervals, not just point estimates, and say which interval it is.
+- id: V4
+  title: Perception and design
+  group: visualization
+  description: Position vs colour vs area, palettes (sequential, diverging, categorical), colour blindness, clutter
+    removal and labelling.
+  tracks:
+  - B
+  - C
+  - D
+  status: complete
+  beyond_course: true
+  local_only: false
+  sources: {}
+  skills:
+  - id: viz.encoding
+    title: Encoding ranking
+    prereqs:
+    - viz.choose_comparison
+    summary: People compare positions on a common scale best, then lengths, angles, areas, and colour last.
+  - id: viz.color
+    title: Colour palettes
+    prereqs:
+    - viz.scales
+    summary: Sequential for ordered values, diverging around a meaningful midpoint, categorical for groups. Check
+      for colour blindness.
+    r: 'scale_fill_viridis_c()
+
+      scale_fill_brewer(palette = "RdBu")'
+    python: sns.color_palette("colorblind")
+  - id: viz.clutter
+    title: Removing clutter
+    prereqs:
+    - viz.themes
+    summary: Delete gridlines, borders and legends the reader does not need; label lines directly.
+- id: V5
+  title: EDA plots
+  group: visualization
+  description: Histograms, densities, boxplots, violins, ECDF, scatter matrices, missingness plots and small multiples
+    for exploration.
+  tracks:
+  - A
+  - B
+  - C
+  status: complete
+  beyond_course: false
+  local_only: false
+  sources:
+    r4ds:
+    - 10
+  skills:
+  - id: viz.eda_distributions
+    title: Distribution plots for EDA
+    prereqs:
+    - viz.choose_distribution
+    summary: 'Look at every variable''s distribution before modelling: skew, multimodality, impossible values.'
+  - id: viz.eda_missing
+    title: Missingness plots
+    prereqs:
+    - clean.na_semantics
+    summary: Plot where values are missing, by column and by row, to spot patterns.
+  - id: viz.small_multiples
+    title: Small multiples for exploration
+    prereqs:
+    - viz.facets
+    summary: Repeat a simple chart across groups to compare patterns quickly.
+- id: V6
+  title: Explanatory figures
+  group: visualization
+  description: Annotation, highlighting, titles that state the finding, and publication quality export.
+  tracks:
+  - B
+  - C
+  - D
+  status: complete
+  beyond_course: false
+  local_only: false
+  sources:
+    r4ds:
+    - 11
+  skills:
+  - id: viz.annotation
+    title: Annotation
+    prereqs:
+    - viz.labels
+    summary: Label the points and events that carry the message directly on the chart.
+    r: annotate("text", x = 2020, y = 5, label = "Lockdown")
+    python: ax.annotate("Lockdown", xy=(2020, 5))
+  - id: viz.highlight
+    title: Highlighting
+    prereqs:
+    - viz.annotation
+    summary: Grey out the context and colour the series the story is about.
+  - id: viz.export
+    title: Exporting figures
+    prereqs:
+    - viz.labels
+    summary: Export at the final size with vector formats or high DPI; keep fonts readable.
+    r: ggsave("fig.pdf", width = 6, height = 4)
+    python: fig.savefig("fig.pdf", bbox_inches="tight")
+- id: V7
+  title: Honest charts
+  group: visualization
+  description: 'Spotting and fixing misleading charts: truncated axes, dual axes, area distortion and cherry-picked
+    ranges.'
+  tracks:
+  - A
+  - B
+  - C
+  - D
+  status: complete
+  beyond_course: true
+  local_only: false
+  sources: {}
+  skills:
+  - id: viz.honest_axes
+    title: Truncated and stretched axes
+    prereqs:
+    - viz.choose_comparison
+    summary: Bars must start at zero; line charts may zoom, but say so and keep the aspect ratio honest.
+  - id: viz.honest_dual
+    title: Dual axes
+    prereqs:
+    - viz.choose_time
+    summary: Two y axes let the author create any apparent correlation. Index both series or use two panels.
+  - id: viz.honest_area
+    title: Area and cherry picking
+    prereqs:
+    - viz.encoding
+    summary: Sizes must scale with area, not radius; time ranges must not be chosen to create a trend.
+- id: V8
+  title: Interactive and apps
+  group: visualization
+  description: plotly, Shiny (R and Python), Streamlit and Quarto dashboards. Built in local projects.
+  tracks:
+  - B
+  - D
+  status: complete
+  beyond_course: true
+  local_only: true
+  sources: {}
+  skills:
+  - id: viz.plotly
+    title: Interactive charts
+    prereqs:
+    - viz.ggplot_layers
+    - viz.mpl_anatomy
+    summary: Tooltips and zoom help exploration; they do not replace a clear static message.
+  - id: viz.apps
+    title: Data apps
+    prereqs:
+    - viz.plotly
+    summary: Shiny and Streamlit turn analyses into tools for others; design for one decision.
+- id: V9
+  title: Maps
+  group: visualization
+  description: Choropleths and point maps with sf and geopandas, in local projects.
+  tracks:
+  - A
+  - C
+  - D
+  status: complete
+  beyond_course: true
+  local_only: true
+  sources: {}
+  skills:
+  - id: viz.maps
+    title: Maps
+    prereqs:
+    - viz.choose_comparison
+    summary: Map rates, not counts; choose the projection and classes deliberately.
+- id: S1
+  title: Distributions and simulation
+  group: statistics
+  description: Descriptive statistics, common distributions, simulation, the law of large numbers and the central
+    limit theorem by simulation.
+  tracks:
+  - A
+  - B
+  - C
+  status: complete
+  beyond_course: true
+  local_only: false
+  sources: {}
+  skills:
+  - id: stats.descriptive
+    title: Descriptive statistics
+    prereqs:
+    - group.summarise
+    summary: Centre (mean, median), spread (SD, IQR) and shape (skew). Choose robust measures for skewed data.
+    r: summary(x); IQR(x); quantile(x, c(.1, .9))
+    python: 's.describe()
+
+      s.quantile([.1, .9])'
+  - id: stats.distributions
+    title: Probability distributions
+    prereqs:
+    - stats.descriptive
+    summary: 'Binomial, Poisson, normal, exponential: what process produces each and how to sample and evaluate
+      them.'
+    r: rbinom(10, 20, 0.3); pnorm(1.96); qnorm(0.975)
+    python: 'rng.binomial(20, 0.3, 10)
+
+      scipy.stats.norm.cdf(1.96)'
+  - id: stats.simulation
+    title: Simulation with seeds
+    prereqs:
+    - stats.distributions
+    summary: Answer probability questions by simulating many times; always set a seed so results are reproducible.
+    r: set.seed(1); mean(replicate(1e4, sum(sample(1:6, 2, TRUE)) == 7))
+    python: 'rng = np.random.default_rng(1)
+
+      (rng.integers(1, 7, (10_000, 2)).sum(1) == 7).mean()'
+  - id: stats.lln_clt
+    title: LLN and CLT
+    prereqs:
+    - stats.simulation
+    summary: Averages converge to the expectation (LLN); the sampling distribution of a mean is close to normal
+      for large n (CLT).
+- id: S2
+  title: Estimation
+  group: statistics
+  description: Sampling, standard errors, the bootstrap and confidence intervals.
+  tracks:
+  - A
+  - B
+  - C
+  status: complete
+  beyond_course: true
+  local_only: false
+  sources: {}
+  skills:
+  - id: stats.sampling
+    title: Sampling
+    prereqs:
+    - stats.simulation
+    summary: A sample estimates a population quantity; how the sample was drawn matters more than its size.
+  - id: stats.se
+    title: Standard errors
+    prereqs:
+    - stats.sampling
+    summary: The standard error is the standard deviation of an estimate across repeated samples; for a mean, sd
+      / sqrt(n).
+  - id: stats.bootstrap
+    title: The bootstrap
+    prereqs:
+    - stats.se
+    - fn.functional
+    summary: Resample the data with replacement to approximate the sampling distribution of any statistic.
+    r: replicate(2000, median(sample(x, replace = TRUE)))
+    python: '[np.median(rng.choice(x, len(x))) for _ in range(2000)]'
+  - id: stats.ci
+    title: Confidence intervals
+    prereqs:
+    - stats.se
+    summary: A 95% CI procedure captures the true value in 95% of repeated samples; it is not a 95% probability
+      statement about one interval.
+- id: S3
+  title: Testing and experiments
+  group: statistics
+  description: Hypothesis tests, p-values done right, power, multiple testing and A/B test analysis.
+  tracks:
+  - A
+  - B
+  - C
+  - D
+  status: complete
+  beyond_course: true
+  local_only: false
+  sources: {}
+  skills:
+  - id: stats.tests
+    title: Hypothesis tests
+    prereqs:
+    - stats.ci
+    summary: Compare what you observed to what chance alone would produce under a null hypothesis.
+    r: 't.test(y ~ group, data = df)
+
+      prop.test(c(x1, x2), c(n1, n2))'
+    python: scipy.stats.ttest_ind(a, b, equal_var=False)
+  - id: stats.pvalues
+    title: Interpreting p-values
+    prereqs:
+    - stats.tests
+    summary: A p-value is the probability of data at least this extreme if the null were true. It is not the probability
+      the null is true, nor the size of the effect.
+  - id: stats.power
+    title: Power and sample size
+    prereqs:
+    - stats.tests
+    summary: Power is the chance of detecting an effect of a given size; small experiments miss real effects and
+      exaggerate the ones they find.
+  - id: stats.multiple
+    title: Multiple testing
+    prereqs:
+    - stats.pvalues
+    summary: Testing many hypotheses guarantees false positives; adjust (Holm, Benjamini-Hochberg) or pre-register.
+  - id: stats.ab
+    title: A/B test analysis
+    prereqs:
+    - stats.tests
+    - stats.power
+    summary: Randomise, fix the sample size in advance, check the split, estimate the effect with an interval, and
+      decide.
+- id: S4
+  title: Regression
+  group: statistics
+  description: 'Linear and logistic regression with lm/glm and statsmodels: interpretation, diagnostics and interactions.'
+  tracks:
+  - A
+  - B
+  - C
+  status: complete
+  beyond_course: false
+  local_only: false
+  sources:
+    pda:
+    - 12
+  skills:
+  - id: model.linear
+    title: Linear regression
+    prereqs:
+    - stats.se
+    summary: Fit a line (or plane) that minimises squared errors; coefficients are expected changes in y per unit
+      of x, holding the others fixed.
+    r: 'fit <- lm(body_mass_g ~ flipper_length_mm + species, data = df)
+
+      broom::tidy(fit)'
+    python: smf.ols("body_mass_g ~ flipper_length_mm + species", data=df).fit()
+    sources:
+      pda:
+      - 12
+  - id: model.interpret
+    title: Interpreting coefficients
+    prereqs:
+    - model.linear
+    summary: Read units, reference levels of categorical predictors, intervals and R-squared correctly.
+  - id: model.diagnostics
+    title: Regression diagnostics
+    prereqs:
+    - model.linear
+    summary: Check residuals against fitted values, leverage and influential points before trusting the fit.
+  - id: model.logistic
+    title: Logistic regression
+    prereqs:
+    - model.linear
+    summary: Model a binary outcome on the log-odds scale; exponentiated coefficients are odds ratios.
+    r: glm(y ~ x, family = binomial, data = df)
+    python: smf.logit("y ~ x", data=df).fit()
+  - id: model.interactions
+    title: Interactions
+    prereqs:
+    - model.interpret
+    summary: An interaction lets the effect of one variable depend on another.
+- id: S5
+  title: ML workflow
+  group: statistics
+  description: Train, validation and test sets, cross-validation, pipelines, preprocessing, leakage, metrics and
+    calibration.
+  tracks:
+  - B
+  - C
+  - D
+  status: complete
+  beyond_course: true
+  local_only: false
+  sources: {}
+  skills:
+  - id: ml.split
+    title: Train and test split
+    prereqs:
+    - model.linear
+    summary: Hold out data the model never sees during fitting to estimate performance honestly.
+    r: rsample::initial_split(df, prop = 0.8, strata = y)
+    python: X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)
+  - id: ml.cv
+    title: Cross-validation
+    prereqs:
+    - ml.split
+    summary: Average performance over k folds to choose models and hyperparameters without touching the test set.
+    python: cross_val_score(pipe, X, y, cv=5, scoring="roc_auc")
+  - id: ml.pipelines
+    title: Pipelines
+    prereqs:
+    - ml.split
+    summary: Chain preprocessing and model so every step is fitted only on training folds.
+    r: workflows::workflow(recipe, model)
+    python: Pipeline([("scale", StandardScaler()), ("model", LogisticRegression())])
+  - id: ml.leakage
+    title: Leakage
+    prereqs:
+    - ml.pipelines
+    summary: 'Information from the test set or the future that reaches training inflates scores: scaling before
+      splitting, target-derived features, duplicated entities across splits.'
+  - id: ml.metrics
+    title: Metrics
+    prereqs:
+    - ml.split
+    summary: 'Choose the metric from the decision: accuracy, precision and recall, ROC AUC, RMSE, MAE. Always compare
+      with a baseline.'
+    python: from sklearn.metrics import roc_auc_score, mean_absolute_error
+  - id: ml.calibration
+    title: Calibration
+    prereqs:
+    - ml.metrics
+    summary: A calibrated model's predicted 30% happens about 30% of the time; check with a reliability curve.
+- id: S6
+  title: Core models
+  group: statistics
+  description: k-NN, decision trees, random forests, gradient boosting, k-means, hierarchical clustering and PCA.
+  tracks:
+  - B
+  - C
+  - D
+  status: complete
+  beyond_course: true
+  local_only: false
+  sources: {}
+  skills:
+  - id: ml.knn
+    title: k-nearest neighbours
+    prereqs:
+    - ml.pipelines
+    summary: Predict from the k most similar training points; needs scaled features.
+  - id: ml.trees
+    title: Decision trees
+    prereqs:
+    - ml.split
+    summary: Recursive splits that are easy to read and easy to overfit; limit depth.
+  - id: ml.ensembles
+    title: Random forests and boosting
+    prereqs:
+    - ml.trees
+    summary: Average many decorrelated trees (forests) or add trees that fix previous errors (boosting).
+  - id: ml.kmeans
+    title: k-means
+    prereqs:
+    - np.broadcasting
+    summary: Partition points into k clusters around centroids; scale features and try several k.
+    python: KMeans(n_clusters=4, n_init=10, random_state=0).fit(X_scaled)
+  - id: ml.hclust
+    title: Hierarchical clustering
+    prereqs:
+    - ml.kmeans
+    summary: Build a tree of merges; cut it at a height to get clusters.
+  - id: ml.pca
+    title: PCA
+    prereqs:
+    - np.aggregation
+    summary: Rotate correlated features into uncorrelated components ordered by explained variance; scale first.
+- id: S7
+  title: Time series
+  group: statistics
+  description: Resampling, rolling windows, seasonality, decomposition, baseline forecasting and evaluation over
+    time.
+  tracks:
+  - A
+  - B
+  - D
+  status: complete
+  beyond_course: true
+  local_only: false
+  sources:
+    pda:
+    - 11
+  skills:
+  - id: ts.resample
+    title: Resampling
+    prereqs:
+    - time.components
+    summary: Aggregate to a regular frequency (hourly to daily) and decide how to treat gaps.
+    r: df |> group_by(day = floor_date(t, "day")) |> summarise(n = sum(n))
+    python: s.resample("D").sum()
+  - id: ts.rolling
+    title: Rolling statistics
+    prereqs:
+    - group.rolling
+    summary: Moving averages and rolling standard deviations reveal trend and volatility.
+  - id: ts.seasonality
+    title: Seasonality and decomposition
+    prereqs:
+    - ts.resample
+    summary: Separate trend, seasonal pattern and remainder; weekly and yearly cycles are common.
+  - id: ts.baseline
+    title: Baseline forecasts
+    prereqs:
+    - ts.seasonality
+    summary: Naive, seasonal naive and moving average forecasts are the bar any model must beat.
+  - id: ts.evaluation
+    title: Evaluation over time
+    prereqs:
+    - ts.baseline
+    - ml.metrics
+    summary: Split by time and backtest on rolling origins; never shuffle time series.
+- id: S8
+  title: Text data
+  group: statistics
+  description: Tokenisation, word counts, tf-idf, n-grams, simple classifiers and corpus statistics.
+  tracks:
+  - A
+  - C
+  status: complete
+  beyond_course: true
+  local_only: false
+  sources: {}
+  skills:
+  - id: text.tokenize
+    title: Tokenisation
+    prereqs:
+    - string.split
+    summary: Split text into tokens (words, subwords); Unicode-aware lowercasing and punctuation handling matter
+      for many languages.
+  - id: text.counts
+    title: Word frequencies
+    prereqs:
+    - text.tokenize
+    - group.count
+    summary: Count tokens per document; frequencies follow Zipf's law.
+  - id: text.tfidf
+    title: tf-idf
+    prereqs:
+    - text.counts
+    summary: Weight words by how specific they are to a document relative to the corpus.
+  - id: text.ngrams
+    title: n-grams
+    prereqs:
+    - text.tokenize
+    summary: Sequences of n tokens capture phrases and local context.
+  - id: text.classify
+    title: Simple text classifiers
+    prereqs:
+    - text.tfidf
+    - ml.pipelines
+    summary: tf-idf plus logistic regression is a strong, fast baseline.
+- id: S9
+  title: Networks
+  group: statistics
+  description: 'Graphs in igraph and networkx: degree, centrality and communities.'
+  tracks:
+  - A
+  - C
+  status: complete
+  beyond_course: true
+  local_only: false
+  sources: {}
+  skills:
+  - id: net.graphs
+    title: Graphs
+    prereqs:
+    - py.dicts
+    summary: Nodes and edges from an edge list; directed or undirected, weighted or not.
+    r: igraph::graph_from_data_frame(df, directed = FALSE)
+    python: G = nx.from_pandas_edgelist(df, "source", "target")
+  - id: net.degree
+    title: Degree
+    prereqs:
+    - net.graphs
+    summary: How many connections each node has; degree distributions are often heavy-tailed.
+  - id: net.centrality
+    title: Centrality
+    prereqs:
+    - net.degree
+    summary: Betweenness, closeness and eigenvector centrality measure different kinds of importance.
+  - id: net.communities
+    title: Communities
+    prereqs:
+    - net.centrality
+    summary: Groups of nodes more connected inside than outside (modularity).
+- id: S10
+  title: Signals
+  group: statistics
+  description: Sampling, FFT, filtering and spectrograms with NumPy and SciPy.
+  tracks:
+  - A
+  - C
+  status: complete
+  beyond_course: true
+  local_only: false
+  sources: {}
+  skills:
+  - id: sig.sampling
+    title: Sampling and aliasing
+    prereqs:
+    - np.arrays
+    summary: A signal sampled at fs can only represent frequencies below fs/2 (Nyquist).
+  - id: sig.fft
+    title: The Fourier transform
+    prereqs:
+    - sig.sampling
+    summary: Decompose a signal into frequencies; find dominant frequencies from the magnitude spectrum.
+    python: 'freqs = np.fft.rfftfreq(len(x), 1/fs)
+
+      mag = np.abs(np.fft.rfft(x))'
+  - id: sig.filter
+    title: Filtering
+    prereqs:
+    - sig.fft
+    summary: Low-pass, high-pass and band-pass filters keep the frequencies of interest.
+    python: 'b, a = scipy.signal.butter(4, 0.1)
+
+      y = scipy.signal.filtfilt(b, a, x)'
+  - id: sig.spectrogram
+    title: Spectrograms
+    prereqs:
+    - sig.fft
+    summary: Short-time Fourier transforms show how frequency content changes over time (speech, heart sounds).
+- id: T1
+  title: Framing
+  group: thinking
+  description: Turning vague requests into answerable questions, defining metrics, and an EDA checklist.
+  tracks:
+  - A
+  - B
+  - C
+  - D
+  status: complete
+  beyond_course: false
+  local_only: false
+  sources:
+    r4ds:
+    - 10
+  skills:
+  - id: think.framing
+    title: Framing questions
+    prereqs: []
+    summary: Rewrite a vague request as a question with a population, a metric, a comparison and a decision.
+  - id: think.metrics
+    title: Defining metrics
+    prereqs:
+    - think.framing
+    summary: A good metric is tied to the decision, hard to game and computable from available data.
+  - id: think.eda_checklist
+    title: EDA checklist
+    prereqs:
+    - think.framing
+    summary: Rows, columns, types, missing values, duplicates, ranges, distributions and relationships, in that
+      order.
+- id: T2
+  title: Traps
+  group: thinking
+  description: Simpson's paradox, Anscombe and Datasaurus, survivorship and selection bias, base rates, regression
+    to the mean, p-hacking and leakage.
+  tracks:
+  - A
+  - B
+  - C
+  - D
+  status: complete
+  beyond_course: true
+  local_only: false
+  sources: {}
+  skills:
+  - id: trap.simpson
+    title: Simpson's paradox
+    prereqs:
+    - group.summarise
+    summary: A trend in every group can reverse when groups are combined, because group sizes differ.
+  - id: trap.anscombe
+    title: Plot before you summarise
+    prereqs:
+    - stats.descriptive
+    summary: Very different datasets share means, SDs and correlations; only a plot shows the difference.
+  - id: trap.selection
+    title: Selection and survivorship bias
+    prereqs:
+    - think.framing
+    summary: The data you see may be filtered by the outcome itself.
+  - id: trap.base_rates
+    title: Base rates
+    prereqs:
+    - stats.distributions
+    summary: A 99% accurate test for a rare condition still produces mostly false positives.
+  - id: trap.regression_mean
+    title: Regression to the mean
+    prereqs:
+    - stats.descriptive
+    summary: Extreme results tend to be followed by less extreme ones without any intervention.
+  - id: trap.phacking
+    title: p-hacking
+    prereqs:
+    - stats.multiple
+    summary: Trying analyses until one is significant makes the p-value meaningless.
+- id: T3
+  title: Causality basics
+  group: thinking
+  description: Confounding, DAG intuition, experiments vs observational data, and what a model can and cannot tell
+    you.
+  tracks:
+  - B
+  - C
+  - D
+  status: complete
+  beyond_course: true
+  local_only: false
+  sources: {}
+  skills:
+  - id: causal.confounding
+    title: Confounding
+    prereqs:
+    - trap.simpson
+    summary: A third variable that drives both cause and effect creates an association without causation.
+  - id: causal.dags
+    title: DAG intuition
+    prereqs:
+    - causal.confounding
+    summary: Draw the causal story; adjust for confounders, not for mediators or colliders.
+  - id: causal.experiments
+    title: Experiments vs observational data
+    prereqs:
+    - causal.confounding
+    summary: Randomisation breaks confounding; observational studies need assumptions you must state.
+- id: T4
+  title: Business and product sense
+  group: thinking
+  description: KPIs, funnels, cohorts and retention, RFM, unit economics and demand forecasting.
+  tracks:
+  - B
+  - D
+  status: complete
+  beyond_course: true
+  local_only: false
+  sources: {}
+  skills:
+  - id: biz.kpis
+    title: KPIs
+    prereqs:
+    - think.metrics
+    summary: 'Revenue, active users, conversion, churn: define each precisely (period, unit, denominator).'
+  - id: biz.funnels
+    title: Funnels
+    prereqs:
+    - biz.kpis
+    - group.count
+    summary: Step-by-step conversion shows where users drop out.
+  - id: biz.cohorts
+    title: Cohorts and retention
+    prereqs:
+    - biz.kpis
+    - group.window
+    summary: Group customers by first purchase month and follow what share comes back.
+  - id: biz.rfm
+    title: RFM segmentation
+    prereqs:
+    - group.summarise
+    summary: Recency, frequency and monetary value describe customer value simply.
+  - id: biz.unit_economics
+    title: Unit economics
+    prereqs:
+    - biz.kpis
+    summary: Revenue and cost per customer or per order decide whether growth helps or hurts.
+- id: T5
+  title: Communication
+  group: thinking
+  description: Quarto reports, writing findings for non-specialists, executive summaries and presenting.
+  tracks:
+  - A
+  - B
+  - C
+  - D
+  status: complete
+  beyond_course: false
+  local_only: false
+  sources:
+    r4ds:
+    - 28
+    - 29
+  skills:
+  - id: comm.quarto
+    title: Quarto reports
+    prereqs:
+    - f1.quarto
+    summary: One document with code, results and prose that re-renders when data change.
+    sources:
+      r4ds:
+      - 28
+      - 29
+  - id: comm.findings
+    title: Writing findings
+    prereqs:
+    - think.framing
+    summary: Lead with the answer, give the evidence, state uncertainty, recommend an action.
+  - id: comm.summaries
+    title: Executive summaries
+    prereqs:
+    - comm.findings
+    summary: Three to five sentences a busy stakeholder can act on.
+- id: T6
+  title: Ethics and fairness
+  group: thinking
+  description: Bias in data, fairness metrics, privacy and anonymisation, GDPR basics.
+  tracks:
+  - B
+  - C
+  - D
+  status: complete
+  beyond_course: true
+  local_only: false
+  sources: {}
+  skills:
+  - id: ethics.bias
+    title: Bias in data
+    prereqs:
+    - trap.selection
+    summary: Who is missing from the data, and who labelled it, shapes every model trained on it.
+  - id: ethics.fairness
+    title: Fairness metrics
+    prereqs:
+    - ml.metrics
+    summary: Compare error rates and selection rates across groups; different fairness criteria conflict.
+  - id: ethics.privacy
+    title: Privacy and anonymisation
+    prereqs:
+    - think.framing
+    summary: Removing names is not anonymisation; combinations of quasi-identifiers re-identify people. GDPR requires
+      a lawful basis and minimisation.
+- id: T7
+  title: Engineering habits
+  group: thinking
+  description: Readable code, tests, code review, reproducibility and packaging small tools.
+  tracks:
+  - B
+  - C
+  - D
+  status: complete
+  beyond_course: false
+  local_only: false
+  sources:
+    r4ds:
+    - 4
+  skills:
+  - id: eng.readable
+    title: Readable code
+    prereqs:
+    - fn.write
+    summary: Clear names, small functions, no magic numbers, consistent style (tidyverse style, PEP 8).
+    sources:
+      r4ds:
+      - 4
+  - id: eng.tests
+    title: Tests
+    prereqs:
+    - eng.readable
+    summary: pytest and testthat tests pin down behaviour so you can change code safely.
+  - id: eng.review
+    title: Code review
+    prereqs:
+    - eng.readable
+    summary: Read for correctness, clarity and data assumptions; ask questions rather than rewriting.
+  - id: eng.reproducible
+    title: Reproducibility
+    prereqs:
+    - f1.environments
+    summary: Seeds, pinned environments, raw data kept read-only, and one command that rebuilds everything.
+- id: T8
+  title: Interview prep
+  group: thinking
+  description: Timed SQL and pandas problems, statistics and ML questions, case interviews and take-home practice.
+  tracks:
+  - B
+  status: complete
+  beyond_course: true
+  local_only: false
+  sources: {}
+  skills:
+  - id: interview.sql
+    title: SQL under time pressure
+    prereqs:
+    - sql.window
+    summary: Window functions, joins and aggregations, written correctly the first time.
+  - id: interview.pandas
+    title: pandas under time pressure
+    prereqs:
+    - group.window
+    summary: groupby, merge, reshape and datetime problems in a few minutes.
+  - id: interview.stats
+    title: Statistics questions
+    prereqs:
+    - stats.pvalues
+    summary: Explain tests, intervals, power and common traps clearly and briefly.
+  - id: interview.ml
+    title: ML questions
+    prereqs:
+    - ml.leakage
+    summary: Bias and variance, validation, leakage, metrics and model choice.
+  - id: interview.cases
+    title: Case interviews
+    prereqs:
+    - biz.kpis
+    summary: 'Structure an open problem: clarify, define metrics, hypothesise, analyse, recommend.'
+- id: DB0
+  title: Relational foundations
+  group: databases
+  description: Why a DBMS instead of files, data models, the relational model (domains, relations, schema versus
+    extension), NULL and three-valued logic, keys, integrity constraints, referential actions, and mapping an E/A
+    diagram to tables.
+  tracks:
+  - A
+  status: complete
+  beyond_course: false
+  local_only: false
+  sources:
+    course:
+    - 'Chapter 0: Intro to RDBMS'
+  skills:
+  - id: rdb.model
+    title: The relational model
+    prereqs: []
+    summary: A relation is a set of tuples over named attributes with domains; the schema is the type, the extension
+      is the current content.
+  - id: rdb.null_logic
+    title: NULL and three-valued logic
+    prereqs:
+    - rdb.model
+    summary: Comparisons with NULL are UNKNOWN; WHERE keeps only TRUE rows; NOT UNKNOWN is UNKNOWN.
+  - id: rdb.keys
+    title: Keys
+    prereqs:
+    - rdb.model
+    summary: Superkeys identify tuples, candidate keys are minimal superkeys, one is chosen as primary key; foreign
+      keys reference keys of another relation.
+  - id: rdb.constraints
+    title: Integrity constraints
+    prereqs:
+    - rdb.keys
+    summary: NOT NULL, UNIQUE, PRIMARY KEY, FOREIGN KEY and CHECK make the database reject invalid states instead
+      of relying on every application.
+  - id: rdb.referential_actions
+    title: Referential actions
+    prereqs:
+    - rdb.constraints
+    summary: 'ON DELETE/UPDATE: NO ACTION, RESTRICT, CASCADE, SET NULL, SET DEFAULT decide what happens to referencing
+      rows.'
+  - id: rdb.er_mapping
+    title: From E/A diagrams to tables
+    prereqs:
+    - rdb.keys
+    summary: Entities become tables, 1:N relationships a foreign key on the N side, M:N relationships a junction
+      table, weak entities borrow the owner's key.
+- id: DB1
+  title: Normalization
+  group: databases
+  description: Functional dependencies, Armstrong's axioms, attribute closure, candidate keys, update anomalies,
+    1NF to BCNF, Heath's theorem, lossless and dependency-preserving decompositions.
+  tracks:
+  - A
+  status: complete
+  beyond_course: false
+  local_only: false
+  sources:
+    course:
+    - 'Chapter 0: Intro to RDBMS'
+  skills:
+  - id: norm.fd
+    title: Functional dependencies
+    prereqs:
+    - rdb.keys
+    summary: X -> Y holds when any two tuples that agree on X agree on Y; FDs come from the meaning of the data,
+      not from one instance.
+  - id: norm.anomalies
+    title: Update anomalies
+    prereqs:
+    - norm.fd
+    summary: Redundancy causes insertion, update and deletion anomalies; normalization removes the redundancy that
+      FDs predict.
+  - id: norm.closure
+    title: Attribute closure
+    prereqs:
+    - norm.fd
+    summary: X+ is every attribute determined by X; it tests implication (X -> Y iff Y is in X+) and superkeys.
+  - id: norm.armstrong
+    title: Armstrong's axioms and covers
+    prereqs:
+    - norm.closure
+    summary: Reflexivity, augmentation and transitivity derive every implied FD; a minimal cover has single right
+      sides and nothing extraneous or redundant.
+  - id: norm.keys
+    title: Finding candidate keys
+    prereqs:
+    - norm.closure
+    summary: Attributes never on a right side belong to every key; search the rest by increasing size and keep only
+      minimal sets.
+  - id: norm.normal_forms
+    title: 1NF, 2NF, 3NF and BCNF
+    prereqs:
+    - norm.keys
+    summary: 2NF forbids partial dependencies on a key, 3NF forbids non-prime attributes depending on non-keys,
+      BCNF requires every determinant to be a superkey.
+  - id: norm.decomposition
+    title: Lossless and dependency-preserving decomposition
+    prereqs:
+    - norm.normal_forms
+    summary: A split is lossless when the shared attributes form a key of one part (Heath); the chase tests it in
+      general; preservation keeps every FD checkable locally.
+  - id: norm.bcnf
+    title: BCNF decomposition
+    prereqs:
+    - norm.decomposition
+    summary: Split on a violating FD until every part is in BCNF; always lossless, not always dependency preserving.
+  - id: norm.3nf_synthesis
+    title: 3NF synthesis
+    prereqs:
+    - norm.decomposition
+    - norm.armstrong
+    summary: 'One relation per left side of a minimal cover, plus a key relation: lossless, dependency preserving
+      and in 3NF.'
+- id: DB2
+  title: Relational algebra and calculus
+  group: databases
+  description: Selection, projection, set operations, products and joins, division, query trees and pushing selections
+    down, and the tuple relational calculus.
+  tracks:
+  - A
+  status: complete
+  beyond_course: false
+  local_only: false
+  sources:
+    course:
+    - 'Chapter 0: Intro to RDBMS'
+  skills:
+  - id: relalg.basic
+    title: Selection, projection and renaming
+    prereqs:
+    - rdb.model
+    summary: σ filters tuples, π keeps attributes and removes duplicates (set semantics), ρ renames relations or
+      attributes.
+  - id: relalg.set_ops
+    title: Union, intersection and difference
+    prereqs:
+    - relalg.basic
+    summary: Set operations need union-compatible relations; difference expresses 'not'.
+  - id: relalg.joins
+    title: Products and joins
+    prereqs:
+    - relalg.basic
+    summary: × pairs every tuple; a theta join is σ over ×; the natural join equates same-named attributes and keeps
+      one copy.
+  - id: relalg.outer_joins
+    title: Outer joins
+    prereqs:
+    - relalg.joins
+    summary: Left, right and full outer joins keep unmatched tuples padded with NULL.
+  - id: relalg.division
+    title: Division
+    prereqs:
+    - relalg.set_ops
+    - relalg.joins
+    summary: 'R ÷ S returns the tuples related to every tuple of S: the algebra''s ''for all''.'
+  - id: relalg.trees
+    title: Query trees and optimization
+    prereqs:
+    - relalg.joins
+    summary: 'Equivalent expressions differ in cost: push selections and projections down, join small intermediate
+      results first.'
+  - id: relalg.calculus
+    title: Tuple relational calculus
+    prereqs:
+    - relalg.basic
+    summary: Declarative queries {t | P(t)} with ∃ and ∀; safe expressions have the same power as the algebra.
+- id: DB3
+  title: SQL
+  group: databases
+  description: DDL with constraints, DML, SELECT and joins, GROUP BY and HAVING, the logical evaluation order, NOT
+    IN versus NOT EXISTS, division with double NOT EXISTS, subqueries, CTEs, window functions, and Oracle versus
+    PostgreSQL dialect notes.
+  tracks:
+  - A
+  - B
+  status: complete
+  beyond_course: false
+  local_only: false
+  sources:
+    course:
+    - 'Chapter 0: Intro to RDBMS'
+  skills:
+  - id: sql.ddl
+    title: CREATE TABLE and constraints
+    prereqs:
+    - rdb.constraints
+    summary: Declare types, keys, NOT NULL, UNIQUE, CHECK and foreign keys with referential actions in the table
+      definition.
+  - id: sql.dml
+    title: INSERT, UPDATE and DELETE
+    prereqs:
+    - sql.ddl
+    summary: Change data set-wise; UPDATE and DELETE without WHERE touch every row; constraints are checked on every
+      change.
+  - id: sql.filtering
+    title: WHERE, NULL and pattern matching
+    prereqs:
+    - rdb.null_logic
+    summary: IS NULL, BETWEEN, IN, LIKE and the three-valued logic of WHERE.
+  - id: sql.multi_joins
+    title: Joining several tables
+    prereqs:
+    - relalg.joins
+    summary: Chain joins along foreign keys; use aliases; outer joins keep unmatched rows; self joins compare rows
+      of one table.
+  - id: sql.aggregation
+    title: GROUP BY and HAVING in depth
+    prereqs:
+    - sql.filtering
+    summary: Every selected column is grouped or aggregated; HAVING filters groups; COUNT(*) versus COUNT(col) versus
+      COUNT(DISTINCT col).
+  - id: sql.subqueries
+    title: Subqueries
+    prereqs:
+    - sql.aggregation
+    summary: Scalar, IN, EXISTS and correlated subqueries; subqueries in FROM; comparisons with ALL and ANY.
+  - id: sql.not_exists
+    title: NOT IN versus NOT EXISTS
+    prereqs:
+    - sql.subqueries
+    summary: NOT IN fails silently when the subquery returns a NULL; NOT EXISTS is NULL safe and expresses 'there
+      is no'.
+  - id: sql.division
+    title: Division in SQL
+    prereqs:
+    - sql.not_exists
+    - relalg.division
+    summary: '''For all'' is written as a double NOT EXISTS, or by comparing counts.'
+  - id: sql.set_ops
+    title: UNION, INTERSECT and EXCEPT
+    prereqs:
+    - relalg.set_ops
+    summary: Set operations remove duplicates unless ALL is used; Oracle writes MINUS where the standard writes
+      EXCEPT.
+  - id: sql.views_ctes
+    title: Views and CTEs
+    prereqs:
+    - sql.subqueries
+    summary: Views store a query under a name; WITH names steps of one query; recursive CTEs walk hierarchies.
+  - id: sql.windows_db
+    title: Window functions
+    prereqs:
+    - sql.aggregation
+    summary: RANK, ROW_NUMBER, LAG and running sums over partitions without collapsing rows.
+  - id: sql.dialects
+    title: Dialect differences
+    prereqs:
+    - sql.ddl
+    summary: Oracle NUMBER, VARCHAR2, MINUS, DATE literals and FETCH FIRST versus PostgreSQL types, EXCEPT and LIMIT.
+- id: DB4
+  title: Transactions and the limits of RDBMS
+  group: databases
+  description: Transactions, COMMIT and ROLLBACK, ACID, isolation anomalies, OLTP versus OLAP, ETL and warehouses,
+    scaling up versus out, the impedance mismatch, relational versus document modeling.
+  tracks:
+  - A
+  - B
+  status: complete
+  beyond_course: false
+  local_only: false
+  sources:
+    course:
+    - 'Chapter 0: Intro to RDBMS'
+  skills:
+  - id: tx.acid
+    title: Transactions and ACID
+    prereqs:
+    - sql.dml
+    summary: A transaction is all or nothing (atomic), keeps constraints (consistent), is isolated from concurrent
+      ones and durable once committed.
+  - id: tx.control
+    title: COMMIT, ROLLBACK and savepoints
+    prereqs:
+    - tx.acid
+    summary: BEGIN starts a unit of work, COMMIT makes it permanent, ROLLBACK undoes it, SAVEPOINT allows partial
+      rollback.
+  - id: tx.isolation
+    title: Isolation levels and anomalies
+    prereqs:
+    - tx.acid
+    summary: Dirty reads, non-repeatable reads, phantoms and lost updates, and which isolation level prevents which.
+  - id: tx.indexes
+    title: Indexes and EXPLAIN
+    prereqs:
+    - sql.filtering
+    summary: B-tree indexes turn scans into lookups; EXPLAIN shows the plan; indexes cost space and slow writes.
+  - id: tx.oltp_olap
+    title: OLTP, OLAP and warehouses
+    prereqs:
+    - tx.acid
+    summary: Many small transactions versus large analytical scans; ETL into star schemas; row versus column storage.
+  - id: tx.limits
+    title: Limits of the relational model
+    prereqs:
+    - tx.oltp_olap
+    summary: 'Scaling up versus out, the impedance mismatch with objects, rigid schemas: the motivation for NoSQL.'
+- id: DB5
+  title: NoSQL foundations
+  group: databases
+  description: Why NoSQL, the four families plus search, time series and vector stores, polyglot persistence, CAP,
+    PACELC, ACID versus BASE, sharding, replication, quorums and R + W > N, and recent trends.
+  tracks:
+  - A
+  - B
+  status: complete
+  beyond_course: false
+  local_only: false
+  sources:
+    course:
+    - 'Chapter 1: Intro to NoSQL'
+  skills:
+  - id: nosql.families
+    title: The NoSQL families
+    prereqs:
+    - tx.limits
+    summary: Key-value, document, wide-column and graph stores, each optimized for an access pattern; search, time
+      series and vector stores as specialists.
+  - id: nosql.cap
+    title: CAP and PACELC
+    prereqs:
+    - nosql.families
+    summary: During a partition choose consistency or availability; else choose latency or consistency.
+  - id: nosql.base
+    title: ACID versus BASE
+    prereqs:
+    - nosql.cap
+    - tx.acid
+    summary: 'Basically available, soft state, eventually consistent: what is given up, and what is gained.'
+  - id: nosql.sharding
+    title: Sharding
+    prereqs:
+    - nosql.families
+    summary: Range versus hash partitioning, hot spots, rebalancing, consistent hashing.
+  - id: nosql.replication
+    title: Replication and quorums
+    prereqs:
+    - nosql.cap
+    summary: Leader-follower versus leaderless replication; with N replicas, R + W > N guarantees reads see the
+      latest write.
+  - id: nosql.polyglot
+    title: Polyglot persistence
+    prereqs:
+    - nosql.families
+    summary: Use several stores in one system, each for what it does best, and keep them in sync.
+- id: DB6
+  title: Document stores (MongoDB)
+  group: databases
+  description: JSON and BSON documents, schema design (embed versus reference, access patterns first), CRUD in mongosh,
+    query operators, the aggregation pipeline, indexes, read and write concerns, sharded clusters and shard keys,
+    transactions.
+  tracks:
+  - A
+  - B
+  - D
+  status: complete
+  beyond_course: false
+  local_only: false
+  sources:
+    course:
+    - 'Chapter 2: MongoDB'
+  skills:
+  - id: mongo.model
+    title: Documents and collections
+    prereqs:
+    - nosql.families
+    summary: Self-describing JSON-like documents with nested objects and arrays; collections without a fixed schema.
+  - id: mongo.design
+    title: Schema design
+    prereqs:
+    - mongo.model
+    summary: Embed what is read together and bounded; reference what is shared or unbounded; design for the queries.
+  - id: mongo.crud
+    title: CRUD and query operators
+    prereqs:
+    - mongo.model
+    summary: find with filters ($eq, $gt, $in, $and, $or, $elemMatch), projections, sort, limit; updates with $set,
+      $inc, $push.
+  - id: mongo.aggregation
+    title: Aggregation pipeline
+    prereqs:
+    - mongo.crud
+    summary: $match, $group, $project, $unwind, $lookup, $sort and $limit as a pipeline of stages.
+  - id: mongo.indexes
+    title: Indexes
+    prereqs:
+    - mongo.crud
+    summary: Single, compound and multikey indexes; the ESR rule (equality, sort, range).
+  - id: mongo.scaling
+    title: Replica sets, sharding and concerns
+    prereqs:
+    - nosql.sharding
+    - nosql.replication
+    summary: Shard keys with high cardinality and no monotonic growth; read and write concerns trade latency for
+      durability.
+- id: DB7
+  title: Key-value stores (Redis)
+  group: databases
+  description: Strings and atomic counters, bitmaps, lists, sets, sorted sets, hashes, HyperLogLog, TTL, key naming
+    as schema, persistence, replication, cluster hash slots, MULTI/EXEC, and common patterns.
+  tracks:
+  - A
+  - D
+  status: complete
+  beyond_course: false
+  local_only: false
+  sources:
+    course:
+    - 'Chapter 3: Redis'
+  skills:
+  - id: redis.strings
+    title: Strings, counters and TTL
+    prereqs:
+    - nosql.families
+    summary: 'SET, GET, INCR are atomic; EXPIRE and TTL make keys disappear: the basis of caches and rate limits.'
+  - id: redis.structures
+    title: Lists, sets, hashes and sorted sets
+    prereqs:
+    - redis.strings
+    summary: 'Pick the structure by the operation: queues, membership, objects, rankings.'
+  - id: redis.probabilistic
+    title: Bitmaps and HyperLogLog
+    prereqs:
+    - redis.structures
+    summary: Bitmaps track daily flags compactly; HyperLogLog counts distinct items in 12 KB with about 1% error.
+  - id: redis.keys
+    title: Key design
+    prereqs:
+    - redis.structures
+    summary: 'Key names are the schema: namespaces like user:42:sessions, and hash tags to keep keys in one slot.'
+  - id: redis.ops
+    title: Persistence, replication and cluster
+    prereqs:
+    - redis.keys
+    - nosql.replication
+    summary: RDB snapshots versus AOF logs, replicas, and 16,384 hash slots spread over cluster nodes.
+  - id: redis.patterns
+    title: Patterns
+    prereqs:
+    - redis.structures
+    summary: Cache-aside, sessions, leaderboards, rate limiters and transactions with MULTI/EXEC.
+- id: DB8
+  title: Column-oriented and wide-column stores (HBase)
+  group: databases
+  description: Row versus columnar storage, compression, column-oriented processing; the HBase data model, regions,
+    write and read paths, HFiles, row-key design, index tables, and HBase versus Cassandra versus RDBMS.
+  tracks:
+  - A
+  status: complete
+  beyond_course: false
+  local_only: false
+  sources:
+    course:
+    - 'Chapter 4: Column-oriented, HBase'
+  skills:
+  - id: col.storage
+    title: Row versus column storage
+    prereqs:
+    - tx.oltp_olap
+    summary: Columnar layouts read only needed columns and compress well; rows suit point updates.
+  - id: col.compression
+    title: Columnar compression
+    prereqs:
+    - col.storage
+    summary: Dictionary, run-length and bit packing exploit repeated values within a column.
+  - id: hbase.model
+    title: The HBase data model
+    prereqs:
+    - nosql.families
+    summary: 'A sparse, sorted map: row key, column family, qualifier, timestamp to value.'
+  - id: hbase.architecture
+    title: Regions and the read and write paths
+    prereqs:
+    - hbase.model
+    summary: Tables split into regions by key range; writes go to the WAL and MemStore, flush to HFiles, and compact.
+  - id: hbase.rowkey
+    title: Row-key design
+    prereqs:
+    - hbase.model
+    summary: Lead with what you filter on, avoid monotonic keys (salting, reversing), make queries prefix or range
+      scans.
+  - id: hbase.compare
+    title: HBase, Cassandra and RDBMS
+    prereqs:
+    - hbase.architecture
+    summary: Leader-based versus leaderless, scans versus partitions, when a relational database is still the right
+      choice.
+- id: DB9
+  title: Graph databases (Neo4j)
+  group: databases
+  description: The property graph model, traversals versus joins, Cypher (patterns, CREATE, MATCH, paths, shortest
+    path), graph modeling, transactions, and why sharding graphs is hard.
+  tracks:
+  - A
+  - C
+  status: complete
+  beyond_course: false
+  local_only: false
+  sources:
+    course:
+    - 'Chapter 5: Graph, Neo4j'
+  skills:
+  - id: graph.model
+    title: Property graphs
+    prereqs:
+    - nosql.families
+    summary: Nodes with labels, relationships with types and direction, properties on both.
+  - id: graph.cypher_read
+    title: Reading with Cypher
+    prereqs:
+    - graph.model
+    summary: MATCH patterns, WHERE, RETURN, aggregation, variable-length paths and shortestPath.
+  - id: graph.cypher_write
+    title: Writing with Cypher
+    prereqs:
+    - graph.cypher_read
+    summary: CREATE, MERGE, SET and DELETE; MERGE avoids duplicates.
+  - id: graph.modeling
+    title: Graph modeling
+    prereqs:
+    - graph.model
+    summary: 'Model the questions: what is a node, a relationship or a property; avoid dense supernodes.'
+  - id: graph.scaling
+    title: Why graphs are hard to shard
+    prereqs:
+    - graph.model
+    - nosql.sharding
+    summary: Traversals cross partitions; minimizing cut edges is itself a hard problem.
+- id: DB10
+  title: Distributed graph processing (Pregel)
+  group: databases
+  description: Bulk synchronous parallel processing, vertex programs, supersteps, messages, vote to halt, combiners
+    and aggregators; SSSP, PageRank and connected components; GraphX and Giraph; limits of Pregel.
+  tracks:
+  - A
+  - C
+  status: complete
+  beyond_course: false
+  local_only: false
+  sources:
+    course:
+    - 'Chapter 5-2: Pregel'
+  skills:
+  - id: pregel.bsp
+    title: Bulk synchronous parallel
+    prereqs:
+    - graph.model
+    summary: 'Computation in supersteps: each vertex reads messages, updates its value, sends messages; a barrier
+      separates supersteps.'
+  - id: pregel.halting
+    title: Vote to halt
+    prereqs:
+    - pregel.bsp
+    summary: A vertex sleeps after voting to halt and wakes on a message; the job ends when all are halted and no
+      messages are in flight.
+  - id: pregel.algorithms
+    title: Classic vertex programs
+    prereqs:
+    - pregel.halting
+    summary: Maximum value, single-source shortest paths, connected components, PageRank.
+  - id: pregel.combiners
+    title: Combiners and aggregators
+    prereqs:
+    - pregel.algorithms
+    summary: Combiners merge messages to the same vertex; aggregators compute global values each superstep.
+- id: DB11
+  title: Distributed storage and MapReduce
+  group: databases
+  description: GFS and HDFS (blocks, replication, NameNode and DataNodes, rack awareness), MapReduce (map, shuffle
+    and sort, reduce), combiners, partitioners, local aggregation, fault tolerance, backup tasks, and the Hadoop
+    ecosystem.
+  tracks:
+  - A
+  - B
+  status: complete
+  beyond_course: false
+  local_only: false
+  sources:
+    course:
+    - 'Course description: HDFS, GFS, MapReduce, Hadoop'
+  skills:
+  - id: dfs.hdfs
+    title: HDFS and GFS
+    prereqs:
+    - nosql.replication
+    summary: Large files split into blocks (128 MB), replicated three times with rack awareness; one NameNode holds
+      metadata.
+  - id: mr.model
+    title: The MapReduce model
+    prereqs:
+    - dfs.hdfs
+    summary: map emits key-value pairs, the framework shuffles and sorts by key, reduce aggregates each key's values.
+  - id: mr.combiners
+    title: Combiners and local aggregation
+    prereqs:
+    - mr.model
+    summary: Pre-aggregate on the map side to cut shuffled data; valid when the operation is associative and commutative.
+  - id: mr.partitioners
+    title: Partitioners and skew
+    prereqs:
+    - mr.model
+    summary: The partitioner decides which reducer gets a key; skewed keys make one reducer the bottleneck.
+  - id: mr.fault_tolerance
+    title: Fault tolerance
+    prereqs:
+    - mr.model
+    summary: Failed tasks are re-executed; slow tasks get speculative backup copies.
+  - id: mr.ecosystem
+    title: The Hadoop ecosystem
+    prereqs:
+    - mr.model
+    summary: YARN, Hive, Spark and why in-memory engines replaced most MapReduce jobs.
+- id: DB12
+  title: Choosing and combining stores
+  group: databases
+  description: Match use cases to data models, design polyglot architectures, managed cloud databases, and justify
+    choices with CAP and access patterns.
+  tracks:
+  - A
+  - B
+  - D
+  status: complete
+  beyond_course: false
+  local_only: false
+  sources:
+    course:
+    - All chapters
+  skills:
+  - id: arch.choose
+    title: Choosing a data model
+    prereqs:
+    - nosql.polyglot
+    summary: Start from access patterns, consistency needs and scale, then pick the store.
+  - id: arch.design
+    title: Designing polyglot architectures
+    prereqs:
+    - arch.choose
+    summary: Combine stores with clear ownership of data and a strategy for keeping them in sync.
+  - id: arch.cloud
+    title: Managed cloud databases
+    prereqs:
+    - arch.choose
+    summary: Managed services trade control for operations work; know what each guarantees.

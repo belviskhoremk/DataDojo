@@ -1,0 +1,39 @@
+id: r-join-bind-001
+title: Stack two years with a label
+language: r
+type: write
+module: D5
+skills:
+- join.concat
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+packages:
+- dplyr
+- readr
+datasets:
+- bike-sharing
+prompt: |
+  `y2011` and `y2012` hold the daily rentals of each year. Stack them into `both` with a first column
+  `year` that says which table each row came from ("2011" or "2012"), using `bind_rows()`.
+setup: |
+  library(dplyr)
+  bikes <- readr::read_csv("/data/bike-sharing/day.csv", show_col_types = FALSE)
+  y2011 <- bikes |> filter(yr == 0) |> select(dteday, cnt)
+  y2012 <- bikes |> filter(yr == 1) |> select(dteday, cnt)
+starter: |
+  both <- bind_rows(y2011, y2012)
+solution: |
+  both <- bind_rows(list("2011" = y2011, "2012" = y2012), .id = "year")
+checks:
+- kind: compare_object
+  name: both
+hints:
+- Give `bind_rows()` a named list and use `.id`.
+explanation: |
+  `bind_rows()` matches columns by name, fills missing ones with `NA`, and with `.id` records each row's
+  source. Without the label, the information about where rows came from is lost.
+other_language:
+  python: |
+    both = pd.concat({"2011": y2011, "2012": y2012}, names=["year", None]).reset_index(level="year")

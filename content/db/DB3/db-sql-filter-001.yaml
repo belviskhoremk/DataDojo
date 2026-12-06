@@ -1,0 +1,34 @@
+id: db-sql-filter-001
+title: Cheap parts in stock
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.filtering
+difficulty: 1
+estimated_minutes: 3
+fixture: sql/shop.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+  docs:
+  - https://www.postgresql.org/docs/current/queries-overview.html
+prompt: |
+  The shop wants a "small parts under 20 euros" banner. Return `product_id`, `name` and `price` of products
+  that cost less than 20 and have at least one unit in stock, cheapest first.
+starter: |
+  SELECT product_id, name, price
+  FROM product;
+solution_sql: |
+  SELECT product_id, name, price
+  FROM product
+  WHERE price < 20 AND stock > 0
+  ORDER BY price;
+hints:
+- Two conditions joined with AND go in WHERE.
+- End with ORDER BY price (ascending is the default).
+explanation: |
+  WHERE filters rows before anything is returned; ORDER BY is the only way to guarantee an order in SQL.
+  Without it, the database may return rows in any order, and the order can change between runs.
+pitfalls:
+- 'Relying on the order rows were inserted in: a table is a set, not a list.'

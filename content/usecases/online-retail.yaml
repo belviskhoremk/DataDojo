@@ -1,0 +1,19 @@
+id: online-retail
+title: Who are the best customers of an online shop?
+story: |
+  A small UK online gift shop sells mostly to wholesalers. The owner has two years of invoices and wants to
+  know which customers bring the revenue, who has stopped buying, and where to focus a limited marketing
+  budget.
+stakeholder: Owner of a small online retailer
+decision: Which customer segments to target with a retention campaign.
+questions:
+  - How much of the data is usable (missing customers, cancellations, odd prices)?
+  - How concentrated is revenue across customers?
+  - What do recency, frequency and monetary value look like per customer?
+  - Which customers were valuable but have not bought recently?
+datasets: [online-retail-sample]
+license_notes: UCI Machine Learning Repository, Online Retail II, CC BY 4.0 (Chen, 2019). Customer IDs are anonymous numbers in the source.
+skills: [clean.na_semantics, group.summarise, join.mutating, time.parse]
+tracks: [D, B]
+labs: [lab-online-retail-rfm, lab-retail-cohorts-sql, lab-product-network]
+projects: [proj-online-retail-retention, proj-retail-pipeline]

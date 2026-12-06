@@ -1,0 +1,47 @@
+id: py-d7-weekday-001
+title: When do customers order?
+language: python
+type: write
+module: D7
+skills:
+- time.components
+- group.count
+tracks:
+- B
+- D
+difficulty: 2
+estimated_minutes: 4
+packages:
+- pandas
+datasets:
+- online-retail-sample
+prompt: |
+  Count invoices (not lines) per day of the week. Store `by_day`, a Series indexed by day name
+  (`Monday` ... `Sunday`, in calendar order, including days with zero invoices) holding the number of
+  distinct invoices.
+setup: |
+  import pandas as pd
+  retail = pd.read_csv("/data/online-retail-sample/transactions.csv", parse_dates=["InvoiceDate"])
+starter: |
+  by_day = retail["InvoiceDate"].dt.day_name().value_counts()
+solution: |
+  days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+  invoices = retail.drop_duplicates("Invoice")
+  by_day = invoices["InvoiceDate"].dt.day_name().value_counts().reindex(days, fill_value=0)
+checks:
+- kind: compare_object
+  name: by_day
+  options:
+    check_types: false
+  hint: Count each invoice once (`drop_duplicates("Invoice")`) and reindex to the seven days in order.
+hints:
+- '`.dt.day_name()` gives the weekday name.'
+- '`reindex(days, fill_value=0)` sets the order and fills missing days.'
+explanation: |
+  Thursday is the busiest day and Saturday has a single invoice: this shop does not trade on Saturdays.
+  Counting lines instead of invoices would weight days by basket size. Calendar order matters for reading:
+  a weekday pattern sorted by count hides that Saturday is missing.
+other_language:
+  r: |
+    by_day <- retail |> distinct(Invoice, .keep_all = TRUE) |>
+      count(day = lubridate::wday(InvoiceDate, label = TRUE, week_start = 1), .drop = FALSE)

@@ -1,0 +1,38 @@
+id: db-redis-tx-001
+title: Move a ride atomically
+type: db
+sandbox: redis
+module: DB7
+skills:
+- redis.patterns
+- redis.ops
+difficulty: 3
+estimated_minutes: 5
+fixture: redis/rides.redis
+sources:
+  course:
+  - 'Chapter 3: Redis'
+  docs:
+  - https://redis.io/docs/latest/develop/interact/transactions/
+prompt: |
+  Assign ride 9001 to driver d01 as one transaction: remove `ride:9001` from `rides:pending`, set the field
+  `status` of `driver:d01` to `on_trip`, and set `ride:9001:driver` to `d01`. The last reply is the reply of the
+  transaction.
+starter: |
+  LREM rides:pending 1 ride:9001
+  HSET driver:d01 status on_trip
+  SET ride:9001:driver d01
+solution: |
+  MULTI
+  LREM rides:pending 1 ride:9001
+  HSET driver:d01 status on_trip
+  SET ride:9001:driver d01
+  EXEC
+hints:
+- Queue the commands between two commands that start and run a transaction.
+explanation: |
+  Between `MULTI` and `EXEC` commands are queued and then run together: no other client's command runs in
+  between. There is no rollback: if one queued command fails at run time (wrong type), the others still apply.
+  `WATCH` adds optimistic locking: EXEC aborts if a watched key changed.
+pitfalls:
+- Redis transactions isolate but do not roll back.

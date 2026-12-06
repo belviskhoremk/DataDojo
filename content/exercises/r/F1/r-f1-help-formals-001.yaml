@@ -1,0 +1,42 @@
+id: r-f1-help-formals-001
+title: Find a default without leaving R
+language: r
+type: write
+module: F1
+skills:
+- f1.help
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+packages: []
+prompt: |
+  `quantile()` can compute sample quantiles in nine ways. Without typing the answer, use code to store in
+  `default_type` the default value of the `type` argument of the default `quantile()` method (the one used for
+  numeric vectors, found with `getS3method("quantile", "default")`), and in `n_args` the number of its arguments.
+starter: |
+  default_type <- NA
+  n_args <- NA
+solution: |
+  default_type <- formals(getS3method("quantile", "default"))$type
+  n_args <- length(formals(getS3method("quantile", "default")))
+checks:
+- kind: compare_object
+  name: default_type
+  options:
+    check_types: false
+- kind: compare_object
+  name: n_args
+  options:
+    check_types: false
+hints:
+- '`formals(f)` returns the arguments of a function with their defaults.'
+- '`?quantile` documents the nine types; `args(f)` prints the signature.'
+explanation: |
+  The help page (`?quantile`) explains what the types mean; `args()` and `formals()` answer "what does it
+  do by default?" in a second. Type 7 is R's default, and it matches numpy's default `linear` method, so
+  R and Python agree unless someone changes it.
+other_language:
+  python: |
+    import inspect, numpy as np
+    default_method = inspect.signature(np.quantile).parameters["method"].default

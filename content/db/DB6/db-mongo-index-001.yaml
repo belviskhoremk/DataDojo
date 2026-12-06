@@ -1,0 +1,35 @@
+id: db-mongo-index-001
+title: An index for a driver's recent trips
+type: db
+sandbox: mongo
+module: DB6
+skills:
+- mongo.indexes
+difficulty: 3
+estimated_minutes: 5
+fixture: mongo/rides.json
+sources:
+  course:
+  - 'Chapter 2: MongoDB'
+  docs:
+  - https://www.mongodb.com/docs/manual/core/indexes/index-types/index-compound/
+prompt: |
+  The driver app runs `db.trips.find({ driver_id: X }).sort({ requested_at: -1 }).limit(20)` constantly. Create
+  the compound index that serves both the filter and the sort without an in-memory sort.
+starter: |
+  db.trips.createIndex({ requested_at: -1, driver_id: 1 })
+solution: |
+  db.trips.createIndex({ driver_id: 1, requested_at: -1 })
+checks:
+- kind: mongo_index
+  collection: trips
+  key:
+    driver_id: 1
+    requested_at: -1
+hints:
+- An index is sorted by its first field, then by the second within equal first fields.
+explanation: |
+  With `{ driver_id: 1, requested_at: -1 }` all of one driver's trips are adjacent and already ordered by time,
+  so the query reads exactly 20 index entries. With the fields reversed, the index is ordered by time across all
+  drivers, and the query must walk it until it has found 20 trips of this driver. (A descending field may also
+  be read backwards, so `requested_at: 1` would serve this query too.)

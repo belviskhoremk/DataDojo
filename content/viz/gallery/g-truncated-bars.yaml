@@ -1,0 +1,35 @@
+id: g-truncated-bars
+title: Bars that do not start at zero
+verdict: bad
+question_type: comparison
+chart_type: bar
+language: r
+packages: [ggplot2, dplyr, readr]
+datasets: [penguins]
+code: |
+  library(ggplot2)
+  library(dplyr)
+  penguins <- readr::read_csv("/data/penguins/penguins.csv", show_col_types = FALSE)
+  m <- penguins |> filter(species != "Gentoo") |> summarise(mass = mean(body_mass_g, na.rm = TRUE), .by = species)
+  ggplot(m, aes(species, mass, fill = species)) +
+    geom_col() +
+    coord_cartesian(ylim = c(3690, 3740)) +
+    labs(title = "Chinstraps are much heavier")
+alt: Two bars, the Chinstrap bar three times as tall as the Adelie bar because the axis starts at 3690 g.
+explanation: |
+  Bar length encodes value, so a truncated axis turns a 1% difference into what looks like a factor of three.
+problems:
+  - "Axis starts at 3690 g."
+  - "No variability shown."
+  - "Title overstates a tiny difference."
+fix_code: |
+  library(ggplot2)
+  library(dplyr)
+  penguins <- readr::read_csv("/data/penguins/penguins.csv", show_col_types = FALSE)
+  m <- penguins |> filter(species != "Gentoo", !is.na(body_mass_g)) |>
+    summarise(mass = mean(body_mass_g), se = sd(body_mass_g) / sqrt(n()), .by = species)
+  ggplot(m, aes(mass, species)) +
+    geom_pointrange(aes(xmin = mass - 1.96 * se, xmax = mass + 1.96 * se)) +
+    labs(title = "Adelie and Chinstrap penguins weigh about the same",
+         x = "Mean body mass (g) with 95% interval", y = NULL) +
+    theme_minimal()

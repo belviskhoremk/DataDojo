@@ -1,0 +1,32 @@
+id: db-graph-scaling-003
+title: The supernode problem
+type: choose
+language: sql
+module: DB9
+skills:
+- graph.scaling
+- graph.modeling
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 4
+sources:
+  course:
+  - 'Chapter 5: Graph, Neo4j'
+  docs:
+  - https://neo4j.com/docs/cypher-manual/current/
+prompt: In a graph of users and the cities they live in, the node Luxembourg has 400,000 LIVES_IN relationships. What problem
+  does it cause, and a common fix?
+choices:
+- text: Traversals through it fan out to 400,000 neighbours; avoid routing queries through it, or split it (for example by
+    district) and filter on properties first.
+  correct: true
+  why: Dense nodes make every query that passes through them expensive.
+- text: 'It cannot exist: nodes have a limit of 65,535 relationships.'
+  correct: false
+  why: There is no such small limit.
+- text: It makes writes faster because the city is cached.
+  correct: false
+  why: Concurrent writes to one dense node also contend for locks.
+explanation: Supernodes (celebrities, big cities, common tags) are the graph form of skew. Model so that common queries start
+  from selective nodes, and treat the dense node as a property filter where possible.

@@ -1,0 +1,28 @@
+id: db-sql-staff-013
+title: Working for another department
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.multi_joins
+difficulty: 2
+estimated_minutes: 4
+fixture: sql/staff.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Return `name` and `project_id` for assignments where the employee belongs to a department different from the
+  project's department.
+starter: ''
+solution_sql: |
+  SELECT e.name, a.project_id
+  FROM assignment a
+  JOIN employee e ON e.emp_id = a.emp_id
+  JOIN project p ON p.project_id = a.project_id
+  WHERE e.dept_id <> p.dept_id;
+hints:
+- Join assignment to both employee and project, then compare their dept_id.
+explanation: |
+  An employee without a department would compare as UNKNOWN and be dropped. If such cases should count as
+  "different", use `e.dept_id IS DISTINCT FROM p.dept_id`.

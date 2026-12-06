@@ -1,0 +1,43 @@
+id: py-choose-time-001
+title: A trend with a strong weekly cycle
+language: python
+type: interpret
+module: V3
+skills:
+- viz.choose_time
+tracks:
+- A
+- B
+- D
+difficulty: 3
+estimated_minutes: 3
+packages:
+- pandas
+- matplotlib
+datasets:
+- seasonal-demand
+prompt: Look at the chart of daily orders. What is the best next step to show the trend clearly?
+figure:
+  language: python
+  alt: Daily orders over several years, a thick zig-zag band with a slow rise and yearly waves.
+  code: |
+    import pandas as pd
+    import matplotlib.pyplot as plt
+    o = pd.read_csv("/data/seasonal-demand/daily_orders.csv", parse_dates=["date"])
+    fig, ax = plt.subplots(figsize=(8, 3))
+    ax.plot(o["date"], o["orders"], linewidth=0.5)
+    ax.set_title("Daily orders")
+choices:
+- text: Add a 7-day (or 28-day) rolling mean on top, with the daily values faded.
+  correct: true
+  why: The rolling mean removes the weekly cycle and exposes the trend and the yearly season.
+- text: Switch to a bar chart with one bar per day.
+  correct: false
+  why: More than a thousand bars are even noisier than a line.
+- text: Sort the values from lowest to highest.
+  correct: false
+  why: Sorting destroys the time order, which is the point of the chart.
+explanation: |
+  A time series often mixes trend, seasonality and noise. Smoothing over exactly one cycle (7 days for a
+  weekly pattern) cancels that cycle. Fade the raw data rather than removing it, so outages and spikes stay
+  visible.

@@ -1,0 +1,23 @@
+id: db-relalg-minus-003
+title: No Friday screening
+type: db
+sandbox: relalg
+module: DB2
+skills:
+- relalg.set_ops
+- relalg.joins
+difficulty: 2
+estimated_minutes: 4
+fixture: relalg/cinema.json
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Return the `title` of films that are not shown on Friday (`day = 'Fri'`) in any cinema.
+solution: |
+  π[title](Film ⋈ (π[fid](Film) − π[fid](σ[day = 'Fri'](Shows))))
+hints:
+- Compute the fids first, then join back to Film to get the titles.
+explanation: |
+  Difference works on fids; the natural join with Film then recovers the titles. Subtracting on titles directly
+  would be wrong if two films shared a title.

@@ -1,0 +1,59 @@
+id: py-t8-top-products-001
+title: Best sellers by revenue
+language: python
+type: write
+module: T8
+skills:
+- interview.pandas
+- group.summarise
+tracks:
+- B
+- D
+difficulty: 2
+estimated_minutes: 5
+interview: true
+packages:
+- pandas
+datasets:
+- online-retail-sample
+prompt: |
+  Excluding cancelled invoices (they start with `C`), compute revenue (`Quantity * Price`) per
+  `StockCode`, keep the first `Description` seen for each code, and store the five codes with the
+  highest revenue in `top5` with columns `StockCode`, `description` and `revenue`, highest first. Then
+  look at the result: is every row a product?
+setup: |
+  import pandas as pd
+  tx = pd.read_csv("/data/online-retail-sample/transactions.csv", dtype={"Invoice": str, "StockCode": str})
+starter: |
+  top5 = tx.groupby("StockCode")["Price"].sum().nlargest(5)
+solution: |
+  sales = tx[~tx["Invoice"].str.startswith("C")].assign(revenue=lambda d: d["Quantity"] * d["Price"])
+  top5 = (
+      sales.groupby("StockCode", as_index=False)
+      .agg(description=("Description", "first"), revenue=("revenue", "sum"))
+      .nlargest(5, "revenue")
+  )
+checks:
+- kind: columns
+  name: top5
+  columns:
+  - StockCode
+  - description
+  - revenue
+- kind: compare_object
+  name: top5
+  options:
+    tolerance: 1.0e-06
+    ignore_index: true
+hints:
+- 'Named aggregation: `.agg(description=("Description", "first"), revenue=("revenue", "sum"))`.'
+- '`~tx["Invoice"].str.startswith("C")` keeps non-cancelled rows.'
+explanation: |
+  The second "best seller", code M, is "Manual": manual price adjustments, not a product. Real
+  transaction data mix products with postage, fees and corrections; an interviewer is often checking
+  whether you look at what you computed. Say so, and exclude non-product codes from a product ranking.
+other_language:
+  r: |
+    top5 <- tx |> filter(!startsWith(Invoice, "C")) |>
+      summarise(description = first(Description), revenue = sum(Quantity * Price), .by = StockCode) |>
+      slice_max(revenue, n = 5)

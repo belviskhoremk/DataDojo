@@ -1,0 +1,84 @@
+{
+  "name": "messy-gauntlet",
+  "retrieved": "2026-12-04",
+  "synthetic": true,
+  "bundled": true,
+  "full_local_only": false,
+  "title": "Messy data gauntlet",
+  "description": "Real records with injected problems to find and fix. penguin_field_log: label variants, sex codes, mass in grams and kilograms, sentinel -999 and 'unknown', zero flipper lengths, two date formats, duplicated rows. bike_station_log (2012, hourly): missing hours, a temperature sensor stuck for three days, humidity as fraction or percent, and timestamps from October onward recorded in UTC with a Z suffix (5 hours ahead of local time).",
+  "source_url": "scripts/data/generate_messy_gauntlet.py",
+  "license": "CC0 1.0 (derived from CC0 penguins) and CC BY 4.0 (derived from UCI Bike Sharing)",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": "Derived from palmerpenguins (Horst, Hill, Gorman 2020) and UCI Bike Sharing (Fanaee-T 2013), with problems injected by DataDojo.",
+  "processing": [
+    "Problems injected with numpy default_rng(42); see the script for the exact list."
+  ],
+  "files": [
+    {
+      "path": "penguin_field_log.csv",
+      "rows": 353,
+      "columns": [
+        {
+          "name": "sample_id",
+          "type": "character"
+        },
+        {
+          "name": "species",
+          "type": "character"
+        },
+        {
+          "name": "island",
+          "type": "character"
+        },
+        {
+          "name": "bill_length_mm",
+          "type": "double"
+        },
+        {
+          "name": "bill_depth_mm",
+          "type": "double"
+        },
+        {
+          "name": "flipper_length_mm",
+          "type": "character"
+        },
+        {
+          "name": "sex",
+          "type": "character"
+        },
+        {
+          "name": "body_mass",
+          "type": "character"
+        },
+        {
+          "name": "date_recorded",
+          "type": "character"
+        }
+      ],
+      "bytes": 22163
+    },
+    {
+      "path": "bike_station_log.csv",
+      "rows": 8614,
+      "columns": [
+        {
+          "name": "timestamp",
+          "type": "character"
+        },
+        {
+          "name": "cnt",
+          "type": "integer"
+        },
+        {
+          "name": "temp_c",
+          "type": "double"
+        },
+        {
+          "name": "humidity",
+          "type": "double"
+        }
+      ],
+      "bytes": 290037
+    }
+  ]
+}

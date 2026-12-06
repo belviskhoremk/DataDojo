@@ -1,0 +1,32 @@
+id: db-sql-join-001
+title: What is in order 1006?
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.multi_joins
+difficulty: 1
+estimated_minutes: 3
+fixture: sql/shop.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  For order 1006, return `line_no`, the product `name`, `quantity` and `unit_price`, ordered by `line_no`.
+starter: |
+  SELECT line_no, product_id, quantity, unit_price
+  FROM order_line
+  WHERE order_id = 1006;
+solution_sql: |
+  SELECT ol.line_no, p.name, ol.quantity, ol.unit_price
+  FROM order_line ol
+  JOIN product p ON p.product_id = ol.product_id
+  WHERE ol.order_id = 1006
+  ORDER BY ol.line_no;
+hints:
+- Join `order_line` to `product` on `product_id`.
+explanation: |
+  The join condition matches each line to its product through the foreign key. Note that `unit_price` is
+  stored on the line: the price paid at the time, which may differ from today's `product.price`.
+pitfalls:
+- 'Using `product.price` for past orders: prices change, the line keeps the historical price.'

@@ -1,0 +1,32 @@
+id: db-redis-list-003
+title: Keep only the latest 3
+type: db
+sandbox: redis
+module: DB7
+skills:
+- redis.structures
+- redis.patterns
+difficulty: 3
+estimated_minutes: 4
+fixture: redis/shop.redis
+sources:
+  course:
+  - 'Chapter 3: Redis'
+  docs:
+  - https://redis.io/docs/latest/commands/ltrim/
+prompt: |
+  The "recent orders" widget shows at most three orders. Push orders 1011 and 1012 (1012 is newer) to the front,
+  trim the list to the three newest, and end with `LRANGE orders:recent 0 -1`.
+starter: |
+  LPUSH orders:recent 1011 1012
+  LRANGE orders:recent 0 -1
+solution: |
+  LPUSH orders:recent 1011 1012
+  LTRIM orders:recent 0 2
+  LRANGE orders:recent 0 -1
+hints:
+- '`LPUSH key a b` pushes a, then b, so b ends up first.'
+- One command keeps only a range of indexes.
+explanation: |
+  LPUSH then LTRIM is the capped-list pattern: the list never grows past n, so memory stays bounded. Pushing
+  several values in one LPUSH inserts them one after the other at the head, so the last one listed is first.

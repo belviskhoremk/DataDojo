@@ -1,0 +1,138 @@
+module: D4
+cards:
+- id: card-d4-summarise-vs-mutate
+  front: Grouped `summarise()` versus grouped `mutate()`?
+  back: summarise returns one row per group; mutate keeps every row and broadcasts the group value back.
+  code_r: mutate(df, share = x / sum(x), .by = g)
+  code_python: df["x"] / df.groupby("g")["x"].transform("sum")
+  skills:
+  - group.summarise
+  - group.window
+  tracks:
+  - A
+- id: card-d4-na-rm
+  front: R and pandas differ on `mean()` with missing values. How?
+  back: pandas skips NaN by default; R returns NA unless `na.rm = TRUE`. SQL aggregates skip NULL.
+  code_r: mean(x, na.rm = TRUE)
+  code_python: df["x"].mean()
+  skills:
+  - group.summarise
+  - clean.na_semantics
+  tracks:
+  - A
+- id: card-d4-size-count
+  front: '`size()` versus `count()` in a pandas groupby?'
+  back: size counts rows; count counts non-missing values of each column.
+  code_r: n(); sum(!is.na(x))
+  code_python: g.size(); g["x"].count()
+  skills:
+  - group.count
+  tracks:
+  - A
+- id: card-d4-named-agg
+  front: Why use named aggregation in pandas?
+  back: It gives flat, meaningful column names in one step and avoids a MultiIndex of columns.
+  code_python: df.groupby("g").agg(m=("x", "mean"), n=("x", "size"))
+  skills:
+  - group.summarise
+  tracks:
+  - A
+- id: card-d4-mean-of-means
+  front: Why is the mean of group means usually not the overall mean?
+  back: It weights every group equally regardless of size. Weight group means by their counts to get the overall mean.
+  code_r: weighted.mean(group_mean, n)
+  code_python: np.average(group_mean, weights=n)
+  skills:
+  - group.summarise
+  - trap.simpson
+  tracks:
+  - A
+  - B
+- id: card-d4-groups-persist
+  front: What surprise does a forgotten `group_by()` cause?
+  back: 'Later verbs act per group: slice_head(n = 1) returns one row per group, ranks restart, means differ. Use `.by` or
+    `ungroup()`.'
+  skills:
+  - group.window
+  tracks:
+  - A
+- id: card-d4-rank-types
+  front: row_number, min_rank and dense_rank on 10, 20, 20, 30?
+  back: 'row_number: 1 2 3 4; min_rank: 1 2 2 4; dense_rank: 1 2 2 3.'
+  code_python: s.rank(method="first" | "min" | "dense")
+  skills:
+  - group.rank
+  tracks:
+  - A
+  - B
+- id: card-d4-rolling-centre
+  front: Why avoid a centred rolling mean in a forecast?
+  back: 'A centred window uses future values, which are not known at forecast time: leakage.'
+  code_python: 's.rolling(7).mean()  # trailing'
+  skills:
+  - group.rolling
+  tracks:
+  - B
+  - D
+- id: card-d4-transform
+  front: What does `groupby().transform()` return?
+  back: A result with the same length as the input, the group's value repeated on each row. It is a grouped `mutate`.
+  code_r: mutate(share = n / sum(n), .by = g)
+  code_python: df["share"] = df["n"] / df.groupby("g")["n"].transform("sum")
+  skills:
+  - group.window
+  tracks:
+  - A
+- id: card-d4-dropna-groups
+  front: What happens to missing keys in a group by?
+  back: pandas drops them unless `dropna=False`; dplyr keeps NA as its own group.
+  code_r: 'summarise(n = n(), .by = sex)  # NA group kept'
+  code_python: df.groupby("sex", dropna=False).size()
+  skills:
+  - group.summarise
+  tracks:
+  - A
+- id: card-d4-cumsum-group
+  front: How do you compute a running total that restarts each month?
+  back: Group by the month and take the cumulative sum within the group, with rows in time order.
+  code_r: mutate(mtd = cumsum(x), .by = month)
+  code_python: df.groupby("month")["x"].cumsum()
+  skills:
+  - group.cumulative
+  tracks:
+  - A
+- id: card-d4-count-wt
+  front: What does `count(x, wt = w)` compute?
+  back: The sum of `w` per value of `x` instead of the number of rows.
+  code_r: count(country, wt = qty * price, name = "revenue", sort = TRUE)
+  code_python: df.groupby("country")["revenue"].sum().sort_values(ascending=False)
+  skills:
+  - group.count
+  tracks:
+  - A
+- id: card-d4-min-periods
+  front: Why not set `min_periods=1` on a moving average?
+  back: The first values then average fewer days and look like real smoothed values. Leave them missing or mark them.
+  code_r: slide_dbl(x, mean, .before = 6, .complete = TRUE)
+  code_python: s.rolling(7).mean()
+  skills:
+  - group.rolling
+  tracks:
+  - A
+- id: card-d4-time-window
+  front: Rows or time for a rolling window?
+  back: A row window assumes no gaps; with missing days, use a time-based window on a date index.
+  code_python: s.rolling("7D").mean()
+  skills:
+  - group.rolling
+  tracks:
+  - A
+- id: card-d4-lambda-agg
+  front: How do you compute a custom summary in named aggregation?
+  back: Pass a function that receives each group's column as a Series.
+  code_r: summarise(late = mean(delay > 15, na.rm = TRUE), .by = g)
+  code_python: 'df.groupby("g").agg(late=("delay", lambda s: (s.dropna() > 15).mean()))'
+  skills:
+  - group.summarise
+  tracks:
+  - A

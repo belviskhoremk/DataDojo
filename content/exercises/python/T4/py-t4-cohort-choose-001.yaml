@@ -1,0 +1,31 @@
+id: py-t4-cohort-choose-001
+title: Retention or revenue retention?
+language: python
+type: choose
+module: T4
+skills:
+- biz.cohorts
+- biz.kpis
+tracks:
+- B
+- D
+difficulty: 3
+estimated_minutes: 2
+packages: []
+prompt: |
+  A subscription company keeps only 70% of each cohort's customers after a year, yet the cohort's revenue
+  after a year is 110% of its first-month revenue. How is that possible?
+choices:
+- text: 'The customers who stay expand their spending (upgrades, more seats) by more than the churned customers'' revenue:
+    net revenue retention exceeds 100% while customer retention is 70%.'
+  correct: true
+  why: Customer counts and revenue retention measure different things; expansion can outweigh churn.
+- text: It is impossible; revenue retention cannot exceed customer retention.
+  correct: false
+  why: Revenue per remaining customer can grow.
+- text: New customers were added to the cohort.
+  correct: false
+  why: A cohort is fixed at acquisition; nobody joins it later.
+explanation: |
+  Report both: logo (customer) retention tells you about churn, and net revenue retention tells you about
+  value. A business with high net revenue retention can grow from its existing customers alone.

@@ -1,0 +1,62 @@
+id: r-ggplot-log-002
+title: One rich country squashes the rest
+language: r
+type: write
+module: V1
+skills:
+- viz.scales
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 5
+packages:
+- ggplot2
+- dplyr
+- readr
+datasets:
+- wdi-west-africa
+prompt: |
+  `w22` holds 2022 values with columns `country`, `gdp` (GDP per capita, constant 2015 US$) and `life_exp`.
+  Create `p`: a scatter plot of life expectancy against GDP per capita with a log10 x axis
+  (`scale_x_log10()`), labelling each point with its country (`geom_text`).
+setup: |
+  library(ggplot2)
+  library(dplyr)
+  wdi <- readr::read_csv("/data/wdi-west-africa/indicators_long.csv", show_col_types = FALSE)
+  countries <- readr::read_csv("/data/wdi-west-africa/countries.csv", show_col_types = FALSE)
+  w22 <- wdi |>
+    filter(year == 2022, indicator %in% c("NY.GDP.PCAP.KD", "SP.DYN.LE00.IN")) |>
+    tidyr::pivot_wider(names_from = indicator, values_from = value) |>
+    rename(gdp = NY.GDP.PCAP.KD, life_exp = SP.DYN.LE00.IN) |>
+    left_join(countries, join_by(iso3))
+starter: |
+  p <- ggplot(w22, aes(gdp, life_exp)) + geom_point()
+  p
+solution: |
+  p <- ggplot(w22, aes(gdp, life_exp, label = country)) +
+    geom_point() +
+    geom_text(vjust = -0.8, size = 3) +
+    scale_x_log10(labels = scales::label_dollar()) +
+    labs(x = "GDP per capita (constant 2015 US$, log scale)", y = "Life expectancy (years)",
+         title = "Within West Africa, richer does not mean longer-lived; Luxembourg is off the scale")
+  p
+checks:
+- kind: plot
+  object: p
+  expect:
+    geoms:
+    - point
+    - text
+    scales:
+      x: log10
+hints:
+- '`scale_x_log10()` changes the axis; the data stays in dollars.'
+explanation: |
+  Luxembourg's GDP per capita is about 50 to 190 times that of the others. On a linear axis the nine West
+  African countries sit in a column near zero and their differences disappear. A log axis shows ratios as
+  equal distances, so 500 to 1,000 dollars looks as large as 50,000 to 100,000, which matches how income
+  differences matter. It also shows that Nigeria, one of the richest of the nine, has the lowest life
+  expectancy. Say "log scale" in the axis title.
+other_language:
+  python: |
+    ax = sns.scatterplot(data=w22, x="gdp", y="life_exp"); ax.set_xscale("log")

@@ -1,0 +1,50 @@
+id: py-s4-vif-001
+title: Two thermometers in one model
+language: python
+type: write
+module: S4
+skills:
+- model.diagnostics
+- model.interpret
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 4
+interview: true
+packages:
+- pandas
+- statsmodels
+datasets:
+- bike-sharing
+prompt: |
+  `temp` and `atemp` (felt temperature) measure nearly the same thing. Compute the variance inflation
+  factors of `temp`, `atemp` and `hum` with
+  `statsmodels.stats.outliers_influence.variance_inflation_factor`, on a design matrix that includes a
+  constant column. Store them in a dict `vif` keyed by column name.
+setup: |
+  import pandas as pd
+  from statsmodels.stats.outliers_influence import variance_inflation_factor
+  bike = pd.read_csv("/data/bike-sharing/day.csv")
+starter: |
+  X = bike[["temp", "atemp", "hum"]]
+  vif = {}
+solution: |
+  X = bike[["temp", "atemp", "hum"]].assign(const=1.0)
+  vif = {c: variance_inflation_factor(X.to_numpy(), i) for i, c in enumerate(["temp", "atemp", "hum"])}
+checks:
+- kind: custom
+  name: VIF per column
+  code: |
+    v = getattr(user, "vif", {})
+    ok = isinstance(v, dict) and set(v) == {"temp", "atemp", "hum"}
+    passed = ok and all(abs(v[k] - sol.vif[k]) < 1e-6 for k in v)
+    expected = {k: round(x, 1) for k, x in sol.vif.items()}
+    message = "Correct VIFs." if passed else ("`vif` needs the keys temp, atemp and hum." if not ok else f"Expected about {expected}. Add a constant column first: without it the VIFs describe a model through the origin.")
+hints:
+- '`variance_inflation_factor(X, i)` regresses column i on the others; add `const=1.0` first.'
+explanation: |
+  temp and atemp both have a VIF of 61, humidity 1.0. The standard errors of temp and atemp are about
+  sqrt(61) = 7.8 times larger than they would be without the other, and their individual coefficients
+  become unstable (sometimes with opposite signs). Predictions are fine; interpretation is not. Keep one
+  of the two, or combine them.

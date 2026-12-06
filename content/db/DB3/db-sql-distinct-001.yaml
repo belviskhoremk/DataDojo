@@ -1,0 +1,32 @@
+id: db-sql-distinct-001
+title: Countries we ship to
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.filtering
+- sql.multi_joins
+difficulty: 2
+estimated_minutes: 3
+fixture: sql/shop.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Return the distinct `country` values of customers who placed at least one order (one row per country).
+starter: |
+  SELECT c.country
+  FROM customer c JOIN orders o ON o.customer_id = c.customer_id;
+solution_sql: |
+  SELECT DISTINCT c.country
+  FROM customer c
+  JOIN orders o ON o.customer_id = c.customer_id;
+hints:
+- The join produces one row per order, so countries repeat.
+explanation: |
+  SQL keeps duplicates unless told otherwise (bag semantics), unlike relational algebra where a projection
+  removes them. DISTINCT, or GROUP BY country, restores set semantics. An EXISTS subquery is another way that
+  never creates the duplicates in the first place.
+other_language:
+  python: |
+    result = customers.merge(orders, on="customer_id")[["country"]].drop_duplicates()

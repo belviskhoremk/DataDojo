@@ -1,0 +1,59 @@
+id: r-stats-describe-001
+title: Robust summaries per species
+language: r
+type: write
+module: S1
+skills:
+- stats.descriptive
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- dplyr
+- readr
+datasets:
+- penguins
+sources:
+  course:
+  - Descriptive statistics and distributions
+prompt: |
+  Create `spread` with one row per species and columns `species`, `median_mass`, `iqr_mass` and
+  `cv` (coefficient of variation: standard deviation divided by the mean). Ignore missing masses.
+setup: |
+  library(dplyr)
+  penguins <- readr::read_csv("/data/penguins/penguins.csv", show_col_types = FALSE)
+starter: |
+  spread <- penguins
+solution: |
+  spread <- penguins |>
+    summarise(
+      median_mass = median(body_mass_g, na.rm = TRUE),
+      iqr_mass = IQR(body_mass_g, na.rm = TRUE),
+      cv = sd(body_mass_g, na.rm = TRUE) / mean(body_mass_g, na.rm = TRUE),
+      .by = species
+    )
+checks:
+- kind: columns
+  name: spread
+  columns:
+  - species
+  - median_mass
+  - iqr_mass
+  - cv
+- kind: compare_object
+  name: spread
+  options:
+    tolerance: 1.0e-06
+    ignore_row_order: true
+hints:
+- '`IQR()` takes `na.rm = TRUE` like `median()`.'
+explanation: |
+  The coefficient of variation is unit free, so it compares variability between groups with different
+  means: a 300 g standard deviation means more for a 3,700 g penguin than for a 5,000 g one.
+other_language:
+  python: |
+    spread = penguins.groupby("species", as_index=False)["body_mass_g"].agg(
+        median_mass="median",
+        iqr_mass=lambda s: s.quantile(0.75) - s.quantile(0.25),
+        cv=lambda s: s.std() / s.mean())

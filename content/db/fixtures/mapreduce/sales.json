@@ -1,0 +1,807 @@
+{
+ "description": "Order lines of a web shop (synthetic): country, customer, product, quantity, unit price.",
+ "records": [
+  [
+   1,
+   {
+    "country": "Luxembourg",
+    "customer": "LU2",
+    "product": "105",
+    "qty": 4,
+    "price": 45.0
+   }
+  ],
+  [
+   2,
+   {
+    "country": "Togo",
+    "customer": "TO1",
+    "product": "106",
+    "qty": 6,
+    "price": 59.0
+   }
+  ],
+  [
+   3,
+   {
+    "country": "Luxembourg",
+    "customer": "LU6",
+    "product": "109",
+    "qty": 1,
+    "price": 59.0
+   }
+  ],
+  [
+   4,
+   {
+    "country": "Togo",
+    "customer": "TO2",
+    "product": "102",
+    "qty": 1,
+    "price": 32.5
+   }
+  ],
+  [
+   5,
+   {
+    "country": "Togo",
+    "customer": "TO7",
+    "product": "102",
+    "qty": 5,
+    "price": 6.9
+   }
+  ],
+  [
+   6,
+   {
+    "country": "Togo",
+    "customer": "TO2",
+    "product": "105",
+    "qty": 6,
+    "price": 6.9
+   }
+  ],
+  [
+   7,
+   {
+    "country": "Denmark",
+    "customer": "DE7",
+    "product": "106",
+    "qty": 3,
+    "price": 32.5
+   }
+  ],
+  [
+   8,
+   {
+    "country": "Denmark",
+    "customer": "DE8",
+    "product": "102",
+    "qty": 4,
+    "price": 45.0
+   }
+  ],
+  [
+   9,
+   {
+    "country": "Luxembourg",
+    "customer": "LU9",
+    "product": "105",
+    "qty": 3,
+    "price": 45.0
+   }
+  ],
+  [
+   10,
+   {
+    "country": "Luxembourg",
+    "customer": "LU1",
+    "product": "101",
+    "qty": 6,
+    "price": 6.9
+   }
+  ],
+  [
+   11,
+   {
+    "country": "Togo",
+    "customer": "TO8",
+    "product": "109",
+    "qty": 1,
+    "price": 14.9
+   }
+  ],
+  [
+   12,
+   {
+    "country": "Luxembourg",
+    "customer": "LU4",
+    "product": "111",
+    "qty": 2,
+    "price": 14.9
+   }
+  ],
+  [
+   13,
+   {
+    "country": "Ghana",
+    "customer": "GH8",
+    "product": "102",
+    "qty": 2,
+    "price": 14.9
+   }
+  ],
+  [
+   14,
+   {
+    "country": "Togo",
+    "customer": "TO5",
+    "product": "101",
+    "qty": 6,
+    "price": 32.5
+   }
+  ],
+  [
+   15,
+   {
+    "country": "Portugal",
+    "customer": "PO4",
+    "product": "101",
+    "qty": 4,
+    "price": 11.0
+   }
+  ],
+  [
+   16,
+   {
+    "country": "Togo",
+    "customer": "TO6",
+    "product": "101",
+    "qty": 2,
+    "price": 11.0
+   }
+  ],
+  [
+   17,
+   {
+    "country": "Togo",
+    "customer": "TO1",
+    "product": "106",
+    "qty": 1,
+    "price": 14.9
+   }
+  ],
+  [
+   18,
+   {
+    "country": "Portugal",
+    "customer": "PO2",
+    "product": "102",
+    "qty": 4,
+    "price": 14.9
+   }
+  ],
+  [
+   19,
+   {
+    "country": "Portugal",
+    "customer": "PO7",
+    "product": "102",
+    "qty": 6,
+    "price": 45.0
+   }
+  ],
+  [
+   20,
+   {
+    "country": "Togo",
+    "customer": "TO6",
+    "product": "106",
+    "qty": 5,
+    "price": 32.5
+   }
+  ],
+  [
+   21,
+   {
+    "country": "Luxembourg",
+    "customer": "LU1",
+    "product": "109",
+    "qty": 5,
+    "price": 6.9
+   }
+  ],
+  [
+   22,
+   {
+    "country": "Ghana",
+    "customer": "GH5",
+    "product": "111",
+    "qty": 3,
+    "price": 14.9
+   }
+  ],
+  [
+   23,
+   {
+    "country": "Ghana",
+    "customer": "GH1",
+    "product": "106",
+    "qty": 2,
+    "price": 32.5
+   }
+  ],
+  [
+   24,
+   {
+    "country": "Togo",
+    "customer": "TO1",
+    "product": "109",
+    "qty": 2,
+    "price": 11.0
+   }
+  ],
+  [
+   25,
+   {
+    "country": "Portugal",
+    "customer": "PO2",
+    "product": "102",
+    "qty": 1,
+    "price": 59.0
+   }
+  ],
+  [
+   26,
+   {
+    "country": "Togo",
+    "customer": "TO6",
+    "product": "105",
+    "qty": 6,
+    "price": 11.0
+   }
+  ],
+  [
+   27,
+   {
+    "country": "Luxembourg",
+    "customer": "LU8",
+    "product": "109",
+    "qty": 2,
+    "price": 59.0
+   }
+  ],
+  [
+   28,
+   {
+    "country": "Luxembourg",
+    "customer": "LU8",
+    "product": "111",
+    "qty": 6,
+    "price": 6.9
+   }
+  ],
+  [
+   29,
+   {
+    "country": "Luxembourg",
+    "customer": "LU5",
+    "product": "109",
+    "qty": 5,
+    "price": 59.0
+   }
+  ],
+  [
+   30,
+   {
+    "country": "Denmark",
+    "customer": "DE9",
+    "product": "111",
+    "qty": 2,
+    "price": 32.5
+   }
+  ],
+  [
+   31,
+   {
+    "country": "Portugal",
+    "customer": "PO4",
+    "product": "105",
+    "qty": 4,
+    "price": 59.0
+   }
+  ],
+  [
+   32,
+   {
+    "country": "Togo",
+    "customer": "TO8",
+    "product": "102",
+    "qty": 2,
+    "price": 59.0
+   }
+  ],
+  [
+   33,
+   {
+    "country": "Portugal",
+    "customer": "PO1",
+    "product": "102",
+    "qty": 5,
+    "price": 45.0
+   }
+  ],
+  [
+   34,
+   {
+    "country": "Ghana",
+    "customer": "GH9",
+    "product": "109",
+    "qty": 4,
+    "price": 14.9
+   }
+  ],
+  [
+   35,
+   {
+    "country": "Ghana",
+    "customer": "GH4",
+    "product": "105",
+    "qty": 6,
+    "price": 59.0
+   }
+  ],
+  [
+   36,
+   {
+    "country": "Portugal",
+    "customer": "PO2",
+    "product": "101",
+    "qty": 2,
+    "price": 32.5
+   }
+  ],
+  [
+   37,
+   {
+    "country": "Denmark",
+    "customer": "DE5",
+    "product": "111",
+    "qty": 3,
+    "price": 14.9
+   }
+  ],
+  [
+   38,
+   {
+    "country": "Portugal",
+    "customer": "PO1",
+    "product": "109",
+    "qty": 5,
+    "price": 6.9
+   }
+  ],
+  [
+   39,
+   {
+    "country": "Luxembourg",
+    "customer": "LU6",
+    "product": "111",
+    "qty": 4,
+    "price": 14.9
+   }
+  ],
+  [
+   40,
+   {
+    "country": "Togo",
+    "customer": "TO1",
+    "product": "101",
+    "qty": 1,
+    "price": 32.5
+   }
+  ],
+  [
+   41,
+   {
+    "country": "Portugal",
+    "customer": "PO3",
+    "product": "111",
+    "qty": 3,
+    "price": 59.0
+   }
+  ],
+  [
+   42,
+   {
+    "country": "Portugal",
+    "customer": "PO3",
+    "product": "102",
+    "qty": 2,
+    "price": 45.0
+   }
+  ],
+  [
+   43,
+   {
+    "country": "Portugal",
+    "customer": "PO9",
+    "product": "106",
+    "qty": 6,
+    "price": 32.5
+   }
+  ],
+  [
+   44,
+   {
+    "country": "Denmark",
+    "customer": "DE8",
+    "product": "111",
+    "qty": 6,
+    "price": 6.9
+   }
+  ],
+  [
+   45,
+   {
+    "country": "Ghana",
+    "customer": "GH8",
+    "product": "111",
+    "qty": 5,
+    "price": 14.9
+   }
+  ],
+  [
+   46,
+   {
+    "country": "Portugal",
+    "customer": "PO9",
+    "product": "106",
+    "qty": 2,
+    "price": 45.0
+   }
+  ],
+  [
+   47,
+   {
+    "country": "Togo",
+    "customer": "TO9",
+    "product": "109",
+    "qty": 3,
+    "price": 59.0
+   }
+  ],
+  [
+   48,
+   {
+    "country": "Togo",
+    "customer": "TO4",
+    "product": "109",
+    "qty": 2,
+    "price": 45.0
+   }
+  ],
+  [
+   49,
+   {
+    "country": "Togo",
+    "customer": "TO8",
+    "product": "101",
+    "qty": 4,
+    "price": 45.0
+   }
+  ],
+  [
+   50,
+   {
+    "country": "Luxembourg",
+    "customer": "LU1",
+    "product": "111",
+    "qty": 4,
+    "price": 6.9
+   }
+  ],
+  [
+   51,
+   {
+    "country": "Togo",
+    "customer": "TO1",
+    "product": "111",
+    "qty": 4,
+    "price": 45.0
+   }
+  ],
+  [
+   52,
+   {
+    "country": "Portugal",
+    "customer": "PO2",
+    "product": "102",
+    "qty": 1,
+    "price": 59.0
+   }
+  ],
+  [
+   53,
+   {
+    "country": "Luxembourg",
+    "customer": "LU9",
+    "product": "102",
+    "qty": 4,
+    "price": 32.5
+   }
+  ],
+  [
+   54,
+   {
+    "country": "Luxembourg",
+    "customer": "LU8",
+    "product": "102",
+    "qty": 2,
+    "price": 14.9
+   }
+  ],
+  [
+   55,
+   {
+    "country": "Togo",
+    "customer": "TO8",
+    "product": "111",
+    "qty": 3,
+    "price": 6.9
+   }
+  ],
+  [
+   56,
+   {
+    "country": "Luxembourg",
+    "customer": "LU1",
+    "product": "109",
+    "qty": 2,
+    "price": 59.0
+   }
+  ],
+  [
+   57,
+   {
+    "country": "Ghana",
+    "customer": "GH1",
+    "product": "105",
+    "qty": 2,
+    "price": 11.0
+   }
+  ],
+  [
+   58,
+   {
+    "country": "Luxembourg",
+    "customer": "LU5",
+    "product": "109",
+    "qty": 6,
+    "price": 14.9
+   }
+  ],
+  [
+   59,
+   {
+    "country": "Luxembourg",
+    "customer": "LU8",
+    "product": "105",
+    "qty": 4,
+    "price": 59.0
+   }
+  ],
+  [
+   60,
+   {
+    "country": "Togo",
+    "customer": "TO9",
+    "product": "111",
+    "qty": 3,
+    "price": 59.0
+   }
+  ],
+  [
+   61,
+   {
+    "country": "Luxembourg",
+    "customer": "LU9",
+    "product": "102",
+    "qty": 1,
+    "price": 32.5
+   }
+  ],
+  [
+   62,
+   {
+    "country": "Togo",
+    "customer": "TO9",
+    "product": "111",
+    "qty": 2,
+    "price": 45.0
+   }
+  ],
+  [
+   63,
+   {
+    "country": "Luxembourg",
+    "customer": "LU9",
+    "product": "106",
+    "qty": 2,
+    "price": 45.0
+   }
+  ],
+  [
+   64,
+   {
+    "country": "Luxembourg",
+    "customer": "LU9",
+    "product": "111",
+    "qty": 5,
+    "price": 11.0
+   }
+  ],
+  [
+   65,
+   {
+    "country": "Luxembourg",
+    "customer": "LU6",
+    "product": "101",
+    "qty": 3,
+    "price": 45.0
+   }
+  ],
+  [
+   66,
+   {
+    "country": "Luxembourg",
+    "customer": "LU4",
+    "product": "101",
+    "qty": 2,
+    "price": 6.9
+   }
+  ],
+  [
+   67,
+   {
+    "country": "Luxembourg",
+    "customer": "LU4",
+    "product": "101",
+    "qty": 6,
+    "price": 6.9
+   }
+  ],
+  [
+   68,
+   {
+    "country": "Luxembourg",
+    "customer": "LU2",
+    "product": "102",
+    "qty": 4,
+    "price": 45.0
+   }
+  ],
+  [
+   69,
+   {
+    "country": "Portugal",
+    "customer": "PO3",
+    "product": "101",
+    "qty": 4,
+    "price": 59.0
+   }
+  ],
+  [
+   70,
+   {
+    "country": "Ghana",
+    "customer": "GH1",
+    "product": "105",
+    "qty": 2,
+    "price": 45.0
+   }
+  ],
+  [
+   71,
+   {
+    "country": "Ghana",
+    "customer": "GH6",
+    "product": "105",
+    "qty": 6,
+    "price": 45.0
+   }
+  ],
+  [
+   72,
+   {
+    "country": "Togo",
+    "customer": "TO6",
+    "product": "111",
+    "qty": 6,
+    "price": 11.0
+   }
+  ],
+  [
+   73,
+   {
+    "country": "Portugal",
+    "customer": "PO8",
+    "product": "105",
+    "qty": 1,
+    "price": 6.9
+   }
+  ],
+  [
+   74,
+   {
+    "country": "Ghana",
+    "customer": "GH9",
+    "product": "111",
+    "qty": 4,
+    "price": 11.0
+   }
+  ],
+  [
+   75,
+   {
+    "country": "Luxembourg",
+    "customer": "LU2",
+    "product": "101",
+    "qty": 2,
+    "price": 11.0
+   }
+  ],
+  [
+   76,
+   {
+    "country": "Denmark",
+    "customer": "DE2",
+    "product": "111",
+    "qty": 1,
+    "price": 11.0
+   }
+  ],
+  [
+   77,
+   {
+    "country": "Denmark",
+    "customer": "DE8",
+    "product": "105",
+    "qty": 1,
+    "price": 14.9
+   }
+  ],
+  [
+   78,
+   {
+    "country": "Togo",
+    "customer": "TO7",
+    "product": "111",
+    "qty": 3,
+    "price": 32.5
+   }
+  ],
+  [
+   79,
+   {
+    "country": "Luxembourg",
+    "customer": "LU6",
+    "product": "105",
+    "qty": 6,
+    "price": 59.0
+   }
+  ],
+  [
+   80,
+   {
+    "country": "Luxembourg",
+    "customer": "LU4",
+    "product": "101",
+    "qty": 4,
+    "price": 32.5
+   }
+  ]
+ ],
+ "splits": 4,
+ "reducers": 3
+}

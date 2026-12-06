@@ -1,0 +1,49 @@
+id: r-transform-across-001
+title: Millimetres to centimetres, all at once
+language: r
+type: write
+module: D3
+skills:
+- transform.mutate
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 4
+packages:
+- dplyr
+- readr
+datasets:
+- penguins
+prompt: |
+  Add to `penguins` a centimetre version of every column ending in `_mm`, named like `bill_length_mm_cm`,
+  using one `mutate(across(...))` call.
+setup: |
+  library(dplyr)
+  penguins <- readr::read_csv("/data/penguins/penguins.csv", show_col_types = FALSE)
+starter: |
+  penguins <- penguins |> mutate(bill_length_mm_cm = bill_length_mm / 10)
+solution: |
+  penguins <- penguins |>
+    mutate(across(ends_with("_mm"), \(x) x / 10, .names = "{.col}_cm"))
+checks:
+- kind: columns
+  name: penguins
+  columns:
+  - bill_length_mm_cm
+  - bill_depth_mm_cm
+  - flipper_length_mm_cm
+  mode: at_least
+- kind: compare_object
+  name: penguins
+  options:
+    tolerance: 1.0e-09
+hints:
+- '`across(cols, function, .names = "{.col}_suffix")`'
+explanation: |
+  `across()` applies one function to many columns chosen by a selection helper. Without `.names`, the
+  results overwrite the originals. The pandas equivalent selects with `filter(like=...)` or `filter(regex=...)`
+  and joins the converted columns back.
+other_language:
+  python: |
+    mm = penguins.filter(regex="_mm$")
+    penguins = penguins.join((mm / 10).add_suffix("_cm"))

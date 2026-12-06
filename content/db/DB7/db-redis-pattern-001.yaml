@@ -1,0 +1,31 @@
+id: db-redis-pattern-001
+title: Cache-aside with expiry
+type: choose
+language: sql
+module: DB7
+skills:
+- redis.patterns
+- redis.strings
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+sources:
+  course:
+  - 'Chapter 3: Redis'
+prompt: |
+  The shop caches product pages in Redis in front of PostgreSQL (cache-aside). A price changes in PostgreSQL. Which
+  design keeps customers from seeing the old price for long?
+choices:
+- text: On update, write PostgreSQL then delete the cache key; also give every cache key a TTL as a safety net.
+  correct: true
+  why: The next read misses and reloads the fresh value; the TTL bounds staleness if a delete is ever missed.
+- text: Never expire keys, so the cache hit rate is maximal.
+  correct: false
+  why: Without invalidation or TTL a stale price stays forever.
+- text: Write the new price to the cache first, then to PostgreSQL.
+  correct: false
+  why: If the database write fails, the cache shows a price that was never saved.
+explanation: |
+  Cache-aside: read from the cache, on a miss read the database and fill the cache. Deleting rather than
+  updating on writes avoids races between two writers filling the cache in the wrong order.

@@ -1,0 +1,36 @@
+id: db-norm-nf-001
+title: Second or third normal form?
+type: choose
+language: sql
+module: DB1
+skills:
+- norm.normal_forms
+- norm.keys
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 4
+interview: true
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  `Lesson(student, instrument, teacher, teacher_phone)` with FDs
+  { student instrument -> teacher, teacher -> teacher_phone }. The only key is (student, instrument).
+  What is the highest normal form?
+choices:
+- text: '2NF: no partial dependency, but teacher -> teacher_phone is transitive.'
+  correct: true
+  why: teacher_phone is not prime and depends on the key through teacher, which is not a superkey.
+- text: '1NF: teacher_phone depends on only part of the key.'
+  correct: false
+  why: teacher_phone depends on teacher, which is not a part of the key, so there is no partial dependency.
+- text: '3NF: every attribute depends on the key.'
+  correct: false
+  why: 3NF needs every non-trivial X -> A to have X a superkey or A prime; teacher -> teacher_phone has neither.
+- text: BCNF.
+  correct: false
+  why: BCNF implies 3NF, and 3NF already fails.
+explanation: |
+  2NF forbids non-prime attributes that depend on a proper part of a key. 3NF also forbids dependencies between
+  non-prime attributes (transitive dependencies). Splitting off Teacher(teacher, teacher_phone) gives BCNF here.

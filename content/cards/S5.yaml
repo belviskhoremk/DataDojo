@@ -1,0 +1,52 @@
+module: S5
+cards:
+- id: card-s5-split-first
+  front: Why split before any preprocessing?
+  back: Anything fitted on the full data (scaling, imputation, encoding, feature selection) lets test information leak into training and inflates scores.
+  skills:
+  - ml.leakage
+  tracks: &id001
+  - A
+  - B
+- id: card-s5-pipeline
+  front: Why put preprocessing inside a Pipeline?
+  back: Cross-validation then refits each step on the training folds only, so evaluation is leak-free, and the same transformations apply at prediction time.
+  skills:
+  - ml.pipelines
+  tracks: *id001
+- id: card-s5-precision-recall
+  front: Precision versus recall?
+  back: 'Precision: of the flagged, how many are positive. Recall: of the positives, how many are flagged. A threshold trades one for the other.'
+  skills:
+  - ml.metrics
+  tracks: *id001
+- id: card-s5-auc
+  front: What does ROC AUC measure?
+  back: The probability the model ranks a random positive above a random negative. Threshold-free; on rare positives prefer precision-recall curves too.
+  skills:
+  - ml.metrics
+  tracks: *id001
+- id: card-s5-baseline
+  front: Why always compute a baseline?
+  back: A majority-class or mean prediction shows what 'no model' scores. 95% accuracy is worthless if 95% of cases are negative.
+  skills:
+  - ml.metrics
+  tracks: *id001
+- id: card-s5-calibration
+  front: What is calibration?
+  back: 'Predicted probabilities match observed frequencies: of cases given 0.3, about 30% are positive. Needed whenever probabilities drive decisions.'
+  skills:
+  - ml.calibration
+  tracks: *id001
+- id: card-s5-time-split
+  front: How do you validate a model on time-ordered data?
+  back: Train on the past, validate on the future (TimeSeriesSplit or a cut-off date). Random folds leak future information.
+  skills:
+  - ml.cv
+  tracks: *id001
+- id: card-s5-nested-cv
+  front: Why nested cross-validation?
+  back: Tuning hyperparameters on the same folds used to report performance is optimistic. The outer loop estimates performance of the whole tuning procedure.
+  skills:
+  - ml.cv
+  tracks: *id001

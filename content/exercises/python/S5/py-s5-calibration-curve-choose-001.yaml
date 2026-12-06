@@ -1,0 +1,30 @@
+id: py-s5-calibration-curve-choose-001
+title: Reading a calibration curve
+language: python
+type: choose
+module: S5
+skills: [ml.calibration]
+tracks: [B, C]
+difficulty: 3
+estimated_minutes: 2
+interview: true
+packages: []
+prompt: |
+  A churn model's calibration curve (from `sklearn.calibration.calibration_curve`, 10 bins on a test
+  set) lies below the diagonal for high predictions: among customers given 0.8, only about 55% churn.
+  The ROC AUC is 0.86. What is the right reading?
+choices:
+  - text: The model ranks customers well but is overconfident at the top; recalibrate (Platt or isotonic, fitted on held-out data) before using its probabilities as risks.
+    correct: true
+    why: AUC measures ranking only; calibration is a separate property, and it can be fixed without changing the ranking.
+  - text: An AUC of 0.86 proves the probabilities are reliable.
+    correct: false
+    why: A monotone distortion of the probabilities leaves AUC unchanged, so AUC says nothing about calibration.
+  - text: The model is underconfident and its predictions should be pushed towards 1.
+    correct: false
+    why: Observed frequencies below the predicted values mean the predictions are too high, which is overconfidence.
+explanation: |
+  Overconfidence is common after oversampling, with boosted trees, or when the base rate shifts. If
+  decisions use only a ranking (call the top 500 customers), calibration matters little; if they use
+  expected costs (probability times value), it matters a lot. Check bins with few cases before
+  trusting the curve.

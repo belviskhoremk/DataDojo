@@ -1,0 +1,41 @@
+id: py-string-explode-003
+title: Tags in one cell
+language: python
+type: write
+module: D6
+skills:
+- string.split
+- tidy.separate_unite
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- pandas
+prompt: |
+  Each dataset in `catalog` lists its tags in one cell separated by ";". Create `tag_counts`: how many
+  datasets carry each tag, as a Series indexed by tag and sorted by its index. Tags may have spaces around
+  them.
+setup: |
+  import pandas as pd
+  catalog = pd.DataFrame({
+      "dataset": ["penguins", "flights", "bikes", "retail", "weather"],
+      "tags": ["biology; tabular", "transport;tabular; time", "transport; time;tabular", "commerce;tabular", "time; climate"],
+  })
+starter: |
+  tag_counts = catalog["tags"].value_counts().sort_index()
+solution: |
+  tag_counts = (
+      catalog["tags"].str.split(";").explode().str.strip().value_counts().sort_index()
+  )
+checks:
+- kind: compare_object
+  name: tag_counts
+hints:
+- '`str.split` gives lists; `explode()` turns each list element into its own row.'
+explanation: |
+  Several values in one cell break the tidy rule. `explode` makes one row per tag, after which counting,
+  filtering and joining work as usual. Strip after splitting: " time" and "time" are different strings.
+other_language:
+  r: |
+    tag_counts <- catalog |> separate_longer_delim(tags, ";") |> mutate(tags = str_trim(tags)) |> count(tags)

@@ -1,0 +1,33 @@
+id: py-t6-pseudonym-choose-001
+title: Hashed email addresses
+language: python
+type: choose
+module: T6
+skills:
+- ethics.privacy
+tracks:
+- B
+- C
+- D
+difficulty: 3
+estimated_minutes: 2
+interview: true
+packages: []
+prompt: |
+  A team replaces customers' email addresses with their SHA-256 hash and calls the dataset "anonymised".
+  Is it?
+choices:
+- text: 'No: it is pseudonymised. Anyone with a list of emails can hash them and match rows, and the other columns may identify
+    people too; under the GDPR, pseudonymised data are still personal data.'
+  correct: true
+  why: A deterministic hash of a known identifier is reversible by lookup.
+- text: Yes, because SHA-256 cannot be reversed.
+  correct: false
+  why: It need not be reversed; hashing candidate emails and comparing is enough.
+- text: Yes, as long as the hash is salted and the salt is published.
+  correct: false
+  why: A published salt adds nothing; a secret key (keyed hash) helps but the data remain pseudonymous.
+explanation: |
+  Anonymisation means people can no longer be identified by any reasonably likely means, which is hard
+  to achieve for rich data. Pseudonymisation is still valuable (it limits exposure inside a company),
+  combined with access control, data minimisation and deletion schedules.

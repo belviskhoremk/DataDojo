@@ -1,0 +1,30 @@
+id: db-redis-list-001
+title: Take the oldest pending ride
+type: db
+sandbox: redis
+module: DB7
+skills:
+- redis.structures
+- redis.patterns
+difficulty: 2
+estimated_minutes: 4
+fixture: redis/rides.redis
+sources:
+  course:
+  - 'Chapter 3: Redis'
+  docs:
+  - https://redis.io/docs/latest/develop/data-types/lists/
+prompt: |
+  `rides:pending` is a queue: new rides are added with RPUSH at the right. A new ride `ride:9004` arrives; add it.
+  Then a free driver takes the oldest pending ride: end with the command that removes and returns it.
+starter: |
+  RPUSH rides:pending ride:9004
+  RPOP rides:pending
+solution: |
+  RPUSH rides:pending ride:9004
+  LPOP rides:pending
+hints:
+- 'Push on one end, pop from the other: first in, first out.'
+explanation: |
+  RPUSH plus LPOP is a FIFO queue; RPUSH plus RPOP is a stack. Workers usually use the blocking `BLPOP` so they
+  sleep until work arrives, and `LMOVE` to a processing list so a crashed worker's job is not lost.

@@ -1,0 +1,21 @@
+id: g-simpson
+title: Colour by group to reveal Simpson's paradox
+verdict: good
+question_type: relationship
+chart_type: scatter with trends
+language: r
+packages: [ggplot2, readr]
+datasets: [penguins]
+code: |
+  library(ggplot2)
+  penguins <- readr::read_csv("/data/penguins/penguins.csv", show_col_types = FALSE)
+  ggplot(penguins, aes(bill_length_mm, bill_depth_mm, colour = species)) +
+    geom_point(alpha = 0.6) +
+    geom_smooth(method = "lm", se = FALSE, formula = y ~ x) +
+    labs(title = "Within each species, longer bills are also deeper",
+         x = "Bill length (mm)", y = "Bill depth (mm)", colour = NULL) +
+    theme_minimal()
+alt: Scatter of bill length and depth in three colours, each species with an upward trend line.
+explanation: |
+  Pooled, the relationship is negative; by species, it is positive. Colouring by group and fitting one line
+  per group makes the paradox visible.

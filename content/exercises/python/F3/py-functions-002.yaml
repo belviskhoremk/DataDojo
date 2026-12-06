@@ -1,0 +1,28 @@
+id: py-functions-002
+title: The shared default list
+language: python
+type: predict
+module: F3
+skills:
+- py.functions_basic
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 3
+interview: true
+prompt: What does this code print?
+code: |
+  def add_tag(tag, tags=[]):
+      tags.append(tag)
+      return tags
+
+  add_tag("a")
+  print(add_tag("b"))
+answer: '[''a'', ''b'']'
+explanation: |
+  Default values are evaluated once, when the function is defined. Every call that uses the default shares
+  the same list, so it keeps growing. Use `tags=None` and create the list inside the function.
+other_language:
+  r: |
+    # R evaluates default arguments at each call, so this trap does not exist in R.

@@ -1,0 +1,27 @@
+id: r-control-002
+title: The empty loop trap
+language: r
+type: predict
+module: F2
+skills:
+- r.control
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 3
+prompt: |
+  `x` is an empty numeric vector. What does this code print?
+code: |
+  x <- numeric(0)
+  n <- 0
+  for (i in 1:length(x)) n <- n + 1
+  print(n)
+answer: '2'
+explanation: |
+  `length(x)` is 0, so `1:length(x)` is `1:0`, which is the vector `c(1, 0)`: the loop runs twice.
+  `seq_along(x)` returns an empty sequence for an empty vector and is always the safe choice.
+other_language:
+  python: |
+    for i in range(len(x)): ...  # range(0) is empty, so Python does not have this trap
+pitfalls:
+- '`1:n` counts down when n is 0 or negative.'

@@ -1,0 +1,49 @@
+id: py-parsons-subplots-001
+title: Arrange a two-panel figure
+language: python
+type: parsons
+module: V2
+skills:
+- viz.mpl_subplots
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+packages:
+- pandas
+- matplotlib
+datasets:
+- weather-lome-lux
+prompt: |
+  Arrange the lines to draw one histogram of daily maximum temperature per city, side by side, sharing the
+  y axis, each panel titled with its city.
+setup: |
+  import pandas as pd
+  import matplotlib.pyplot as plt
+  w = pd.read_csv("/data/weather-lome-lux/daily.csv")
+lines:
+- fig, axes = plt.subplots(1, 2, sharey=True)
+- 'for ax, city in zip(axes, ["Lome", "Luxembourg"]):'
+- '    ax.hist(w.loc[w["city"] == city, "temperature_2m_max"], bins=30)'
+- '    ax.set_title(city)'
+distractors:
+- '    plt.title(city)'
+- 'for city in axes:'
+checks:
+- kind: plot
+  expect:
+    geoms:
+    - bar
+    axes: 2
+- kind: custom
+  name: both panels titled
+  code: |
+    titles = [a.get_title() for a in user.fig.axes]
+    passed = titles == ["Lome", "Luxembourg"]
+    message = "Each panel has its city." if passed else f"Panel titles are {titles}; set them on each Axes with `ax.set_title`."
+explanation: |
+  `zip(axes, cities)` pairs each panel with its data. `plt.title` would title only the current (last)
+  Axes, twice.
+other_language:
+  r: |
+    ggplot(w, aes(temperature_2m_max)) + geom_histogram(bins = 30) + facet_wrap(~city)

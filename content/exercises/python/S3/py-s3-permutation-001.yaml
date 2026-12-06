@@ -1,0 +1,63 @@
+id: py-s3-permutation-001
+title: A permutation test
+language: python
+type: write
+module: S3
+skills:
+- stats.tests
+- stats.simulation
+tracks:
+- A
+- C
+difficulty: 3
+estimated_minutes: 6
+interview: true
+packages:
+- numpy
+- pandas
+datasets:
+- heart-disease
+prompt: |
+  Patients without heart disease (`disease == 0`) reach a higher maximum heart rate (`thalach`). Store
+  the observed difference in means (no disease minus disease) in `obs`. Then shuffle the labels 5,000
+  times (`rng = np.random.default_rng(0)`, `rng.permutation`), and store the two-sided p-value, the share
+  of shuffled differences at least as large in absolute value, in `p_value`.
+setup: |
+  import numpy as np
+  import pandas as pd
+  heart = pd.read_csv("/data/heart-disease/cleveland.csv")
+  x = heart["thalach"].to_numpy()
+  y = heart["disease"].to_numpy()
+starter: |
+  rng = np.random.default_rng(0)
+  obs = None
+  p_value = None
+solution: |
+  def diff(labels):
+      return x[labels == 0].mean() - x[labels == 1].mean()
+  obs = diff(y)
+  rng = np.random.default_rng(0)
+  null = np.array([diff(rng.permutation(y)) for _ in range(5000)])
+  p_value = np.mean(np.abs(null) >= abs(obs))
+checks:
+- kind: compare_object
+  name: obs
+  options:
+    tolerance: 1.0e-09
+- kind: value_range
+  name: p_value
+  min: 0
+  max: 0.001
+hints:
+- Write `diff(labels)` once, then apply it to the real labels and to each permutation.
+- Shuffle the labels, not the heart rates of one group.
+explanation: |
+  The observed gap is 19 beats per minute and none of the 5,000 shuffles comes close, so p is
+  estimated as 0. Report it as p < 1/5000 (0.0002), not as zero. A permutation test asks: if the labels
+  were irrelevant, how often would chance alone produce a gap this large? It needs no normality
+  assumption and works for any statistic.
+other_language:
+  r: |
+    set.seed(0)
+    null <- replicate(5000, { yy <- sample(y); mean(x[yy == 0]) - mean(x[yy == 1]) })
+    p_value <- mean(abs(null) >= abs(obs))

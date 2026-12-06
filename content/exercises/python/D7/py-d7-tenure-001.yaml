@@ -1,0 +1,50 @@
+id: py-d7-tenure-001
+title: How long have customers been active?
+language: python
+type: write
+module: D7
+skills:
+- time.arithmetic
+- group.summarise
+tracks:
+- B
+- D
+difficulty: 2
+estimated_minutes: 4
+packages:
+- pandas
+datasets:
+- online-retail-sample
+prompt: |
+  For each customer with a known `CustomerID`, compute `active_days`: the whole number of days between
+  their first and last invoice. Store a Series `active_days` indexed by `CustomerID`, and the share of
+  customers with `active_days == 0` (one-day customers) in `one_day_share`.
+setup: |
+  import pandas as pd
+  retail = pd.read_csv("/data/online-retail-sample/transactions.csv", parse_dates=["InvoiceDate"])
+starter: |
+  active_days = retail.groupby("CustomerID")["InvoiceDate"].max()
+  one_day_share = None
+solution: |
+  span = retail.dropna(subset=["CustomerID"]).groupby("CustomerID")["InvoiceDate"].agg(["min", "max"])
+  active_days = (span["max"] - span["min"]).dt.days
+  one_day_share = (active_days == 0).mean()
+checks:
+- kind: compare_object
+  name: active_days
+  options:
+    check_types: false
+- kind: compare_object
+  name: one_day_share
+  options:
+    tolerance: 1.0e-09
+hints:
+- Subtracting two datetime Series gives a timedelta Series; `.dt.days` takes whole days.
+explanation: |
+  About 28% of customers bought on a single day: their first and last invoice coincide. The median
+  customer is active for about 190 days. Subtracting date-times gives a duration; `.dt.days` truncates
+  to whole days, which is what "days between" usually means.
+other_language:
+  r: |
+    active_days <- retail |> filter(!is.na(CustomerID)) |>
+      summarise(active_days = as.integer(as_date(max(InvoiceDate)) - as_date(min(InvoiceDate))), .by = CustomerID)

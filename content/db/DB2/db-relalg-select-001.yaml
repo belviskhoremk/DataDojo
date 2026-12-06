@@ -1,0 +1,24 @@
+id: db-relalg-select-001
+title: MADS students
+type: db
+sandbox: relalg
+module: DB2
+skills:
+- relalg.basic
+difficulty: 1
+estimated_minutes: 2
+fixture: relalg/campus.json
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Return the `name` of every student in the MADS programme.
+starter: |
+  σ[programme = 'MADS'](Student)
+solution: |
+  π[name](σ[programme = 'MADS'](Student))
+hints:
+- σ keeps tuples, π keeps attributes.
+explanation: |
+  Selection filters rows, projection keeps columns. Read the expression from the inside out: first select the
+  MADS students, then keep only their names.

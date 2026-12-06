@@ -1,0 +1,31 @@
+id: r-f1-quarto-explain-001
+title: Why write the report in code?
+language: r
+type: explain
+module: F1
+skills:
+- f1.quarto
+tracks:
+- A
+- C
+difficulty: 2
+estimated_minutes: 4
+prompt: Explain, then compare with the model answer.
+question: |
+  A colleague copies numbers and figures from R into a Word document by hand. Explain what a Quarto
+  report with inline code (for example `` `{r} round(mean(x), 1)` ``) changes, and when that matters.
+model_answer: |
+  In a Quarto document the text, code and results come from one source, so every number and figure is
+  computed when the document is rendered. When the data are updated or a bug is fixed, one render updates
+  every number consistently; with copy and paste, some numbers are forgotten and the report silently
+  contradicts itself. It also documents how each result was produced, so a reviewer can check it. It
+  matters most for reports that are updated regularly, reviewed, or reused with new data (parameters).
+key_points:
+- one source for text, code and results
+- numbers update on every render
+- no copy-paste inconsistencies
+- the method is documented and checkable
+- most valuable for recurring or reviewed reports
+explanation: |
+  Inline code is the smallest step: even a hand-written report can compute its key numbers instead of
+  typing them.

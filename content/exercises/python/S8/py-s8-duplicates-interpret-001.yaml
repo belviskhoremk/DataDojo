@@ -1,0 +1,37 @@
+id: py-s8-duplicates-interpret-001
+title: The same message in train and test
+language: python
+type: interpret
+module: S8
+skills:
+- text.classify
+- ml.leakage
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 3
+interview: true
+packages: []
+prompt: |
+  The collection contains 417 messages that are exact copies of an earlier message, most of them spam
+  campaigns sent many times. What does this mean for the random train/test split you used?
+output: |
+  label   messages   distinct texts
+  ham     4,827      4,518
+  spam      747        639
+choices:
+- text: Copies of the same spam text land in both training and test, so the test score partly measures memorisation; deduplicate
+    (or split by text) to estimate performance on new campaigns.
+  correct: true
+  why: Identical texts across the split are a form of leakage that flatters the model.
+- text: Duplicates are harmless because the model sees each text only once per epoch.
+  correct: false
+  why: 'The issue is evaluation, not training: the test set contains texts the model already saw.'
+- text: Remove all spam duplicates but keep ham duplicates.
+  correct: false
+  why: Treat both classes the same way; the goal is a test set of unseen texts.
+explanation: |
+  Near-duplicates are common in real text data (templates, retweets, campaigns). Decide what the model
+  will face in production: if new campaigns, group the split so that one campaign never spans training
+  and test. Deduplicating here lowers the test recall a little, which is the more honest number.

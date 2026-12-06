@@ -1,0 +1,45 @@
+id: r-string-longer-003
+title: One row per tag
+language: r
+type: write
+module: D6
+skills:
+- string.split
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- dplyr
+- tidyr
+- stringr
+- tibble
+prompt: |
+  Create `tag_counts`: for each tag in `catalog$tags` (separated by ";", possibly with spaces), the number of
+  datasets `n`, using `separate_longer_delim()` and `count()`. The tag column should be called `tags`.
+setup: |
+  library(dplyr)
+  library(tidyr)
+  library(stringr)
+  catalog <- tibble::tibble(
+    dataset = c("penguins", "flights", "bikes", "retail", "weather"),
+    tags = c("biology; tabular", "transport;tabular; time", "transport; time;tabular", "commerce;tabular", "time; climate")
+  )
+starter: |
+  tag_counts <- catalog |> count(tags)
+solution: |
+  tag_counts <- catalog |>
+    separate_longer_delim(tags, ";") |>
+    mutate(tags = str_trim(tags)) |>
+    count(tags)
+checks:
+- kind: compare_object
+  name: tag_counts
+hints:
+- '`separate_longer_delim(tags, ";")` makes one row per piece.'
+explanation: |
+  `separate_longer_delim` is the tidyr counterpart of pandas `explode` after a split. Trimming afterwards
+  matters: without it " time" and "time" would be counted separately.
+other_language:
+  python: |
+    tag_counts = catalog["tags"].str.split(";").explode().str.strip().value_counts().sort_index()

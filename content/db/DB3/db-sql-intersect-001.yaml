@@ -1,0 +1,25 @@
+id: db-sql-intersect-001
+title: Countries with both
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.set_ops
+difficulty: 1
+estimated_minutes: 2
+fixture: sql/shop.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Return the column `country` with the countries where we have both a customer and a supplier.
+starter: ''
+solution_sql: |
+  SELECT country FROM customer
+  INTERSECT
+  SELECT country FROM supplier;
+hints:
+- Rows present in both results.
+explanation: |
+  INTERSECT keeps distinct rows that appear in both inputs. It can always be rewritten with EXISTS, which is
+  what you need when the two sides have different columns.

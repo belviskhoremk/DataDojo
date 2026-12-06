@@ -1,0 +1,53 @@
+id: r-d8-duplicates-001
+title: Repeated lines in the shop data
+language: r
+type: write
+module: D8
+skills:
+- clean.duplicates
+tracks:
+- B
+- D
+difficulty: 2
+estimated_minutes: 4
+packages:
+- dplyr
+- readr
+datasets:
+- online-retail-sample
+prompt: |
+  Count the lines in `retail` that exactly repeat an earlier line (every column equal): store it in
+  `n_repeat`. Then store `top_repeat`: the invoice (`Invoice`) with the most repeated lines and that number,
+  as a one-row tibble with columns `Invoice` and `n`.
+setup: |
+  library(dplyr)
+  retail <- readr::read_csv("/data/online-retail-sample/transactions.csv", show_col_types = FALSE,
+                            col_types = readr::cols(Invoice = "c", StockCode = "c"))
+starter: |
+  n_repeat <- nrow(retail) - nrow(distinct(retail, Invoice))
+  top_repeat <- NULL
+solution: |
+  rep_line <- duplicated(retail)
+  n_repeat <- sum(rep_line)
+  top_repeat <- retail[rep_line, ] |> count(Invoice, sort = TRUE) |> slice(1)
+checks:
+- kind: compare_object
+  name: n_repeat
+- kind: custom
+  name: invoice with most repeats
+  code: |
+    t <- user$top_repeat
+    passed <- is.data.frame(t) && nrow(t) == 1 && identical(as.character(t$Invoice), as.character(sol$top_repeat$Invoice)) && t$n == sol$top_repeat$n
+    message <- if (passed) "Right invoice." else "Filter the repeated lines (`duplicated(retail)`), count them by Invoice and keep the top row."
+hints:
+- '`duplicated(df)` compares whole rows.'
+explanation: |
+  About 3% of lines (1,682) repeat an earlier line exactly. Are they errors? In this data a customer can
+  scan the same item twice in one order, so a repeated line may be a real second unit. Before deleting,
+  ask the data owner, or aggregate (sum quantities per invoice and product), which is correct either way
+  if the question is "how much was sold".
+other_language:
+  python: |
+    rep = retail.duplicated()
+    n_repeat = int(rep.sum())
+    top_repeat = retail[rep]["Invoice"].value_counts().head(1)

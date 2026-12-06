@@ -1,0 +1,28 @@
+id: db-sql-repeat-001
+title: Repeat customers
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.aggregation
+difficulty: 3
+estimated_minutes: 5
+fixture: sql/shop.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Ignoring cancelled orders, return `customer_id`, `n_orders` and `span_days` (days between their first and
+  last order) for customers with at least two orders.
+starter: ''
+solution_sql: |
+  SELECT customer_id, COUNT(*) AS n_orders, MAX(ordered_on) - MIN(ordered_on) AS span_days
+  FROM orders
+  WHERE status <> 'cancelled'
+  GROUP BY customer_id
+  HAVING COUNT(*) >= 2;
+hints:
+- MIN and MAX work on dates.
+explanation: |
+  Ines placed two orders, but one was cancelled: the WHERE filter runs before grouping, so she has one order
+  left and is excluded. Moving the status test after grouping would give a different (wrong) answer.

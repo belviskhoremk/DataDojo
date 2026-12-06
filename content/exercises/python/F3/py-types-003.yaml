@@ -1,0 +1,26 @@
+id: py-types-003
+title: Truthiness of empty containers
+language: python
+type: choose
+module: F3
+skills:
+- py.types
+- py.control
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 2
+prompt: Which of these values are considered False in an `if` statement?
+choices:
+- text: '`0`, `""`, `[]`, `{}` and `None`'
+  correct: true
+  why: Zero, empty strings, empty containers and None are all falsy.
+- text: '`"0"` and `"False"`'
+  correct: false
+  why: Non-empty strings are truthy whatever they contain. `bool("False")` is True.
+- text: '`float(''nan'')`'
+  correct: false
+  why: NaN is a non-zero float, so `bool(float('nan'))` is True, a common surprise.
+explanation: |
+  Truthiness lets you write `if items:` instead of `if len(items) > 0:`. But it also means `if value:` skips
+  legitimate zeros, so write `if value is not None:` when 0 is a valid value.

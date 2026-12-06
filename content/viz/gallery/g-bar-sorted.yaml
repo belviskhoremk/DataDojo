@@ -1,0 +1,23 @@
+id: g-bar-sorted
+title: Sorted horizontal bars for a ranking
+verdict: good
+question_type: ranking
+chart_type: bar
+language: python
+packages: [pandas, matplotlib]
+datasets: [flights-sample]
+code: |
+  import pandas as pd
+  import matplotlib.pyplot as plt
+  flights = pd.read_csv("/data/flights-sample/flights.csv")
+  late = (flights.dropna(subset=["arr_delay"]).assign(late=lambda d: d["arr_delay"] > 15)
+          .groupby("carrier")["late"].agg(["mean", "size"]).query("size >= 300")["mean"].sort_values())
+  fig, ax = plt.subplots(figsize=(6, 4))
+  ax.barh(late.index, late.values * 100, color="#4c72b0")
+  ax.set_xlabel("Flights arriving more than 15 min late (%)")
+  ax.set_title("AirTran (FL) and ExpressJet (EV) were late most often")
+  ax.spines[["top", "right"]].set_visible(False)
+alt: Horizontal bars of the share of late flights per carrier, sorted, longest at the top.
+explanation: |
+  Sorting turns the chart into a ranking; horizontal bars give long labels room. One colour, because the
+  carrier is already on the axis.

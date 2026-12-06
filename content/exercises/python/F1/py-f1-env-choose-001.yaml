@@ -1,0 +1,28 @@
+id: py-f1-env-choose-001
+title: pyproject.toml and uv.lock
+language: python
+type: choose
+module: F1
+skills:
+- f1.environments
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 2
+packages: []
+prompt: |
+  A project managed with uv has `pyproject.toml` (with `pandas>=2.2`) and `uv.lock`. Why commit both?
+choices:
+- text: '`pyproject.toml` states what the project needs (version ranges); `uv.lock` records the exact versions of every package,
+    including dependencies of dependencies, so `uv sync` rebuilds the same environment.'
+  correct: true
+  why: Ranges say what is allowed; the lock says what was actually used.
+- text: The lock file is a cache that speeds up installation; it can be deleted at any time.
+  correct: false
+  why: Deleting it loses the exact versions, so a later install may pick different ones.
+- text: '`uv.lock` replaces `pyproject.toml`, so only one of them should be committed.'
+  correct: false
+  why: uv reads the requirements from pyproject.toml and resolves them into the lock.
+explanation: |
+  "pandas 2.2 or later" today and in a year are different packages. The lock file is what makes "it ran on
+  my machine" true on other machines. Commit both; never commit `.venv/`.

@@ -1,0 +1,53 @@
+id: py-pandas-conditional-001
+title: Body mass classes with pd.cut
+language: python
+type: write
+module: D3
+skills:
+- transform.conditional
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- pandas
+- numpy
+datasets:
+- penguins
+prompt: |
+  Add a column `size` to `penguins` (in `result`) with `pd.cut`: "small" below 3500 g, "medium" from
+  3500 to below 4750 g, "large" from 4750 g. Missing mass stays missing. Then create `counts`, the number
+  of penguins in each class as a Series indexed by class in the order small, medium, large.
+setup: |
+  import pandas as pd
+  import numpy as np
+  penguins = pd.read_csv("/data/penguins/penguins.csv")
+starter: |
+  result = penguins
+  counts = None
+solution: |
+  result = penguins.assign(
+      size=pd.cut(penguins["body_mass_g"], bins=[0, 3500, 4750, np.inf], right=False,
+                  labels=["small", "medium", "large"])
+  )
+  counts = result["size"].value_counts(sort=False)
+checks:
+- kind: compare_object
+  name: counts
+- kind: custom
+  name: size is an ordered set of classes
+  code: |
+    s = user.result["size"]
+    passed = list(s.cat.categories) == ["small", "medium", "large"] if hasattr(s, "cat") else False
+    message = "`size` is categorical with the classes in order." if passed else "Make `size` with `pd.cut(..., labels=[...])` so it is a categorical in the right order."
+hints:
+- '`right=False` makes bins closed on the left: [3500, 4750).'
+- '`value_counts(sort=False)` keeps the category order instead of sorting by count.'
+explanation: |
+  `pd.cut` turns a number into ordered categories in one vectorised step. The bin edges and which side
+  is closed matter: decide them explicitly. The result is categorical, so plots and counts keep the
+  natural order instead of the alphabetical one.
+other_language:
+  r: |
+    result <- penguins |> mutate(size = cut(body_mass_g, c(0, 3500, 4750, Inf), right = FALSE, labels = c("small", "medium", "large")))
+    counts <- count(result, size)

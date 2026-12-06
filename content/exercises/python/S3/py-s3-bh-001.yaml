@@ -1,0 +1,52 @@
+id: py-s3-bh-001
+title: Twenty features, ten p-values
+language: python
+type: write
+module: S3
+skills:
+- stats.multiple
+tracks:
+- A
+- B
+- C
+difficulty: 2
+estimated_minutes: 3
+interview: true
+packages:
+- numpy
+- statsmodels
+prompt: |
+  Ten metrics were tested in one experiment. Store how many are significant at 5% without correction
+  in `n_raw`, with Bonferroni in `n_bonf`, and with Benjamini-Hochberg (false discovery rate 5%) in
+  `n_bh`. Use `statsmodels.stats.multitest.multipletests`.
+setup: |
+  import numpy as np
+  pvals = np.array([0.001, 0.008, 0.012, 0.031, 0.04, 0.049, 0.08, 0.2, 0.45, 0.7])
+starter: |
+  from statsmodels.stats.multitest import multipletests
+  n_raw = None
+  n_bonf = None
+  n_bh = None
+solution: |
+  from statsmodels.stats.multitest import multipletests
+  n_raw = int((pvals < 0.05).sum())
+  n_bonf = int(multipletests(pvals, alpha=0.05, method="bonferroni")[0].sum())
+  n_bh = int(multipletests(pvals, alpha=0.05, method="fdr_bh")[0].sum())
+checks:
+- kind: compare_object
+  name: n_raw
+- kind: compare_object
+  name: n_bonf
+- kind: compare_object
+  name: n_bh
+  hint: Benjamini-Hochberg is `method="fdr_bh"`. The first element of the result is the reject mask.
+hints:
+- '`multipletests` returns a tuple; element 0 is a boolean array of rejections.'
+explanation: |
+  6 raw, 1 with Bonferroni, 3 with Benjamini-Hochberg. Bonferroni controls the chance of any false
+  positive (family-wise error) and is very strict; BH controls the expected share of false positives
+  among the discoveries, a better fit for screening many metrics. Decide the primary metric before the
+  test and treat the rest as exploratory.
+other_language:
+  r: |
+    n_bh <- sum(p.adjust(pvals, "BH") < 0.05); n_bonf <- sum(p.adjust(pvals, "bonferroni") < 0.05)

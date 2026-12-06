@@ -1,0 +1,61 @@
+id: r-dplyr-mutate-001
+title: Speed and gain
+language: r
+type: write
+module: D3
+skills:
+- transform.mutate
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- dplyr
+- readr
+datasets:
+- flights-sample
+sources:
+  r4ds:
+  - 3
+prompt: |
+  Add two columns to `flights` and keep the result in `result`:
+
+  - `gain`: minutes made up in the air, `dep_delay - arr_delay`,
+  - `speed_kmh`: average speed in km/h from `distance` (miles) and `air_time` (minutes); one mile is 1.609 km.
+
+  Keep only `carrier`, `flight`, `gain` and `speed_kmh`.
+setup: |
+  library(dplyr)
+  flights <- readr::read_csv("/data/flights-sample/flights.csv", show_col_types = FALSE)
+starter: |
+  result <- flights
+solution: |
+  result <- flights |>
+    mutate(
+      gain = dep_delay - arr_delay,
+      speed_kmh = distance * 1.609 / (air_time / 60)
+    ) |>
+    select(carrier, flight, gain, speed_kmh)
+checks:
+- kind: columns
+  name: result
+  columns:
+  - carrier
+  - flight
+  - gain
+  - speed_kmh
+- kind: compare_object
+  name: result
+  options:
+    tolerance: 1.0e-06
+hints:
+- '`mutate()` can create several columns at once, separated by commas.'
+- Convert minutes to hours before dividing.
+explanation: |
+  `mutate()` keeps every row and adds columns computed row by row. Unit conversions belong in one clearly
+  named step so readers can check them. `.keep = "used"` or a following `select()` controls which columns remain.
+other_language:
+  python: |
+    result = (flights.assign(gain=lambda d: d["dep_delay"] - d["arr_delay"],
+                             speed_kmh=lambda d: d["distance"] * 1.609 / (d["air_time"] / 60))
+              [["carrier", "flight", "gain", "speed_kmh"]])

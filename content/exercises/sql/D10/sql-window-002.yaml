@@ -1,0 +1,48 @@
+id: sql-window-002
+title: Running totals and lags
+language: sql
+type: sql
+module: D10
+skills:
+- sql.window
+tracks:
+- A
+- B
+- D
+difficulty: 3
+estimated_minutes: 5
+packages:
+- duckdb
+- pandas
+schema_datasets:
+- bike-sharing
+prompt: |
+  From the daily table `day`, return `dteday`, `cnt`, `cum_cnt` (running total of `cnt` within each `yr`,
+  in date order) and `change` (cnt minus the previous day's cnt in the same year, NULL on the first day).
+  Keep only January 2011 (`yr = 0` and `mnth = 1`), sorted by date.
+starter: |
+  SELECT dteday, cnt FROM day WHERE yr = 0 AND mnth = 1 ORDER BY dteday
+solution_sql: |
+  SELECT dteday, cnt, cum_cnt, change
+  FROM (
+    SELECT
+      dteday, cnt, yr, mnth,
+      SUM(cnt) OVER (PARTITION BY yr ORDER BY dteday) AS cum_cnt,
+      cnt - LAG(cnt) OVER (PARTITION BY yr ORDER BY dteday) AS change
+    FROM day
+  )
+  WHERE yr = 0 AND mnth = 1
+  ORDER BY dteday
+solution_python: |
+  import pandas as pd
+  d = pd.read_csv("/data/bike-sharing/day.csv", parse_dates=["dteday"]).sort_values("dteday")
+  d["cum_cnt"] = d.groupby("yr")["cnt"].cumsum()
+  d["change"] = d.groupby("yr")["cnt"].diff()
+  result = d.loc[(d["yr"] == 0) & (d["mnth"] == 1), ["dteday", "cnt", "cum_cnt", "change"]].reset_index(drop=True)
+hints:
+- '`SUM(x) OVER (PARTITION BY g ORDER BY t)` is a running total.'
+- '`LAG(x) OVER (...)` is the previous row''s value.'
+explanation: |
+  Here the filter to January must happen after the window is computed. That makes no difference for January
+  (the first month), but filtering first would break the running total for any later month. Order of
+  operations matters with window functions.

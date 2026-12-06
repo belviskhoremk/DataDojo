@@ -1,0 +1,49 @@
+id: r-s10-fft-001
+title: The annual cycle in Luxembourg
+language: r
+type: write
+module: S10
+skills:
+- sig.fft
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 6
+packages:
+- dplyr
+- readr
+datasets:
+- weather-lome-lux
+prompt: |
+  Take Luxembourg's daily mean temperature (3,653 days), remove its mean and compute the power spectrum
+  with `fft()`. Store the period in days of the strongest non-zero frequency in `period_days`.
+setup: |
+  library(dplyr)
+  daily <- readr::read_csv("/data/weather-lome-lux/daily.csv", show_col_types = FALSE)
+starter: |
+  period_days <- NA
+solution: |
+  x <- daily |> filter(city == "Luxembourg") |> arrange(date) |> pull(temperature_2m_mean)
+  x <- x - mean(x)
+  n <- length(x)
+  power <- Mod(fft(x))^2
+  k <- 2:(n %/% 2)
+  best <- k[which.max(power[k])]
+  period_days <- n / (best - 1)
+checks:
+- kind: compare_object
+  name: period_days
+  options:
+    tolerance: 1.0e-06
+  hint: Element j of `fft(x)` is frequency (j - 1) / n cycles per day; skip j = 1 (frequency 0).
+hints:
+- R's `fft()` returns all n frequencies; the first half (after the zero frequency) is enough for real data.
+explanation: |
+  The peak is at 10 cycles in 3,653 days, a period of 365.3 days. The spectrum's resolution is limited by
+  the record length: neighbouring frequencies are 9 and 11 cycles per ten years (406 and 332 days), so a
+  ten-year record cannot pin the period more precisely than that grid. Off-by-one in the frequency index is
+  the usual bug with R's 1-based `fft()` output.
+other_language:
+  python: |
+    power = np.abs(np.fft.rfft(x)) ** 2; freq = np.fft.rfftfreq(len(x))

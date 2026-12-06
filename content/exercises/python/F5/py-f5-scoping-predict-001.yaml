@@ -1,0 +1,28 @@
+id: py-f5-scoping-predict-001
+title: Local, enclosing, global
+language: python
+type: predict
+module: F5
+skills:
+- fn.scoping
+- fn.closures
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 2
+prompt: What does this code print?
+code: |
+  x = "global"
+  def outer():
+      x = "enclosing"
+      def inner():
+          return x
+      return inner()
+  def other():
+      return x
+  print(outer(), other(), x)
+answer: enclosing global global
+explanation: |
+  Python looks names up in the local scope, then in enclosing functions, then in the module (global),
+  then in the built-ins (LEGB). `inner` finds `x` in `outer`; `other` has no local `x`, so it uses the
+  global one. Like R, Python resolves names where the function is written, not where it is called.

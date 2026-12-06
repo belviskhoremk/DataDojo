@@ -1,0 +1,53 @@
+id: py-d7-tz-convert-001
+title: Scheduled departures in UTC
+language: python
+type: write
+module: D7
+skills:
+- time.zones
+- time.parse
+tracks:
+- A
+- C
+difficulty: 3
+estimated_minutes: 5
+packages:
+- pandas
+- tzdata
+datasets:
+- flights-sample
+prompt: |
+  The flights' `year`, `month`, `day`, `hour` and `minute` give the scheduled departure in New York local
+  time. Build `dep_local`, a time-zone aware Series in `America/New_York`, and `dep_utc`, the same instants
+  in UTC.
+setup: |
+  import pandas as pd
+  flights = pd.read_csv("/data/flights-sample/flights.csv")
+starter: |
+  dep_local = pd.to_datetime(flights[["year", "month", "day", "hour", "minute"]])
+  dep_utc = dep_local
+solution: |
+  naive = pd.to_datetime(flights[["year", "month", "day", "hour", "minute"]])
+  dep_local = naive.dt.tz_localize("America/New_York")
+  dep_utc = dep_local.dt.tz_convert("UTC")
+checks:
+- kind: custom
+  name: local and UTC
+  code: |
+    a = getattr(user, "dep_local", None)
+    b = getattr(user, "dep_utc", None)
+    ok = a is not None and b is not None and str(a.dt.tz) == "America/New_York" and str(b.dt.tz) == "UTC"
+    passed = ok and (a == sol.dep_local).all() and (b == sol.dep_utc).all()
+    message = "Both series are right." if passed else "Localize the naive times to America/New_York with `tz_localize`, then `tz_convert(\"UTC\")`."
+hints:
+- '`pd.to_datetime(df[["year", "month", "day", "hour", "minute"]])` assembles date-times from columns.'
+- '`tz_localize` attaches a zone to naive times; `tz_convert` changes the zone of aware times.'
+explanation: |
+  `tz_localize` says "these clock readings were taken in New York"; `tz_convert` re-expresses the same
+  instants elsewhere. In January the offset is 5 hours, in summer 4 (daylight saving time), which is why
+  you cannot just add a constant. Store instants in UTC and convert to local time only for display or for
+  questions about local behaviour (rush hour, night flights).
+other_language:
+  r: |
+    dep_local <- make_datetime(flights$year, flights$month, flights$day, flights$hour, flights$minute, tz = "America/New_York")
+    dep_utc <- with_tz(dep_local, "UTC")

@@ -1,0 +1,27 @@
+id: db-sql-except-001
+title: Customer countries without a supplier
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.set_ops
+- sql.dialects
+difficulty: 2
+estimated_minutes: 3
+fixture: sql/shop.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Return the column `country` with the countries where we have customers but no supplier.
+starter: ''
+solution_sql: |
+  SELECT country FROM customer
+  EXCEPT
+  SELECT country FROM supplier;
+hints:
+- This is a set difference.
+explanation: |
+  EXCEPT returns the distinct rows of the first query that are not in the second. Both sides must have the
+  same number of columns with compatible types.
+dialect_note: Oracle calls this operator MINUS (Oracle 21c and later also accept EXCEPT).

@@ -1,0 +1,64 @@
+id: py-v7-log-scale-001
+title: When a log scale is honest
+language: python
+type: write
+module: V7
+skills:
+- viz.honest_axes
+- viz.scales
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 5
+packages:
+- pandas
+- matplotlib
+datasets:
+- wdi-west-africa
+prompt: |
+  GDP per capita in 2023 ranges from about 500 to over 100,000 US dollars across the ten countries. Draw
+  `fig`: a horizontal dot plot (countries sorted) with a **logarithmic** x axis, an axis label that says
+  it is a log scale, and a title that states the finding.
+setup: |
+  import pandas as pd
+  import matplotlib.pyplot as plt
+  wdi = pd.read_csv("/data/wdi-west-africa/indicators_long.csv")
+  countries = pd.read_csv("/data/wdi-west-africa/countries.csv")
+  gdp = (wdi.query("indicator == 'NY.GDP.PCAP.KD' and year == 2023").merge(countries, on="iso3")
+         .sort_values("value"))
+starter: |
+  fig, ax = plt.subplots()
+  ax.barh(gdp["country"], gdp["value"])
+solution: |
+  fig, ax = plt.subplots(figsize=(6, 4))
+  ax.scatter(gdp["value"], gdp["country"], color="#0072B2")
+  ax.set_xscale("log")
+  ax.set_xlabel("GDP per capita, constant 2015 US$ (log scale)")
+  ax.set_title("Luxembourg's GDP per capita is about 45 to 190 times that of the West African countries")
+checks:
+- kind: plot
+  expect:
+    geoms:
+    - point
+    scales:
+      x: log10
+    labels:
+    - title
+    - x
+- kind: custom
+  name: says log scale
+  code: |
+    ax = user.fig.axes[0]
+    passed = "log" in ax.get_xlabel().lower()
+    message = "The axis label warns about the log scale." if passed else "Say `(log scale)` in the x axis label; many readers assume a linear axis."
+hints:
+- '`ax.set_xscale("log")`; use points, since bars on a log axis have no meaningful zero.'
+explanation: |
+  On a linear axis, the nine West African countries would be squashed against zero next to Luxembourg.
+  A log axis shows ratios: equal distances mean equal multiplication factors. It is honest for data
+  spanning orders of magnitude, as long as readers are told. Bars are wrong on a log axis because length
+  from an arbitrary baseline means nothing; use points.
+other_language:
+  r: |
+    ggplot(gdp, aes(value, reorder(country, value))) + geom_point() + scale_x_log10(labels = scales::label_dollar())

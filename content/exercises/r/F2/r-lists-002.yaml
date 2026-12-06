@@ -1,0 +1,58 @@
+id: r-lists-002
+title: Pull values out of a nested list
+language: r
+type: write
+module: F2
+skills:
+- r.lists
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 5
+sources:
+  r4ds:
+  - 23
+  - 27
+prompt: |
+  `api` mimics a parsed JSON response with a list of stations. Create:
+
+  - `first_name`: the name of the first station,
+  - `n_stations`: how many stations there are,
+  - `pm25`: a numeric vector with the `pm25` value of every station, in order.
+setup: |
+  api <- list(
+    status = "ok",
+    stations = list(
+      list(name = "Lux-Centre", pm25 = 9.4),
+      list(name = "Esch", pm25 = 12.1),
+      list(name = "Vianden", pm25 = 4.8)
+    )
+  )
+starter: |
+  first_name <- api$stations[1]
+  n_stations <- length(api)
+  pm25 <- NULL
+solution: |
+  first_name <- api$stations[[1]]$name
+  n_stations <- length(api$stations)
+  pm25 <- vapply(api$stations, function(s) s$pm25, numeric(1))
+checks:
+- kind: compare_object
+  name: first_name
+- kind: compare_object
+  name: n_stations
+- kind: compare_object
+  name: pm25
+hints:
+- Each `[[` or `$` goes one level deeper.
+- '`vapply(list, function, numeric(1))` applies a function to each element and guarantees one number per element.'
+explanation: |
+  JSON becomes nested lists. Navigate with `[[` and `$`, and use a type-stable map (`vapply` or
+  `purrr::map_dbl`) to collect one field from every record.
+other_language:
+  python: |
+    first_name = api["stations"][0]["name"]
+    n_stations = len(api["stations"])
+    pm25 = [s["pm25"] for s in api["stations"]]
+pitfalls:
+- '`sapply` may return a list when an element is missing; `vapply` fails loudly instead.'

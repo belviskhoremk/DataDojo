@@ -1,0 +1,62 @@
+id: py-s3-chisq-001
+title: Do species live on every island?
+language: python
+type: write
+module: S3
+skills:
+- stats.tests
+tracks:
+- A
+- C
+difficulty: 2
+estimated_minutes: 4
+packages:
+- pandas
+- scipy
+datasets:
+- penguins
+prompt: |
+  Test whether species and island are independent. Build the contingency table with `pd.crosstab`
+  (rows species, columns island), run `scipy.stats.chi2_contingency`, and store the statistic in
+  `chi2`, the p-value in `p_value`, the degrees of freedom in `dof`, and the smallest expected count in
+  `min_expected`.
+setup: |
+  import pandas as pd
+  from scipy import stats
+  penguins = pd.read_csv("/data/penguins/penguins.csv")
+starter: |
+  tab = pd.crosstab(penguins["species"], penguins["island"])
+  chi2, p_value, dof, min_expected = None, None, None, None
+solution: |
+  tab = pd.crosstab(penguins["species"], penguins["island"])
+  chi2, p_value, dof, expected = stats.chi2_contingency(tab)
+  min_expected = expected.min()
+checks:
+- kind: compare_object
+  name: chi2
+  options:
+    tolerance: 1.0e-06
+- kind: compare_object
+  name: dof
+  options:
+    check_types: false
+- kind: compare_object
+  name: min_expected
+  hint: '`chi2_contingency` returns four things; the fourth is the table of expected counts under independence.'
+  options:
+    tolerance: 1.0e-06
+- kind: value_range
+  name: p_value
+  max: 1.0e-50
+hints:
+- '`chi2_contingency(table)` returns statistic, p-value, degrees of freedom, expected counts.'
+- Degrees of freedom are (rows - 1) * (columns - 1).
+explanation: |
+  The association is overwhelming (chi-square 300 on 4 degrees of freedom): Gentoos live only on
+  Biscoe and Chinstraps only on Dream. The test's approximation needs expected counts of about 5 or
+  more in every cell; the smallest here is 10, so it is fine. With small expected counts use Fisher's
+  exact test or a simulated p-value.
+other_language:
+  r: |
+    t <- chisq.test(table(penguins$species, penguins$island))
+    chi2 <- t$statistic; p_value <- t$p.value; min_expected <- min(t$expected)

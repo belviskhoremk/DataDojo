@@ -1,0 +1,58 @@
+id: r-choose-sorted-bars-002
+title: Sorted horizontal bars
+language: r
+type: write
+module: V3
+skills:
+- viz.choose_comparison
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- ggplot2
+- dplyr
+- forcats
+- readr
+datasets:
+- wdi-west-africa
+prompt: |
+  `net` holds the 2022 share of people using the internet per country (`country`, `share`). Create `p`: a
+  horizontal bar chart (country on the y axis) sorted so the highest share is at the top, using
+  `fct_reorder()`.
+setup: |
+  library(ggplot2)
+  library(dplyr)
+  library(forcats)
+  wdi <- readr::read_csv("/data/wdi-west-africa/indicators_long.csv", show_col_types = FALSE)
+  countries <- readr::read_csv("/data/wdi-west-africa/countries.csv", show_col_types = FALSE)
+  net <- wdi |> filter(year == 2022, indicator == "IT.NET.USER.ZS") |>
+    left_join(countries, join_by(iso3)) |> select(country, share = value)
+starter: |
+  p <- ggplot(net, aes(share, country)) + geom_col()
+  p
+solution: |
+  p <- ggplot(net, aes(share, fct_reorder(country, share))) +
+    geom_col() +
+    labs(x = "Internet users (% of population, 2022)", y = NULL,
+         title = "Luxembourg aside, Ghana leads in internet use; Niger trails at 13%")
+  p
+checks:
+- kind: plot
+  object: p
+  expect:
+    geoms:
+    - bar
+- kind: custom
+  name: bars sorted
+  code: |
+    passed <- grepl("reorder", rlang::as_label(user$p$mapping$y))
+    message <- if (passed) "Countries are ordered by share." else "Order the countries by value with `fct_reorder(country, share)` on the y aesthetic."
+hints:
+- '`fct_reorder(country, share)` orders the factor levels by `share`; the last level is drawn at the top.'
+explanation: |
+  Alphabetical order is rarely the message. Sorting by value turns the chart into a ranking that reads top
+  to bottom, and horizontal bars leave room for long country names.
+other_language:
+  python: |
+    net.sort_values("share").plot.barh(x="country", y="share", legend=False)

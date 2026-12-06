@@ -1,0 +1,55 @@
+id: py-f3-files-002
+title: Count errors in a log file
+language: python
+type: write
+module: F3
+skills:
+- py.files
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages: []
+prompt: |
+  The setup writes a log file to `/tmp/app.log`. Read it line by line with `with open(...)` and store in
+  `n_errors` the number of lines whose level is `ERROR`, and in `first_error` the message of the first
+  error (the text after `ERROR `, without the trailing newline).
+setup: |
+  lines = [
+      "2026-03-01 08:00:01 INFO started",
+      "2026-03-01 08:00:05 ERROR cannot reach database",
+      "2026-03-01 08:00:06 INFO retrying",
+      "2026-03-01 08:00:09 ERROR timeout after 3 retries",
+      "2026-03-01 08:00:10 WARNING using cached data",
+  ]
+  with open("/tmp/app.log", "w", encoding="utf-8") as f:
+      f.write("\n".join(lines) + "\n")
+  del lines
+starter: |
+  n_errors = 0
+  first_error = None
+solution: |
+  n_errors = 0
+  first_error = None
+  with open("/tmp/app.log", encoding="utf-8") as f:
+      for line in f:
+          parts = line.rstrip("\n").split(" ", 3)
+          if parts[2] == "ERROR":
+              n_errors += 1
+              if first_error is None:
+                  first_error = parts[3]
+checks:
+- kind: compare_object
+  name: n_errors
+- kind: compare_object
+  name: first_error
+hints:
+- Iterating over a file object yields one line at a time, newline included.
+- '`line.split(" ", 3)` splits into date, time, level and the rest.'
+explanation: |
+  Reading line by line keeps memory constant however large the log is, and `with` closes the file even if
+  the loop fails. Matching the level field, not `"ERROR" in line`, avoids counting messages that merely
+  mention the word.
+other_language:
+  r: |
+    lines <- readLines("/tmp/app.log"); level <- sapply(strsplit(lines, " "), `[`, 3); n_errors <- sum(level == "ERROR")

@@ -1,0 +1,29 @@
+{
+  "relations": {
+    "Film": {
+      "columns": ["fid", "title", "year", "genre"],
+      "rows": [
+        [1, "Northern Tide", 2019, "drama"], [2, "Pixel Hearts", 2021, "comedy"], [3, "The Salt Road", 2021, "documentary"],
+        [4, "Glass Orchard", 2023, "drama"], [5, "Last Tram Home", 2024, "comedy"], [6, "Copper Sky", 2024, "sci-fi"]
+      ]
+    },
+    "Cinema": {
+      "columns": ["cid", "name", "town"],
+      "rows": [["C1", "Utopia", "Luxembourg"], ["C2", "Kinepolis", "Kirchberg"], ["C3", "Ciné Sura", "Echternach"], ["C4", "Le Paris", "Bettembourg"]]
+    },
+    "Shows": {
+      "columns": ["cid", "fid", "day"],
+      "rows": [
+        ["C1", 1, "Mon"], ["C1", 3, "Tue"], ["C1", 4, "Fri"], ["C2", 2, "Fri"], ["C2", 5, "Sat"], ["C2", 6, "Sat"],
+        ["C2", 4, "Sun"], ["C3", 1, "Sat"], ["C3", 2, "Sun"], ["C3", 3, "Sun"], ["C3", 4, "Wed"], ["C3", 5, "Thu"], ["C3", 6, "Fri"]
+      ]
+    },
+    "Likes": {
+      "columns": ["person", "fid"],
+      "rows": [
+        ["Ana", 1], ["Ana", 4], ["Ben", 2], ["Ben", 5], ["Ben", 6], ["Chloé", 1], ["Chloé", 3], ["Chloé", 4],
+        ["Dev", 6], ["Emma", 2], ["Emma", 5]
+      ]
+    }
+  }
+}

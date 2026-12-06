@@ -1,0 +1,32 @@
+id: py-t5-quarto-params-choose-001
+title: One report per country
+language: python
+type: choose
+module: T5
+skills:
+- comm.quarto
+- eng.reproducible
+tracks:
+- A
+- B
+- C
+difficulty: 3
+estimated_minutes: 2
+packages: []
+prompt: |
+  You need the same 10-page report for each of 9 West African countries. What is the cleanest approach
+  with Quarto?
+choices:
+- text: 'A parameterised report: declare a `country` parameter, use it in the code, and render once per country with `quarto
+    render report.qmd -P country:Ghana` (in a loop or a small script).'
+  correct: true
+  why: One source, many outputs; a fix propagates to every country.
+- text: Copy the .qmd file nine times and edit each.
+  correct: false
+  why: Every later fix must be made nine times, and copies drift apart.
+- text: Put all nine countries in one 90-page report.
+  correct: false
+  why: Each audience wants its own country; one long document is hard to use.
+explanation: |
+  Parameters turn a report into a function of its inputs. In Python documents, parameters live in a cell
+  tagged `parameters`; in R documents, under `params:` in the header.

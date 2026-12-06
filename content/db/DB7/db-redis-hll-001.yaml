@@ -1,0 +1,28 @@
+id: db-redis-hll-001
+title: Unique visitors over two days
+type: db
+sandbox: redis
+module: DB7
+skills:
+- redis.probabilistic
+difficulty: 2
+estimated_minutes: 4
+fixture: redis/shop.redis
+sources:
+  course:
+  - 'Chapter 3: Redis'
+  docs:
+  - https://redis.io/docs/latest/develop/data-types/probabilistic/hyperloglogs/
+prompt: |
+  `visitors:<date>` are HyperLogLogs of visitor ids. Return the number of distinct visitors over both days with
+  one command, without creating a new key.
+starter: |
+  PFCOUNT visitors:2025-07-01
+solution: |
+  PFCOUNT visitors:2025-07-01 visitors:2025-07-02
+hints:
+- PFCOUNT accepts several keys and counts their union.
+explanation: |
+  A HyperLogLog estimates distinct counts in 12 KB per key with about 0.81% standard error, whatever the
+  cardinality. You cannot list members or remove one, only count and merge. (This sandbox counts exactly; real
+  Redis may be slightly off on larger sets.)

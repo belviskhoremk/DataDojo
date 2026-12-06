@@ -1,0 +1,65 @@
+id: r-s5-vfold-001
+title: Cross-validation by hand
+language: r
+type: write
+module: S5
+skills:
+- ml.cv
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 7
+interview: true
+packages:
+- rsample
+- purrr
+- readr
+- dplyr
+datasets:
+- heart-disease
+prompt: |
+  After `set.seed(7)`, create 5 stratified folds with `rsample::vfold_cv(heart, v = 5, strata = disease)`.
+  For each fold, fit `glm(disease ~ age + sex + thalach + oldpeak, family = binomial)` on the analysis
+  set and compute accuracy on the assessment set at a 0.5 threshold. Store the five accuracies in
+  `fold_acc` and their mean in `cv_acc`.
+setup: |
+  library(dplyr)
+  heart <- readr::read_csv("/data/heart-disease/cleveland.csv", show_col_types = FALSE) |>
+    mutate(disease = factor(disease, levels = c(0, 1)))
+starter: |
+  set.seed(7)
+  folds <- rsample::vfold_cv(heart, v = 5, strata = disease)
+  fold_acc <- NA
+  cv_acc <- NA
+solution: |
+  set.seed(7)
+  folds <- rsample::vfold_cv(heart, v = 5, strata = disease)
+  fold_accuracy <- function(s) {
+    fit <- glm(disease ~ age + sex + thalach + oldpeak, data = rsample::analysis(s), family = binomial)
+    hold <- rsample::assessment(s)
+    pred <- predict(fit, hold, type = "response") > 0.5
+    mean(pred == (hold$disease == "1"))
+  }
+  fold_acc <- purrr::map_dbl(folds$splits, fold_accuracy)
+  cv_acc <- mean(fold_acc)
+checks:
+- kind: custom
+  name: five folds
+  code: |
+    passed <- is.numeric(user$fold_acc) && length(user$fold_acc) == 5
+    message <- if (passed) "One accuracy per fold." else "`fold_acc` should hold 5 accuracies."
+- kind: value_range
+  name: cv_acc
+  min: 0.7
+  max: 0.77
+hints:
+- '`analysis(split)` is the fitting part, `assessment(split)` the held-out part.'
+- '`purrr::map_dbl(folds$splits, f)` applies f to each fold.'
+explanation: |
+  About 0.74, with folds ranging from 0.68 to 0.77. Writing the loop once by hand shows what
+  `fit_resamples()` and `cross_val_score()` automate: every fold refits the whole model, and the score
+  always comes from rows the model did not see.
+other_language:
+  python: |
+    cv_acc = cross_val_score(LogisticRegression(max_iter=1000), X, y, cv=StratifiedKFold(5, shuffle=True, random_state=7)).mean()

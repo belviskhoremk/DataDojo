@@ -1,0 +1,38 @@
+id: py-v8-interactive-explain-001
+title: The costs of an interactive dashboard
+language: python
+type: explain
+module: V8
+skills:
+- viz.plotly
+- viz.apps
+tracks:
+- A
+- B
+- D
+difficulty: 3
+estimated_minutes: 5
+beyond_course: true
+prompt: Explain, then compare with the model answer.
+question: |
+  A manager asks you to turn a two-page analysis of delivery times into an interactive dashboard "so
+  people can explore it". What do you weigh before agreeing, and what would you build?
+model_answer: |
+  Ask who will use it, how often and for which decisions. An interactive dashboard costs more than a report:
+  it must be hosted, kept up to date with fresh data, tested, and maintained when data or questions change.
+  Users may also draw wrong conclusions from filters without context (tiny groups, noisy weeks). If the
+  same few questions recur, a scheduled static report with the key charts may serve better. If people
+  really need to slice the data, build a small app around the main questions: a few filters, default
+  views that show the main finding, sample sizes and uncertainty displayed, and a link to the method. Make
+  the data pipeline separate from the app, so the numbers in the app and the report come from the same
+  code.
+key_points:
+- who uses it and for which decision
+- hosting, refresh and maintenance cost
+- risk of misreading small filtered groups
+- a static report may be enough
+- default views that show the finding
+- shared pipeline for app and report
+explanation: |
+  "Let people explore" is often a way of not deciding what the message is. Start from the decisions the
+  dashboard must support, and add interactivity only where it answers a real recurring question.

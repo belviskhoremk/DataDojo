@@ -1,0 +1,61 @@
+id: r-v5-density-facets-001
+title: Distributions by group
+language: r
+type: write
+module: V5
+skills:
+- viz.eda_distributions
+- viz.small_multiples
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 5
+packages:
+- dplyr
+- readr
+- ggplot2
+datasets:
+- penguins
+prompt: |
+  Make `p`: histograms of `flipper_length_mm` with a binwidth of 3 mm, one panel per species stacked in a
+  single column (`facet_wrap(~ species, ncol = 1)`) so the x axes line up, and a title that states the
+  finding.
+setup: |
+  library(dplyr)
+  library(ggplot2)
+  penguins <- readr::read_csv("/data/penguins/penguins.csv", show_col_types = FALSE)
+starter: |
+  p <- ggplot(penguins, aes(flipper_length_mm, fill = species)) + geom_histogram()
+solution: |
+  p <- ggplot(penguins, aes(flipper_length_mm)) +
+    geom_histogram(binwidth = 3, boundary = 0) +
+    facet_wrap(~ species, ncol = 1) +
+    labs(title = "Gentoo flippers are about 25 mm longer than those of the other two species",
+         x = "Flipper length (mm)", y = "Penguins")
+checks:
+- kind: plot
+  object: p
+  expect:
+    geoms:
+    - histogram
+    facets:
+    - species
+    labels:
+    - title
+- kind: custom
+  name: one column, binwidth 3
+  code: |
+    f <- user$p$facet$params
+    bw <- user$p$layers[[1]]$stat_params$binwidth
+    passed <- identical(as.integer(f$ncol), 1L) && isTRUE(bw == 3)
+    message <- if (passed) "Aligned panels with 3 mm bins." else "Use `facet_wrap(~ species, ncol = 1)` and `geom_histogram(binwidth = 3)`."
+hints:
+- Stacking panels in one column gives them a common x axis, which makes shifts easy to compare.
+explanation: |
+  Overlapping coloured histograms hide each other; aligned small multiples keep each distribution
+  readable and comparable along the shared x axis. Adelie and Chinstrap overlap almost completely,
+  Gentoo is shifted right. Two missing flipper lengths are dropped, with a warning worth reading.
+other_language:
+  python: |
+    fig, axes = plt.subplots(3, 1, sharex=True)

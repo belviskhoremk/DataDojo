@@ -1,0 +1,53 @@
+module: S2
+cards:
+- id: card-s2-ci-meaning
+  front: What does a 95% confidence interval mean?
+  back: The procedure captures the true value in 95% of repeated samples. It is not a 95% probability that this particular interval contains it.
+  skills:
+  - stats.ci
+  tracks: &id001
+  - A
+  - B
+- id: card-s2-se-prop
+  front: Standard error of a proportion?
+  back: sqrt(p(1 - p) / n). For small n or p near 0 or 1, prefer the Wilson interval to p plus or minus 1.96 SE.
+  skills:
+  - stats.se
+  tracks: *id001
+- id: card-s2-sqrt-n
+  front: To halve a margin of error, how much bigger must the sample be?
+  back: 'Four times bigger: the standard error shrinks with sqrt(n).'
+  skills:
+  - stats.se
+  tracks: *id001
+- id: card-s2-bootstrap
+  front: How does the percentile bootstrap work?
+  back: Resample the data with replacement many times, recompute the statistic each time, take the 2.5% and 97.5% quantiles. Resample the independent unit (customers, years),
+    not dependent rows.
+  skills:
+  - stats.bootstrap
+  tracks: *id001
+- id: card-s2-bias-variance-n
+  front: Does a larger sample fix a biased sampling method?
+  back: 'No. More data shrink random error, not bias: a big unrepresentative sample gives a precise wrong answer.'
+  skills:
+  - stats.sampling
+  tracks: *id001
+- id: card-s2-stratified
+  front: Why stratify a sample?
+  back: Sampling within groups guarantees each group is represented and reduces variance when groups differ. Weight by population shares when combining.
+  skills:
+  - stats.sampling
+  tracks: *id001
+- id: card-s2-se-diff
+  front: Standard error of the difference between two independent means?
+  back: sqrt(SE1^2 + SE2^2). Variances add, so the difference is noisier than either mean.
+  skills:
+  - stats.se
+  tracks: *id001
+- id: card-s2-t-interval
+  front: When use a t interval rather than a z interval for a mean?
+  back: When the SD is estimated from the sample, especially with small n. The t distribution has heavier tails; with n above about 30 they are nearly the same.
+  skills:
+  - stats.ci
+  tracks: *id001

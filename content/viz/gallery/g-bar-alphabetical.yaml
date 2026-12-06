@@ -1,0 +1,26 @@
+id: g-bar-alphabetical
+title: Unsorted vertical bars with rotated labels
+verdict: bad
+question_type: ranking
+chart_type: bar
+language: python
+packages: [pandas, matplotlib]
+datasets: [flights-sample]
+code: |
+  import pandas as pd
+  import matplotlib.pyplot as plt
+  flights = pd.read_csv("/data/flights-sample/flights.csv")
+  m = flights.groupby("dest")["arr_delay"].mean().head(25)
+  fig, ax = plt.subplots(figsize=(7, 3.5))
+  ax.bar(m.index, m.values, color=plt.cm.tab20.colors * 2)
+  ax.tick_params(axis="x", rotation=90)
+  ax.set_title("Delays")
+alt: Twenty-five vertical bars in alphabetical order, each a different colour, with rotated airport codes.
+explanation: |
+  Alphabetical order makes the reader hunt for the extremes, and rainbow colours encode nothing. Some of
+  these destinations have only a handful of flights, so their means are noise.
+problems:
+  - "Alphabetical instead of sorted by value."
+  - "Colours encode nothing."
+  - "Means of tiny groups are shown without sample sizes."
+  - "Rotated labels are hard to read."

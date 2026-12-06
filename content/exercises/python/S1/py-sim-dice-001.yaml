@@ -1,0 +1,49 @@
+id: py-sim-dice-001
+title: Simulate two dice
+language: python
+type: write
+module: S1
+skills:
+- stats.simulation
+tracks:
+- B
+difficulty: 2
+estimated_minutes: 4
+packages:
+- numpy
+datasets: []
+sources:
+  course:
+  - Simulation and random numbers
+prompt: |
+  Create a generator with `np.random.default_rng(42)`, roll two fair dice 10,000 times and store the
+  share of rolls whose sum is 7 in `p7`. The exact answer is 1/6; your estimate should be close.
+starter: |
+  import numpy as np
+  p7 = None
+solution: |
+  import numpy as np
+  rng = np.random.default_rng(42)
+  rolls = rng.integers(1, 7, size=(10_000, 2))
+  p7 = (rolls.sum(axis=1) == 7).mean()
+checks:
+- kind: value_range
+  name: p7
+  min: 0.155
+  max: 0.178
+- kind: code_uses
+  pattern: default_rng\(42\)
+  message: Seed the generator with `np.random.default_rng(42)` so the simulation is reproducible.
+hints:
+- '`rng.integers(1, 7, size=(n, 2))` gives n rows of two dice: the upper bound is excluded.'
+- The mean of a boolean array is the share of True values.
+explanation: |
+  A simulation estimate has its own standard error: here sqrt(p(1 - p)/n), about 0.004 for 10,000 rolls.
+  Seeding makes the result reproducible; it does not make it exact.
+other_language:
+  r: |
+    set.seed(42)
+    rolls <- matrix(sample(1:6, 20000, replace = TRUE), ncol = 2)
+    p7 <- mean(rowSums(rolls) == 7)
+pitfalls:
+- '`rng.integers(1, 6)` never returns 6: the upper bound is exclusive.'

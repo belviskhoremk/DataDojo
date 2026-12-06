@@ -1,0 +1,36 @@
+id: db-sql-window-002
+title: Running revenue
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.windows_db
+- sql.views_ctes
+difficulty: 4
+estimated_minutes: 7
+fixture: sql/shop.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  For delivered orders, return `order_id`, `ordered_on`, `total` (order value) and `running_total`, the
+  cumulative sum of totals in date order. Order by `ordered_on`.
+starter: ''
+solution_sql: |
+  WITH t AS (
+    SELECT o.order_id, o.ordered_on, SUM(ol.quantity * ol.unit_price) AS total
+    FROM orders o
+    JOIN order_line ol ON ol.order_id = o.order_id
+    WHERE o.status = 'delivered'
+    GROUP BY o.order_id, o.ordered_on
+  )
+  SELECT order_id, ordered_on, total,
+         SUM(total) OVER (ORDER BY ordered_on) AS running_total
+  FROM t
+  ORDER BY ordered_on;
+hints:
+- First compute one row per order, then apply `SUM(...) OVER (ORDER BY ordered_on)`.
+explanation: |
+  With an ORDER BY in the window, SUM is cumulative: the default frame runs from the first row to the current
+  row (and its peers with the same date). Window functions are evaluated after GROUP BY, which is why the
+  aggregation goes in a CTE first (or the window can wrap the aggregate: `SUM(SUM(...)) OVER (...)`).

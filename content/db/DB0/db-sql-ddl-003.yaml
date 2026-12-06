@@ -1,0 +1,39 @@
+id: db-sql-ddl-003
+title: A rule across two columns
+type: db
+sandbox: sql
+module: DB0
+skills:
+- rdb.constraints
+- sql.ddl
+difficulty: 3
+estimated_minutes: 5
+fixture: sql/shop.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Add a constraint to the existing `orders` table: an order whose status is shipped or delivered must have a
+  `shipped_on` date. Existing data already satisfies the rule.
+starter: |
+  -- ALTER TABLE orders ADD CONSTRAINT ...
+solution_sql: |
+  ALTER TABLE orders ADD CONSTRAINT shipped_has_date
+    CHECK (status NOT IN ('shipped', 'delivered') OR shipped_on IS NOT NULL);
+checks:
+- kind: sql_error
+  statement: UPDATE orders SET shipped_on = NULL WHERE order_id = 1001
+  message: A delivered order without a shipping date was accepted.
+- kind: sql_ok
+  statement: UPDATE orders SET status = 'pending', shipped_on = NULL WHERE order_id = 1009
+  message: Turning a shipped order back to pending without a date should be allowed.
+- kind: sql_ok
+  statement: INSERT INTO orders VALUES (1011, 6, DATE '2025-07-01', 'pending', NULL)
+hints:
+- '"if A then B" is written `NOT A OR B`.'
+explanation: |
+  A CHECK constraint can involve several columns of the same row. Implication is expressed as `NOT A OR B`.
+  Note that a CHECK passes when it evaluates to UNKNOWN, so NULL in `status` would slip through; `status` is
+  NOT NULL here, which closes that gap.
+pitfalls:
+- Writing the rule as `shipped_on IS NOT NULL`, which forbids pending orders.

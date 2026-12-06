@@ -1,0 +1,31 @@
+id: py-v4-clutter-choose-001
+title: What to remove first
+language: python
+type: choose
+module: V4
+skills:
+- viz.clutter
+tracks:
+- A
+- B
+difficulty: 1
+estimated_minutes: 2
+packages: []
+prompt: |
+  A bar chart of sales by region has a 3D effect, a gradient fill, a legend repeating the region names on
+  the axis, value labels on every bar and a dark grid. Which change removes the most clutter without
+  losing information?
+choices:
+- text: Drop the 3D effect, the gradient and the legend; keep either the value labels or the axis (not both).
+  correct: true
+  why: These elements add ink without adding information, and 3D distorts bar lengths.
+- text: Make the bars thinner.
+  correct: false
+  why: Bar width carries no information either way; the clutter remains.
+- text: Remove the axis labels.
+  correct: false
+  why: Axis labels carry information (what is measured, in which unit).
+explanation: |
+  Decluttering keeps everything that carries information and removes the rest: decoration (3D, gradients,
+  shadows), redundant encodings (legend repeating the axis) and heavy reference lines (grids). Then use the
+  freed attention to emphasise the message.

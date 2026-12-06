@@ -1,0 +1,28 @@
+id: db-mongo-model-001
+title: Orders that contain the disc pads
+type: db
+sandbox: mongo
+module: DB6
+skills:
+- mongo.model
+- mongo.crud
+difficulty: 2
+estimated_minutes: 3
+fixture: mongo/shop.json
+sources:
+  course:
+  - 'Chapter 2: MongoDB'
+prompt: |
+  Return the `_id` (only) of every order with a line for product 105.
+starter: |
+  db.orders.find({ lines: { product_id: 105 } }, { _id: 1 })
+solution: |
+  db.orders.find({ "lines.product_id": 105 }, { _id: 1 })
+checks:
+- kind: mongo_result
+hints:
+- Dot notation reaches into the documents of an array too.
+explanation: |
+  `"lines.product_id"` looks at the `product_id` of every element of `lines` and matches if any equals 105.
+  `{ lines: { product_id: 105 } }` asks for an element that is exactly `{ product_id: 105 }` with no other
+  fields.

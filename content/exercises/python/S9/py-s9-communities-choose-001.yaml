@@ -1,0 +1,31 @@
+id: py-s9-communities-choose-001
+title: Trusting a community partition
+language: python
+type: choose
+module: S9
+skills:
+- net.communities
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 2
+packages: []
+prompt: |
+  Louvain finds 12 communities in a 2,000-person collaboration network. Re-running it with another seed
+  gives 11 communities with different borders. What should you conclude?
+choices:
+- text: Community borders are uncertain; report the stable core groups (nodes that are always together across runs) and treat
+    border assignments with caution.
+  correct: true
+  why: Modularity landscapes are flat near the optimum, so many partitions are almost equally good.
+- text: The algorithm is broken; use another one until results are identical.
+  correct: false
+  why: Variation across runs is expected, not a bug.
+- text: Pick the run with 12 communities because it is more detailed.
+  correct: false
+  why: More communities is not more true; choose by stability and usefulness.
+explanation: |
+  Run community detection several times (and with a couple of algorithms or resolutions), compute how
+  often each pair of nodes ends up together, and describe what is robust. Small communities below the
+  resolution limit can also be merged by modularity-based methods.

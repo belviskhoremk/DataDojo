@@ -1,0 +1,41 @@
+id: r-f2-df-indexing-003
+title: Rows and columns with base R
+language: r
+type: write
+module: F2
+skills:
+- r.df_indexing
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- readr
+datasets:
+- penguins
+prompt: |
+  Without dplyr, store in `heavy` the `species`, `island` and `body_mass_g` columns (in that order) of the
+  penguins heavier than 5,500 g. Penguins with an unknown mass must not appear.
+setup: |
+  penguins <- readr::read_csv("/data/penguins/penguins.csv", show_col_types = FALSE)
+starter: |
+  heavy <- penguins[penguins$body_mass_g > 5500, ]
+solution: |
+  heavy <- penguins[!is.na(penguins$body_mass_g) & penguins$body_mass_g > 5500, c("species", "island", "body_mass_g")]
+checks:
+- kind: compare_object
+  name: heavy
+  options:
+    ignore_row_order: true
+hints:
+- '`df[rows, cols]`: a logical vector for the rows, a character vector of names for the columns.'
+- A comparison with NA gives NA, and an NA row index returns a row of NAs. Exclude NA explicitly.
+explanation: |
+  `penguins$body_mass_g > 5500` is NA for the penguins with unknown mass, and indexing with NA produces a
+  row of missing values. `dplyr::filter()` and `subset()` drop those rows for you; with `[` you must do it
+  yourself.
+other_language:
+  python: |
+    heavy = penguins.loc[penguins["body_mass_g"] > 5500, ["species", "island", "body_mass_g"]]
+pitfalls:
+- Base `[` with an NA in the row index returns rows of NA.

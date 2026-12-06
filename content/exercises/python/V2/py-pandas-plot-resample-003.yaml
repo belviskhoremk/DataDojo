@@ -1,0 +1,53 @@
+id: py-pandas-plot-resample-003
+title: Weekly totals as a line
+language: python
+type: write
+module: V2
+skills:
+- viz.pandas_plot
+- viz.choose_time
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- pandas
+- matplotlib
+datasets:
+- seasonal-demand
+prompt: |
+  Sum daily orders by calendar week (`resample("W")` on a date index) and plot the weekly totals as a line
+  with pandas. Store the Axes in `ax` and add a y label.
+setup: |
+  import pandas as pd
+  import matplotlib.pyplot as plt
+  orders = pd.read_csv("/data/seasonal-demand/daily_orders.csv", parse_dates=["date"])
+starter: |
+  ax = orders.plot(x="date", y="orders")
+solution: |
+  weekly = orders.set_index("date")["orders"].resample("W").sum()
+  ax = weekly.plot()
+  ax.set_ylabel("Orders per week")
+  ax.set_xlabel("")
+checks:
+- kind: plot
+  expect:
+    geoms:
+    - line
+    labels:
+    - y
+- kind: custom
+  name: weekly points
+  code: |
+    n = len(user.ax.get_lines()[0].get_xdata())
+    passed = 200 <= n <= 215
+    message = "One point per week." if passed else f"The line has {n} points; weekly totals over four years give about 209."
+hints:
+- '`resample` needs a DatetimeIndex: `set_index("date")` first.'
+explanation: |
+  Aggregating to weeks removes the day-of-week cycle (Saturdays average 326 orders, Sundays 193), so the
+  yearly pattern is easier to see. The last week may be partial; check it before reading anything into a
+  drop at the end.
+other_language:
+  r: |
+    orders |> summarise(n = sum(orders), .by = week = floor_date(date, "week")) |> ggplot(aes(week, n)) + geom_line()

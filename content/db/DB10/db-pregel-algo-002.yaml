@@ -1,0 +1,31 @@
+id: db-pregel-algo-002
+title: How many supersteps?
+type: choose
+language: sql
+module: DB10
+skills:
+- pregel.algorithms
+- pregel.halting
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 3
+sources:
+  course:
+  - 'Chapter 5-2: Pregel'
+prompt: |
+  With the "send only when your value changes" rule, roughly how many supersteps does max-value propagation need
+  on a connected undirected graph?
+choices:
+- text: About the graph's diameter plus a couple, since the maximum travels one hop per superstep.
+  correct: true
+  why: The farthest vertex is at most a diameter away from the maximum.
+- text: About the number of vertices, always.
+  correct: false
+  why: Only on a path or ring is the diameter close to the number of vertices.
+- text: Exactly one, since all vertices run in parallel.
+  correct: false
+  why: Information moves one hop per superstep.
+explanation: |
+  Superstep counts track the diameter, which is small in social graphs (small-world) and large on road networks.
+  That is why Pregel suits social and web graphs better than long chains.

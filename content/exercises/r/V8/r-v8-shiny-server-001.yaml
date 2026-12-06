@@ -1,0 +1,66 @@
+id: r-v8-shiny-server-001
+title: A server that reacts to the input
+language: r
+type: write
+module: V8
+skills:
+- viz.apps
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 6
+beyond_course: true
+packages:
+- shiny
+prompt: |
+  Write `server`, a Shiny server function with arguments `input`, `output` and `session`. It should define a
+  reactive `city_data()` that keeps the rows of `annual` for `input$city` (use base subsetting,
+  `annual[annual$city == input$city, ]`: dplyr verbs inside reactives exceed the browser runtime's stack
+  when the app is tested here, though they work normally on your machine), and set `output$summary` with
+  `renderText()` to the text `"<city>: warmest year <year>"`, for example `"Lome: warmest year 2024"`.
+  The check runs your server with `shiny::testServer()` for both cities.
+setup: |
+  library(shiny)
+  annual <- data.frame(
+    city = rep(c("Lome", "Luxembourg"), each = 3),
+    year = rep(2022:2024, 2),
+    temp = c(27.4, 27.6, 27.9, 11.3, 11.6, 11.4)
+  )
+starter: |
+  server <- function(input, output, session) {
+    output$summary <- renderText("Lome: warmest year 2024")
+  }
+solution: |
+  server <- function(input, output, session) {
+    city_data <- reactive(annual[annual$city == input$city, ])
+    output$summary <- renderText({
+      d <- city_data()
+      paste0(input$city, ": warmest year ", d$year[which.max(d$temp)])
+    })
+  }
+checks:
+- kind: custom
+  name: summary follows the input
+  code: |
+    res <- tryCatch({
+      out <- character(0)
+      shiny::testServer(user$server, {
+        session$setInputs(city = "Lome"); out[1] <<- output$summary
+        session$setInputs(city = "Luxembourg"); out[2] <<- output$summary
+      })
+      out
+    }, error = function(e) paste("error:", conditionMessage(e)))
+    want <- c("Lome: warmest year 2024", "Luxembourg: warmest year 2023")
+    passed <- identical(res, want)
+    message <- if (passed) "The summary updates when the city changes." else paste0("Got ", paste(dQuote(res, FALSE), collapse = " and "), "; expected ", paste(dQuote(want, FALSE), collapse = " and "), ".")
+hints:
+- '`reactive(annual[annual$city == input$city, ])` recomputes only when `input$city` changes.'
+- 'Call a reactive like a function: `city_data()`.'
+explanation: |
+  Reactive expressions cache their result and recompute only when their inputs change; outputs that use
+  them update automatically. Putting the filtering in a reactive lets several outputs share it. Testing a
+  server with `testServer()` needs no browser, which makes app logic testable like any other code.
+other_language:
+  python: |
+    # Streamlit reruns the whole script on each change: d = annual[annual.city == city]; st.write(...)

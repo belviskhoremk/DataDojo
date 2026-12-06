@@ -1,0 +1,52 @@
+id: sql-window-001
+title: Rank within groups
+language: sql
+type: sql
+module: D10
+skills:
+- sql.window
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 5
+packages:
+- duckdb
+- pandas
+- dplyr
+- readr
+schema_datasets:
+- flights-sample
+interview: true
+prompt: |
+  For each origin, return its 3 most frequent destinations: `origin`, `dest`, `n` and `rnk` (RANK by `n`
+  descending within origin, ties share a rank). Sort by origin, rnk, dest.
+starter: |
+  SELECT origin, dest, COUNT(*) AS n FROM flights GROUP BY origin, dest
+solution_sql: |
+  WITH counts AS (
+    SELECT origin, dest, COUNT(*) AS n
+    FROM flights
+    GROUP BY origin, dest
+  )
+  SELECT origin, dest, n, rnk
+  FROM (
+    SELECT *, RANK() OVER (PARTITION BY origin ORDER BY n DESC) AS rnk
+    FROM counts
+  )
+  WHERE rnk <= 3
+  ORDER BY origin, rnk, dest
+solution_r: |
+  library(dplyr)
+  result <- readr::read_csv("/data/flights-sample/flights.csv", show_col_types = FALSE) |>
+    count(origin, dest) |>
+    mutate(rnk = min_rank(desc(n)), .by = origin) |>
+    filter(rnk <= 3) |>
+    arrange(origin, rnk, dest)
+hints:
+- Window functions cannot appear in `WHERE`; compute the rank in a subquery or CTE, then filter.
+- '`PARTITION BY` restarts the ranking for each origin.'
+explanation: |
+  A window function computes a value per row from a window of related rows, without collapsing them like
+  GROUP BY does. Since WHERE runs before window functions, filtering on the rank needs a subquery or CTE
+  (or DuckDB's `QUALIFY`).

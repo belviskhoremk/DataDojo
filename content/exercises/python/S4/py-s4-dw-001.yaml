@@ -1,0 +1,56 @@
+id: py-s4-dw-001
+title: Residuals that remember
+language: python
+type: write
+module: S4
+skills:
+- model.diagnostics
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 4
+interview: true
+packages:
+- pandas
+- statsmodels
+datasets:
+- bike-sharing
+prompt: |
+  Fit `cnt ~ temp` on the daily data (rows in date order). Store the Durbin-Watson statistic of the
+  residuals in `dw` (`statsmodels.stats.stattools.durbin_watson`) and the correlation between each
+  residual and the previous day's residual in `lag1_corr`.
+setup: |
+  import pandas as pd
+  import statsmodels.formula.api as smf
+  from statsmodels.stats.stattools import durbin_watson
+  bike = pd.read_csv("/data/bike-sharing/day.csv")
+starter: |
+  model = smf.ols("cnt ~ temp", data=bike).fit()
+  dw = None
+  lag1_corr = None
+solution: |
+  model = smf.ols("cnt ~ temp", data=bike).fit()
+  resid = model.resid
+  dw = durbin_watson(resid)
+  lag1_corr = resid.autocorr(lag=1)
+checks:
+- kind: compare_object
+  name: dw
+  options:
+    tolerance: 1.0e-06
+- kind: compare_object
+  name: lag1_corr
+  hint: '`Series.autocorr(lag=1)` correlates the series with itself shifted by one row.'
+  options:
+    tolerance: 1.0e-06
+hints:
+- The residuals are `model.resid`, in the row order of the data.
+explanation: |
+  DW is 0.47 (2 means no autocorrelation) and consecutive residuals correlate at about 0.76: when the
+  model underpredicts today it also underpredicts tomorrow, here because of the growth trend it leaves
+  out. Autocorrelated errors make the usual standard errors far too small. Add the missing trend, or use
+  time-series methods or HAC (Newey-West) standard errors.
+other_language:
+  r: |
+    r <- resid(lm(cnt ~ temp, bike)); lag1_corr <- cor(r[-1], r[-length(r)])

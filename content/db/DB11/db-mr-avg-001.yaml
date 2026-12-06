@@ -1,0 +1,60 @@
+id: db-mr-avg-001
+title: An average needs sums and counts
+type: db
+sandbox: mapreduce
+language: python
+module: DB11
+skills:
+- mr.combiners
+difficulty: 4
+estimated_minutes: 8
+fixture: mapreduce/temps.json
+sources:
+  course:
+  - 'Course description: HDFS, GFS, MapReduce, Hadoop'
+prompt: |
+  This job computes the average monthly maximum per station and uses the reducer as combiner to save network
+  traffic. The averages come out wrong. Fix the job so that the output is the true average per station and at
+  most 16 records are shuffled.
+starter_python: |
+  def mapper(key, rec):
+      yield rec["station"], rec["tmax"]
+
+  def reducer(station, temps):
+      temps = list(temps)
+      yield station, sum(temps) / len(temps)
+
+  combiner = reducer
+solution_python: |
+  def mapper(key, rec):
+      yield rec["station"], (rec["tmax"], 1)
+
+  def combiner(station, pairs):
+      total = count = 0
+      for t, n in pairs:
+          total += t
+          count += n
+      yield station, (total, count)
+
+  def reducer(station, pairs):
+      total = count = 0
+      for t, n in pairs:
+          total += t
+          count += n
+      yield station, total / count
+checks:
+- kind: mr_output
+  options:
+    tolerance: 1.0e-09
+- kind: mr_shuffle_max
+  value: 16
+hints:
+- Averaging averages is not the average.
+- Carry (sum, count) from mapper to reducer, and divide only in the reducer.
+explanation: |
+  The average of per-split averages weights each split equally, not each value: wrong unless the splits have the
+  same size. A combiner must produce something the reducer can merge correctly. Emit (sum, count) pairs: they
+  add up associatively, and the reducer divides once at the end. The same idea computes variances (sum, sum of
+  squares, count).
+pitfalls:
+- Using a non-associative reducer such as mean as a combiner.

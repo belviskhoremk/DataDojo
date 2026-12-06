@@ -1,0 +1,52 @@
+id: py-np-masks-001
+title: Share of hot days
+language: python
+type: write
+module: F4
+skills:
+- np.boolean_masks
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- numpy
+prompt: |
+  `tmax` holds daily maximum temperatures (°C) for June and July in Luxembourg. Create:
+
+  - `hot`: the temperatures of days above 28 °C,
+  - `share_hot`: the share of days above 28 °C (between 0 and 1),
+  - `mild_count`: the number of days between 18 and 24 °C inclusive.
+setup: |
+  import numpy as np
+  rng = np.random.default_rng(1)
+  tmax = np.round(rng.normal(23, 4.5, 61), 1)
+starter: |
+  hot = tmax
+  share_hot = 0
+  mild_count = 0
+solution: |
+  hot = tmax[tmax > 28]
+  share_hot = (tmax > 28).mean()
+  mild_count = int(((tmax >= 18) & (tmax <= 24)).sum())
+checks:
+- kind: compare_object
+  name: hot
+- kind: compare_object
+  name: share_hot
+  options:
+    tolerance: 1.0e-09
+- kind: compare_object
+  name: mild_count
+hints:
+- The mean of a boolean array is the share of True values.
+- Combine conditions with `&` and wrap each comparison in parentheses.
+explanation: |
+  A comparison produces a boolean mask. Indexing with the mask keeps matching elements; `.mean()` gives
+  the proportion of True and `.sum()` the count, because True is 1 and False is 0.
+other_language:
+  r: |
+    hot <- tmax[tmax > 28]; share_hot <- mean(tmax > 28)
+    mild_count <- sum(tmax >= 18 & tmax <= 24)
+pitfalls:
+- '`tmax >= 18 & tmax <= 24` without parentheses fails: `&` binds tighter than comparisons.'

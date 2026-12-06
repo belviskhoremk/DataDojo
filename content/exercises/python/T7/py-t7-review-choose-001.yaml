@@ -1,0 +1,40 @@
+id: py-t7-review-choose-001
+title: Spot the problem in review
+language: python
+type: choose
+module: T7
+skills:
+- eng.review
+- ml.leakage
+tracks:
+- A
+- C
+difficulty: 3
+estimated_minutes: 3
+interview: true
+packages: []
+prompt: |
+  You review this pull request. What is the most important comment?
+
+  ```python
+  X = df.drop(columns="churned")
+  X = (X - X.mean()) / X.std()
+  X_train, X_test, y_train, y_test = train_test_split(X, df["churned"], random_state=0)
+  model = LogisticRegression().fit(X_train, y_train)
+  print("test AUC", roc_auc_score(y_test, model.predict_proba(X_test)[:, 1]))
+  ```
+choices:
+- text: Scaling uses the mean and standard deviation of the whole dataset before the split, so test information leaks into
+    training; put the scaler in a Pipeline fitted on the training data only.
+  correct: true
+  why: Correctness issues come first in review, and leakage inflates the reported metric.
+- text: Rename `X` to `features`.
+  correct: false
+  why: A fair nit, but minor compared with a correctness problem.
+- text: Use f-strings in the print statement.
+  correct: false
+  why: Style; not the priority.
+explanation: |
+  Review in order: does it answer the right question, is it correct (leakage, joins that duplicate rows,
+  wrong denominators), is it clear, then style. Phrase comments as questions or suggestions with the
+  reason ("Could the scaler see test data here?"), and leave pure style to automatic formatters.

@@ -1,0 +1,56 @@
+id: py-lists-001
+title: Slicing a week of readings
+language: python
+type: write
+module: F3
+skills:
+- py.lists
+tracks:
+- A
+difficulty: 1
+estimated_minutes: 3
+sources:
+  pda:
+  - 3
+prompt: |
+  `readings` has 14 daily values, oldest first. Create:
+
+  - `last_week`: the last 7 values,
+  - `every_other`: every second value starting with the first,
+  - `newest_first`: all values in reverse order.
+
+  Do not change `readings`.
+setup: |
+  readings = [12, 15, 11, 18, 21, 19, 14, 13, 17, 22, 25, 20, 16, 15]
+starter: |
+  last_week = readings
+  every_other = readings
+  newest_first = readings
+solution: |
+  last_week = readings[-7:]
+  every_other = readings[::2]
+  newest_first = readings[::-1]
+checks:
+- kind: compare_object
+  name: last_week
+- kind: compare_object
+  name: every_other
+- kind: compare_object
+  name: newest_first
+- kind: custom
+  name: readings unchanged
+  code: |
+    passed = user.readings == sol.readings
+    message = "`readings` is unchanged." if passed else "`readings` was modified. `list.reverse()` and `list.sort()` change the list in place; slicing returns a new list."
+hints:
+- A slice is `start:stop:step`. Any part can be left out, and negative values count from the end.
+explanation: |
+  `xs[-7:]` starts 7 from the end. `xs[::2]` takes every second element. `xs[::-1]` walks backwards.
+  Slices always return new lists, unlike `xs.reverse()`, which reverses in place and returns `None`.
+other_language:
+  r: |
+    last_week <- tail(readings, 7)
+    every_other <- readings[seq(1, length(readings), by = 2)]
+    newest_first <- rev(readings)
+pitfalls:
+- '`newest_first = readings.reverse()` sets `newest_first` to None.'

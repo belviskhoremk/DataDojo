@@ -1,0 +1,32 @@
+id: py-t6-label-bias-choose-001
+title: Labels made by people
+language: python
+type: choose
+module: T6
+skills:
+- ethics.bias
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 2
+interview: true
+packages: []
+prompt: |
+  A company trains a model to pick job applicants, using past hiring decisions as labels ("hired" = good
+  candidate). What is the deepest problem?
+choices:
+- text: The labels encode past human decisions, including their biases, so the model learns to reproduce them; and rejected
+    candidates' true performance is never observed.
+  correct: true
+  why: 'Label bias plus selective labels: the target is not ''good employee'' but ''what recruiters chose''.'
+- text: The dataset is probably too small.
+  correct: false
+  why: More data with the same labels learns the same bias more confidently.
+- text: Removing gender from the features solves the problem.
+  correct: false
+  why: Other features (hobbies, schools, gaps in a CV) act as proxies for gender.
+explanation: |
+  Ask what the label really measures. When it is a past human decision, the model automates that
+  decision, with its flaws, at scale. Better labels (actual job performance, measured fairly) and audits
+  of outcomes by group are needed, and sometimes the honest answer is not to automate.

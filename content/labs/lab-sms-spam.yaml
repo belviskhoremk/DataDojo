@@ -1,0 +1,191 @@
+id: lab-sms-spam
+title: A spam filter that does not lose real messages
+usecase: sms-spam
+language: python
+tracks: [A, C]
+modules: [S8, S5, T6]
+skills: [text.tokenize, text.tfidf, text.classify, ml.metrics, ml.pipelines]
+estimated_minutes: 80
+datasets: [sms-spam]
+packages: [pandas, numpy, scikit-learn, matplotlib]
+context: |
+  A small mobile operator wants to filter spam text messages before they reach customers. The product
+  owner is clear about the priority: "A spam message that gets through is annoying. A real message from a
+  customer's family that we block is a disaster."
+
+  You will explore the labelled SMS collection, remove duplicated messages before splitting, build a
+  baseline and a TF-IDF pipeline, choose a decision threshold that respects the owner's priority, and
+  inspect which words drive the decisions.
+steps:
+  - id: s1
+    title: Load and count
+    task: |
+      Read `/data/sms-spam/messages.csv` into `sms`. Store the share of spam in `spam_share`, and the number
+      of messages whose exact `text` appears more than once in `n_dup_rows` (counting every copy).
+    hints:
+      - "`sms[\"text\"].duplicated(keep=False)` flags every copy of a repeated text."
+    explanation: |
+      About 13% of messages are spam, so a filter that lets everything through is already 87% accurate:
+      accuracy will not be the metric. Hundreds of messages are exact repeats (chain messages, templates);
+      if copies land in both training and test sets, the test score measures memory, not generalisation.
+    starter: |
+      import numpy as np
+      import pandas as pd
+      import matplotlib.pyplot as plt
+      sms = pd.read_csv("/data/sms-spam/messages.csv")
+      spam_share = None
+      n_dup_rows = None
+    solution: |
+      import numpy as np
+      import pandas as pd
+      import matplotlib.pyplot as plt
+      sms = pd.read_csv("/data/sms-spam/messages.csv")
+      spam_share = (sms["label"] == "spam").mean()
+      n_dup_rows = int(sms["text"].duplicated(keep=False).sum())
+    checks:
+      - kind: compare_object
+        name: spam_share
+        options: { tolerance: 1.0e-9 }
+      - kind: compare_object
+        name: n_dup_rows
+  - id: s2
+    title: Deduplicate, then split
+    task: |
+      Keep the first copy of each distinct text in `uniq` (reset the index), with `y` equal to 1 for spam.
+      Split `uniq["text"]` and `y` into `X_train`, `X_test`, `y_train`, `y_test` with `test_size=0.3`,
+      `stratify=y` and `random_state=0`.
+    hints:
+      - "`sms.drop_duplicates(\"text\").reset_index(drop=True)`."
+      - "`train_test_split(X, y, test_size=0.3, stratify=y, random_state=0)`."
+    explanation: |
+      Deduplicating before the split is the text version of preventing leakage. Stratifying keeps the spam
+      share equal in both parts, which matters with a rare class.
+    solution: |
+      from sklearn.model_selection import train_test_split
+      uniq = sms.drop_duplicates("text").reset_index(drop=True)
+      y = (uniq["label"] == "spam").astype(int)
+      X_train, X_test, y_train, y_test = train_test_split(
+          uniq["text"], y, test_size=0.3, stratify=y, random_state=0)
+    checks:
+      - kind: compare_object
+        name: y_test
+        options: { check_types: false }
+  - id: s3
+    title: A TF-IDF pipeline
+    task: |
+      Build `model`, a scikit-learn Pipeline of `TfidfVectorizer(ngram_range=(1, 2), min_df=2,
+      sublinear_tf=True)` and `LogisticRegression(C=10, max_iter=1000)`, fitted on the training data. Store
+      the predicted spam probabilities for the test set in `proba`, and the precision and recall of the
+      default predictions (threshold 0.5) in `precision` and `recall`.
+    hints:
+      - "`make_pipeline(TfidfVectorizer(...), LogisticRegression(...)).fit(X_train, y_train)`."
+      - "`model.predict_proba(X_test)[:, 1]`; `precision_score(y_test, model.predict(X_test))`."
+    explanation: |
+      The vectoriser sits inside the pipeline, so it learns its vocabulary and IDF weights from training
+      messages only. At the default threshold, every message flagged as spam in the test set really is spam (precision 1.0) and about 92% of spam is caught: a good starting point for this product owner.
+    solution: |
+      from sklearn.feature_extraction.text import TfidfVectorizer
+      from sklearn.linear_model import LogisticRegression
+      from sklearn.metrics import precision_score, recall_score
+      from sklearn.pipeline import make_pipeline
+      model = make_pipeline(
+          TfidfVectorizer(ngram_range=(1, 2), min_df=2, sublinear_tf=True),
+          LogisticRegression(C=10, max_iter=1000),
+      ).fit(X_train, y_train)
+      proba = model.predict_proba(X_test)[:, 1]
+      pred = (proba >= 0.5).astype(int)
+      precision = precision_score(y_test, pred)
+      recall = recall_score(y_test, pred)
+    checks:
+      - kind: value_range
+        name: precision
+        min: 0.9
+        max: 1.0
+      - kind: value_range
+        name: recall
+        min: 0.75
+        max: 0.95
+      - kind: custom
+        name: vectoriser inside a pipeline
+        code: |
+          from sklearn.pipeline import Pipeline
+          m = user.model
+          passed = isinstance(m, Pipeline) and type(m.steps[0][1]).__name__ == "TfidfVectorizer"
+          message = "The vectoriser is fitted inside the pipeline." if passed else "Put the TfidfVectorizer inside the Pipeline, so it only learns from training messages."
+  - id: s4
+    title: Choose the threshold
+    task: |
+      For thresholds `np.round(np.arange(0.1, 0.95, 0.05), 2)`, build `curve`: a DataFrame with columns
+      `threshold`, `false_blocks` (ham messages predicted spam) and `missed_spam` (spam predicted ham) on the
+      test set. Then store in `threshold` the lowest threshold with no false blocks.
+    hints:
+      - "For each threshold `t`, `pred = proba >= t`; `false_blocks = ((pred == 1) & (y_test == 0)).sum()`."
+      - "`curve.loc[curve[\"false_blocks\"] == 0, \"threshold\"].min()`."
+    explanation: |
+      Lowering the threshold catches more spam but starts blocking real messages; the owner's priority sets the point. Here 0.35 is the lowest threshold with no false block: it misses 12 of the 192 spam messages, against 15 at the default 0.5, while 0.3 would already block 2 real messages. Choosing the threshold on the test set is fine for this exploration, but for the real
+      product choose it on a validation split or with cross-validation, and keep the test set for the final
+      estimate: tuning on the test set makes its numbers optimistic.
+    solution: |
+      ys = y_test.to_numpy()
+      rows = []
+      for t in np.round(np.arange(0.1, 0.95, 0.05), 2):
+          pred = proba >= t
+          rows.append({"threshold": t,
+                       "false_blocks": int((pred & (ys == 0)).sum()),
+                       "missed_spam": int((~pred & (ys == 1)).sum())})
+      curve = pd.DataFrame(rows)
+      threshold = float(curve.loc[curve["false_blocks"] == 0, "threshold"].min())
+    checks:
+      - kind: compare_object
+        name: curve
+        options: { tolerance: 1.0e-9, check_types: false }
+      - kind: compare_object
+        name: threshold
+        options: { tolerance: 1.0e-9 }
+  - id: s5
+    title: What does the model look at?
+    task: |
+      From the fitted pipeline, store the 10 features (words or word pairs) with the largest positive
+      coefficients in `top_spam`, and the 10 with the most negative coefficients in `top_ham`, each as a list
+      ordered from strongest.
+    hints:
+      - "`model[0].get_feature_names_out()` and `model[-1].coef_[0]`."
+      - "`np.argsort(coef)[::-1][:10]` gives the indices of the 10 largest coefficients."
+    explanation: |
+      Spam is recognised by masked numbers and calls to action: "num" (the masked phone numbers and codes, lower-cased by the vectoriser), "call num", "txt", "reply", "www" and "mobile". Ham features are conversational: "my", "me", "can", "ok", "da", plus "lt gt", the remains of an HTML placeholder in real messages. Looking at features is a sanity check: if a feature looked like an artefact (a date, an ID
+      format used by one sender), the model would fail as soon as spammers changed it.
+    solution: |
+      names = model[0].get_feature_names_out()
+      coef = model[-1].coef_[0]
+      order = np.argsort(coef)
+      top_spam = [str(names[i]) for i in order[::-1][:10]]
+      top_ham = [str(names[i]) for i in order[:10]]
+    checks:
+      - kind: compare_object
+        name: top_spam
+      - kind: compare_object
+        name: top_ham
+  - id: q1
+    type: interpret
+    title: Reporting to the product owner
+    question: |
+      At your chosen threshold, the filter blocks no real message in the test set and lets through a share
+      of spam. Which statement should go to the product owner?
+    choices:
+      - text: "On about 1,550 unseen messages, the filter blocked no real message and caught most of the spam; zero false blocks in this sample still allows a small rate in production, so monitor reported false blocks and let customers recover blocked messages."
+        correct: true
+        why: "It reports the trade-off honestly, notes that zero in a sample is not zero forever, and proposes safeguards."
+      - text: "The filter never blocks real messages."
+        correct: false
+        why: "A test sample of a few hundred real messages cannot prove a rate of exactly zero."
+      - text: "Accuracy is above 95%, so the filter is ready."
+        correct: false
+        why: "Accuracy hides the split between the two errors, which is exactly what the owner cares about."
+conclusion_prompt: |
+  Write 3 to 5 sentences for the product owner: how well the filter works on unseen messages, which
+  threshold you chose and why, what it costs in missed spam, and what should happen before launch.
+model_conclusion: |
+  On about 1,550 messages the model never saw, the filter blocked no real message at the chosen threshold
+  and still caught 180 of 192 spam messages (94%). We chose 0.35, the lowest threshold that blocked no real message; a lower one starts blocking real messages, which matches your priority to protect them first. The model recognises spam by phone numbers and calls to action (call, text, reply), so it will need retraining when spammers change tactics. Before
+  launch, I recommend a validation set or cross-validation to fix the threshold, a way for customers to
+  recover blocked messages, and monthly monitoring of false blocks.

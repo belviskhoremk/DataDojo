@@ -1,0 +1,29 @@
+id: db-graph-scaling-002
+title: Scaling reads in Neo4j
+type: choose
+language: sql
+module: DB9
+skills:
+- graph.scaling
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+sources:
+  course:
+  - 'Chapter 5: Graph, Neo4j'
+  docs:
+  - https://neo4j.com/docs/cypher-manual/current/
+prompt: A Neo4j app has 50 times more reads than writes and one server is saturated. What is the usual first step?
+choices:
+- text: Add read replicas (or cluster secondaries) holding a full copy of the graph, and route read queries to them.
+  correct: true
+  why: Every replica can answer traversals locally.
+- text: Shard the graph by node label.
+  correct: false
+  why: Traversals would then cross shards constantly.
+- text: Move the relationships to a key-value store.
+  correct: false
+  why: That throws away index-free adjacency.
+explanation: Full replication keeps traversals local; writes still go to the primary (or leader), and replicas may lag slightly,
+  so read-your-writes needs causal consistency (bookmarks).

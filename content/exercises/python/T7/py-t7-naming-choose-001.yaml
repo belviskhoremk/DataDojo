@@ -1,0 +1,28 @@
+id: py-t7-naming-choose-001
+title: Which version is most readable?
+language: python
+type: choose
+module: T7
+skills:
+- eng.readable
+tracks:
+- A
+- C
+difficulty: 1
+estimated_minutes: 2
+packages: []
+prompt: Which version of the same step is the most readable?
+choices:
+- text: '`delayed_flights = flights.loc[flights["arr_delay"] > LATE_THRESHOLD_MIN]` followed by `delay_by_carrier = delayed_flights.groupby("carrier")["arr_delay"].mean()`'
+  correct: true
+  why: Names say what each object holds, and the threshold is a named constant.
+- text: '`df2 = df[df.iloc[:, 8] > 15]; x = df2.groupby(df2.columns[9]).mean()`'
+  correct: false
+  why: Positional columns, generic names and a magic number.
+- text: '`d = flights[flights.arr_delay > 15].groupby(''carrier'').arr_delay.mean()  # this computes the mean`'
+  correct: false
+  why: A one-letter name, a magic number and a comment that repeats the code instead of explaining why.
+explanation: |
+  Readable analysis code uses names for what data contain, refers to columns by name, avoids unexplained
+  constants and keeps comments for the why. Formatters (ruff, black, styler) and linters remove style
+  debates so reviews focus on substance.

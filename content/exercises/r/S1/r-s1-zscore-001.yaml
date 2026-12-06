@@ -1,0 +1,56 @@
+id: r-s1-zscore-001
+title: Heavy for its species
+language: r
+type: write
+module: S1
+skills:
+- stats.descriptive
+tracks:
+- A
+- C
+difficulty: 2
+estimated_minutes: 4
+packages:
+- dplyr
+- readr
+datasets:
+- penguins
+prompt: |
+  Standardise body mass within each species: add `z = (body_mass_g - species mean) / species sd` to
+  the penguins with a known mass. Store `species`, `body_mass_g` and `z` in `result`.
+setup: |
+  library(dplyr)
+  penguins <- readr::read_csv("/data/penguins/penguins.csv", show_col_types = FALSE)
+starter: |
+  result <- penguins |>
+    mutate(z = (body_mass_g - mean(body_mass_g)) / sd(body_mass_g))
+solution: |
+  result <- penguins |>
+    filter(!is.na(body_mass_g)) |>
+    mutate(z = (body_mass_g - mean(body_mass_g)) / sd(body_mass_g), .by = species) |>
+    select(species, body_mass_g, z)
+checks:
+- kind: columns
+  name: result
+  columns:
+  - species
+  - body_mass_g
+  - z
+- kind: compare_object
+  name: result
+  hint: Compute the mean and sd per species (`.by = species`), so a z of 0 means average for that species.
+  options:
+    ignore_row_order: true
+    tolerance: 1.0e-06
+hints:
+- '`mutate(..., .by = species)` computes the mean and sd within each species but keeps every row.'
+- Drop the rows with a missing mass first.
+explanation: |
+  A grouped `mutate` keeps every row and computes summaries per group, unlike `summarise`. A 5,000 g
+  Adelie is exceptional (z about 2.6) while a 5,000 g Gentoo is average: z-scores answer "unusual
+  compared with what?". In pandas this is `groupby(...).transform()`.
+other_language:
+  python: |
+    p = penguins.dropna(subset=["body_mass_g"])
+    g = p.groupby("species")["body_mass_g"]
+    result = p.assign(z=(p["body_mass_g"] - g.transform("mean")) / g.transform("std"))[["species", "body_mass_g", "z"]]

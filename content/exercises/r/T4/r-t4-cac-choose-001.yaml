@@ -1,0 +1,31 @@
+id: r-t4-cac-choose-001
+title: Blended or paid CAC?
+language: r
+type: choose
+module: T4
+skills:
+- biz.unit_economics
+- biz.kpis
+tracks:
+- B
+- D
+difficulty: 3
+estimated_minutes: 2
+packages: []
+prompt: |
+  Last quarter, marketing spent €200,000 on ads, and the company gained 10,000 customers: 4,000 through
+  paid ads and 6,000 through word of mouth and search. Which acquisition cost should guide the decision to
+  double the ad budget?
+choices:
+- text: Paid CAC, €50 per ad-acquired customer (and ideally the marginal cost of the next customers, which is usually higher).
+  correct: true
+  why: The decision is about extra ad spend, so the relevant cost is what ads buy, at the margin.
+- text: Blended CAC, €20 per customer.
+  correct: false
+  why: Blending in free customers makes ads look cheaper than they are.
+- text: Neither; CAC is not relevant to budget decisions.
+  correct: false
+  why: Comparing CAC with LTV is exactly how budgets are justified.
+explanation: |
+  Blended CAC flatters paid channels. And the next euro of spend usually buys less than the average euro
+  (the best audiences are reached first), so test increases in steps and measure incremental customers.

@@ -1,0 +1,37 @@
+id: db-pregel-indeg-001
+title: Count the links in
+type: db
+sandbox: pregel
+language: python
+module: DB10
+skills:
+- pregel.bsp
+difficulty: 1
+estimated_minutes: 4
+fixture: pregel/web.json
+sources:
+  course:
+  - 'Chapter 5-2: Pregel'
+prompt: |
+  Each page must end with the number of links pointing to it (its in-degree). A vertex only knows its outgoing
+  edges.
+starter_python: |
+  def compute(vertex, messages, superstep):
+      vertex.value = vertex.out_degree
+      vertex.vote_to_halt()
+solution_python: |
+  def compute(vertex, messages, superstep):
+      if superstep == 0:
+          vertex.value = 0
+          vertex.send_to_neighbors(1)
+      else:
+          vertex.value = sum(messages)
+      vertex.vote_to_halt()
+checks:
+- kind: pregel_result
+hints:
+- Use the messages of superstep 0 to count in superstep 1.
+explanation: |
+  A vertex cannot read other vertices' state, only messages. To learn about incoming edges, every vertex sends
+  one message along each out-edge in superstep 0, and each vertex counts what it receives in superstep 1. Two
+  supersteps, one message per edge.

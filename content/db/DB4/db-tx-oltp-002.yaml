@@ -1,0 +1,29 @@
+id: db-tx-oltp-002
+title: Star schema
+type: choose
+language: sql
+module: DB4
+skills:
+- tx.oltp_olap
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  In a data warehouse star schema, what is the fact table?
+choices:
+- text: A large table of measurable events (one row per sale) with foreign keys to dimension tables (date, product, store).
+  correct: true
+  why: Facts are the numbers to aggregate; dimensions describe them.
+- text: A small table of reference data such as country codes.
+  correct: false
+  why: That is a dimension.
+- text: A fully normalised copy of the OLTP schema.
+  correct: false
+  why: Warehouses deliberately denormalise dimensions to make analytical joins simple.
+explanation: |
+  Star schemas trade some redundancy in dimensions for simple, fast analytical queries: one join from the fact
+  table to each dimension, then GROUP BY.

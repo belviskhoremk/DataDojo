@@ -1,0 +1,30 @@
+id: db-hdfs-003
+title: Move the computation to the data
+type: choose
+language: sql
+module: DB11
+skills:
+- dfs.hdfs
+- mr.model
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+sources:
+  course:
+  - 'Course description: HDFS, GFS, MapReduce, Hadoop'
+prompt: |
+  A MapReduce job reads a 1 TB file stored in HDFS. Where does the scheduler prefer to run each map task?
+choices:
+- text: On a node that holds a replica of the task's input block, or failing that on the same rack.
+  correct: true
+  why: Data locality avoids moving 128 MB over the network for every task.
+- text: On the least loaded node, wherever it is.
+  correct: false
+  why: Load matters, but locality comes first when a local slot is free.
+- text: On the NameNode, which knows where the data is.
+  correct: false
+  why: The NameNode does not run tasks.
+explanation: |
+  Shipping a few kilobytes of code to the data is far cheaper than shipping terabytes of data to the code. Three
+  replicas also give the scheduler three choices of local node per block.

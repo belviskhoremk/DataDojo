@@ -1,0 +1,30 @@
+id: sql-d10-groupby-error-choose-001
+title: A column not in GROUP BY
+language: sql
+type: choose
+module: D10
+skills:
+- sql.groupby
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 2
+interview: true
+packages: []
+prompt: |
+  Why does PostgreSQL reject `SELECT customer_id, order_date, SUM(amount) FROM orders GROUP BY customer_id`?
+choices:
+- text: Each group has many order dates and the query does not say which one to show; aggregate it (MAX, MIN) or group by
+    it.
+  correct: true
+  why: Every selected column must be grouped or aggregated so it has one value per group.
+- text: SUM cannot be combined with other columns.
+  correct: false
+  why: Grouped columns can sit next to aggregates.
+- text: order_date must come first in the SELECT list.
+  correct: false
+  why: Column order has nothing to do with it.
+explanation: |
+  Some engines (older MySQL) silently return an arbitrary row's value, which hides bugs. If you need
+  the date of the largest order, that is a "row per group" problem: use a window function, not GROUP BY.

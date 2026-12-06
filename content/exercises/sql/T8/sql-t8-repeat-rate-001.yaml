@@ -1,0 +1,52 @@
+id: sql-t8-repeat-rate-001
+title: How many customers come back?
+language: sql
+type: sql
+module: T8
+skills:
+- interview.sql
+- sql.cte
+- sql.groupby
+tracks:
+- B
+- D
+difficulty: 2
+estimated_minutes: 4
+interview: true
+packages:
+- duckdb
+- pandas
+- dplyr
+- readr
+schema_datasets:
+- online-retail-sample
+prompt: |
+  Among known customers, what share placed more than one (non-cancelled) invoice? Return `repeat_rate`
+  and the number of `customers`.
+starter: |
+  SELECT COUNT(DISTINCT CustomerID) AS customers FROM transactions
+solution_sql: |
+  WITH per_customer AS (
+    SELECT CustomerID, COUNT(DISTINCT Invoice) AS invoices
+    FROM transactions
+    WHERE CustomerID IS NOT NULL AND Invoice NOT LIKE 'C%'
+    GROUP BY CustomerID
+  )
+  SELECT
+    AVG(CASE WHEN invoices > 1 THEN 1.0 ELSE 0.0 END) AS repeat_rate,
+    COUNT(*) AS customers
+  FROM per_customer
+solution_r: |
+  library(dplyr)
+  result <- readr::read_csv("/data/online-retail-sample/transactions.csv", show_col_types = FALSE,
+                            col_types = readr::cols(Invoice = "c")) |>
+    filter(!is.na(CustomerID), !startsWith(Invoice, "C")) |>
+    summarise(invoices = n_distinct(Invoice), .by = CustomerID) |>
+    summarise(repeat_rate = mean(invoices > 1), customers = n())
+hints:
+- Count invoices per customer first (one row per customer), then aggregate those rows.
+- 'COUNT(DISTINCT Invoice): each invoice has many line items.'
+explanation: |
+  69% of 398 customers. `COUNT(*)` instead of `COUNT(DISTINCT Invoice)` would count line items and
+  make almost everyone a "repeat" customer. Two-level aggregation (per customer, then overall) is the
+  shape of most retention and engagement metrics.

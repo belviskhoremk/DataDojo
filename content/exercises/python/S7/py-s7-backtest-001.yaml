@@ -1,0 +1,70 @@
+id: py-s7-backtest-001
+title: A model against the baseline on 2025
+language: python
+type: write
+module: S7
+skills:
+- ts.evaluation
+- ts.baseline
+- model.linear
+tracks:
+- B
+- C
+difficulty: 4
+estimated_minutes: 10
+packages:
+- numpy
+- pandas
+- scikit-learn
+datasets:
+- seasonal-demand
+prompt: |
+  `X` holds features known in advance for every day (a time index, yearly sine and cosine, weekday dummies
+  and a holiday flag). Train a `LinearRegression` on **log** orders for all days before 2025 with known
+  orders, predict 2025 (back-transform with `np.exp`), and store the mean absolute percentage error in
+  `mape_model`. Store the MAPE of the seasonal naive forecast (same weekday one week earlier) on 2025 in
+  `mape_snaive`.
+setup: |
+  import numpy as np
+  import pandas as pd
+  from sklearn.linear_model import LinearRegression
+  daily = pd.read_csv("/data/seasonal-demand/daily_orders.csv", parse_dates=["date"]).set_index("date")
+  y = daily["orders"].astype(float)
+  doy = daily.index.dayofyear
+  X = pd.DataFrame({"t": np.arange(len(daily)), "s1": np.sin(2 * np.pi * doy / 365.25),
+                    "c1": np.cos(2 * np.pi * doy / 365.25), "holiday": daily["holiday"].astype(float)},
+                   index=daily.index)
+  X = X.join(pd.get_dummies(daily.index.dayofweek, prefix="dow", drop_first=True, dtype=float).set_index(daily.index))
+starter: |
+  model = LinearRegression().fit(X, y.fillna(0))
+  mape_model = None
+  mape_snaive = None
+solution: |
+  train = (y.index < "2025-01-01") & y.notna()
+  test = y.index >= "2025-01-01"
+  model = LinearRegression().fit(X[train], np.log(y[train]))
+  pred = np.exp(model.predict(X[test]))
+  mape_model = (np.abs(y[test] - pred) / y[test]).mean()
+  mape_snaive = (np.abs(y[test] - y.shift(7)[test]) / y[test]).mean()
+checks:
+- kind: value_range
+  name: mape_model
+  min: 0.05
+  max: 0.058
+  hint: Fit on days before 2025 with known orders, on `np.log(y)`, and back-transform predictions with `np.exp`.
+- kind: compare_object
+  name: mape_snaive
+  options:
+    tolerance: 1.0e-09
+hints:
+- 'Never fit on the test period: build a boolean mask for days before 2025.'
+- MAPE is `mean(|actual - forecast| / actual)`.
+explanation: |
+  About 5.4% for the model against 7.9% for the seasonal naive forecast, a real but modest gain. The
+  split is by time: training on 2022 to 2024 and testing on 2025 mimics using the model next year. The
+  log transform turns the multiplicative structure (trend × weekday × season) into a sum a linear model
+  can fit. One test year is one draw; a rolling-origin backtest over several cut-off dates gives a more
+  honest estimate.
+other_language:
+  r: |
+    fit <- lm(log(orders) ~ t + s1 + c1 + holiday + factor(dow), data = filter(d, date < as.Date("2025-01-01")))

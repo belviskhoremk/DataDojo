@@ -1,0 +1,31 @@
+id: py-v4-encoding-choose-001
+title: The most accurate encoding
+language: python
+type: choose
+module: V4
+skills:
+- viz.encoding
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 2
+interview: true
+packages: []
+prompt: |
+  Readers must judge whether region A's revenue is 10% or 20% larger than region B's. Which encoding lets
+  them judge the difference most accurately?
+choices:
+- text: Position along a common scale, such as dots or bars on a shared axis.
+  correct: true
+  why: Cleveland and McGill's experiments rank position on a common scale as the most accurate judgement.
+- text: Two slices of a pie chart.
+  correct: false
+  why: Angles and areas are judged far less precisely.
+- text: Two shades of the same colour.
+  correct: false
+  why: Colour lightness is one of the least precise encodings for quantities.
+explanation: |
+  Ranking of encodings for quantities: position on a common scale, position on unaligned scales, length,
+  angle and slope, area, volume, colour saturation and hue. Put the most important comparison on the
+  most accurate channel, usually a shared position axis.

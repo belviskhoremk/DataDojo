@@ -1,0 +1,39 @@
+id: db-pregel-spike-001
+title: A jump from the previous sensor
+type: db
+sandbox: pregel
+language: python
+module: DB10
+skills:
+- pregel.bsp
+difficulty: 2
+estimated_minutes: 5
+fixture: pregel/ring.json
+sources:
+  course:
+  - 'Chapter 5-2: Pregel'
+prompt: |
+  Each sensor raises an alarm (value True) if its reading exceeds the reading of the sensor before it in the
+  ring (the one with an edge to it) by more than 2. Otherwise its value is False.
+starter_python: |
+  def compute(vertex, messages, superstep):
+      if superstep == 0:
+          vertex.send_to_neighbors(vertex.value)
+      else:
+          previous = messages[0]
+          vertex.value = previous - vertex.value > 2
+      vertex.vote_to_halt()
+solution_python: |
+  def compute(vertex, messages, superstep):
+      if superstep == 0:
+          vertex.send_to_neighbors(vertex.value)
+      else:
+          previous = messages[0]
+          vertex.value = vertex.value - previous > 2
+      vertex.vote_to_halt()
+checks:
+- kind: pregel_result
+explanation: |
+  Two supersteps: share, then decide. In superstep 0 every vertex sends its reading along its edge; in superstep
+  1 each vertex compares with the one reading it received. Messages sent in superstep s are visible only in s + 1;
+  that barrier is the "synchronous" in bulk synchronous parallel.

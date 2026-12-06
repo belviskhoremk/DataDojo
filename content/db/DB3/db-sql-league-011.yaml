@@ -1,0 +1,36 @@
+id: db-sql-league-011
+title: Which team gets the goal?
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.multi_joins
+- sql.filtering
+difficulty: 5
+estimated_minutes: 10
+fixture: sql/league.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  For every goal, return `match_id`, `minute`, `scorer` (player name) and `credited_to`, the name of the team
+  that gets the goal: the scorer's team, or the opponent for an own goal. Order by `match_id`, `minute`.
+  Then check your result against the scores in `match` by eye.
+starter: ''
+solution_sql: |
+  SELECT g.match_id, g.minute, p.name AS scorer, t.name AS credited_to
+  FROM goal g
+  JOIN player p ON p.player_id = g.player_id
+  JOIN match m ON m.match_id = g.match_id
+  JOIN team t ON t.team_id = CASE
+      WHEN NOT g.own_goal THEN p.team_id
+      WHEN p.team_id = m.home_id THEN m.away_id
+      ELSE m.home_id END
+  ORDER BY g.match_id, g.minute;
+hints:
+- The opponent of the scorer's team is the other of home_id and away_id.
+- A join condition can use a CASE expression.
+explanation: |
+  The credited team depends on three facts: the scorer's team, which side it played on, and the own-goal flag.
+  A CASE in the join condition picks the right team id. Writing such a query is also a data-quality check: summed
+  per match and team, it must agree with the stored scores.

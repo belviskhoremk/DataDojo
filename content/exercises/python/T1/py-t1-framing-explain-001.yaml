@@ -1,0 +1,39 @@
+id: py-t1-framing-explain-001
+title: From question to analysis plan
+language: python
+type: explain
+module: T1
+skills:
+- think.framing
+- think.metrics
+tracks:
+- B
+- C
+- D
+difficulty: 3
+estimated_minutes: 6
+interview: true
+prompt: Explain, then compare with the model answer.
+question: |
+  The city of Luxembourg asks: "Should we add more bike-sharing stations near the university?" Write a
+  short analysis plan: the question as you would restate it, the data you would need, the metric, and how
+  you would decide.
+model_answer: |
+  Restate the decision: add stations near the university if unmet demand there is high relative to other
+  candidate locations. The metric could be the share of hours a nearby station is empty or full (lost
+  rentals), plus trips starting and ending there per dock. Data: station status logs (bikes and free docks
+  over time), trip records, the university calendar, and candidate sites. Analysis: compare empty or full
+  time near the university with the network, by hour and term versus holidays; estimate demand lost when
+  stations are empty; check comparable sites where stations were added before (did usage grow, or move
+  from neighbours?). Decide by the expected extra trips per new dock versus other sites, with the
+  uncertainty, and say what would change the recommendation.
+key_points:
+- restate as a decision with alternatives
+- define a measurable metric (empty or full time, trips per dock)
+- list concrete data sources
+- compare with other locations and times
+- consider displacement from nearby stations
+- decision rule and uncertainty
+explanation: |
+  A good plan fits on half a page and names the decision, the metric, the comparison and the data before
+  any code is written. It is also the best way to discover early that the needed data do not exist.

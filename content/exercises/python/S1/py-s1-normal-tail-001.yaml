@@ -1,0 +1,58 @@
+id: py-s1-normal-tail-001
+title: Does the normal model fit the tail?
+language: python
+type: write
+module: S1
+skills:
+- stats.distributions
+- stats.descriptive
+tracks:
+- A
+- B
+- C
+difficulty: 3
+estimated_minutes: 5
+interview: true
+packages:
+- pandas
+- scipy
+datasets:
+- penguins
+prompt: |
+  For Gentoo flipper lengths, fit a normal distribution with the sample mean and sample standard
+  deviation. Store the share of Gentoos the model expects above 230 mm in `expected`, and the share
+  actually observed above 230 mm in `observed`.
+setup: |
+  import pandas as pd
+  from scipy import stats
+  penguins = pd.read_csv("/data/penguins/penguins.csv")
+starter: |
+  flip = penguins.loc[penguins["species"] == "Gentoo", "flipper_length_mm"]
+  expected = None
+  observed = None
+solution: |
+  flip = penguins.loc[penguins["species"] == "Gentoo", "flipper_length_mm"].dropna()
+  expected = stats.norm.sf(230, loc=flip.mean(), scale=flip.std())
+  observed = (flip > 230).mean()
+checks:
+- kind: compare_object
+  name: expected
+  hint: Use `stats.norm.sf(230, loc=mean, scale=sd)` with the pandas sample standard deviation (ddof=1).
+  options:
+    tolerance: 1.0e-06
+- kind: compare_object
+  name: observed
+  options:
+    tolerance: 1.0e-09
+hints:
+- '`sf` is the upper tail: P(X > 230).'
+- pandas `.std()` already uses ddof=1.
+explanation: |
+  The model expects about 2.4% above 230 mm, but only 0.8% (one bird) are. A normal fit can match the
+  centre well and still misjudge the tails, which are where decisions about rare events are made. Compare
+  model and data in the region you care about, or look at a QQ plot, before trusting tail probabilities.
+other_language:
+  r: |
+    flip <- na.omit(penguins$flipper_length_mm[penguins$species == "Gentoo"])
+    expected <- pnorm(230, mean(flip), sd(flip), lower.tail = FALSE)
+    observed <- mean(flip > 230)

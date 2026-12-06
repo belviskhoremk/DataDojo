@@ -1,0 +1,46 @@
+id: proj-retail-pipeline
+title: A validated retail data pipeline
+usecase: online-retail
+language: python
+tracks: [B, D]
+modules: [D11, D8, D9, T4, T7]
+skills: [scale.parquet, scale.polars, scale.duckdb, validate.schema, validate.assertions, biz.kpis, eng.reproducible]
+estimated_hours: 12
+requires: [python, uv, quarto]
+summary: |
+  Turn a one-million-row retail export into typed Parquet, clean it with lazy polars queries, validate it
+  so the pipeline fails loudly on bad data, and compute monthly KPIs with one DuckDB query, all from one
+  command.
+deliverables:
+  - "src/retailpipe implemented and tested (uv run pytest)"
+  - "data/parquet/clean.parquet and monthly_kpis.csv from one command"
+  - "report.qmd rendered with data quality, KPIs and timings"
+milestones:
+  - id: m1
+    title: Ingest
+    description: Typed Parquet with codes kept as text; size and speed compared with CSV.
+  - id: m2
+    title: Clean
+    description: Sales rules as a lazy polars query, with rows removed per rule counted.
+  - id: m3
+    title: Validate
+    description: Invariants checked; a broken input makes the pipeline fail with a clear message.
+  - id: m4
+    title: KPIs and report
+    description: Monthly KPIs with DuckDB, reconciled by hand for one month, and a short report.
+rubric:
+  - criterion: Correctness
+    excellent: KPI definitions stated, reconciled by hand for one month, types correct from ingestion on.
+    adequate: Correct KPIs with minor undocumented choices.
+  - criterion: Code quality
+    excellent: Lazy queries, small tested functions, validation that fails loudly, one command.
+    adequate: Code works and tests pass, but some steps are manual.
+  - criterion: Figures
+    excellent: KPI trend with a finding as title and a data-quality table.
+    adequate: Readable figures with descriptive titles.
+  - criterion: Reasoning
+    excellent: Every cleaning rule justified and its effect counted.
+    adequate: Rules listed without counts.
+  - criterion: Written conclusion
+    excellent: What the owner can now trust, and what remains uncertain.
+    adequate: A summary of the pipeline without a clear message.

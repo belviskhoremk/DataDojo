@@ -1,0 +1,50 @@
+id: r-dplyr-chaining-001
+title: One pipeline from question to answer
+language: r
+type: write
+module: D3
+skills:
+- transform.chaining
+- transform.filter
+- transform.mutate
+- transform.arrange
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 6
+packages:
+- dplyr
+- readr
+datasets:
+- penguins
+prompt: |
+  Answer in one pipeline: among female penguins with a known body mass, which five have the highest
+  ratio of flipper length to body mass (mm per kg)? Store a tibble `result` with `species`, `island`
+  and `ratio` (rounded to 2 decimals), highest ratio first.
+setup: |
+  library(dplyr)
+  penguins <- readr::read_csv("/data/penguins/penguins.csv", show_col_types = FALSE)
+starter: |
+  result <- penguins
+solution: |
+  result <- penguins |>
+    filter(sex == "female", !is.na(body_mass_g)) |>
+    mutate(ratio = round(flipper_length_mm / (body_mass_g / 1000), 2)) |>
+    arrange(desc(ratio)) |>
+    select(species, island, ratio) |>
+    head(5)
+checks:
+- kind: compare_object
+  name: result
+hints:
+- Filter first, then compute, then sort, then select and take the top rows.
+- 'Grams to kilograms: divide by 1000.'
+explanation: |
+  Each verb does one thing, so the pipeline reads like the question. Filtering early also avoids
+  computing ratios for rows you will throw away.
+other_language:
+  python: |
+    result = (penguins.query("sex == 'female' and body_mass_g.notna()")
+              .assign(ratio=lambda d: (d["flipper_length_mm"] / (d["body_mass_g"] / 1000)).round(2))
+              .sort_values("ratio", ascending=False)[["species", "island", "ratio"]].head(5))

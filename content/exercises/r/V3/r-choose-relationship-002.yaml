@@ -1,0 +1,28 @@
+id: r-choose-relationship-002
+title: Thirty thousand points
+language: r
+type: choose
+module: V3
+skills:
+- viz.choose_relationship
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 2
+prompt: |
+  A scatter plot of departure delay against arrival delay for 33,000 flights is a solid black blob in the
+  middle. What helps most?
+choices:
+- text: Show density instead of individual points (`geom_bin_2d`, `geom_hex`), or use small transparent points.
+  correct: true
+  why: Binning or transparency turns overplotting into visible density.
+- text: Make the points bigger so each one is visible.
+  correct: false
+  why: Bigger points overlap even more.
+- text: Use a line chart sorted by departure delay.
+  correct: false
+  why: Connecting unrelated flights draws a path that means nothing.
+explanation: |
+  With thousands of points, the question is "where are most of them?", which is about density. Transparency
+  works up to tens of thousands of points; beyond that, 2D bins scale to any size. Delays here are strongly
+  related (correlation about 0.92), which a density view still shows.

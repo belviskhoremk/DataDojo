@@ -1,0 +1,38 @@
+id: db-sql-tx-002
+title: Undo part of a transaction
+type: db
+sandbox: sql
+module: DB4
+skills:
+- tx.control
+difficulty: 3
+estimated_minutes: 5
+fixture: sql/shop.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+  docs:
+  - https://www.postgresql.org/docs/current/sql-savepoint.html
+prompt: |
+  In one transaction: raise the price of every product of supplier 3 (NordCycle) by 10 percent, set a savepoint,
+  then mark all products of supplier 2 as discontinued. Then change your mind about the second step only: roll
+  back to the savepoint and commit. The checks read prices and the discontinued flags.
+starter: ''
+solution_sql: |
+  BEGIN;
+  UPDATE product SET price = ROUND(price * 1.10, 2) WHERE supplier_id = 3;
+  SAVEPOINT before_discontinue;
+  UPDATE product SET discontinued = TRUE WHERE supplier_id = 2;
+  ROLLBACK TO SAVEPOINT before_discontinue;
+  COMMIT;
+checks:
+- kind: sql_result
+  query: SELECT product_id, price, discontinued FROM product ORDER BY product_id
+- kind: code_uses
+  pattern: \bSAVEPOINT\b
+  message: Use a SAVEPOINT and ROLLBACK TO it.
+hints:
+- '`SAVEPOINT name;` then `ROLLBACK TO SAVEPOINT name;`'
+explanation: |
+  A savepoint marks a point inside a transaction. ROLLBACK TO undoes the work done after it but keeps the
+  transaction open, so the earlier price update is still committed at the end.

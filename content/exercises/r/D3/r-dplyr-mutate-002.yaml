@@ -1,0 +1,43 @@
+id: r-dplyr-mutate-002
+title: Order inside mutate
+language: r
+type: parsons
+module: D3
+skills:
+- transform.mutate
+- transform.chaining
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+packages:
+- dplyr
+- readr
+datasets:
+- penguins
+prompt: |
+  Arrange the lines into a pipeline that creates `result`: penguins with known mass, a column `mass_kg`,
+  and a column `heavy` that is TRUE when `mass_kg` is above 4.5, using `mass_kg` itself.
+setup: |
+  library(dplyr)
+  penguins <- readr::read_csv("/data/penguins/penguins.csv", show_col_types = FALSE)
+lines:
+- result <- penguins |>
+- '  filter(!is.na(body_mass_g)) |>'
+- '  mutate('
+- '    mass_kg = body_mass_g / 1000,'
+- '    heavy = mass_kg > 4.5'
+- '  )'
+distractors:
+- '    heavy = mass_kg > 4.5,'
+- '  filter(body_mass_g != NA) |>'
+checks:
+- kind: compare_object
+  name: result
+explanation: |
+  Inside one `mutate()`, later columns can use earlier ones, so `heavy` may refer to `mass_kg`. A trailing
+  comma before `)` is an error, and `!= NA` is always NA, which would drop every row.
+other_language:
+  python: |
+    result = penguins.dropna(subset=["body_mass_g"]).assign(mass_kg=lambda d: d["body_mass_g"] / 1000,
+                                                            heavy=lambda d: d["mass_kg"] > 4.5)

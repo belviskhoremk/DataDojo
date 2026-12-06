@@ -1,0 +1,63 @@
+module: DB5
+cards:
+- id: card-db5-families
+  front: Name the four main NoSQL families and one store of each.
+  back: Key-value (Redis), document (MongoDB), wide-column (HBase, Cassandra), graph (Neo4j).
+  skills:
+  - nosql.families
+  interview: true
+- id: card-db5-aggregate
+  front: What is an aggregate in aggregate-oriented databases?
+  back: A unit of related data read and written together (an order with its lines). Key-value, document and wide-column stores
+    store aggregates whole; graph stores do not.
+  skills:
+  - nosql.families
+- id: card-db5-cap
+  front: State CAP in one sentence.
+  back: When the network partitions, a replicated system must choose between consistency (every read sees the latest write)
+    and availability (every request gets an answer).
+  skills:
+  - nosql.cap
+  interview: true
+- id: card-db5-pacelc
+  front: What does PACELC add to CAP?
+  back: 'Else (no partition), the trade-off between Latency and Consistency. Example: Cassandra with ONE is PA/EL, MongoDB
+    with majority is PC/EC.'
+  skills:
+  - nosql.cap
+  interview: true
+- id: card-db5-base
+  front: What does BASE stand for?
+  back: Basically Available, Soft state, Eventually consistent.
+  skills:
+  - nosql.base
+- id: card-db5-eventual
+  front: What does eventual consistency promise, and what does it not?
+  back: If writes stop, replicas converge to the same value. It does not bound how long that takes, nor say which of two concurrent
+    writes wins.
+  skills:
+  - nosql.base
+  interview: true
+- id: card-db5-sharding
+  front: 'Hash versus range sharding: one advantage of each.'
+  back: Hash spreads keys evenly and avoids hotspots; range keeps adjacent keys together so range scans hit few shards.
+  skills:
+  - nosql.sharding
+  interview: true
+- id: card-db5-quorum
+  front: When does a quorum read always see the latest acknowledged write?
+  back: 'When R + W > N: every read quorum overlaps every write quorum.'
+  skills:
+  - nosql.replication
+  interview: true
+- id: card-db5-leader
+  front: 'Leader-based versus leaderless replication: who accepts writes?'
+  back: 'Leader-based: one primary per partition, followers copy it. Leaderless: any replica accepts writes; quorums and repair
+    reconcile them.'
+  skills:
+  - nosql.replication
+- id: card-db5-polyglot
+  front: What is polyglot persistence, and its main cost?
+  back: 'Using several stores, each for the workload it fits. Cost: more systems to run and keeping their data in sync.'
+  skills:
+  - nosql.polyglot

@@ -1,0 +1,67 @@
+module: T2
+cards:
+- id: card-t2-simpson
+  front: Simpson's paradox in one sentence?
+  back: A trend within every group reverses or disappears when the groups are pooled, because group sizes or baselines
+    differ.
+  skills:
+  - trap.simpson
+  tracks:
+  - A
+  - B
+  - C
+  - D
+- id: card-t2-anscombe
+  front: The lesson of Anscombe's quartet?
+  back: Identical means, variances, correlations and regression lines can come from completely different data. Plot
+    first.
+  skills:
+  - trap.anscombe
+  tracks:
+  - A
+  - B
+  - C
+  - D
+- id: card-t2-berkson
+  front: Berkson's paradox?
+  back: Selecting on a combination of two traits (admitted, published, hired) creates a negative correlation between
+    them among the selected.
+  skills:
+  - trap.selection
+  tracks:
+  - A
+  - B
+  - C
+  - D
+- id: card-t2-ppv
+  front: Positive predictive value in terms of base rate?
+  back: PPV = sens × p / (sens × p + (1 − spec) × (1 − p)). With a rare condition, most positives are false even
+    for a good test.
+  skills:
+  - trap.base_rates
+  tracks:
+  - A
+  - B
+  - C
+  - D
+- id: card-t2-rtm
+  front: Regression to the mean?
+  back: Extreme scores selected on a noisy measure tend to be less extreme next time, with no intervention. Use
+    a control group.
+  skills:
+  - trap.regression_mean
+  tracks:
+  - A
+  - B
+  - C
+  - D
+- id: card-t2-phacking
+  front: Chance of at least one p < 0.05 in 20 tests of pure noise?
+  back: 1 − 0.95²⁰, about 64%. Pre-register the main analysis and correct for multiple comparisons.
+  skills:
+  - trap.phacking
+  tracks:
+  - A
+  - B
+  - C
+  - D

@@ -1,0 +1,120 @@
+module: D6
+cards:
+- id: card-d6-squish
+  front: Which call trims ends and collapses internal spaces?
+  back: '`str_squish()` in R; in pandas split and join on whitespace.'
+  code_r: str_squish(x)
+  code_python: s.str.split().str.join(" ")
+  skills:
+  - string.basics
+  tracks:
+  - A
+- id: card-d6-dot
+  front: What does `.` match in a regular expression?
+  back: Any single character. Escape it (`\.`) or use fixed matching to match a literal dot.
+  code_r: str_detect(x, fixed("."))
+  code_python: s.str.contains(".", regex=False)
+  skills:
+  - string.regex_detect
+  tracks:
+  - A
+- id: card-d6-anchors
+  front: What do `^` and `$` do in a regex?
+  back: Anchor the match to the start and the end of the string.
+  skills:
+  - string.regex_detect
+  tracks:
+  - A
+- id: card-d6-groups
+  front: How do you get only the part of a match inside parentheses?
+  back: 'Use a capture group: `str_match()` column 2 in R, `.str.extract()` in pandas (named groups become column names).'
+  code_r: str_match(x, "(\\d+)\\s?km")[, 2]
+  code_python: s.str.extract(r"(?P<km>\d+)\s?km")
+  skills:
+  - string.regex_extract
+  tracks:
+  - A
+  - B
+- id: card-d6-accents
+  front: How do you compare names regardless of accents?
+  back: 'Normalise them: decompose (NFKD) and drop combining marks, or transliterate to ASCII, before comparing.'
+  code_r: stringi::stri_trans_general(x, "Latin-ASCII")
+  code_python: unicodedata.normalize("NFKD", s)
+  skills:
+  - string.clean
+  tracks:
+  - A
+  - C
+- id: card-d6-multi-answer
+  front: How do you count answers in a `;`-separated multi-answer field?
+  back: Split into one row per answer, then count. Compute shares against respondents, not answers.
+  code_r: separate_longer_delim(df, langs, ";") |> count(langs)
+  code_python: s.str.split(";").explode().value_counts()
+  skills:
+  - string.split
+  tracks:
+  - A
+  - B
+- id: card-d6-regex-false
+  front: pandas `str.replace("[,€]", "")` does nothing. Why?
+  back: 'pandas treats the pattern as plain text by default; pass `regex=True`. stringr is the opposite: regex by default,
+    `fixed()` for plain text.'
+  code_r: str_remove_all(x, "[,€]")
+  code_python: x.str.replace(r"[,€]", "", regex=True)
+  skills:
+  - string.clean
+  tracks:
+  - A
+- id: card-d6-fullmatch
+  front: '`str_detect`/`contains` versus a full match?'
+  back: Detect finds the pattern anywhere; a full match requires the whole string to match. Anchor with `^...$` or use `fullmatch`.
+  code_r: str_detect(code, "^\\d{5}[A-Z]?$")
+  code_python: code.str.fullmatch(r"\d{5}[A-Z]?")
+  skills:
+  - string.regex_detect
+  tracks:
+  - A
+- id: card-d6-ignore-case
+  front: How do you match regardless of letter case?
+  back: Use the case-insensitive option rather than lowering the data.
+  code_r: str_detect(x, regex("christmas", ignore_case = TRUE))
+  code_python: x.str.contains("christmas", case=False)
+  skills:
+  - string.regex_detect
+  tracks:
+  - A
+- id: card-d6-str-match
+  front: How do you extract only part of a match?
+  back: Use a capture group; the context anchors the match but is not returned.
+  code_r: str_match(x, "SET OF (\\d+)")[, 2]
+  code_python: x.str.extract(r"SET OF (\d+)", expand=False)
+  skills:
+  - string.regex_extract
+  tracks:
+  - A
+- id: card-d6-greedy
+  front: What does `.+?` change compared with `.+`?
+  back: '`.+` is greedy and takes as much as possible; `.+?` is lazy and stops at the first possible end.'
+  code_r: str_extract_all(x, "<b>(.+?)</b>")
+  code_python: re.findall(r"<b>(.+?)</b>", x)
+  skills:
+  - string.regex_extract
+  tracks:
+  - A
+- id: card-d6-explode
+  front: How do you count values stored several per cell?
+  back: Split into lists, make one row per element, trim, then count.
+  code_r: separate_longer_delim(tags, ";") |> mutate(tags = str_trim(tags)) |> count(tags)
+  code_python: df["tags"].str.split(";").explode().str.strip().value_counts()
+  skills:
+  - string.split
+  tracks:
+  - A
+- id: card-d6-empty-pieces
+  front: What does splitting "a;;b" on ";" give?
+  back: Three pieces, the middle one empty. Decide whether empty means missing, and filter it explicitly if so.
+  code_python: '"a;;b".split(";")  # [''a'', '''', ''b'']'
+  skills:
+  - string.split
+  tracks:
+  - A

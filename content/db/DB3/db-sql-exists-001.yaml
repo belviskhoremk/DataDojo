@@ -1,0 +1,32 @@
+id: db-sql-exists-001
+title: Customers of one supplier
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.subqueries
+- sql.multi_joins
+difficulty: 3
+estimated_minutes: 5
+fixture: sql/shop.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Return the `name` of every customer who ordered at least one product supplied by Velotech (each customer once).
+starter: ''
+solution_sql: |
+  SELECT c.name
+  FROM customer c
+  WHERE EXISTS (
+    SELECT 1
+    FROM orders o
+    JOIN order_line ol ON ol.order_id = o.order_id
+    JOIN product p ON p.product_id = ol.product_id
+    JOIN supplier s ON s.supplier_id = p.supplier_id
+    WHERE o.customer_id = c.customer_id AND s.name = 'Velotech');
+hints:
+- 'A semi-join: keep the customer if such an order line exists.'
+explanation: |
+  EXISTS answers "is there at least one", returns each customer once, and lets the database stop at the first
+  match. A plain join would return one row per matching line and need DISTINCT.

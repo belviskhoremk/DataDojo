@@ -1,0 +1,44 @@
+id: py-string-basics-001
+title: Vectorised string methods
+language: python
+type: write
+module: D6
+skills:
+- string.basics
+tracks:
+- A
+difficulty: 1
+estimated_minutes: 3
+packages:
+- pandas
+datasets:
+- online-retail-sample
+sources:
+  pda:
+  - 7
+prompt: |
+  Product descriptions in the retail data have trailing spaces and mixed case. Create `desc`: the
+  `Description` column stripped and lower-cased, and `n_products`: the number of distinct cleaned
+  descriptions (missing values excluded).
+setup: |
+  import pandas as pd
+  tx = pd.read_csv("/data/online-retail-sample/transactions.csv", dtype={"Invoice": str, "StockCode": str})
+starter: |
+  desc = tx["Description"]
+  n_products = 0
+solution: |
+  desc = tx["Description"].str.strip().str.lower()
+  n_products = int(desc.nunique())
+checks:
+- kind: compare_object
+  name: desc
+- kind: compare_object
+  name: n_products
+hints:
+- '`.str` gives vectorised string methods that pass missing values through.'
+explanation: |
+  The `.str` accessor applies string methods element-wise and keeps NaN as NaN, unlike a Python loop that
+  would crash on a float NaN. `nunique()` excludes missing values by default.
+other_language:
+  r: |
+    desc <- stringr::str_to_lower(stringr::str_trim(tx$Description)); n_products <- dplyr::n_distinct(desc, na.rm = TRUE)

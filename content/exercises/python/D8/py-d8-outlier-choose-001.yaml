@@ -1,0 +1,32 @@
+id: py-d8-outlier-choose-001
+title: An outlier in the salary data
+language: python
+type: choose
+module: D8
+skills:
+- clean.outliers
+tracks:
+- B
+- C
+difficulty: 2
+estimated_minutes: 2
+interview: true
+packages: []
+prompt: |
+  A team of 12 analysts reports salaries between 52k and 71k per year, plus one row at 6,400k. You must
+  report a typical salary. What is the best first step?
+choices:
+- text: 'Check the row: 6,400k is likely a unit error (monthly salary in cents, or a typo); fix it if confirmed, and report
+    the median either way.'
+  correct: true
+  why: Verify before deleting; the median is robust while you investigate.
+- text: Delete every value more than 3 standard deviations from the mean.
+  correct: false
+  why: With one huge value, the standard deviation itself is inflated; rules based on mean and SD are fragile with outliers.
+- text: Report the mean; outliers are part of the data.
+  correct: false
+  why: Real outliers are part of the data, but a probable error is not, and the mean would be over 500k.
+explanation: |
+  Classify before acting: impossible values (errors) get fixed or set to missing; rare but real values
+  stay, and you choose robust summaries (median, quantiles) or models that are not dominated by them.
+  Document what you changed and show results with and without the doubtful values when it matters.

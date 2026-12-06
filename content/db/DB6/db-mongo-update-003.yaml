@@ -1,0 +1,35 @@
+id: db-mongo-update-003
+title: A daily counter with upsert
+type: db
+sandbox: mongo
+module: DB6
+skills:
+- mongo.crud
+- mongo.design
+difficulty: 3
+estimated_minutes: 5
+fixture: mongo/rides.json
+sources:
+  course:
+  - 'Chapter 2: MongoDB'
+  docs:
+  - https://www.mongodb.com/docs/manual/reference/method/db.collection.updateOne/
+prompt: |
+  Keep a counter document per day in a new collection `stats`, with the date string as `_id` and a field `trips`.
+  Two trips were just completed on "2026-03-02": record them with two identical statements that work whether or
+  not the day's document exists yet. The collection must end with `{ _id: "2026-03-02", trips: 2 }`.
+starter: |
+  db.stats.updateOne({ _id: "2026-03-02" }, { $inc: { trips: 1 } })
+  db.stats.updateOne({ _id: "2026-03-02" }, { $inc: { trips: 1 } })
+solution: |
+  db.stats.updateOne({ _id: "2026-03-02" }, { $inc: { trips: 1 } }, { upsert: true })
+  db.stats.updateOne({ _id: "2026-03-02" }, { $inc: { trips: 1 } }, { upsert: true })
+checks:
+- kind: mongo_state
+  collection: stats
+hints:
+- Without an option, an update that matches nothing does nothing.
+explanation: |
+  With `upsert: true`, an update that matches nothing inserts a document built from the filter's equality
+  fields (`_id` here) and then applies the update. `$inc` on a missing field starts from 0. This pattern turns
+  "create or increment" into one atomic statement.

@@ -1,0 +1,28 @@
+id: db-sql-ws-005
+title: Only good ratings
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.aggregation
+- rdb.null_logic
+difficulty: 3
+estimated_minutes: 4
+fixture: sql/workshops.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Return the `topic` of workshops where every rating given is at least 4 (missing ratings are ignored).
+starter: ''
+solution_sql: |
+  SELECT w.topic
+  FROM workshop w
+  JOIN attendance a ON a.workshop_id = w.workshop_id
+  GROUP BY w.workshop_id, w.topic
+  HAVING MIN(a.rating) >= 4;
+hints:
+- '"Every rating is at least 4" is "the smallest rating is at least 4".'
+explanation: |
+  MIN ignores NULLs, which matches "missing ratings are ignored". A workshop where nobody gave a rating would have
+  a NULL minimum and be excluded; decide whether that is what you want.

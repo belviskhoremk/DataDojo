@@ -1,0 +1,23 @@
+id: db-redis-hash-003
+title: Two fields of a driver
+type: db
+sandbox: redis
+module: DB7
+skills:
+- redis.structures
+difficulty: 1
+estimated_minutes: 2
+fixture: redis/rides.redis
+sources:
+  course:
+  - 'Chapter 3: Redis'
+prompt: |
+  The map screen needs only the name and the number of seats of driver d05. Return those two fields, in that
+  order, with one command.
+starter: |
+  HGETALL driver:d05
+solution: |
+  HMGET driver:d05 name seats
+explanation: |
+  `HMGET` returns the requested fields in the requested order (nil for missing fields). `HGETALL` returns
+  everything, which is wasteful for wide hashes.

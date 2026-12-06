@@ -1,0 +1,24 @@
+id: db-relalg-outer-001
+title: Friday programme for every film
+type: db
+sandbox: relalg
+module: DB2
+skills:
+- relalg.outer_joins
+difficulty: 2
+estimated_minutes: 4
+fixture: relalg/cinema.json
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Return `title` and `cid` for every film, with the cinema showing it on Friday, or null when there is none.
+solution: |
+  π[title, cid](Film ⟕ σ[day = 'Fri'](Shows))
+hints:
+- The left outer join keeps unmatched tuples of the left relation, padded with nulls.
+explanation: |
+  Selecting Friday before the outer join matters. Selecting after it (`σ[day = 'Fri'](Film ⟕ Shows)`) would
+  remove the padded tuples, because their day is null: the outer join would be undone.
+pitfalls:
+- Filtering the optional side after the outer join.

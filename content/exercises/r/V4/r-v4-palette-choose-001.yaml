@@ -1,0 +1,33 @@
+id: r-v4-palette-choose-001
+title: Which kind of palette?
+language: r
+type: choose
+module: V4
+skills:
+- viz.color
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 2
+interview: true
+packages: []
+prompt: |
+  You map each West African country's under-5 mortality rate (deaths per 1,000 births, from about 30 to
+  about 115) onto a choropleth. Which colour scale fits?
+choices:
+- text: A sequential scale (light to dark in one hue, such as viridis or Blues), because the values are amounts with a natural
+    low-to-high order.
+  correct: true
+  why: Sequential palettes encode ordered magnitudes.
+- text: A diverging scale centred on the mean.
+  correct: false
+  why: Diverging scales suit deviations from a meaningful reference; the mean here is not one, and centring on it invents
+    a midpoint.
+- text: A qualitative palette with one distinct hue per country.
+  correct: false
+  why: Distinct hues have no order, so the reader cannot read high and low.
+explanation: |
+  Match the palette to the data: sequential for ordered amounts, diverging for signed deviations around a
+  meaningful centre (zero change, a target), qualitative for unordered categories. Perceptually uniform
+  scales (viridis, cividis) make equal steps in the data look like equal steps in colour.

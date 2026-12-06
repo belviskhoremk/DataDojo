@@ -1,0 +1,34 @@
+id: db-arch-cloud-003
+title: Multi-region writes
+type: choose
+language: sql
+module: DB12
+skills:
+- arch.cloud
+- nosql.cap
+tracks:
+- A
+- B
+difficulty: 4
+estimated_minutes: 5
+sources:
+  course:
+  - 'Chapter 1: Intro to NoSQL'
+beyond_course: true
+prompt: |
+  A cloud database offers multi-region writes: users in Lomé and Luxembourg each write to their nearest region.
+  Two users update the same profile at the same time in both regions. What must the design accept?
+choices:
+- text: Conflicts resolved after the fact (for example last writer wins), so one update can be lost; for data that cannot
+    conflict, route writes to a single home region.
+  correct: true
+  why: Low-latency writes everywhere mean no coordination at write time, which is the AP and EL side.
+- text: Nothing; the cloud provider guarantees serializability at local latency.
+  correct: false
+  why: Coordinating across continents costs at least a round trip of about 100 ms.
+- text: Writes are blocked until both regions agree, at local latency.
+  correct: false
+  why: Agreement between regions cannot happen at local latency.
+explanation: |
+  The speed of light makes PACELC concrete: either pay the cross-region round trip (consistency) or accept
+  conflicts (latency). Many services let you choose per table or per request.

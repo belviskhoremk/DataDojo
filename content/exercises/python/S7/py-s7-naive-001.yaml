@@ -1,0 +1,51 @@
+id: py-s7-naive-001
+title: Two naive forecasts
+language: python
+type: write
+module: S7
+skills:
+- ts.baseline
+- ts.evaluation
+tracks:
+- B
+- C
+difficulty: 2
+estimated_minutes: 5
+packages:
+- pandas
+datasets:
+- seasonal-demand
+prompt: |
+  For the 8 weeks from 2025-11-04 to 2025-12-29, compare two one-day-ahead forecasts: **naive** (tomorrow
+  equals today) and **seasonal naive** (tomorrow equals the same weekday last week). Store their mean
+  absolute errors in `mae_naive` and `mae_snaive`.
+setup: |
+  import pandas as pd
+  daily = pd.read_csv("/data/seasonal-demand/daily_orders.csv", parse_dates=["date"]).set_index("date")
+  orders = daily["orders"].astype(float)
+starter: |
+  test = orders["2025-11-04":"2025-12-29"]
+  mae_naive = (test - test.mean()).abs().mean()
+  mae_snaive = mae_naive
+solution: |
+  test = orders["2025-11-04":"2025-12-29"]
+  mae_naive = (test - orders.shift(1)[test.index]).abs().mean()
+  mae_snaive = (test - orders.shift(7)[test.index]).abs().mean()
+checks:
+- kind: compare_object
+  name: mae_naive
+  options:
+    tolerance: 1.0e-09
+- kind: compare_object
+  name: mae_snaive
+  options:
+    tolerance: 1.0e-09
+hints:
+- '`orders.shift(7)` aligns each day with the value a week earlier.'
+explanation: |
+  The seasonal naive forecast is more than twice as accurate (MAE about 22 orders against 50), because
+  yesterday is a poor guess when the weekday matters. Any proposed model must beat the right naive
+  baseline; reporting only "MAE 18" without the baseline says nothing about whether the model is useful.
+other_language:
+  r: |
+    test <- daily |> mutate(naive = lag(orders), snaive = lag(orders, 7)) |> filter(between(date, ymd("2025-11-04"), ymd("2025-12-29")))

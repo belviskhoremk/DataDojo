@@ -1,0 +1,50 @@
+id: db-pregel-bfs-001
+title: Stops from the central station
+type: db
+sandbox: pregel
+language: python
+module: DB10
+skills:
+- pregel.algorithms
+- pregel.halting
+difficulty: 3
+estimated_minutes: 6
+fixture: pregel/metro.json
+sources:
+  course:
+  - 'Chapter 5-2: Pregel'
+prompt: |
+  Compute for every tram stop the number of stops on the shortest route from Gare (Gare itself is 0). The
+  program below runs forever. Fix it.
+starter_python: |
+  SOURCE = "Gare"
+
+  def compute(vertex, messages, superstep):
+      if superstep == 0:
+          vertex.value = 0 if vertex.id == SOURCE else inf
+          if vertex.id == SOURCE:
+              vertex.send_to_neighbors(1)
+      elif messages:
+          vertex.value = min(messages)
+          vertex.send_to_neighbors(vertex.value + 1)
+      vertex.vote_to_halt()
+solution_python: |
+  SOURCE = "Gare"
+
+  def compute(vertex, messages, superstep):
+      if superstep == 0:
+          vertex.value = 0 if vertex.id == SOURCE else inf
+          if vertex.id == SOURCE:
+              vertex.send_to_neighbors(1)
+      elif messages and min(messages) < vertex.value:
+          vertex.value = min(messages)
+          vertex.send_to_neighbors(vertex.value + 1)
+      vertex.vote_to_halt()
+checks:
+- kind: pregel_result
+hints:
+- Compare the incoming distance with the one already known.
+explanation: |
+  Breadth-first search in Pregel: the frontier is the set of vertices that received a message. A vertex must
+  update and forward only if the new distance is shorter; otherwise two stops on a cycle keep sending each other
+  larger and larger distances. Each superstep advances the frontier by one hop.

@@ -1,0 +1,28 @@
+id: db-sql-join-002
+title: Delivered orders with their customers
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.multi_joins
+- sql.filtering
+difficulty: 2
+estimated_minutes: 4
+fixture: sql/shop.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  List delivered orders with `order_id`, the customer's name as `customer`, and `ordered_on`, oldest first.
+starter: ''
+solution_sql: |
+  SELECT o.order_id, c.name AS customer, o.ordered_on
+  FROM orders o
+  JOIN customer c ON c.customer_id = o.customer_id
+  WHERE o.status = 'delivered'
+  ORDER BY o.ordered_on;
+hints:
+- Rename a column in the output with `AS`.
+explanation: |
+  Column aliases name the output; table aliases (`o`, `c`) keep the query short and make it clear which
+  table each column comes from, which matters as soon as two tables share a column name.

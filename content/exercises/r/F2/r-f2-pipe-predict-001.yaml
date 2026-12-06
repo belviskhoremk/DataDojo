@@ -1,0 +1,22 @@
+id: r-f2-pipe-predict-001
+title: Reading a pipe
+language: r
+type: predict
+module: F2
+skills:
+- r.pipe
+tracks:
+- A
+difficulty: 1
+estimated_minutes: 1
+prompt: What does this code print?
+code: |
+  x <- c(16, 4, 9) |> sort() |> sqrt() |> rev()
+  cat(x)
+answer: 4 3 2
+explanation: |
+  `a |> f() |> g()` is `g(f(a))`: read it left to right as "then". Sorting gives 4 9 16, the square roots
+  2 3 4, and `rev()` reverses them.
+other_language:
+  python: |
+    x = np.sqrt(np.sort([16, 4, 9]))[::-1]

@@ -1,0 +1,42 @@
+---
+title: "Heart disease risk model: model card"
+author: "Your name"
+format:
+  html:
+    toc: true
+    code-fold: true
+execute:
+  echo: false
+jupyter: python3
+---
+
+```{python}
+import json
+from pathlib import Path
+m = json.loads(Path("outputs/metrics.json").read_text())
+```
+
+## Summary
+
+<!-- Three to five sentences for the research group. -->
+
+## Intended use and population
+
+<!-- Who the model is for, and who it is not for (referred patients, 1980s, one centre). -->
+
+## Data
+
+## Method
+
+<!-- Pipeline, why no leakage, cross-validation design. -->
+
+## Performance
+
+```{python}
+print(f"Cross-validated AUC {m['cv_auc_mean']:.3f} (sd {m['cv_auc_sd']:.3f}); test AUC {m['test_auc']:.3f}")
+print(f"Brier score {m['test_brier']:.3f} versus {m['baseline_brier']:.3f} for predicting the prevalence")
+```
+
+## Calibration and thresholds
+
+## Limits

@@ -1,0 +1,37 @@
+id: py-string-clean-fix-002
+title: The replace that did nothing
+language: python
+type: fix
+module: D6
+skills:
+- string.clean
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+packages:
+- pandas
+prompt: |
+  Prices were exported as text like "€1,234.50". The code should turn them into floats in `price`, but the
+  conversion fails. Fix it.
+setup: |
+  import pandas as pd
+  raw = pd.Series(["€1,234.50", "€89.90", "€12,000.00", "€0.99"])
+broken_code: |
+  price = raw.str.replace("[€,]", "").astype(float)
+solution: |
+  price = raw.str.replace(r"[€,]", "", regex=True).astype(float)
+checks:
+- kind: compare_object
+  name: price
+hints:
+- In pandas, `str.replace` treats the pattern as plain text unless told otherwise.
+explanation: |
+  Since pandas 2, `str.replace` uses `regex=False` by default, so "[€,]" is searched as the literal five
+  characters and never found. Say `regex=True` when you mean a pattern. stringr is the other way round:
+  `str_replace_all()` always uses regex, and `fixed()` asks for plain text.
+other_language:
+  r: |
+    price <- as.numeric(str_remove_all(raw, "[€,]"))
+pitfalls:
+- 'Do not strip the decimal point with a pattern like `[^0-9]`: "89.90" would become 8990.'

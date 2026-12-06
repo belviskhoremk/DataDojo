@@ -1,0 +1,48 @@
+id: py-mpl-grid-002
+title: One panel per season
+language: python
+type: write
+module: V2
+skills:
+- viz.mpl_subplots
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 5
+packages:
+- pandas
+- matplotlib
+datasets:
+- bike-sharing
+prompt: |
+  Make a 2 by 2 grid of histograms of daily rentals (`cnt`), one panel per season (1 to 4, in reading
+  order), sharing both axes, each titled with its season name: winter, spring, summer, autumn.
+setup: |
+  import pandas as pd
+  import matplotlib.pyplot as plt
+  bikes = pd.read_csv("/data/bike-sharing/day.csv")
+starter: |
+  fig, ax = plt.subplots()
+  ax.hist(bikes["cnt"])
+solution: |
+  names = {1: "winter", 2: "spring", 3: "summer", 4: "autumn"}
+  fig, axes = plt.subplots(2, 2, sharex=True, sharey=True, figsize=(8, 6))
+  for ax, (season, name) in zip(axes.flat, names.items()):
+      ax.hist(bikes.loc[bikes["season"] == season, "cnt"], bins=20)
+      ax.set_title(name)
+  fig.suptitle("Winter days rent about half as many bikes as summer days")
+checks:
+- kind: plot
+  expect:
+    geoms:
+    - bar
+    axes: 4
+hints:
+- '`axes` is a 2 by 2 array; `axes.flat` iterates over it in reading order.'
+explanation: |
+  `plt.subplots(2, 2)` returns a 2D array of Axes, so `axes[0, 1]` is top right and `axes.flat` walks all of
+  them. Shared axes make panels comparable: winter's mean is about 2,600 rentals a day, summer's about
+  5,600.
+other_language:
+  r: |
+    ggplot(bikes, aes(cnt)) + geom_histogram(bins = 20) + facet_wrap(~season)

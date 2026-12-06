@@ -1,0 +1,44 @@
+id: r-f5-functional-001
+title: One statistic for every column
+language: r
+type: write
+module: F5
+skills:
+- fn.functional
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- readr
+datasets:
+- penguins
+prompt: |
+  Store in `cv` a named numeric vector with the coefficient of variation (standard deviation divided by
+  mean, ignoring missing values) of `bill_length_mm`, `bill_depth_mm`, `flipper_length_mm` and
+  `body_mass_g`, in that order, using `sapply()` or `vapply()` (no loop).
+setup: |
+  penguins <- readr::read_csv("/data/penguins/penguins.csv", show_col_types = FALSE)
+  cols <- c("bill_length_mm", "bill_depth_mm", "flipper_length_mm", "body_mass_g")
+starter: |
+  cv <- NULL
+solution: |
+  cv <- vapply(penguins[cols], function(x) sd(x, na.rm = TRUE) / mean(x, na.rm = TRUE), numeric(1))
+checks:
+- kind: compare_object
+  name: cv
+  options:
+    tolerance: 1.0e-09
+- kind: code_avoids
+  pattern: \bfor\s*\(
+  message: Apply a function to each column instead of writing a loop.
+hints:
+- A data frame is a list of columns, so `sapply(penguins[cols], f)` calls `f` on each column.
+- '`vapply(..., numeric(1))` also checks that each result is one number.'
+explanation: |
+  Functionals (`lapply`, `sapply`, `vapply`, `Map`) take a function and apply it to every element of a
+  list. The coefficient of variation makes spreads comparable across units: body mass varies most relative
+  to its mean (about 19%), bill length and depth about 12%, and flipper length only about 7%.
+other_language:
+  python: |
+    cv = penguins[cols].agg(lambda s: s.std() / s.mean())

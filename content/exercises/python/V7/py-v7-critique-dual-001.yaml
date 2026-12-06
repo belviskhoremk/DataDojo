@@ -1,0 +1,53 @@
+id: py-v7-critique-dual-001
+title: Critique a dual-axis chart
+language: python
+type: critique_chart
+module: V7
+skills:
+- viz.honest_dual
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 4
+packages:
+- pandas
+- matplotlib
+datasets:
+- wdi-west-africa
+prompt: |
+  A blog post uses this chart to claim that internet access in Ghana "drove" life expectancy up. Select
+  every real problem.
+figure:
+  language: python
+  alt: Line chart with two y axes, internet users on the left and life expectancy on the right, scaled so both lines climb together from the bottom left to the top right between 2000 and 2023.
+  code: |
+    import pandas as pd
+    import matplotlib.pyplot as plt
+    wdi = pd.read_csv("/data/wdi-west-africa/indicators_long.csv")
+    gh = wdi[wdi["iso3"] == "GHA"].pivot(index="year", columns="indicator", values="value")
+    fig, ax = plt.subplots(figsize=(7, 4))
+    ax.plot(gh.index, gh["IT.NET.USER.ZS"], color="#0072B2")
+    ax.set_ylabel("Internet users (%)", color="#0072B2")
+    ax2 = ax.twinx()
+    ax2.plot(gh.index, gh["SP.DYN.LE00.IN"], color="#D55E00")
+    ax2.set_ylabel("Life expectancy (years)", color="#D55E00")
+    ax2.set_ylim(57, 66)
+    ax.set_title("Internet drives longer lives in Ghana")
+problems:
+- text: The two y axes are scaled independently, so the overlap of the lines is the author's choice, not a property of the
+    data.
+  correct: true
+  why: Changing either axis range moves the lines apart; the visual correlation is manufactured.
+- text: Both series simply rise over time; two trending series always look related (spurious correlation).
+  correct: true
+  why: 'Many things rose in Ghana over these years: income, schooling, health care.'
+- text: The title makes a causal claim the chart cannot support.
+  correct: true
+  why: Co-movement over time is not evidence of cause.
+- text: Line charts cannot show percentages.
+  correct: false
+  why: They can; the problem is the dual axis and the claim.
+explanation: |
+  Prefer two panels stacked with a shared x axis, or index both series to 100 in a base year on one axis.
+  And write a title the data support: "Internet use and life expectancy both rose in Ghana since 2000".

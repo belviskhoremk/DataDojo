@@ -1,0 +1,26 @@
+id: db-relalg-div-004
+title: Choose the right divisor
+type: db
+sandbox: relalg
+module: DB2
+skills:
+- relalg.division
+difficulty: 3
+estimated_minutes: 5
+fixture: relalg/cinema.json
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Return the `fid` of films shown in every cinema **that has at least one screening**. The starter divides by
+  all cinemas and returns nothing: why?
+starter: |
+  π[cid, fid](Shows) ÷ π[cid](Cinema)
+solution: |
+  π[fid, cid](Shows) ÷ π[cid](Shows)
+hints:
+- Le Paris (C4) shows nothing at all.
+explanation: |
+  Division is sensitive to the divisor: a cinema with no screenings can never be matched, so dividing by all
+  cinemas returns the empty relation. The question's wording ("that has at least one screening") tells us to
+  divide by the cinemas appearing in Shows.

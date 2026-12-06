@@ -1,0 +1,31 @@
+id: py-v8-interactive-choose-001
+title: When is interactivity worth it?
+language: python
+type: choose
+module: V8
+skills:
+- viz.plotly
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 2
+beyond_course: true
+packages: []
+prompt: |
+  For which deliverable does an interactive chart (plotly, with zoom and hover) add the most value over a
+  static one?
+choices:
+- text: An exploration tool for analysts browsing 30,000 flights, where hovering shows each flight's carrier, route and delay.
+  correct: true
+  why: Interactivity helps the user ask their own questions of many data points.
+- text: The key figure of a printed report that must convey one finding.
+  correct: false
+  why: Print cannot be interactive, and the finding should be visible without any action from the reader.
+- text: A slide shown for 30 seconds in a meeting.
+  correct: false
+  why: Nobody will hover during a talk; design a static chart with the message in the title.
+explanation: |
+  Interactivity serves exploration; explanation needs a static chart with its message on the surface.
+  Many readers never interact, so an interactive chart must still work at first glance. Hover details are
+  also hard to reach with a keyboard or a screen reader: provide the data table or an accessible summary.

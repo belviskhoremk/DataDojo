@@ -1,0 +1,41 @@
+id: r-dplyr-arrange-001
+title: Most delayed first
+language: r
+type: write
+module: D3
+skills:
+- transform.arrange
+- transform.distinct
+tracks:
+- A
+difficulty: 1
+estimated_minutes: 3
+packages:
+- dplyr
+- readr
+datasets:
+- flights-sample
+prompt: |
+  Create `worst`: the 10 flights with the largest departure delay, sorted from most to least delayed,
+  with columns `carrier`, `flight`, `origin`, `dest` and `dep_delay`.
+setup: |
+  library(dplyr)
+  flights <- readr::read_csv("/data/flights-sample/flights.csv", show_col_types = FALSE)
+starter: |
+  worst <- flights |> arrange(dep_delay) |> head(10)
+solution: |
+  worst <- flights |>
+    arrange(desc(dep_delay)) |>
+    select(carrier, flight, origin, dest, dep_delay) |>
+    head(10)
+checks:
+- kind: compare_object
+  name: worst
+hints:
+- '`arrange()` sorts ascending; wrap a column in `desc()` to reverse it.'
+explanation: |
+  `arrange(desc(x))` sorts from largest to smallest and keeps NA last. `slice_max(dep_delay, n = 10)`
+  does the same in one step (and keeps ties by default, which may return more than 10 rows).
+other_language:
+  python: |
+    worst = flights.nlargest(10, "dep_delay")[["carrier", "flight", "origin", "dest", "dep_delay"]]

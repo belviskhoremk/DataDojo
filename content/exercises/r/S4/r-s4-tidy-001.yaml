@@ -1,0 +1,53 @@
+id: r-s4-tidy-001
+title: A coefficient table with broom
+language: r
+type: write
+module: S4
+skills:
+- model.linear
+tracks:
+- A
+- B
+difficulty: 1
+estimated_minutes: 3
+packages:
+- broom
+- dplyr
+- readr
+datasets:
+- bike-sharing
+prompt: |
+  Fit `cnt ~ temp + hum` with `lm()`, turn the coefficients into a tibble with `broom::tidy()` including
+  95% confidence intervals, and store `term`, `estimate`, `conf.low` and `conf.high` in `coefs`.
+setup: |
+  library(dplyr)
+  bike <- readr::read_csv("/data/bike-sharing/day.csv", show_col_types = FALSE)
+starter: |
+  model <- lm(cnt ~ temp + hum, data = bike)
+  coefs <- NA
+solution: |
+  model <- lm(cnt ~ temp + hum, data = bike)
+  coefs <- broom::tidy(model, conf.int = TRUE) |>
+    select(term, estimate, conf.low, conf.high)
+checks:
+- kind: columns
+  name: coefs
+  columns:
+  - term
+  - estimate
+  - conf.low
+  - conf.high
+- kind: compare_object
+  name: coefs
+  options:
+    tolerance: 1.0e-06
+hints:
+- '`broom::tidy(model, conf.int = TRUE)`.'
+explanation: |
+  `tidy()` turns a model into a data frame, so coefficients can be filtered, joined and plotted like any
+  data. `glance()` gives one row of model-level statistics (R squared, AIC) and `augment()` adds fitted
+  values and residuals to the data.
+other_language:
+  python: |
+    m = smf.ols("cnt ~ temp + hum", bike).fit()
+    coefs = pd.concat([m.params.rename("estimate"), m.conf_int().set_axis(["conf.low", "conf.high"], axis=1)], axis=1)

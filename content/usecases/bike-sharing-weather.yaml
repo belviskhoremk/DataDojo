@@ -1,0 +1,19 @@
+id: bike-sharing-weather
+title: Bike sharing demand and the weather
+story: |
+  A city bike-sharing operator in Washington, D.C. moves bikes between stations every night and plans
+  maintenance on quiet days. They ask how much demand depends on the season, the hour and the weather, and
+  whether a simple model could tell the night shift how many bikes the next day needs.
+stakeholder: Operations manager of a bike-sharing system
+decision: How many bikes to make available per day, and when to schedule maintenance.
+questions:
+  - How does daily demand vary by season, weekday and weather situation?
+  - How different are casual and registered users?
+  - How much of the variation in daily rentals does temperature explain?
+  - What would a simple, honest forecast for tomorrow look like, and how wrong could it be?
+datasets: [bike-sharing]
+license_notes: UCI Machine Learning Repository, CC BY 4.0 (Fanaee-T and Gama, 2013). Cite the dataset when publishing.
+skills: [group.summarise, viz.choose_time, transform.mutate, model.linear]
+tracks: [B, D]
+labs: [lab-bike-weather, lab-bike-rhythms]
+projects: [proj-bike-demand-forecast]

@@ -1,0 +1,30 @@
+id: r-t8-dice-choose-001
+title: Waiting for a six
+language: r
+type: choose
+module: T8
+skills:
+- interview.stats
+- stats.distributions
+tracks:
+- B
+difficulty: 2
+estimated_minutes: 2
+interview: true
+packages: []
+prompt: How many rolls of a fair die do you expect to need to get the first six?
+choices:
+- text: '6'
+  correct: true
+  why: The number of trials to the first success is geometric with mean 1 / p = 6.
+- text: '3.5'
+  correct: false
+  why: That is the expected value of a single roll.
+- text: About 4, because the chance of a six within 4 rolls is above one half
+  correct: false
+  why: That is the median number of rolls (P(six within 4 rolls) = 0.52), not the mean; the long right tail pulls the mean
+    up to 6.
+explanation: |
+  A neat derivation: with expectation E, the first roll is a six with probability 1/6; otherwise you
+  have used one roll and start over, so E = 1 + (5/6) E, giving E = 6. Mean and median differ because
+  the distribution is skewed.

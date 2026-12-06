@@ -1,0 +1,43 @@
+id: db-pregel-critical-001
+title: When can the cutover start?
+type: db
+sandbox: pregel
+language: python
+module: DB10
+skills:
+- pregel.algorithms
+difficulty: 4
+estimated_minutes: 8
+fixture: pregel/tasks.json
+sources:
+  course:
+  - 'Chapter 5-2: Pregel'
+prompt: |
+  Each vertex is a task of a migration; an edge u to v with weight d means v can start once u (which takes d
+  days) is done. Every vertex must end with its earliest start day, with plan starting at day 0. The program
+  computes something else.
+starter_python: |
+  def compute(vertex, messages, superstep):
+      if superstep == 0 or messages:
+          if messages:
+              vertex.value = min(messages)
+          for target, days in vertex.edges:
+              vertex.send_message(target, vertex.value + days)
+      vertex.vote_to_halt()
+solution_python: |
+  def compute(vertex, messages, superstep):
+      best = max(messages, default=0)
+      if superstep == 0 or best > vertex.value:
+          vertex.value = max(vertex.value, best)
+          for target, days in vertex.edges:
+              vertex.send_message(target, vertex.value + days)
+      vertex.vote_to_halt()
+checks:
+- kind: pregel_result
+hints:
+- Waiting for every predecessor means the latest one decides.
+explanation: |
+  A task can start only after all its predecessors finish, so its earliest start is the maximum over predecessors
+  of (their start plus their duration): a longest path in a DAG. Taking the minimum gives the day the first
+  predecessor finishes. The longest path to the final task is the critical path; any delay on it delays the
+  project. Longest paths only make sense without cycles.

@@ -1,0 +1,58 @@
+id: py-f3-classes-002
+title: A small account class
+language: python
+type: write
+module: F3
+skills:
+- py.classes
+- py.exceptions
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 6
+packages: []
+prompt: |
+  Write a class `Account` with an `owner` and a `balance` (default 0). Its method `deposit(amount)` adds a
+  positive amount and returns the new balance; a zero or negative amount raises `ValueError` and leaves
+  the balance unchanged. Then create `acc = Account("Ama")`, deposit 50 and then 25, and store the final
+  balance in `final`.
+starter: |
+  class Account:
+      pass
+solution: |
+  class Account:
+      def __init__(self, owner, balance=0):
+          self.owner = owner
+          self.balance = balance
+
+      def deposit(self, amount):
+          if amount <= 0:
+              raise ValueError("amount must be positive")
+          self.balance += amount
+          return self.balance
+
+  acc = Account("Ama")
+  acc.deposit(50)
+  final = acc.deposit(25)
+checks:
+- kind: compare_object
+  name: final
+- kind: custom
+  name: class behaviour
+  code: |
+    A = user.Account
+    a, b = A("X"), A("Y", 10)
+    ok = a.balance == 0 and b.balance == 10 and b.deposit(5) == 15 and a.balance == 0
+    try:
+        b.deposit(-3)
+        ok = False
+    except ValueError:
+        ok = ok and b.balance == 15
+    passed = bool(ok)
+    message = "Each account keeps its own balance and refuses bad deposits." if passed else "Check the default balance, that deposit returns the new balance, that accounts do not share a balance, and that a negative deposit raises ValueError without changing the balance."
+hints:
+- Set the attributes in `__init__(self, owner, balance=0)`.
+- Check the amount before changing `self.balance`.
+explanation: |
+  A class bundles data (attributes) with the operations that keep it valid (methods). Checking the input
+  before changing state means a failed deposit leaves the object as it was.

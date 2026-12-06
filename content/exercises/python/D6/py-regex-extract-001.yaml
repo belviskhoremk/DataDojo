@@ -1,0 +1,46 @@
+id: py-regex-extract-001
+title: Extract codes with named groups
+language: python
+type: write
+module: D6
+skills:
+- string.regex_extract
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 5
+packages:
+- pandas
+prompt: |
+  `notes` holds free-text maintenance notes for buses. Extract the bus id (letters `BUS-` followed by 3
+  digits) and the odometer reading (digits followed by `km`, possibly with a space) into a DataFrame
+  `parts` with columns `bus` and `km` (km as integer, missing stays missing, so use the nullable `Int64`).
+setup: |
+  import pandas as pd
+  notes = pd.Series([
+      "Checked BUS-104 brakes at 120500 km",
+      "BUS-007: oil change, 98200km",
+      "tyres replaced on bus 12",
+      "BUS-231 odometer 45010 km, all fine",
+  ])
+starter: |
+  parts = None
+solution: |
+  bus = notes.str.extract(r"(?P<bus>BUS-\d{3})")
+  km = notes.str.extract(r"(?P<km>\d+)\s?km")
+  parts = pd.concat([bus, km], axis=1).astype({"km": "Int64"})
+checks:
+- kind: compare_object
+  name: parts
+hints:
+- '`.str.extract()` returns one column per capture group; `(?P<name>...)` names it.'
+- '`\d+\s?km` is digits, an optional space, then km.'
+explanation: |
+  Named groups produce named columns directly. Non-matching rows give NaN rather than an error, which is
+  what you want for free text: the third note mentions a bus in a different format and is left for review.
+other_language:
+  r: |
+    parts <- tibble(bus = str_extract(notes, "BUS-\\d{3}"), km = as.integer(str_match(notes, "(\\d+)\\s?km")[, 2]))
+pitfalls:
+- A pattern like `\d+` alone would also grab the bus number.

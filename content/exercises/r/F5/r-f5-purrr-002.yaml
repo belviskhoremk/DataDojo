@@ -1,0 +1,38 @@
+id: r-f5-purrr-002
+title: Two vectors at once with map2
+language: r
+type: write
+module: F5
+skills:
+- fn.purrr
+- fn.lambdas
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+packages:
+- purrr
+prompt: |
+  Using `purrr::map2_chr()`, build `labels`, one string per model in the form `"ridge: 0.812"` (name, a
+  colon, a space, and the score rounded to 3 decimals).
+setup: |
+  models <- c("ridge", "lasso", "forest")
+  scores <- c(0.81234, 0.79871, 0.85012)
+starter: |
+  library(purrr)
+  labels <- NULL
+solution: |
+  library(purrr)
+  labels <- map2_chr(models, scores, \(m, s) paste0(m, ": ", round(s, 3)))
+checks:
+- kind: compare_object
+  name: labels
+hints:
+- '`map2_chr(x, y, f)` calls `f(x[[i]], y[[i]])` for each i and returns a character vector.'
+explanation: |
+  `map2()` walks two vectors in parallel; `pmap()` generalises to any number. Here `paste0()` is already
+  vectorised, so `paste0(models, ": ", round(scores, 3))` does the same: reach for `map2` when the
+  function you call is not.
+other_language:
+  python: |
+    labels = [f"{m}: {round(s, 3)}" for m, s in zip(models, scores)]

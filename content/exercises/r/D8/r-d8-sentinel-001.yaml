@@ -1,0 +1,41 @@
+id: r-d8-sentinel-001
+title: Sentinels at read time in R
+language: r
+type: write
+module: D8
+skills:
+- clean.na_semantics
+- import.options
+tracks:
+- A
+- C
+difficulty: 2
+estimated_minutes: 3
+packages:
+- readr
+datasets:
+- messy-gauntlet
+prompt: |
+  Read the field log so that `NA`, `unknown`, `-999` and empty strings all become `NA`, and `body_mass`
+  is numeric. Store it in `log`.
+starter: |
+  log <- readr::read_csv("/data/messy-gauntlet/penguin_field_log.csv", show_col_types = FALSE)
+solution: |
+  log <- readr::read_csv("/data/messy-gauntlet/penguin_field_log.csv",
+                         na = c("", "NA", "unknown", "-999"), show_col_types = FALSE)
+checks:
+- kind: custom
+  name: numeric mass, nine missing
+  code: |
+    m <- user$log$body_mass
+    passed <- is.numeric(m) && sum(is.na(m)) == 9
+    message <- if (passed) "Numeric, 9 missing." else if (!is.numeric(m)) "`body_mass` is still text: add `unknown` to `na =`." else paste0(sum(is.na(m)), " missing masses, expected 9. Did you include \"-999\" in `na =`?")
+hints:
+- '`na = c("", "NA", ...)` replaces the default; keep the defaults in the vector.'
+explanation: |
+  Passing `na =` replaces readr's default `c("", "NA")`, so list those too. readr compares the raw text,
+  so `-999` must be written exactly as it appears in the file; a value written `-999.0` would need its own
+  entry. Afterwards, `summary(log$body_mass)` should show a minimum that is a plausible weight.
+other_language:
+  python: |
+    log = pd.read_csv(path, na_values=["unknown", "-999"])

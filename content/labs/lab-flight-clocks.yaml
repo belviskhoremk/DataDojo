@@ -1,0 +1,195 @@
+id: lab-flight-clocks
+title: How long is a flight to Los Angeles, really?
+usecase: nyc-flight-delays
+language: r
+tracks: [A, B, C]
+modules: [D7, D5, V6]
+skills: [time.parse, time.zones, time.arithmetic, time.components, join.keys]
+estimated_minutes: 60
+datasets: [flights-sample]
+packages: [dplyr, readr, lubridate, ggplot2]
+context: |
+  A travel app shows New York travellers how long their flight will take and how likely it is to leave on
+  time. A developer computed durations by subtracting the scheduled departure time from the scheduled
+  arrival time, and users complained that flights to California "take" barely three hours.
+
+  The flights table stores times as local clock readings (`sched_dep_time` 1830 means 18:30 in New York;
+  `sched_arr_time` is local time at the destination). You will build proper date-times with time zones,
+  compute true scheduled durations, find the flights the airport table cannot place, and show how delays
+  build up over the day.
+steps:
+  - id: s1
+    title: Departure date-times in New York
+    task: |
+      Read `/data/flights-sample/flights.csv` into `flights` and `/data/flights-sample/airports.csv` into
+      `airports`. Add to `flights` a column `sched_dep`: the scheduled departure as a date-time in
+      `America/New_York`, built from `year`, `month`, `day` and `sched_dep_time` (hours are
+      `sched_dep_time %/% 100`, minutes `sched_dep_time %% 100`).
+    hints:
+      - "`make_datetime(year, month, day, hour, min, tz = \"America/New_York\")`."
+    explanation: |
+      Integer clock times like 1830 are compact but cannot be subtracted: 1830 minus 1755 is 75, not 35
+      minutes. Converting to real date-times as early as possible avoids that whole class of bugs.
+    starter: |
+      library(dplyr)
+      library(lubridate)
+      library(ggplot2)
+      flights <- readr::read_csv("/data/flights-sample/flights.csv", show_col_types = FALSE)
+      airports <- readr::read_csv("/data/flights-sample/airports.csv", show_col_types = FALSE)
+    solution: |
+      library(dplyr)
+      library(lubridate)
+      library(ggplot2)
+      flights <- readr::read_csv("/data/flights-sample/flights.csv", show_col_types = FALSE)
+      airports <- readr::read_csv("/data/flights-sample/airports.csv", show_col_types = FALSE)
+      flights <- flights |>
+        mutate(sched_dep = make_datetime(year, month, day, sched_dep_time %/% 100, sched_dep_time %% 100,
+                                         tz = "America/New_York"))
+    checks:
+      - kind: custom
+        name: sched_dep in New York time
+        code: |
+          d <- user$flights$sched_dep
+          passed <- inherits(d, "POSIXct") && identical(lubridate::tz(d), "America/New_York") &&
+            isTRUE(all.equal(as.numeric(d), as.numeric(sol$flights$sched_dep)))
+          message <- if (passed) "Departures are New York date-times." else "Use `make_datetime(..., tz = \"America/New_York\")` with hours and minutes split from `sched_dep_time`."
+  - id: s2
+    title: Which destinations have no time zone?
+    task: |
+      Join each flight's destination time zone (`airports$tzone`) onto `flights` with a left join on
+      `dest = faa`. Store in `no_tz` the destinations whose time zone is missing, with the number of flights
+      to each (`count(dest)`, sorted by `n` descending).
+    hints:
+      - "`left_join(select(airports, faa, tzone), by = c(\"dest\" = \"faa\"))`."
+    explanation: |
+      About 800 flights go to airports in Puerto Rico and the US Virgin Islands (San Juan, Aguadilla, Ponce,
+      St. Thomas), which are missing from the airport table. A left join keeps them silently with NA; an
+      inner join would drop them silently. Counting unmatched keys after every join is how you notice, and
+      here the fix would be to add those four airports (time zone `America/Puerto_Rico`) to the table.
+    solution: |
+      flights <- flights |>
+        select(-any_of("tzone")) |>
+        left_join(select(airports, faa, tzone), by = c("dest" = "faa"))
+      no_tz <- flights |> filter(is.na(tzone)) |> count(dest, sort = TRUE)
+    checks:
+      - kind: compare_object
+        name: no_tz
+        options: { check_types: false }
+  - id: s3
+    title: True scheduled durations
+    task: |
+      Keep flights with a known `tzone` in `timed`. Add `sched_arr`: the scheduled arrival as a local time in
+      each flight's destination time zone (build the clock time in UTC, then use `force_tzs(x, tzones =
+      tzone, tzone_out = "America/New_York")`). Add `sched_min`, the scheduled duration in minutes, and
+      `naive_min`, the clock-time difference ignoring time zones (both plus 1,440 when negative, for arrivals
+      after midnight).
+    hints:
+      - "`make_datetime(year, month, day, sched_arr_time %/% 100, sched_arr_time %% 100, tz = \"UTC\")` reads the clock time."
+      - "`as.numeric(difftime(sched_arr, sched_dep, units = \"mins\"))`."
+    explanation: |
+      `force_tzs()` says "this clock reading belongs to that time zone", row by row, which is exactly what a
+      local arrival time is. Converting instead (`with_tz`) would keep the instant and change the clock,
+      which is wrong here. The 1,440-minute rule handles arrivals after midnight; a real system would store
+      arrival dates too.
+    solution: |
+      timed <- flights |>
+        filter(!is.na(tzone)) |>
+        mutate(
+          arr_clock = make_datetime(year, month, day, sched_arr_time %/% 100, sched_arr_time %% 100, tz = "UTC"),
+          sched_arr = force_tzs(arr_clock, tzones = tzone, tzone_out = "America/New_York"),
+          sched_min = as.numeric(difftime(sched_arr, sched_dep, units = "mins")),
+          sched_min = if_else(sched_min < 0, sched_min + 1440, sched_min),
+          naive_min = (sched_arr_time %/% 100 * 60 + sched_arr_time %% 100) -
+            (sched_dep_time %/% 100 * 60 + sched_dep_time %% 100),
+          naive_min = if_else(naive_min < 0, naive_min + 1440, naive_min)
+        )
+    checks:
+      - kind: custom
+        name: durations
+        code: |
+          u <- user$timed; s <- sol$timed
+          passed <- nrow(u) == nrow(s) && isTRUE(all.equal(u$sched_min, s$sched_min)) && isTRUE(all.equal(u$naive_min, s$naive_min))
+          message <- if (passed) "Scheduled and naive durations match." else "Check that `sched_arr` uses each destination's time zone with `force_tzs()`, and that both durations add 1,440 when negative."
+  - id: s4
+    title: Naive versus true, by destination
+    task: |
+      Build `compare`: for destinations `LAX`, `SFO`, `DEN`, `ORD`, `ATL` and `HNL`, the mean `naive_min`,
+      mean `sched_min` and mean `air_time` (ignoring NA), plus `n`, sorted by `sched_min`.
+    hints:
+      - "`filter(dest %in% c(...))`, then `summarise(..., .by = dest)` and `arrange(sched_min)`."
+    explanation: |
+      For Atlanta (same time zone) both durations agree, about 2.5 hours. For Los Angeles the naive figure is
+      about 3.2 hours while the schedule really allows about 6.2 hours: the 3-hour time difference. Honolulu
+      is off by almost 6 hours. The scheduled duration is also 35 to 45 minutes longer than the time in the
+      air, which is taxiing and buffer.
+    solution: |
+      compare <- timed |>
+        filter(dest %in% c("LAX", "SFO", "DEN", "ORD", "ATL", "HNL")) |>
+        summarise(naive_min = mean(naive_min), sched_min = mean(sched_min),
+                  air_time = mean(air_time, na.rm = TRUE), n = n(), .by = dest) |>
+        arrange(sched_min)
+    checks:
+      - kind: compare_object
+        name: compare
+        options: { tolerance: 1.0e-6, check_types: false }
+  - id: s5
+    title: Delays build up through the day
+    task: |
+      Build `by_hour`: per scheduled departure hour (`hour`), the share of flights leaving more than 15
+      minutes late (ignoring NA) as `late`, and `n`; keep hours with at least 100 flights. Plot `p`: `late`
+      against `hour` as a line with points, a percent y axis, and a title stating the finding.
+    hints:
+      - "`mean(dep_delay > 15, na.rm = TRUE)` is the share late."
+      - "`scale_y_continuous(labels = scales::label_percent())`."
+    explanation: |
+      Morning flights rarely leave late (about 5 to 8% before 8:00), while by 19:00 to 21:00 more than a third
+      do: delays propagate as aircraft and crews carry late arrivals into later departures. For the app, the
+      departure hour is one of the most useful pieces of information to show.
+    solution: |
+      by_hour <- timed |>
+        summarise(late = mean(dep_delay > 15, na.rm = TRUE), n = n(), .by = hour) |>
+        filter(n >= 100) |>
+        arrange(hour)
+      p <- ggplot(by_hour, aes(hour, late)) +
+        geom_line(colour = "#0072B2") +
+        geom_point(colour = "#0072B2") +
+        scale_y_continuous(labels = scales::label_percent(), limits = c(0, NA)) +
+        labs(title = "Late departures rise from 1 in 20 in the morning to more than 1 in 3 in the evening",
+             x = "Scheduled departure hour (New York time)", y = "Share leaving more than 15 min late")
+      p
+    checks:
+      - kind: compare_object
+        name: by_hour
+        options: { tolerance: 1.0e-9, check_types: false }
+      - kind: plot
+        object: p
+        expect:
+          geoms: [line, point]
+          labels: [title, x, y]
+  - id: q1
+    type: interpret
+    title: The developer's fix
+    question: |
+      The developer proposes to fix durations by subtracting 3 hours for every flight to the West Coast.
+      What do you recommend?
+    choices:
+      - text: "Store all times as time-zone-aware date-times (or in UTC) and compute durations from them, using the destination's time zone; hard-coded offsets break for other zones, for Arizona (no daylight saving) and around daylight saving changes."
+        correct: true
+        why: "The time zone database handles every zone and every change; hand-made offsets do not."
+      - text: "Subtract 3 hours for the West Coast and 1 hour for Chicago; that covers most flights."
+        correct: false
+        why: "It ignores Denver, Phoenix, Honolulu and daylight saving differences, and will silently be wrong for some flights."
+      - text: "Show the air time instead, since it has no time zone."
+        correct: false
+        why: "Air time excludes taxiing and is not what travellers plan with; and it is unknown before the flight."
+conclusion_prompt: |
+  Write 3 to 5 sentences for the app developer: what was wrong with the durations, how to compute them,
+  what the airport table is missing, and what travellers should see about delays.
+model_conclusion: |
+  Durations were computed from local clock times in two different time zones, so westbound flights looked
+  up to 3 hours shorter (and Honolulu almost 6) than they are; a flight to Los Angeles is scheduled for about
+  6 hours, not 3. Times should be stored as time-zone-aware date-times or in UTC, with the destination's
+  time zone from the airport table, and durations computed from those. The airport table lacks four
+  Caribbean airports, so about 800 flights have no time zone; they need to be added. Travellers should also
+  see that evening departures are far more often late (over a third after 19:00) than morning ones (about
+  1 in 20).

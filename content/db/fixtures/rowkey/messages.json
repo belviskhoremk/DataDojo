@@ -1,0 +1,774 @@
+{
+ "table": "messages",
+ "description": "A chat service stores every message as one row (synthetic). The app opens a conversation at its newest messages and scrolls back.",
+ "fields": [
+  {
+   "name": "conversation",
+   "type": "string",
+   "note": "conversation id"
+  },
+  {
+   "name": "sender",
+   "type": "string",
+   "note": "user id"
+  },
+  {
+   "name": "ts",
+   "type": "int",
+   "note": "Unix seconds"
+  },
+  {
+   "name": "msg",
+   "type": "int",
+   "note": "message number, unique, 1 to 120"
+  }
+ ],
+ "rows": [
+  {
+   "conversation": "c1001",
+   "sender": "u12",
+   "ts": 1770710774,
+   "msg": 1
+  },
+  {
+   "conversation": "c1001",
+   "sender": "u12",
+   "ts": 1770711316,
+   "msg": 2
+  },
+  {
+   "conversation": "c1004",
+   "sender": "u44",
+   "ts": 1770711761,
+   "msg": 3
+  },
+  {
+   "conversation": "c1001",
+   "sender": "u12",
+   "ts": 1770711887,
+   "msg": 4
+  },
+  {
+   "conversation": "c1002",
+   "sender": "u3",
+   "ts": 1770712729,
+   "msg": 5
+  },
+  {
+   "conversation": "c1001",
+   "sender": "u12",
+   "ts": 1770713258,
+   "msg": 6
+  },
+  {
+   "conversation": "c1004",
+   "sender": "u44",
+   "ts": 1770714134,
+   "msg": 7
+  },
+  {
+   "conversation": "c1004",
+   "sender": "u44",
+   "ts": 1770714328,
+   "msg": 8
+  },
+  {
+   "conversation": "c1004",
+   "sender": "u7",
+   "ts": 1770715150,
+   "msg": 9
+  },
+  {
+   "conversation": "c1002",
+   "sender": "u12",
+   "ts": 1770715726,
+   "msg": 10
+  },
+  {
+   "conversation": "c1004",
+   "sender": "u7",
+   "ts": 1770716051,
+   "msg": 11
+  },
+  {
+   "conversation": "c1002",
+   "sender": "u3",
+   "ts": 1770716909,
+   "msg": 12
+  },
+  {
+   "conversation": "c1004",
+   "sender": "u44",
+   "ts": 1770717457,
+   "msg": 13
+  },
+  {
+   "conversation": "c1003",
+   "sender": "u44",
+   "ts": 1770718251,
+   "msg": 14
+  },
+  {
+   "conversation": "c1004",
+   "sender": "u44",
+   "ts": 1770718677,
+   "msg": 15
+  },
+  {
+   "conversation": "c1003",
+   "sender": "u3",
+   "ts": 1770719575,
+   "msg": 16
+  },
+  {
+   "conversation": "c1003",
+   "sender": "u44",
+   "ts": 1770719748,
+   "msg": 17
+  },
+  {
+   "conversation": "c1001",
+   "sender": "u12",
+   "ts": 1770720333,
+   "msg": 18
+  },
+  {
+   "conversation": "c1002",
+   "sender": "u12",
+   "ts": 1770720778,
+   "msg": 19
+  },
+  {
+   "conversation": "c1004",
+   "sender": "u7",
+   "ts": 1770721275,
+   "msg": 20
+  },
+  {
+   "conversation": "c1002",
+   "sender": "u12",
+   "ts": 1770721623,
+   "msg": 21
+  },
+  {
+   "conversation": "c1002",
+   "sender": "u3",
+   "ts": 1770722330,
+   "msg": 22
+  },
+  {
+   "conversation": "c1001",
+   "sender": "u7",
+   "ts": 1770723123,
+   "msg": 23
+  },
+  {
+   "conversation": "c1004",
+   "sender": "u44",
+   "ts": 1770723567,
+   "msg": 24
+  },
+  {
+   "conversation": "c1004",
+   "sender": "u7",
+   "ts": 1770723741,
+   "msg": 25
+  },
+  {
+   "conversation": "c1001",
+   "sender": "u7",
+   "ts": 1770723810,
+   "msg": 26
+  },
+  {
+   "conversation": "c1003",
+   "sender": "u3",
+   "ts": 1770723953,
+   "msg": 27
+  },
+  {
+   "conversation": "c1001",
+   "sender": "u7",
+   "ts": 1770724012,
+   "msg": 28
+  },
+  {
+   "conversation": "c1002",
+   "sender": "u12",
+   "ts": 1770724210,
+   "msg": 29
+  },
+  {
+   "conversation": "c1004",
+   "sender": "u44",
+   "ts": 1770724608,
+   "msg": 30
+  },
+  {
+   "conversation": "c1001",
+   "sender": "u7",
+   "ts": 1770724656,
+   "msg": 31
+  },
+  {
+   "conversation": "c1003",
+   "sender": "u3",
+   "ts": 1770725187,
+   "msg": 32
+  },
+  {
+   "conversation": "c1002",
+   "sender": "u7",
+   "ts": 1770725406,
+   "msg": 33
+  },
+  {
+   "conversation": "c1002",
+   "sender": "u7",
+   "ts": 1770726290,
+   "msg": 34
+  },
+  {
+   "conversation": "c1004",
+   "sender": "u44",
+   "ts": 1770726538,
+   "msg": 35
+  },
+  {
+   "conversation": "c1002",
+   "sender": "u12",
+   "ts": 1770727207,
+   "msg": 36
+  },
+  {
+   "conversation": "c1002",
+   "sender": "u7",
+   "ts": 1770727568,
+   "msg": 37
+  },
+  {
+   "conversation": "c1001",
+   "sender": "u7",
+   "ts": 1770728224,
+   "msg": 38
+  },
+  {
+   "conversation": "c1003",
+   "sender": "u3",
+   "ts": 1770728566,
+   "msg": 39
+  },
+  {
+   "conversation": "c1004",
+   "sender": "u44",
+   "ts": 1770729388,
+   "msg": 40
+  },
+  {
+   "conversation": "c1003",
+   "sender": "u44",
+   "ts": 1770729829,
+   "msg": 41
+  },
+  {
+   "conversation": "c1002",
+   "sender": "u3",
+   "ts": 1770730144,
+   "msg": 42
+  },
+  {
+   "conversation": "c1001",
+   "sender": "u7",
+   "ts": 1770730609,
+   "msg": 43
+  },
+  {
+   "conversation": "c1004",
+   "sender": "u7",
+   "ts": 1770731049,
+   "msg": 44
+  },
+  {
+   "conversation": "c1001",
+   "sender": "u12",
+   "ts": 1770731742,
+   "msg": 45
+  },
+  {
+   "conversation": "c1004",
+   "sender": "u44",
+   "ts": 1770731902,
+   "msg": 46
+  },
+  {
+   "conversation": "c1002",
+   "sender": "u12",
+   "ts": 1770732274,
+   "msg": 47
+  },
+  {
+   "conversation": "c1004",
+   "sender": "u44",
+   "ts": 1770732707,
+   "msg": 48
+  },
+  {
+   "conversation": "c1003",
+   "sender": "u44",
+   "ts": 1770732930,
+   "msg": 49
+  },
+  {
+   "conversation": "c1001",
+   "sender": "u7",
+   "ts": 1770733403,
+   "msg": 50
+  },
+  {
+   "conversation": "c1002",
+   "sender": "u3",
+   "ts": 1770734258,
+   "msg": 51
+  },
+  {
+   "conversation": "c1002",
+   "sender": "u12",
+   "ts": 1770734941,
+   "msg": 52
+  },
+  {
+   "conversation": "c1003",
+   "sender": "u3",
+   "ts": 1770735132,
+   "msg": 53
+  },
+  {
+   "conversation": "c1001",
+   "sender": "u12",
+   "ts": 1770735805,
+   "msg": 54
+  },
+  {
+   "conversation": "c1001",
+   "sender": "u12",
+   "ts": 1770736470,
+   "msg": 55
+  },
+  {
+   "conversation": "c1003",
+   "sender": "u3",
+   "ts": 1770736545,
+   "msg": 56
+  },
+  {
+   "conversation": "c1003",
+   "sender": "u44",
+   "ts": 1770736802,
+   "msg": 57
+  },
+  {
+   "conversation": "c1002",
+   "sender": "u7",
+   "ts": 1770736941,
+   "msg": 58
+  },
+  {
+   "conversation": "c1002",
+   "sender": "u7",
+   "ts": 1770737696,
+   "msg": 59
+  },
+  {
+   "conversation": "c1001",
+   "sender": "u12",
+   "ts": 1770738532,
+   "msg": 60
+  },
+  {
+   "conversation": "c1003",
+   "sender": "u3",
+   "ts": 1770738921,
+   "msg": 61
+  },
+  {
+   "conversation": "c1002",
+   "sender": "u7",
+   "ts": 1770739319,
+   "msg": 62
+  },
+  {
+   "conversation": "c1002",
+   "sender": "u7",
+   "ts": 1770739782,
+   "msg": 63
+  },
+  {
+   "conversation": "c1003",
+   "sender": "u44",
+   "ts": 1770740059,
+   "msg": 64
+  },
+  {
+   "conversation": "c1003",
+   "sender": "u44",
+   "ts": 1770740480,
+   "msg": 65
+  },
+  {
+   "conversation": "c1003",
+   "sender": "u3",
+   "ts": 1770740714,
+   "msg": 66
+  },
+  {
+   "conversation": "c1002",
+   "sender": "u12",
+   "ts": 1770741513,
+   "msg": 67
+  },
+  {
+   "conversation": "c1001",
+   "sender": "u12",
+   "ts": 1770742204,
+   "msg": 68
+  },
+  {
+   "conversation": "c1001",
+   "sender": "u7",
+   "ts": 1770743052,
+   "msg": 69
+  },
+  {
+   "conversation": "c1002",
+   "sender": "u7",
+   "ts": 1770743281,
+   "msg": 70
+  },
+  {
+   "conversation": "c1001",
+   "sender": "u12",
+   "ts": 1770743582,
+   "msg": 71
+  },
+  {
+   "conversation": "c1003",
+   "sender": "u3",
+   "ts": 1770744354,
+   "msg": 72
+  },
+  {
+   "conversation": "c1003",
+   "sender": "u3",
+   "ts": 1770745022,
+   "msg": 73
+  },
+  {
+   "conversation": "c1003",
+   "sender": "u44",
+   "ts": 1770745868,
+   "msg": 74
+  },
+  {
+   "conversation": "c1003",
+   "sender": "u44",
+   "ts": 1770746014,
+   "msg": 75
+  },
+  {
+   "conversation": "c1003",
+   "sender": "u3",
+   "ts": 1770746901,
+   "msg": 76
+  },
+  {
+   "conversation": "c1003",
+   "sender": "u3",
+   "ts": 1770747056,
+   "msg": 77
+  },
+  {
+   "conversation": "c1001",
+   "sender": "u7",
+   "ts": 1770747528,
+   "msg": 78
+  },
+  {
+   "conversation": "c1003",
+   "sender": "u44",
+   "ts": 1770747765,
+   "msg": 79
+  },
+  {
+   "conversation": "c1002",
+   "sender": "u3",
+   "ts": 1770748002,
+   "msg": 80
+  },
+  {
+   "conversation": "c1004",
+   "sender": "u44",
+   "ts": 1770748408,
+   "msg": 81
+  },
+  {
+   "conversation": "c1002",
+   "sender": "u7",
+   "ts": 1770749291,
+   "msg": 82
+  },
+  {
+   "conversation": "c1004",
+   "sender": "u7",
+   "ts": 1770750042,
+   "msg": 83
+  },
+  {
+   "conversation": "c1003",
+   "sender": "u44",
+   "ts": 1770750581,
+   "msg": 84
+  },
+  {
+   "conversation": "c1002",
+   "sender": "u12",
+   "ts": 1770750861,
+   "msg": 85
+  },
+  {
+   "conversation": "c1002",
+   "sender": "u7",
+   "ts": 1770751728,
+   "msg": 86
+  },
+  {
+   "conversation": "c1002",
+   "sender": "u7",
+   "ts": 1770751996,
+   "msg": 87
+  },
+  {
+   "conversation": "c1002",
+   "sender": "u12",
+   "ts": 1770752500,
+   "msg": 88
+  },
+  {
+   "conversation": "c1003",
+   "sender": "u3",
+   "ts": 1770753310,
+   "msg": 89
+  },
+  {
+   "conversation": "c1001",
+   "sender": "u12",
+   "ts": 1770754164,
+   "msg": 90
+  },
+  {
+   "conversation": "c1002",
+   "sender": "u3",
+   "ts": 1770754194,
+   "msg": 91
+  },
+  {
+   "conversation": "c1003",
+   "sender": "u44",
+   "ts": 1770754620,
+   "msg": 92
+  },
+  {
+   "conversation": "c1001",
+   "sender": "u7",
+   "ts": 1770754894,
+   "msg": 93
+  },
+  {
+   "conversation": "c1001",
+   "sender": "u12",
+   "ts": 1770755027,
+   "msg": 94
+  },
+  {
+   "conversation": "c1002",
+   "sender": "u3",
+   "ts": 1770755222,
+   "msg": 95
+  },
+  {
+   "conversation": "c1003",
+   "sender": "u44",
+   "ts": 1770755397,
+   "msg": 96
+  },
+  {
+   "conversation": "c1002",
+   "sender": "u3",
+   "ts": 1770755532,
+   "msg": 97
+  },
+  {
+   "conversation": "c1002",
+   "sender": "u7",
+   "ts": 1770755576,
+   "msg": 98
+  },
+  {
+   "conversation": "c1004",
+   "sender": "u7",
+   "ts": 1770755762,
+   "msg": 99
+  },
+  {
+   "conversation": "c1001",
+   "sender": "u12",
+   "ts": 1770755873,
+   "msg": 100
+  },
+  {
+   "conversation": "c1004",
+   "sender": "u44",
+   "ts": 1770756681,
+   "msg": 101
+  },
+  {
+   "conversation": "c1003",
+   "sender": "u3",
+   "ts": 1770756902,
+   "msg": 102
+  },
+  {
+   "conversation": "c1003",
+   "sender": "u44",
+   "ts": 1770757674,
+   "msg": 103
+  },
+  {
+   "conversation": "c1001",
+   "sender": "u7",
+   "ts": 1770758356,
+   "msg": 104
+  },
+  {
+   "conversation": "c1003",
+   "sender": "u44",
+   "ts": 1770759038,
+   "msg": 105
+  },
+  {
+   "conversation": "c1001",
+   "sender": "u7",
+   "ts": 1770759826,
+   "msg": 106
+  },
+  {
+   "conversation": "c1003",
+   "sender": "u3",
+   "ts": 1770760420,
+   "msg": 107
+  },
+  {
+   "conversation": "c1004",
+   "sender": "u44",
+   "ts": 1770761182,
+   "msg": 108
+  },
+  {
+   "conversation": "c1003",
+   "sender": "u3",
+   "ts": 1770761570,
+   "msg": 109
+  },
+  {
+   "conversation": "c1002",
+   "sender": "u3",
+   "ts": 1770762377,
+   "msg": 110
+  },
+  {
+   "conversation": "c1002",
+   "sender": "u12",
+   "ts": 1770762684,
+   "msg": 111
+  },
+  {
+   "conversation": "c1002",
+   "sender": "u7",
+   "ts": 1770763533,
+   "msg": 112
+  },
+  {
+   "conversation": "c1001",
+   "sender": "u7",
+   "ts": 1770763946,
+   "msg": 113
+  },
+  {
+   "conversation": "c1003",
+   "sender": "u3",
+   "ts": 1770764230,
+   "msg": 114
+  },
+  {
+   "conversation": "c1003",
+   "sender": "u3",
+   "ts": 1770764845,
+   "msg": 115
+  },
+  {
+   "conversation": "c1002",
+   "sender": "u3",
+   "ts": 1770765664,
+   "msg": 116
+  },
+  {
+   "conversation": "c1004",
+   "sender": "u44",
+   "ts": 1770766299,
+   "msg": 117
+  },
+  {
+   "conversation": "c1001",
+   "sender": "u12",
+   "ts": 1770767005,
+   "msg": 118
+  },
+  {
+   "conversation": "c1002",
+   "sender": "u7",
+   "ts": 1770767146,
+   "msg": 119
+  },
+  {
+   "conversation": "c1003",
+   "sender": "u44",
+   "ts": 1770767188,
+   "msg": 120
+  }
+ ],
+ "regions": 4,
+ "writes": {
+  "field": "ts",
+  "share": 0.1
+ },
+ "queries": [
+  {
+   "id": "q1",
+   "description": "The 10 newest messages of conversation c1002",
+   "where": {
+    "conversation": "c1002"
+   },
+   "order": {
+    "field": "ts",
+    "dir": "desc"
+   },
+   "limit": 10
+  },
+  {
+   "id": "q2",
+   "description": "All messages of conversation c1003",
+   "where": {
+    "conversation": "c1003"
+   }
+  }
+ ]
+}

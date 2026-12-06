@@ -1,0 +1,50 @@
+id: py-pca-001
+title: How much does each component explain?
+language: python
+type: write
+module: S6
+skills:
+- ml.pca
+tracks:
+- B
+difficulty: 2
+estimated_minutes: 4
+packages:
+- pandas
+- scikit-learn
+datasets:
+- penguins
+sources:
+  course:
+  - Unsupervised learning
+prompt: |
+  Run a PCA on the four standardised numeric measurements (bill length, bill depth, flipper length, body
+  mass) of complete rows. Store the proportion of variance explained by each component in `explained` as a
+  list.
+setup: |
+  import pandas as pd
+  from sklearn.decomposition import PCA
+  from sklearn.preprocessing import StandardScaler
+  penguins = pd.read_csv("/data/penguins/penguins.csv")
+starter: |
+  cols = ["bill_length_mm", "bill_depth_mm", "flipper_length_mm", "body_mass_g"]
+  explained = None
+solution: |
+  cols = ["bill_length_mm", "bill_depth_mm", "flipper_length_mm", "body_mass_g"]
+  Z = StandardScaler().fit_transform(penguins.dropna(subset=cols)[cols])
+  explained = list(PCA().fit(Z).explained_variance_ratio_)
+checks:
+- kind: compare_object
+  name: explained
+  options:
+    tolerance: 1.0e-06
+hints:
+- '`PCA().fit(Z).explained_variance_ratio_`.'
+explanation: |
+  The first component explains close to 70% of the variance: it is essentially "size", since flipper length,
+  mass and bill length grow together. Standardising first matters: on raw units body mass (in grams) would
+  account for almost all the variance by itself.
+other_language:
+  r: |
+    pc <- prcomp(X, scale. = TRUE)
+    explained <- pc$sdev^2 / sum(pc$sdev^2)

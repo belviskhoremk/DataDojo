@@ -1,0 +1,30 @@
+id: db-relalg-trees-001
+title: Push the selection down
+type: choose
+language: sql
+module: DB2
+skills:
+- relalg.trees
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 4
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Which rewrite of `σ[year = 2 ∧ dept = 'CS'](Student ⋈ Enrolled ⋈ Course)` is equivalent and cheaper to evaluate?
+choices:
+- text: σ[year = 2](Student) ⋈ Enrolled ⋈ σ[dept = 'CS'](Course)
+  correct: true
+  why: Each conjunct mentions attributes of one relation only, so it can be applied before the joins.
+- text: σ[year = 2 ∨ dept = 'CS'](Student ⋈ Enrolled ⋈ Course)
+  correct: false
+  why: Changing ∧ into ∨ changes the meaning.
+- text: σ[year = 2](Student ⋈ Enrolled) ⋈ Course
+  correct: false
+  why: The condition on dept was dropped.
+explanation: |
+  Selection splits over ∧ (cascade) and commutes with a join when its attributes come from one side. Pushing
+  selections (and projections) towards the leaves shrinks intermediate results; this is the first rule of
+  heuristic query optimisation.

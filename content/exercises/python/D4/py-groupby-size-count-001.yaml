@@ -1,0 +1,30 @@
+id: py-groupby-size-count-001
+title: size or count?
+language: python
+type: choose
+module: D4
+skills:
+- group.count
+- clean.na_semantics
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 2
+packages:
+- pandas
+prompt: |
+  In `penguins`, `sex` is missing for 11 birds. What is the difference between
+  `penguins.groupby("species")["sex"].size()` and `penguins.groupby("species")["sex"].count()`?
+choices:
+- text: '`size` counts all rows per species; `count` counts rows where `sex` is not missing.'
+  correct: true
+  why: '`count` excludes NaN, `size` does not. Use the one that matches your question.'
+- text: They are identical aliases.
+  correct: false
+  why: They differ exactly when the column has missing values.
+- text: '`count` counts distinct values of `sex`.'
+  correct: false
+  why: That is `nunique()`.
+explanation: |
+  The same distinction exists in R: `n()` counts rows, `sum(!is.na(x))` counts observed values, and in
+  SQL `COUNT(*)` versus `COUNT(col)`.

@@ -1,0 +1,33 @@
+id: db-tx-acid-001
+title: Which ACID property?
+type: choose
+language: sql
+module: DB4
+skills:
+- tx.acid
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  A transfer debits account A and credits account B. The server crashes after the debit is written but before
+  the commit. After restart, A has its original balance. Which property does this illustrate?
+choices:
+- text: 'Atomicity: an uncommitted transaction leaves no effects.'
+  correct: true
+  why: Recovery undoes the partial work of transactions that did not commit.
+- text: Durability.
+  correct: false
+  why: Durability is about committed work surviving crashes; this transaction never committed.
+- text: Isolation.
+  correct: false
+  why: Isolation concerns concurrent transactions seeing each other's intermediate states.
+- text: Consistency.
+  correct: false
+  why: Consistency (constraints hold before and after) is the goal; atomicity is the mechanism at work here.
+explanation: |
+  Atomicity and durability are both implemented by the write-ahead log: undo information rolls back uncommitted
+  changes, redo information replays committed changes that had not reached the data files.

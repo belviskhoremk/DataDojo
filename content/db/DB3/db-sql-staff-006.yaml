@@ -1,0 +1,36 @@
+id: db-sql-staff-006
+title: On every research project
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.division
+- sql.not_exists
+difficulty: 4
+estimated_minutes: 8
+fixture: sql/staff.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Return the `name` of every employee assigned to **all** projects of the Research department.
+starter: ''
+solution_sql: |
+  SELECT e.name
+  FROM employee e
+  WHERE NOT EXISTS (
+    SELECT 1 FROM project p
+    JOIN department d ON d.dept_id = p.dept_id AND d.name = 'Research'
+    WHERE NOT EXISTS (
+      SELECT 1 FROM assignment a WHERE a.emp_id = e.emp_id AND a.project_id = p.project_id));
+alternatives:
+- relalg
+hints:
+- 'Double negation: there is no Research project this employee is not assigned to.'
+- 'Alternative: count the employee''s Research projects and compare with the number of Research projects.'
+explanation: |
+  Division again. One subtlety: if Research had no projects, the double NOT EXISTS would return every employee
+  (vacuous truth: "for all" over an empty set is true). Whether that is right depends on the question; the
+  counting version would return nobody in that case.
+pitfalls:
+- Counting all assignments of the employee instead of only the Research ones.

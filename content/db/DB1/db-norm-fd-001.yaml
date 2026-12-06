@@ -1,0 +1,41 @@
+id: db-norm-fd-001
+title: Read an FD from data
+type: choose
+language: sql
+module: DB1
+skills:
+- norm.fd
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  This instance of `Parcel(tracking, depot, city, courier)` has four rows:
+
+  | tracking | depot | city | courier |
+  |---|---|---|---|
+  | T1 | D1 | Esch | Lea |
+  | T2 | D1 | Esch | Max |
+  | T3 | D2 | Ettelbruck | Lea |
+  | T4 | D3 | Esch | Lea |
+
+  Which statement is correct?
+choices:
+- text: The instance violates city -> depot, so that FD cannot hold on the schema.
+  correct: true
+  why: Two rows with city Esch have depots D1 and D3.
+- text: The instance proves that depot -> city holds on the schema.
+  correct: false
+  why: An instance can only refute an FD. depot -> city is not contradicted here, but that proves nothing about future data.
+- text: courier -> city holds, because Lea is in Esch.
+  correct: false
+  why: Lea appears with Esch and Ettelbruck, so courier -> city is violated.
+- text: FDs are properties of the data, so they change whenever rows are added.
+  correct: false
+  why: An FD is a constraint on the schema, from the meaning of the data. Instances must satisfy it.
+explanation: |
+  An FD X -> Y says that two tuples that agree on X agree on Y, in every legal instance. Looking at data can
+  disprove an FD (two rows agreeing on X but not on Y) but never prove it: FDs come from the semantics.

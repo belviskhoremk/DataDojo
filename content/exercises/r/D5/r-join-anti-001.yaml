@@ -1,0 +1,42 @@
+id: r-join-anti-001
+title: Which destinations are unknown?
+language: r
+type: write
+module: D5
+skills:
+- join.filtering
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 4
+packages:
+- dplyr
+- readr
+datasets:
+- flights-sample
+prompt: |
+  Create `missing_dest`: the distinct `dest` codes in `flights` that have no row in `airports`, with the
+  number of flights to each (`n`), sorted by `n` descending.
+setup: |
+  library(dplyr)
+  flights <- readr::read_csv("/data/flights-sample/flights.csv", show_col_types = FALSE)
+  airports <- readr::read_csv("/data/flights-sample/airports.csv", show_col_types = FALSE)
+starter: |
+  missing_dest <- flights |> left_join(airports, by = join_by(dest == faa))
+solution: |
+  missing_dest <- flights |>
+    anti_join(airports, by = join_by(dest == faa)) |>
+    count(dest, sort = TRUE)
+checks:
+- kind: compare_object
+  name: missing_dest
+hints:
+- '`anti_join(x, y)` keeps the rows of x with no match in y.'
+explanation: |
+  Anti joins are a data quality tool: they list orphan keys before they become NAs downstream. Here
+  four destinations in Puerto Rico and the Virgin Islands are absent from the airports table.
+other_language:
+  python: |
+    m = flights.loc[~flights["dest"].isin(airports["faa"]), "dest"]
+    missing_dest = m.value_counts().rename_axis("dest").reset_index(name="n")

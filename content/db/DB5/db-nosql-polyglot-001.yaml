@@ -1,0 +1,32 @@
+id: db-nosql-polyglot-001
+title: One store per job
+type: choose
+language: sql
+module: DB5
+skills:
+- nosql.polyglot
+- arch.choose
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+sources:
+  course:
+  - 'Chapter 1: Intro to NoSQL'
+prompt: |
+  A ride-hailing app needs: payments with strict correctness, live driver positions updated every 2 seconds,
+  trip documents of varying shape, and fraud checks on links between accounts, phones and cards. Which
+  combination is a reasonable polyglot design?
+choices:
+- text: PostgreSQL for payments, Redis (geo sets) for live positions, MongoDB for trips, a graph database for fraud links.
+  correct: true
+  why: Each store matches one access pattern and consistency need.
+- text: Redis for everything, because it is the fastest.
+  correct: false
+  why: Payments need durable transactions and rich queries that Redis does not offer.
+- text: A graph database for everything, because everything is connected.
+  correct: false
+  why: Hot position updates and payment ledgers are not traversal workloads.
+explanation: |
+  Polyglot persistence picks stores per need. The costs: more systems to run, monitor and secure, and data that
+  must be kept in sync between them (usually through events), so add a store only when it earns its keep.

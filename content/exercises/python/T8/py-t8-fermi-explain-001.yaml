@@ -1,0 +1,35 @@
+id: py-t8-fermi-explain-001
+title: How many bikes does the city need?
+language: python
+type: explain
+module: T8
+skills:
+- interview.cases
+tracks:
+- B
+- D
+difficulty: 3
+estimated_minutes: 5
+interview: true
+packages: []
+prompt: Explain, then compare with the model answer.
+question: |
+  A city of 600,000 people plans a bike-sharing system. Estimate how many bikes it needs on a busy
+  summer day. State your assumptions, and say which one matters most.
+model_answer: |
+  Daily trips: assume 1% of residents use the system on a busy day (about 6,000 people), plus visitors
+  and repeat use, about 1.5 trips each: roughly 9,000 trips. A shared bike can do 4 to 6 trips a day in a
+  well-used system, so about 1,500 to 2,250 bikes. Peaks matter more than totals: if 20% of trips fall in
+  the morning rush and bikes pile up at destinations, add 20 to 30% for rebalancing, so about 2,000 to
+  2,800 bikes. The adoption rate is the most uncertain and most influential assumption; I would check it
+  against comparable cities (trips per resident per day) and pilot data.
+key_points:
+- break the quantity into factors (users, trips, trips per bike)
+- round numbers and state assumptions
+- account for peaks and rebalancing
+- give a range, not a point
+- name the most sensitive assumption and how to check it
+explanation: |
+  Fermi estimates test structured reasoning, not memorised facts. Say each assumption aloud and do a
+  quick sanity check at the end (bikes per 1,000 residents, about 3 to 5 here, is in the range of real
+  systems).

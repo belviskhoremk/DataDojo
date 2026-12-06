@@ -1,0 +1,38 @@
+id: sql-d10-union-001
+title: Every airport in the data
+language: sql
+type: sql
+module: D10
+skills:
+- sql.select
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+packages:
+- duckdb
+- pandas
+schema_datasets:
+- flights-sample
+prompt: |
+  Count the distinct airports that appear either as an origin or as a destination. Return one column,
+  `airports`.
+starter: |
+  SELECT COUNT(DISTINCT dest) AS airports FROM flights
+solution_sql: |
+  SELECT COUNT(*) AS airports
+  FROM (
+    SELECT origin AS code FROM flights
+    UNION
+    SELECT dest FROM flights
+  )
+solution_python: |
+  import pandas as pd
+  f = pd.read_csv("/data/flights-sample/flights.csv")
+  result = pd.DataFrame({"airports": [len(set(f["origin"]) | set(f["dest"]))]})
+hints:
+- UNION removes duplicates; UNION ALL keeps them.
+explanation: |
+  106 airports. UNION stacks two results with the same columns and removes duplicate rows, which is the
+  set union you want here. UNION ALL is faster and right when duplicates are meaningful (stacking
+  monthly tables). Column names come from the first SELECT.

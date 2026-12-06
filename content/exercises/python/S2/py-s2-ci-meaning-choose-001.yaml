@@ -1,0 +1,31 @@
+id: py-s2-ci-meaning-choose-001
+title: What a 95% interval means
+language: python
+type: choose
+module: S2
+skills:
+- stats.ci
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 2
+interview: true
+packages: []
+prompt: |
+  A report gives the average delivery time as 3.2 days, 95% CI [2.9, 3.5]. Which statement is correct?
+choices:
+- text: If we repeated the sampling many times, about 95% of the intervals built this way would contain the true mean.
+  correct: true
+  why: The 95% describes the method's long-run coverage, not this one interval.
+- text: There is a 95% probability that the true mean lies between 2.9 and 3.5.
+  correct: false
+  why: In the frequentist view the true mean is fixed; this interval either contains it or not. That reading belongs to a
+    Bayesian credible interval.
+- text: 95% of deliveries take between 2.9 and 3.5 days.
+  correct: false
+  why: That would be a prediction interval for individual deliveries, which is much wider.
+explanation: |
+  The confidence interval is about the mean, not individual values, and its probability statement is
+  about the procedure. In practice, "the data are consistent with a mean between 2.9 and 3.5 days" is an
+  honest plain-language summary.

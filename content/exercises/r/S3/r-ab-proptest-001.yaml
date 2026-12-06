@@ -1,0 +1,59 @@
+id: r-ab-proptest-001
+title: Test the difference in conversion
+language: r
+type: write
+module: S3
+skills:
+- stats.ab
+- stats.tests
+tracks:
+- B
+- D
+difficulty: 2
+estimated_minutes: 4
+packages:
+- dplyr
+- readr
+datasets:
+- ab-test-checkout
+sources:
+  course:
+  - A/B testing
+prompt: |
+  Test whether the conversion rate differs between `control` and `treatment` with `prop.test()` without
+  continuity correction. Store the p-value in `p_value` and the treatment minus control difference in
+  rates in `diff`.
+setup: |
+  library(dplyr)
+  sessions <- readr::read_csv("/data/ab-test-checkout/sessions.csv", show_col_types = FALSE)
+starter: |
+  p_value <- NA
+  diff <- NA
+solution: |
+  counts <- sessions |> summarise(x = sum(converted), n = n(), .by = variant) |> arrange(variant)
+  test <- prop.test(counts$x, counts$n, correct = FALSE)
+  p_value <- test$p.value
+  rate <- counts$x / counts$n
+  diff <- rate[counts$variant == "treatment"] - rate[counts$variant == "control"]
+checks:
+- kind: compare_object
+  name: p_value
+  options:
+    tolerance: 1.0e-09
+- kind: compare_object
+  name: diff
+  options:
+    tolerance: 1.0e-09
+    ignore_names: true
+hints:
+- '`prop.test(x, n)` takes vectors of successes and trials, one element per group.'
+explanation: |
+  The difference is about a quarter of a percentage point, and the p-value is well above 0.05: with these
+  sample sizes, the test cannot tell such a small lift from noise. That is a statement about the evidence,
+  not proof that there is no effect: look at the confidence interval for the plausible range.
+other_language:
+  python: |
+    from statsmodels.stats.proportion import proportions_ztest
+    z, p_value = proportions_ztest(counts["x"], counts["n"])
+pitfalls:
+- Without `correct = FALSE`, R applies Yates' correction and the p-value differs from the z test.

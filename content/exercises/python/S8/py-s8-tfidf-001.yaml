@@ -1,0 +1,47 @@
+id: py-s8-tfidf-001
+title: The most distinctive words of one message
+language: python
+type: write
+module: S8
+skills:
+- text.tfidf
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 5
+packages:
+- pandas
+- numpy
+- scikit-learn
+datasets:
+- sms-spam
+prompt: |
+  Fit a `TfidfVectorizer()` (default settings) on all messages. For the message with `id == 3`, store its
+  three terms with the highest TF-IDF weight in `top_terms` (a list of strings, highest first).
+setup: |
+  import numpy as np
+  import pandas as pd
+  from sklearn.feature_extraction.text import TfidfVectorizer
+  sms = pd.read_csv("/data/sms-spam/messages.csv")
+starter: |
+  top_terms = sms.loc[sms["id"] == 3, "text"].iloc[0].split()[:3]
+solution: |
+  vec = TfidfVectorizer()
+  X = vec.fit_transform(sms["text"])
+  row = X[np.flatnonzero(sms["id"] == 3)[0]].toarray().ravel()
+  terms = vec.get_feature_names_out()
+  top_terms = [str(t) for t in terms[np.argsort(row)[::-1][:3]]]
+checks:
+- kind: compare_object
+  name: top_terms
+hints:
+- '`X[i].toarray().ravel()` gives row i as a dense vector; `np.argsort(...)[::-1]` orders it from largest.'
+explanation: |
+  TF-IDF weights a word by how often it appears in this message (term frequency) and how rare it is
+  across messages (inverse document frequency). Common words like `to` get small weights even when
+  repeated; words such as `fa`, `entry` and `over18` from the football competition message are rare
+  in the collection and stand out. Rows are normalised to length 1, so short and long messages are comparable.
+other_language:
+  r: |
+    tfidf <- words |> count(id, word) |> mutate(tf = n / sum(n), .by = id) |> mutate(idf = log(n_distinct(words$id) / n_distinct(id)), .by = word)

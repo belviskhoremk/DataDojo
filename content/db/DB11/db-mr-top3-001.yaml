@@ -1,0 +1,45 @@
+id: db-mr-top3-001
+title: The three best-selling products
+type: db
+sandbox: mapreduce
+language: python
+module: DB11
+skills:
+- mr.model
+- mr.partitioners
+difficulty: 3
+estimated_minutes: 7
+fixture: mapreduce/sales.json
+sources:
+  course:
+  - 'Course description: HDFS, GFS, MapReduce, Hadoop'
+prompt: |
+  Output the 3 products with the most units sold (qty summed over all lines), as (product, units), highest first,
+  ties broken by product id.
+starter_python: |
+  def mapper(key, line):
+      yield line["product"], line["qty"]
+
+  def reducer(product, qtys):
+      yield product, sum(qtys)
+solution_python: |
+  def mapper(key, line):
+      yield "all", (line["product"], line["qty"])
+
+  def reducer(_, pairs):
+      units = {}
+      for product, qty in pairs:
+          units[product] = units.get(product, 0) + qty
+      for product, total in sorted(units.items(), key=lambda kv: (-kv[1], kv[0]))[:3]:
+          yield product, total
+checks:
+- kind: mr_output
+  options:
+    ignore_order: false
+hints:
+- A top 3 over all products needs one reducer to see all products.
+- Emit every line under one constant key.
+explanation: |
+  A global top-k needs one place that sees every candidate. Sending everything to a single key does that, at the
+  cost of one reducer doing all the work; fine for 6 products, not for 6 million. The scalable version sums per
+  product in one job, then each mapper of a second job keeps only its local top k and one reducer merges them.

@@ -1,0 +1,45 @@
+id: sql-d10-share-001
+title: Each airport's share of departures
+language: sql
+type: sql
+module: D10
+skills:
+- sql.window
+- sql.groupby
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 4
+interview: true
+packages:
+- duckdb
+- pandas
+- dplyr
+- readr
+schema_datasets:
+- flights-sample
+prompt: |
+  Return each `origin` with its number of flights `n` and its `share` of all flights, sorted by origin.
+  Use one query, with a window function over the grouped result.
+starter: |
+  SELECT origin, COUNT(*) AS n
+  FROM flights
+  GROUP BY origin
+solution_sql: |
+  SELECT origin, COUNT(*) AS n, COUNT(*) / SUM(COUNT(*)) OVER () AS share
+  FROM flights
+  GROUP BY origin
+  ORDER BY origin
+solution_r: |
+  library(dplyr)
+  result <- readr::read_csv("/data/flights-sample/flights.csv", show_col_types = FALSE) |>
+    count(origin) |>
+    mutate(share = n / sum(n)) |>
+    arrange(origin)
+hints:
+- Window functions run after GROUP BY, so `SUM(COUNT(*)) OVER ()` sums the group counts.
+explanation: |
+  Newark has 36% of departures. A window over an aggregate looks odd but follows from the evaluation
+  order: groups are formed first, then windows run over the grouped rows. In PostgreSQL write
+  `COUNT(*)::numeric` or the division of two integers truncates to 0.

@@ -1,0 +1,49 @@
+id: py-np-aggregation-001
+title: Which hour peaks?
+language: python
+type: write
+module: F4
+skills:
+- np.aggregation
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- numpy
+prompt: |
+  `rides` has shape (7, 24): rides per hour for each day of a week. Create:
+
+  - `peak_hour`: for each day, the hour (0 to 23) with the most rides,
+  - `daily_total`: total rides per day,
+  - `busiest_day`: the index of the day with the most rides.
+setup: |
+  import numpy as np
+  rng = np.random.default_rng(5)
+  hours = np.arange(24)
+  shape = 20 + 60 * np.exp(-((hours - 8) ** 2) / 4) + 70 * np.exp(-((hours - 17.5) ** 2) / 5)
+  rides = rng.poisson(shape * rng.uniform(0.8, 1.2, (7, 1)))
+starter: |
+  peak_hour = None
+  daily_total = None
+  busiest_day = None
+solution: |
+  peak_hour = rides.argmax(axis=1)
+  daily_total = rides.sum(axis=1)
+  busiest_day = int(daily_total.argmax())
+checks:
+- kind: compare_object
+  name: peak_hour
+- kind: compare_object
+  name: daily_total
+- kind: compare_object
+  name: busiest_day
+hints:
+- '`argmax` returns the position of the maximum, not the maximum itself.'
+explanation: |
+  `argmax(axis=1)` scans each row and returns the column index of its maximum: the peak hour of each
+  day. Aggregations along an axis replace a loop over days.
+other_language:
+  r: |
+    peak_hour <- apply(rides, 1, which.max) - 1  # R positions start at 1
+    daily_total <- rowSums(rides)

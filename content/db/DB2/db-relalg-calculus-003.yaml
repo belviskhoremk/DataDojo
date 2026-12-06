@@ -1,0 +1,30 @@
+id: db-relalg-calculus-003
+title: Calculus to SQL
+type: choose
+language: sql
+module: DB2
+skills:
+- relalg.calculus
+- sql.subqueries
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Which SQL query matches { s.name | s ∈ Student ∧ ∃ e ∈ Enrolled (e.sid = s.sid ∧ e.grade > 15) }?
+choices:
+- text: SELECT s.name FROM Student s WHERE EXISTS (SELECT 1 FROM Enrolled e WHERE e.sid = s.sid AND e.grade > 15)
+  correct: true
+  why: The tuple variable s becomes a FROM alias and ∃ becomes EXISTS.
+- text: SELECT s.name FROM Student s WHERE NOT EXISTS (SELECT 1 FROM Enrolled e WHERE e.grade <= 15)
+  correct: false
+  why: That is a universal statement, and it is not even correlated with s.
+- text: SELECT name FROM Enrolled WHERE grade > 15
+  correct: false
+  why: Enrolled has no name attribute.
+explanation: |
+  SQL's SELECT ... FROM ... WHERE EXISTS is close to tuple relational calculus: that is its heritage. The JOIN
+  version (with DISTINCT) is equivalent here.

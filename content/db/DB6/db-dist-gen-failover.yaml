@@ -1,0 +1,25 @@
+id: db-dist-gen-failover
+title: Write concern and failover (generated)
+type: db
+sandbox: distributed
+module: DB6
+skills:
+- mongo.scaling
+- nosql.replication
+difficulty: 4
+estimated_minutes: 8
+generator:
+  preset: failover
+sources:
+  course:
+  - 'Chapter 2: MongoDB'
+  docs:
+  - https://www.mongodb.com/docs/manual/core/replica-set-rollbacks/
+prompt: |
+  A replica set acknowledged some writes with different write concerns, then the primary failed. Using the table of
+  which members hold each write, decide what happens to each write after the election.
+explanation: |
+  A new primary must be elected by a majority, and the most up-to-date member of that majority usually wins. A
+  write held by a majority is therefore on every possible winner and survives. A write held by fewer members
+  survives only if the winner happens to have it; otherwise the old primary rolls it back when it rejoins.
+  `w: "majority"` is what makes an acknowledgement durable across failover.

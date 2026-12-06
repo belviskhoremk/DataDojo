@@ -1,0 +1,54 @@
+id: r-d7-parse-mixed-001
+title: Parse the field dates in R
+language: r
+type: write
+module: D7
+skills:
+- time.parse
+tracks:
+- A
+- C
+difficulty: 2
+estimated_minutes: 4
+packages:
+- dplyr
+- readr
+- lubridate
+datasets:
+- messy-gauntlet
+prompt: |
+  `date_recorded` holds ISO dates and day-first dates. Add a column `date` (class `Date`) to `log` with
+  every value parsed, and store the earliest and latest date in `first` and `last`.
+setup: |
+  library(dplyr)
+  library(lubridate)
+  log <- readr::read_csv("/data/messy-gauntlet/penguin_field_log.csv", show_col_types = FALSE)
+starter: |
+  log <- log |> mutate(date = ymd(date_recorded))
+  first <- min(log$date)
+  last <- max(log$date)
+solution: |
+  log <- log |> mutate(date = as_date(parse_date_time(date_recorded, orders = c("Ymd", "dmY"))))
+  first <- min(log$date)
+  last <- max(log$date)
+checks:
+- kind: custom
+  name: every date parsed
+  code: |
+    d <- user$log$date
+    passed <- inherits(d, "Date") && !anyNA(d) && identical(as.numeric(d), as.numeric(sol$log$date))
+    message <- if (passed) "All dates parsed." else if (!inherits(d, "Date")) "`date` should be a Date (wrap with `as_date()`)." else paste0(sum(is.na(d)), " dates failed to parse. Give `parse_date_time()` both orders: c(\"Ymd\", \"dmY\").")
+- kind: compare_object
+  name: first
+- kind: compare_object
+  name: last
+hints:
+- '`parse_date_time(x, orders = c("Ymd", "dmY"))` tries each order per value.'
+explanation: |
+  `ymd()` fails on the day-first values and warns about them; ignoring that warning silently drops about
+  27% of the dates. `parse_date_time()` with several orders handles both formats. It returns a date-time
+  in UTC, so `as_date()` converts it back to a plain date. The log runs from 2007-11-01 to 2009-12-10.
+other_language:
+  python: |
+    dates = pd.to_datetime(log["date_recorded"], format="%Y-%m-%d", errors="coerce").fillna(
+        pd.to_datetime(log["date_recorded"], format="%d/%m/%Y", errors="coerce"))

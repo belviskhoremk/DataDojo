@@ -1,0 +1,39 @@
+id: db-mongo-agg-012
+title: Average stars with product names
+type: db
+sandbox: mongo
+module: DB6
+skills:
+- mongo.aggregation
+- mongo.design
+difficulty: 3
+estimated_minutes: 7
+fixture: mongo/shop.json
+sources:
+  course:
+  - 'Chapter 2: MongoDB'
+prompt: |
+  Reviews reference products by `product_id`. Return `{ name: <product name>, avg_stars: <average>, reviews:
+  <count> }` for every reviewed product, without `_id`, sorted by `avg_stars` from highest to lowest and then by
+  `name`.
+starter: |
+  db.reviews.aggregate([
+    { $lookup: { from: "products", localField: "product_id", foreignField: "_id", as: "p" } },
+    { $group: { _id: "$p.name", avg_stars: { $avg: "$stars" }, reviews: { $sum: 1 } } }
+  ])
+solution: |
+  db.reviews.aggregate([
+    { $group: { _id: "$product_id", avg_stars: { $avg: "$stars" }, reviews: { $sum: 1 } } },
+    { $lookup: { from: "products", localField: "_id", foreignField: "_id", as: "p" } },
+    { $project: { _id: 0, name: { $first: "$p.name" }, avg_stars: 1, reviews: 1 } },
+    { $sort: { avg_stars: -1, name: 1 } }
+  ])
+checks:
+- kind: mongo_result
+hints:
+- After a `$lookup`, the joined field is an array, so `$p.name` is an array of names.
+- Group by the id, then look up, then shape the output.
+explanation: |
+  Reviews are referenced, not embedded: a product can collect unbounded reviews, which would grow its document
+  past useful (and past the 16 MB limit). The price is a `$lookup` at read time. Grouping on `$p.name` groups by
+  a one-element array; it happens to work but leaks the join's shape into the result.

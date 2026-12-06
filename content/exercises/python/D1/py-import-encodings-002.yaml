@@ -1,0 +1,39 @@
+id: py-import-encodings-002
+title: A file that is not UTF-8
+language: python
+type: write
+module: D1
+skills:
+- import.encodings
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+packages:
+- pandas
+prompt: |
+  `/tmp/towns.csv` was exported by an old system in Latin-1 (ISO-8859-1). Read it into `towns` so that the
+  town names are correct (for example "Lomé", "Atakpamé").
+setup: |
+  rows = "town,population\nLomé,1477660\nSokodé,113000\nKara,104000\nAtakpamé,84979\n"
+  with open("/tmp/towns.csv", "wb") as f:
+      f.write(rows.encode("latin-1"))
+  del rows
+starter: |
+  import pandas as pd
+  towns = pd.read_csv("/tmp/towns.csv")
+solution: |
+  import pandas as pd
+  towns = pd.read_csv("/tmp/towns.csv", encoding="latin-1")
+checks:
+- kind: compare_object
+  name: towns
+hints:
+- 'Read the error message: which byte could not be decoded as UTF-8?'
+explanation: |
+  In Latin-1, "é" is the single byte 0xE9, which is not valid UTF-8 on its own, so the default reader
+  fails. Passing the right `encoding` fixes it. Guessing tools (`chardet`) help with unknown files, but the
+  reliable fix is to ask the source and save UTF-8 from then on.
+other_language:
+  r: |
+    towns <- readr::read_csv("/tmp/towns.csv", locale = readr::locale(encoding = "latin1"))

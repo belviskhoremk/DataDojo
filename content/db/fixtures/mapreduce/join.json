@@ -1,0 +1,91 @@
+{
+ "description": "Two datasets mixed in one input: records tagged customers or orders.",
+ "records": [
+  [
+   "orders",
+   {
+    "order_id": 1,
+    "customer_id": "c1",
+    "amount": 120.0
+   }
+  ],
+  [
+   "orders",
+   {
+    "order_id": 6,
+    "customer_id": "c3",
+    "amount": 108.0
+   }
+  ],
+  [
+   "customers",
+   {
+    "customer_id": "c1",
+    "name": "Anouk"
+   }
+  ],
+  [
+   "orders",
+   {
+    "order_id": 4,
+    "customer_id": "c3",
+    "amount": 178.0
+   }
+  ],
+  [
+   "customers",
+   {
+    "customer_id": "c2",
+    "name": "Tomas"
+   }
+  ],
+  [
+   "customers",
+   {
+    "customer_id": "c4",
+    "name": "Kwame"
+   }
+  ],
+  [
+   "orders",
+   {
+    "order_id": 7,
+    "customer_id": "c2",
+    "amount": 51.8
+   }
+  ],
+  [
+   "orders",
+   {
+    "order_id": 5,
+    "customer_id": "c1",
+    "amount": 90.0
+   }
+  ],
+  [
+   "orders",
+   {
+    "order_id": 2,
+    "customer_id": "c2",
+    "amount": 420.0
+   }
+  ],
+  [
+   "customers",
+   {
+    "customer_id": "c3",
+    "name": "Ines"
+   }
+  ],
+  [
+   "orders",
+   {
+    "order_id": 3,
+    "customer_id": "c1",
+    "amount": 112.4
+   }
+  ]
+ ],
+ "splits": 3,
+ "reducers": 2
+}

@@ -1,0 +1,46 @@
+id: r-ggplot-facet-wrap-002
+title: Small multiples by island
+language: r
+type: write
+module: V1
+skills:
+- viz.facets
+tracks:
+- A
+difficulty: 1
+estimated_minutes: 3
+packages:
+- ggplot2
+- readr
+datasets:
+- penguins
+prompt: |
+  Create `p`: a histogram of flipper length, one panel per island (`facet_wrap`), 20 bins.
+setup: |
+  library(ggplot2)
+  penguins <- readr::read_csv("/data/penguins/penguins.csv", show_col_types = FALSE)
+starter: |
+  p <- ggplot(penguins, aes(flipper_length_mm)) + geom_histogram(bins = 20)
+  p
+solution: |
+  p <- ggplot(penguins, aes(flipper_length_mm)) +
+    geom_histogram(bins = 20) +
+    facet_wrap(~island)
+  p
+checks:
+- kind: plot
+  object: p
+  expect:
+    geoms:
+    - histogram
+    facets:
+    - island
+hints:
+- '`facet_wrap(~island)`'
+explanation: |
+  Panels share their scales by default, which is what makes them comparable: Biscoe's long flippers stand
+  out only because the x axis is the same in every panel. Free scales (`scales = "free"`) help read each
+  panel alone and hurt comparison.
+other_language:
+  python: |
+    sns.displot(penguins, x="flipper_length_mm", col="island", bins=20)

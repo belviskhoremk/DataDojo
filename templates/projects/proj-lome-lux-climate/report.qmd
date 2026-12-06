@@ -1,0 +1,28 @@
+---
+title: "Two climates, ten years: Lomé and Luxembourg"
+author: "Your name"
+format:
+  html:
+    toc: false
+execute:
+  echo: false
+  warning: false
+---
+
+```{r}
+suppressPackageStartupMessages({library(dplyr); library(ggplot2)})
+for (f in list.files("R", pattern = "\\.R$", full.names = TRUE)) source(f)
+daily <- read_daily("data/raw/daily.csv")
+```
+
+## Two very different years
+
+## Rain and sun
+
+## Were recent years warmer?
+
+<!-- Anomalies, the trend and its uncertainty; why ten years is short. -->
+
+## About the data
+
+Weather data by Open-Meteo.com (CC BY 4.0), based on ERA5 reanalysis (Copernicus/ECMWF).

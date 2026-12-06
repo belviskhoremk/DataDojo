@@ -1,0 +1,44 @@
+id: r-import-json-002
+title: An array of records
+language: r
+type: write
+module: D1
+skills:
+- import.json
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- jsonlite
+- tibble
+prompt: |
+  `/tmp/stations.json` is an array of station records. Read it with `jsonlite::fromJSON()` into a tibble
+  `stations` (one row per station), then keep only stations whose `active` field is `TRUE`.
+setup: |
+  writeLines('[
+    {"id": "LU-ESCH", "city": "Esch-sur-Alzette", "lat": 49.50, "active": true},
+    {"id": "LU-LUXV", "city": "Luxembourg", "lat": 49.61, "active": true},
+    {"id": "LU-VIAN", "city": "Vianden", "lat": 49.93, "active": false},
+    {"id": "TG-LOME", "city": "Lome", "lat": 6.13, "active": true}
+  ]', "/tmp/stations.json")
+starter: |
+  library(jsonlite)
+  stations <- read_json("/tmp/stations.json")
+solution: |
+  library(jsonlite)
+  stations <- fromJSON("/tmp/stations.json") |> tibble::as_tibble()
+  stations <- stations[stations$active, ]
+checks:
+- kind: compare_object
+  name: stations
+hints:
+- '`fromJSON()` simplifies an array of records to a data frame; `read_json()` returns nested lists.'
+explanation: |
+  `fromJSON()` simplifies by default: an array of objects with the same fields becomes a data frame, and JSON
+  `true`/`false` become logicals. `read_json()` keeps the nested list structure, which is what you want for
+  irregular data you will reshape with `unnest_*()`.
+other_language:
+  python: |
+    stations = pd.read_json("/tmp/stations.json")
+    stations = stations[stations["active"]]

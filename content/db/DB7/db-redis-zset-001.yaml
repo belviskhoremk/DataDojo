@@ -1,0 +1,27 @@
+id: db-redis-zset-001
+title: The top 3 drivers by rating
+type: db
+sandbox: redis
+module: DB7
+skills:
+- redis.structures
+difficulty: 2
+estimated_minutes: 4
+fixture: redis/rides.redis
+sources:
+  course:
+  - 'Chapter 3: Redis'
+  docs:
+  - https://redis.io/docs/latest/commands/zrange/
+prompt: |
+  `drivers:rating` is a sorted set of drivers scored by rating. Return the three best drivers with their scores,
+  best first.
+starter: |
+  ZRANGE drivers:rating 0 2 WITHSCORES
+solution: |
+  ZRANGE drivers:rating 0 2 REV WITHSCORES
+hints:
+- Sorted sets are ordered from the lowest score.
+explanation: |
+  Ranks count from the lowest score. `REV` (or the older `ZREVRANGE`) reverses the order. A sorted set keeps
+  members ordered on every write, so a top-k read is O(log n + k).

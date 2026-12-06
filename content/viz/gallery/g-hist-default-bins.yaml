@@ -1,0 +1,32 @@
+id: g-hist-default-bins
+title: A histogram with too few bins
+verdict: bad
+question_type: distribution
+chart_type: histogram
+language: python
+packages: [pandas, matplotlib]
+datasets: [penguins]
+code: |
+  import pandas as pd
+  import matplotlib.pyplot as plt
+  penguins = pd.read_csv("/data/penguins/penguins.csv")
+  fig, ax = plt.subplots(figsize=(6, 3.5))
+  ax.hist(penguins["body_mass_g"].dropna(), bins=4)
+  ax.set_title("Body mass")
+alt: A histogram of penguin body mass with only four wide bars.
+explanation: |
+  Four bins hide the two-peaked shape created by the mix of species. The title names the variable but
+  says nothing about what to see.
+problems:
+  - "Too few bins hide the bimodal shape."
+  - "No axis labels or units."
+  - "Title does not state a finding."
+fix_code: |
+  import pandas as pd
+  import matplotlib.pyplot as plt
+  penguins = pd.read_csv("/data/penguins/penguins.csv")
+  fig, ax = plt.subplots(figsize=(6, 3.5))
+  ax.hist(penguins["body_mass_g"].dropna(), bins=range(2600, 6600, 150), color="grey")
+  ax.set_xlabel("Body mass (g)")
+  ax.set_ylabel("Penguins")
+  ax.set_title("Body mass has two peaks: Gentoos form their own group")

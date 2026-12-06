@@ -1,0 +1,31 @@
+id: db-norm-3nf-001
+title: Which relation does synthesis add?
+type: choose
+language: sql
+module: DB1
+skills:
+- norm.3nf_synthesis
+- norm.keys
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 4
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  R(A, B, C, D) with minimal cover { A -> B, C -> D }. The only candidate key is AC. Synthesis first gives
+  R1(A, B) and R2(C, D). What is the final 3NF decomposition?
+choices:
+- text: R1(A, B), R2(C, D), R3(A, C)
+  correct: true
+  why: No part contains the key AC, so a relation holding the key is added; it makes the decomposition lossless.
+- text: R1(A, B), R2(C, D)
+  correct: false
+  why: R1 ∩ R2 is empty, so the join is a Cartesian product and loses which A goes with which C.
+- text: R(A, B, C, D) is already in 3NF.
+  correct: false
+  why: A -> B has a left side that is not a superkey and B is not prime.
+explanation: |
+  The key relation records the association between the independent parts. Without it, the decomposition is
+  lossy even though every FD is preserved.

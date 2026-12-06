@@ -1,0 +1,49 @@
+id: r-s4-center-001
+title: An intercept that means something
+language: r
+type: write
+module: S4
+skills:
+- model.linear
+- model.interpret
+tracks:
+- A
+- C
+difficulty: 2
+estimated_minutes: 3
+packages:
+- readr
+datasets:
+- penguins
+prompt: |
+  In `lm(body_mass_g ~ flipper_length_mm)` the intercept is the mass of a penguin with 0 mm flippers.
+  Refit with flipper length centred at 200 mm (`I(flipper_length_mm - 200)`). Store the new intercept in
+  `mass_at_200` and the slope in `slope`.
+setup: |
+  penguins <- readr::read_csv("/data/penguins/penguins.csv", show_col_types = FALSE)
+starter: |
+  model <- lm(body_mass_g ~ flipper_length_mm, data = penguins)
+  mass_at_200 <- NA
+  slope <- NA
+solution: |
+  model <- lm(body_mass_g ~ I(flipper_length_mm - 200), data = penguins)
+  mass_at_200 <- unname(coef(model)[1])
+  slope <- unname(coef(model)[2])
+checks:
+- kind: compare_object
+  name: mass_at_200
+  options:
+    tolerance: 1.0e-06
+- kind: compare_object
+  name: slope
+  options:
+    tolerance: 1.0e-06
+hints:
+- '`I()` protects arithmetic inside a formula.'
+explanation: |
+  The slope (49.7 g/mm) is unchanged; the intercept becomes the expected mass at 200 mm, 4,156 g,
+  instead of an impossible -5,781 g. Centring changes what the intercept describes, not the fit, and it
+  makes main effects interpretable when interactions are present.
+other_language:
+  python: |
+    m = smf.ols("body_mass_g ~ I(flipper_length_mm - 200)", penguins).fit()

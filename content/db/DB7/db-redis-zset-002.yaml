@@ -1,0 +1,26 @@
+id: db-redis-zset-002
+title: Drivers rated 4.5 or more
+type: db
+sandbox: redis
+module: DB7
+skills:
+- redis.structures
+difficulty: 3
+estimated_minutes: 4
+fixture: redis/rides.redis
+sources:
+  course:
+  - 'Chapter 3: Redis'
+  docs:
+  - https://redis.io/docs/latest/commands/zrange/
+prompt: |
+  Return the drivers with a rating of at least 4.5 and strictly below 4.9, lowest first, without scores.
+starter: |
+  ZRANGE drivers:rating 4.5 4.9 BYSCORE
+solution: |
+  ZRANGE drivers:rating 4.5 (4.9 BYSCORE
+hints:
+- Score bounds are inclusive unless prefixed with an open parenthesis.
+explanation: |
+  `(4.9` means "greater than" or "less than" 4.9, excluding it. `-inf` and `+inf` are valid bounds. The same
+  syntax works in `ZCOUNT` and `ZREMRANGEBYSCORE`.

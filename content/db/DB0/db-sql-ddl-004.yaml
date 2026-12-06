@@ -1,0 +1,36 @@
+id: db-sql-ddl-004
+title: Keep the products, forget the supplier
+type: db
+sandbox: sql
+module: DB0
+skills:
+- rdb.referential_actions
+- sql.ddl
+difficulty: 3
+estimated_minutes: 6
+fixture: sql/shop.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  When a supplier is deleted, its products should stay in the catalogue with `supplier_id` set to NULL. Change
+  the foreign key `product_supplier_id_fkey` accordingly (constraints cannot be altered in place: drop and re-add).
+starter: |
+  DELETE FROM supplier WHERE supplier_id = 3;
+solution_sql: |
+  ALTER TABLE product
+    DROP CONSTRAINT product_supplier_id_fkey,
+    ADD CONSTRAINT product_supplier_id_fkey
+      FOREIGN KEY (supplier_id) REFERENCES supplier (supplier_id) ON DELETE SET NULL;
+checks:
+- kind: sql_ok
+  statement: DELETE FROM supplier WHERE supplier_id = 3
+  message: 'Deleting supplier 3 still fails: the foreign key should use ON DELETE SET NULL.'
+- kind: sql_result
+  query: SELECT product_id, supplier_id FROM product WHERE product_id IN (105, 106, 111) ORDER BY product_id
+  label: Its products remain, without supplier
+hints:
+- '`ALTER TABLE t DROP CONSTRAINT name, ADD CONSTRAINT name FOREIGN KEY (...) REFERENCES ... ON DELETE SET NULL`'
+explanation: |
+  SET NULL fits optional relationships: the product exists without a supplier. It requires the column to be
+  nullable. Doing the drop and add in one ALTER TABLE statement keeps the table protected throughout.

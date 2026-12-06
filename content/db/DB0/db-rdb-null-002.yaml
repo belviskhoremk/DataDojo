@@ -1,0 +1,29 @@
+id: db-rdb-null-002
+title: Counting with NULLs
+type: choose
+language: sql
+module: DB0
+skills:
+- rdb.null_logic
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 2
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Column `phone` has values ('123', NULL, '456', NULL, '123'). What do `COUNT(*)`, `COUNT(phone)` and
+  `COUNT(DISTINCT phone)` return?
+choices:
+- text: 5, 3, 2
+  correct: true
+  why: COUNT(*) counts rows; COUNT(col) skips NULLs; DISTINCT then removes the repeated '123'.
+- text: 5, 5, 3
+  correct: false
+  why: COUNT(phone) ignores NULLs, and NULL is not counted as a distinct value.
+- text: 3, 3, 2
+  correct: false
+  why: COUNT(*) counts every row, NULLs included.
+explanation: |
+  All aggregates except COUNT(*) ignore NULLs. That is why SUM over an empty or all-NULL group is NULL, not 0.

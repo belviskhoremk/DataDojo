@@ -1,0 +1,45 @@
+id: py-s9-degree-001
+title: Who has the most connections?
+language: python
+type: write
+module: S9
+skills:
+- net.degree
+tracks:
+- B
+- C
+difficulty: 1
+estimated_minutes: 3
+packages:
+- networkx
+prompt: |
+  Zachary's karate club (34 members, edges between members who met outside the club) ships with networkx.
+  Store each member's degree in `deg` (a dict from node to degree), the two members with the highest
+  degree in `top2` (a list, highest first) and the mean degree in `mean_deg`.
+setup: |
+  import networkx as nx
+  G = nx.karate_club_graph()
+starter: |
+  deg = {}
+  top2 = []
+  mean_deg = None
+solution: |
+  deg = dict(G.degree())
+  top2 = sorted(deg, key=deg.get, reverse=True)[:2]
+  mean_deg = sum(deg.values()) / len(deg)
+checks:
+- kind: compare_object
+  name: top2
+- kind: compare_object
+  name: mean_deg
+  options:
+    tolerance: 1.0e-09
+hints:
+- '`G.degree()` yields (node, degree) pairs; `dict()` turns them into a dictionary.'
+explanation: |
+  Members 33 (17 ties) and 0 (16 ties) are the club's two leaders, the administrator and the instructor
+  whose dispute split the club. The mean degree is about 4.6, so the leaders have more than three times
+  the typical number of ties: degree distributions in social networks are usually skewed like this.
+other_language:
+  r: |
+    g <- igraph::make_graph("Zachary"); deg <- igraph::degree(g)

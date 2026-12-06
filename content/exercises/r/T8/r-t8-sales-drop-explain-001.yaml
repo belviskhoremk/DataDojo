@@ -1,0 +1,36 @@
+id: r-t8-sales-drop-explain-001
+title: Sales dropped 10% last week
+language: r
+type: explain
+module: T8
+skills:
+- interview.cases
+tracks:
+- B
+- D
+difficulty: 3
+estimated_minutes: 5
+interview: true
+packages: []
+prompt: Explain, then compare with the model answer.
+question: |
+  The weekly dashboard shows sales down 10% compared with the previous week. The CEO asks you why.
+  Describe how you would investigate, in order.
+model_answer: |
+  First, check that the drop is real: data pipeline delays, missing stores or tracking changes, and
+  whether the same week last year also dropped (seasonality, holidays, weather, paydays). Then
+  decompose: sales = visitors x conversion x average order value, and see which factor moved. Next,
+  segment the moving factor: by channel, region, device, new versus returning customers, product
+  category, to find where the drop is concentrated. Then look for causes in that segment: a release, a
+  price change, a stock-out, a competitor promotion, an outage, a marketing campaign that ended.
+  Finally, size the explanation (does it account for most of the 10%?) and recommend an action or a
+  check, with how confident you are.
+key_points:
+- verify the data before explaining it
+- compare with seasonality and last year
+- decompose the metric into factors
+- segment to localise the change
+- look for internal and external events, then size them
+explanation: |
+  The structure matters more than guessing a cause. Decomposition plus segmentation turns a vague
+  question into a few specific ones, and checking the data first avoids explaining a bug.

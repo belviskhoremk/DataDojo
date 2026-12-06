@@ -1,0 +1,31 @@
+id: r-s5-metric-choice-choose-001
+title: The right metric for a recall campaign
+language: r
+type: choose
+module: S5
+skills:
+- ml.metrics
+tracks:
+- B
+- D
+difficulty: 2
+estimated_minutes: 2
+interview: true
+packages: []
+prompt: |
+  A car maker can inspect 500 of 50,000 cars for a rare defect (about 1% of cars). A model ranks cars by
+  defect risk. Which metric best matches the decision?
+choices:
+- text: Precision (or number of defects found) among the top 500 ranked cars.
+  correct: true
+  why: The capacity is fixed; what matters is how many defects the 500 inspections catch.
+- text: Overall accuracy at a 0.5 threshold.
+  correct: false
+  why: With 1% defects, predicting "no defect" everywhere is 99% accurate and useless.
+- text: R squared.
+  correct: false
+  why: R squared is for continuous outcomes.
+explanation: |
+  Choose the metric from the decision: with a fixed budget of actions, precision at k (or recall at k)
+  measures exactly what the business gets. AUC is a useful summary but averages over thresholds you
+  will never use.

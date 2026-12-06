@@ -1,0 +1,31 @@
+id: r-import-api-001
+title: A reproducible API pull
+language: r
+type: choose
+module: D1
+skills:
+- import.api
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 2
+sources:
+  course:
+  - Importing data
+prompt: |
+  Your report pulls indicators from a public statistics API every time it is rendered. Last month a figure
+  silently changed because the source revised its data. What is the best fix?
+choices:
+- text: Download once in a separate script, save the raw response with the retrieval date, and build the report from the saved
+    file.
+  correct: true
+  why: The report becomes reproducible, and refreshing the data is a deliberate, dated step.
+- text: Call the API in the report, but round the numbers so small revisions do not show.
+  correct: false
+  why: Rounding hides revisions instead of controlling them, and the report still depends on the network.
+- text: Copy the numbers from the website into the report text.
+  correct: false
+  why: Manual copying is not reproducible and loses the link between figure and source.
+explanation: |
+  Separate acquisition from analysis: `fetch` writes raw files (with date and query recorded), `analysis`
+  reads only local files. This is the structure the project packs use (`data/fetch_data.py`).

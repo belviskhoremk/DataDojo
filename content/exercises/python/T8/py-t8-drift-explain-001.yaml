@@ -1,0 +1,36 @@
+id: py-t8-drift-explain-001
+title: Monitoring a model in production
+language: python
+type: explain
+module: T8
+skills:
+- interview.ml
+tracks:
+- B
+- D
+difficulty: 4
+estimated_minutes: 5
+interview: true
+packages: []
+prompt: Explain, then compare with the model answer.
+question: |
+  A churn model has been in production for six months. How would you find out whether it still works,
+  and what would you monitor?
+model_answer: |
+  First, performance where labels arrive: churn is known after a delay, so track AUC, precision at the
+  action threshold and calibration on each monthly cohort once its outcomes are in, against the
+  validation baseline. Because labels lag, also monitor leading signals: the distribution of each input
+  feature (missing rates, ranges, a population stability index or similar) and of the predicted scores,
+  compared with training data. Check the pipeline itself: schema changes, upstream definitions,
+  volumes. Finally, check the business side: are the retention offers sent to flagged customers
+  working? A model can stay accurate while the intervention stops paying off. Set alert thresholds and a
+  retraining plan in advance.
+key_points:
+- label delay, so evaluate cohorts when outcomes arrive
+- monitor input and score distributions as early warnings
+- calibration, not just ranking
+- data pipeline and definition changes
+- business impact of the action, ideally with a holdout group
+explanation: |
+  Strong answers separate data drift (inputs change), concept drift (the relation to the outcome
+  changes) and pipeline bugs, and mention a small untreated holdout to keep measuring causal impact.

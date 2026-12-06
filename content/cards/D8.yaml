@@ -1,0 +1,85 @@
+module: D8
+cards:
+- id: card-d8-na-kinds
+  front: Name three meanings a missing value can have.
+  back: Not applicable (no spouse), not recorded (sensor down), not known yet (pending result). Each needs a different
+    treatment; a single NA hides the difference, so keep a reason column when it matters.
+  skills:
+  - clean.na_semantics
+  tracks:
+  - A
+  - B
+  - C
+  - D
+- id: card-d8-sentinel
+  front: What is a sentinel value and why is it dangerous?
+  back: A number standing for missing (-999, 0, 9999). Left in, it distorts means and models without any error.
+    Replace sentinels with NA right after loading.
+  code_r: mutate(x = na_if(x, -999))
+  code_python: df["x"] = df["x"].replace(-999, np.nan)
+  skills:
+  - clean.na_semantics
+  tracks:
+  - A
+  - B
+  - C
+  - D
+- id: card-d8-impute-variance
+  front: What does mean imputation do to the variance?
+  back: Shrinks it (and correlations) because every filled value sits at the center. Impute within groups, add a
+    missing-indicator column, or use model-based or multiple imputation.
+  skills:
+  - clean.impute
+  tracks:
+  - A
+  - B
+  - C
+  - D
+- id: card-d8-duplicates-key
+  front: Exact duplicates versus duplicated keys?
+  back: 'Exact duplicate rows are usually load errors and can be dropped. Duplicated keys with different values
+    are conflicts: decide a rule (latest, most complete) and log it.'
+  code_r: distinct(); count(id) |> filter(n > 1)
+  code_python: df.duplicated(); df[df.duplicated("id", keep=False)]
+  skills:
+  - clean.duplicates
+  tracks:
+  - A
+  - B
+  - C
+  - D
+- id: card-d8-outlier-iqr
+  front: The IQR rule for outliers?
+  back: Flag values below Q1 minus 1.5 IQR or above Q3 plus 1.5 IQR. Flag and investigate; delete only impossible
+    values (negative ages), never unusual but real ones.
+  skills:
+  - clean.outliers
+  tracks:
+  - A
+  - B
+  - C
+  - D
+- id: card-d8-labels
+  front: How do you clean inconsistent category labels?
+  back: Normalise case and whitespace, then map variants to canonical labels with an explicit dictionary, and check
+    that no unmapped labels remain.
+  code_r: mutate(sex = case_match(str_to_lower(str_trim(sex)), c("m", "male") ~ "male", .default = NA))
+  code_python: df["sex"].str.strip().str.lower().map(mapping)
+  skills:
+  - clean.labels
+  tracks:
+  - A
+  - B
+  - C
+  - D
+- id: card-d8-units
+  front: How do you spot mixed units in one column?
+  back: Look for a bimodal distribution or values in impossible ranges (body mass of 4.2 among values of 4,200).
+    Convert using a rule tied to the range or a unit column, and document it.
+  skills:
+  - clean.units
+  tracks:
+  - A
+  - B
+  - C
+  - D

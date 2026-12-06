@@ -1,0 +1,52 @@
+id: py-seaborn-hue-003
+title: Hue and style in one call
+language: python
+type: write
+module: V2
+skills:
+- viz.seaborn
+- viz.aesthetics
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+packages:
+- pandas
+- matplotlib
+- seaborn
+datasets:
+- penguins
+prompt: |
+  Draw a seaborn scatter plot of flipper length (x) against body mass (y), with species mapped to both
+  colour (`hue`) and marker (`style`), and a legend titled "species".
+setup: |
+  import pandas as pd
+  import matplotlib.pyplot as plt
+  import seaborn as sns
+  penguins = pd.read_csv("/data/penguins/penguins.csv")
+starter: |
+  ax = sns.scatterplot(data=penguins, x="flipper_length_mm", y="body_mass_g")
+solution: |
+  ax = sns.scatterplot(data=penguins, x="flipper_length_mm", y="body_mass_g", hue="species", style="species")
+checks:
+- kind: plot
+  expect:
+    geoms:
+    - point
+    labels:
+    - colour
+- kind: custom
+  name: three marker styles
+  code: |
+    import numpy as np
+    paths = user.ax.collections[0].get_paths()
+    passed = len({tuple(np.round(p.vertices.flatten(), 3)) for p in paths}) >= 3
+    message = "Species use different markers." if passed else "Map species to `style=` as well as `hue=`."
+hints:
+- '`hue=` maps colour, `style=` maps marker shape.'
+explanation: |
+  Seaborn maps variables to aesthetics by keyword, like `aes()` in ggplot. Using the same variable for hue
+  and style is redundant encoding: the chart survives greyscale printing and colour-vision deficiency.
+other_language:
+  r: |
+    ggplot(penguins, aes(flipper_length_mm, body_mass_g, colour = species, shape = species)) + geom_point()

@@ -1,0 +1,27 @@
+id: db-redis-str-001
+title: Count the trips of the day
+type: db
+sandbox: redis
+module: DB7
+skills:
+- redis.strings
+difficulty: 1
+estimated_minutes: 3
+fixture: redis/rides.redis
+sources:
+  course:
+  - 'Chapter 3: Redis'
+  docs:
+  - https://redis.io/docs/latest/commands/incr/
+prompt: |
+  The key `trips:count:2026-03-02` holds the number of trips today. Three more trips just finished. Add them with
+  one command; its reply must be the new total.
+starter: |
+  GET trips:count:2026-03-02
+solution: |
+  INCRBY trips:count:2026-03-02 3
+hints:
+- There is a command that adds n to an integer string and returns the result.
+explanation: |
+  `INCRBY` is atomic: two app servers incrementing at the same time can never lose an update, unlike GET then
+  SET. The value is stored as a string but treated as a 64-bit integer.

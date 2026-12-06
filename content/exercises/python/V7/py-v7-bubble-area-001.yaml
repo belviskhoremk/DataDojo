@@ -1,0 +1,70 @@
+id: py-v7-bubble-area-001
+title: Bubble size by area, not radius
+language: python
+type: write
+module: V7
+skills:
+- viz.honest_area
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 6
+packages:
+- pandas
+- numpy
+- matplotlib
+datasets:
+- wdi-west-africa
+prompt: |
+  Draw `fig`: a scatter of life expectancy (y) against GDP per capita (x, log scale) for the nine West
+  African countries in 2023, with bubble **area** proportional to population. matplotlib's `s` is already
+  an area (points squared), so pass `s = population / 1e6 * 3` (3 points² per million people). Add axis
+  labels and a title that states the finding.
+setup: |
+  import numpy as np
+  import pandas as pd
+  import matplotlib.pyplot as plt
+  wdi = pd.read_csv("/data/wdi-west-africa/indicators_long.csv")
+  countries = pd.read_csv("/data/wdi-west-africa/countries.csv")
+  w = (wdi[wdi["year"] == 2023].pivot(index="iso3", columns="indicator", values="value")
+       .join(countries.set_index("iso3")).query("region == 'West Africa'"))
+starter: |
+  fig, ax = plt.subplots()
+  ax.scatter(w["NY.GDP.PCAP.KD"], w["SP.DYN.LE00.IN"], s=(w["SP.POP.TOTL"] / 1e6) ** 2)
+solution: |
+  fig, ax = plt.subplots(figsize=(7, 4.5))
+  ax.scatter(w["NY.GDP.PCAP.KD"], w["SP.DYN.LE00.IN"], s=w["SP.POP.TOTL"] / 1e6 * 3, alpha=0.6, color="#0072B2")
+  ax.set_xscale("log")
+  ax.set_xlabel("GDP per capita, constant 2015 US$ (log scale)")
+  ax.set_ylabel("Life expectancy (years)")
+  ax.set_title("Richer West African countries tend to live longer; Nigeria is the outlier in size, not position")
+checks:
+- kind: custom
+  name: area proportional to population
+  code: |
+    import numpy as np
+    ax = user.fig.axes[0]
+    sizes = ax.collections[0].get_sizes()
+    pop = user.w["SP.POP.TOTL"].to_numpy() / 1e6
+    passed = len(sizes) == len(pop) and np.allclose(sizes / pop, 3, rtol=1e-6)
+    message = "Bubble areas are proportional to population." if passed else "Pass `s=w[\"SP.POP.TOTL\"] / 1e6 * 3`: `s` is an area, so do not square the population."
+- kind: plot
+  expect:
+    geoms:
+    - point
+    scales:
+      x: log10
+    labels:
+    - title
+    - x
+    - y
+hints:
+- '`s` in `ax.scatter` is the marker area in points squared.'
+explanation: |
+  Readers judge bubbles by area. Squaring the value (or setting the radius proportional to it) makes a
+  country with twice the population look four times as big, and Nigeria (about 230 million people) would
+  swallow the chart. In ggplot, `scale_size_area()` maps values to area with zero at zero.
+other_language:
+  r: |
+    ggplot(w, aes(gdp, le, size = pop)) + geom_point(alpha = 0.6) + scale_size_area(max_size = 15) + scale_x_log10()

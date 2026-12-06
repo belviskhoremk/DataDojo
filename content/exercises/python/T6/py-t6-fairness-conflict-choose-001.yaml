@@ -1,0 +1,33 @@
+id: py-t6-fairness-conflict-choose-001
+title: You cannot have all three
+language: python
+type: choose
+module: T6
+skills:
+- ethics.fairness
+tracks:
+- B
+- C
+difficulty: 4
+estimated_minutes: 3
+interview: true
+packages: []
+prompt: |
+  A risk score is equally well calibrated for two groups (a score of 0.3 means a 30% risk in both), but the
+  groups have different base rates. Can the score also give both groups equal false positive and false
+  negative rates?
+choices:
+- text: 'No: with different base rates and an imperfect predictor, calibration and equal error rates cannot all hold at once,
+    so you must choose which fairness criterion fits the harm.'
+  correct: true
+  why: This is the impossibility result of Kleinberg et al. and Chouldechova (2016 to 2017).
+- text: Yes, by retraining with more data.
+  correct: false
+  why: The conflict is mathematical, not a matter of sample size.
+- text: Yes, by removing the group variable.
+  correct: false
+  why: That changes nothing about base rates or error rates.
+explanation: |
+  Fairness criteria encode different values: calibration (a score means the same thing for everyone),
+  equal error rates (the same chance of being wrongly flagged), equal selection rates. Choosing among them
+  is a policy decision to make explicitly with stakeholders, not a technical default.

@@ -1,0 +1,30 @@
+id: db-redis-ops-002
+title: Replication is asynchronous
+type: choose
+language: sql
+module: DB7
+skills:
+- redis.ops
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 4
+sources:
+  course:
+  - 'Chapter 3: Redis'
+prompt: |
+  A client writes to a Redis primary and receives OK. The primary crashes before the write reaches its replica,
+  and the replica is promoted. What does the client see when it reads the key from the new primary?
+choices:
+- text: 'The old value (or no key): the acknowledged write is lost.'
+  correct: true
+  why: Redis acknowledges before replicating; WAIT can reduce, but not remove, this window.
+- text: The new value, because OK means the replica has the write.
+  correct: false
+  why: OK only means the primary applied it in memory.
+- text: An error until the old primary comes back.
+  correct: false
+  why: The promoted replica serves reads and writes with its own data.
+explanation: |
+  Asynchronous replication favours latency and availability over consistency: a classic PA/EL choice. `WAIT n
+  timeout` blocks until n replicas acknowledge, but a failover can still pick a replica that missed the write.

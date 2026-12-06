@@ -1,0 +1,37 @@
+id: db-mongo-agg-002
+title: Revenue per city, highest first
+type: db
+sandbox: mongo
+module: DB6
+skills:
+- mongo.aggregation
+difficulty: 2
+estimated_minutes: 5
+fixture: mongo/rides.json
+sources:
+  course:
+  - 'Chapter 2: MongoDB'
+prompt: |
+  Revenue only comes from completed trips. Return `{ _id: <city>, revenue: <sum of fares> }` per city, sorted
+  by revenue from highest to lowest.
+starter: |
+  db.trips.aggregate([
+    { $group: { _id: "$city", revenue: { $sum: "$fare" } } },
+    { $sort: { revenue: -1 } }
+  ])
+solution: |
+  db.trips.aggregate([
+    { $match: { status: "completed" } },
+    { $group: { _id: "$city", revenue: { $sum: "$fare" } } },
+    { $sort: { revenue: -1 } }
+  ])
+checks:
+- kind: mongo_result
+hints:
+- Filter before grouping, with a stage at the start of the pipeline.
+explanation: |
+  Stages run in order, each on the output of the previous one. `$match` first is both correct (cancelled trips
+  never earned anything) and efficient (it can use an index and shrinks the data early). `$match` after
+  `$group` would be the HAVING of SQL.
+other_language:
+  sql: SELECT city AS _id, SUM(fare) AS revenue FROM trips WHERE status = 'completed' GROUP BY city ORDER BY revenue DESC;

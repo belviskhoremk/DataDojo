@@ -1,0 +1,52 @@
+id: r-ggplot-facet-grid-003
+title: A grid of species and sex
+language: r
+type: write
+module: V1
+skills:
+- viz.facets
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- ggplot2
+- dplyr
+- readr
+datasets:
+- penguins
+prompt: |
+  Create `p`: a histogram of body mass (20 bins) in a grid with sex in rows and species in columns
+  (`facet_grid`). Drop penguins with unknown sex first.
+setup: |
+  library(ggplot2)
+  library(dplyr)
+  penguins <- readr::read_csv("/data/penguins/penguins.csv", show_col_types = FALSE)
+starter: |
+  p <- ggplot(penguins, aes(body_mass_g)) + geom_histogram(bins = 20) + facet_wrap(~species)
+  p
+solution: |
+  p <- penguins |>
+    filter(!is.na(sex)) |>
+    ggplot(aes(body_mass_g)) +
+    geom_histogram(bins = 20) +
+    facet_grid(rows = vars(sex), cols = vars(species))
+  p
+checks:
+- kind: plot
+  object: p
+  expect:
+    geoms:
+    - histogram
+    facets:
+    - sex
+    - species
+hints:
+- '`facet_grid(rows = vars(sex), cols = vars(species))`, or the formula `sex ~ species`.'
+explanation: |
+  `facet_grid` crosses two variables, so columns line up by species and rows by sex. Comparing down a column
+  shows the sex difference within a species; comparing across a row shows species differences. Without the
+  filter, an `NA` row of panels appears.
+other_language:
+  python: |
+    sns.displot(penguins.dropna(subset=["sex"]), x="body_mass_g", row="sex", col="species", bins=20)

@@ -1,0 +1,54 @@
+id: py-metrics-001
+title: Precision, recall and F1
+language: python
+type: write
+module: S5
+skills:
+- ml.metrics
+tracks:
+- B
+- C
+difficulty: 2
+estimated_minutes: 3
+packages:
+- scikit-learn
+datasets: []
+sources:
+  course:
+  - Model evaluation
+prompt: |
+  Given `y_true` and `y_pred`, compute `precision`, `recall` and `f1` for the positive class with
+  `sklearn.metrics`.
+setup: |
+  y_true = [1, 0, 1, 1, 0, 0, 1, 0, 0, 1]
+  y_pred = [1, 0, 0, 1, 0, 1, 1, 0, 0, 0]
+starter: |
+  precision = recall = f1 = None
+solution: |
+  from sklearn.metrics import f1_score, precision_score, recall_score
+  precision = precision_score(y_true, y_pred)
+  recall = recall_score(y_true, y_pred)
+  f1 = f1_score(y_true, y_pred)
+checks:
+- kind: compare_object
+  name: precision
+  options:
+    tolerance: 1.0e-09
+- kind: compare_object
+  name: recall
+  options:
+    tolerance: 1.0e-09
+- kind: compare_object
+  name: f1
+  options:
+    tolerance: 1.0e-09
+hints:
+- 'Precision: of the predicted positives, how many are right. Recall: of the real positives, how many were found.'
+explanation: |
+  Here 3 of 4 predicted positives are right (precision 0.75) and 3 of 5 real positives are found (recall
+  0.6). F1 is their harmonic mean, 0.667. Which one matters depends on the cost of each error type.
+other_language:
+  r: |
+    tp <- sum(y_true == 1 & y_pred == 1)
+    precision <- tp / sum(y_pred == 1)
+    recall <- tp / sum(y_true == 1)

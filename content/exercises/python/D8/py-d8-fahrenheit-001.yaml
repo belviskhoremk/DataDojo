@@ -1,0 +1,51 @@
+id: py-d8-fahrenheit-001
+title: New York weather in metric units
+language: python
+type: write
+module: D8
+skills:
+- clean.units
+- transform.mutate
+tracks:
+- A
+difficulty: 1
+estimated_minutes: 3
+packages:
+- pandas
+datasets:
+- flights-sample
+prompt: |
+  The airport weather data use US units: `temp` in °F, `precip` in inches and `visib` in miles. Add
+  `temp_c`, `precip_mm` and `visib_km` to `weather`, and store the mean `temp_c` per month in `monthly`
+  (a Series indexed by month).
+setup: |
+  import pandas as pd
+  weather = pd.read_csv("/data/flights-sample/weather.csv")
+starter: |
+  weather["temp_c"] = weather["temp"] - 32
+  monthly = weather.groupby("month")["temp_c"].mean()
+solution: |
+  weather = weather.assign(
+      temp_c=(weather["temp"] - 32) * 5 / 9,
+      precip_mm=weather["precip"] * 25.4,
+      visib_km=weather["visib"] * 1.609344,
+  )
+  monthly = weather.groupby("month")["temp_c"].mean()
+checks:
+- kind: compare_object
+  name: weather
+  options:
+    tolerance: 1.0e-06
+- kind: compare_object
+  name: monthly
+  options:
+    tolerance: 1.0e-06
+hints:
+- °C = (°F - 32) × 5/9; 1 inch = 25.4 mm; 1 mile = 1.609344 km.
+explanation: |
+  New York runs from about 2 °C in January to 26 °C in July. Put units in column names (`temp_c`,
+  `precip_mm`) so nobody has to guess, and convert once, at the start, rather than in every chart.
+  The Mars Climate Orbiter was lost in 1999 because one team used pound-seconds and another newton-seconds.
+other_language:
+  r: |
+    weather <- weather |> mutate(temp_c = (temp - 32) * 5 / 9, precip_mm = precip * 25.4, visib_km = visib * 1.609344)

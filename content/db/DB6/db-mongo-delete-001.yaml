@@ -1,0 +1,29 @@
+id: db-mongo-delete-001
+title: Purge old cancelled trips
+type: db
+sandbox: mongo
+module: DB6
+skills:
+- mongo.crud
+difficulty: 2
+estimated_minutes: 4
+fixture: mongo/rides.json
+sources:
+  course:
+  - 'Chapter 2: MongoDB'
+prompt: |
+  Delete the cancelled trips requested before 1 February 2026 (UTC). Keep everything else.
+starter: |
+  db.trips.deleteOne({ status: "cancelled", requested_at: { $lt: ISODate("2026-02-01T00:00:00Z") } })
+solution: |
+  db.trips.deleteMany({ status: "cancelled", requested_at: { $lt: ISODate("2026-02-01T00:00:00Z") } })
+checks:
+- kind: mongo_state
+  collection: trips
+hints:
+- There is a `...One` and a `...Many` version of each write method.
+explanation: |
+  `deleteMany` removes every match. Run the same filter with `find` first to see what you are about to delete:
+  there is no undo.
+other_language:
+  sql: DELETE FROM trips WHERE status = 'cancelled' AND requested_at < TIMESTAMP '2026-02-01 00:00:00';

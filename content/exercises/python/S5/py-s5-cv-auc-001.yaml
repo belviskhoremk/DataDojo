@@ -1,0 +1,61 @@
+id: py-s5-cv-auc-001
+title: Cross-validated AUC
+language: python
+type: write
+module: S5
+skills:
+- ml.cv
+- ml.pipelines
+- ml.metrics
+tracks:
+- B
+- C
+difficulty: 2
+estimated_minutes: 4
+packages:
+- pandas
+- scikit-learn
+datasets:
+- heart-disease
+prompt: |
+  Estimate the ROC AUC of a pipeline (standard scaling, then logistic regression) with 5-fold
+  stratified cross-validation (`StratifiedKFold(5, shuffle=True, random_state=0)`). Store the five fold
+  scores in `scores` and their mean in `cv_auc`.
+setup: |
+  import pandas as pd
+  from sklearn.model_selection import StratifiedKFold, cross_val_score
+  from sklearn.pipeline import make_pipeline
+  from sklearn.preprocessing import StandardScaler
+  from sklearn.linear_model import LogisticRegression
+  heart = pd.read_csv("/data/heart-disease/cleveland.csv").dropna()
+  X = heart[["age", "trestbps", "chol", "thalach", "oldpeak"]]
+  y = heart["disease"]
+starter: |
+  scores = None
+  cv_auc = None
+solution: |
+  cv = StratifiedKFold(5, shuffle=True, random_state=0)
+  pipe = make_pipeline(StandardScaler(), LogisticRegression())
+  scores = cross_val_score(pipe, X, y, cv=cv, scoring="roc_auc")
+  cv_auc = scores.mean()
+checks:
+- kind: custom
+  name: five fold scores
+  code: |
+    s = getattr(user, "scores", None)
+    passed = s is not None and len(s) == 5
+    message = "Five scores." if passed else "`scores` should hold one AUC per fold (5)."
+- kind: value_range
+  name: cv_auc
+  min: 0.76
+  max: 0.81
+  hint: Use `scoring="roc_auc"`; the default scoring is accuracy.
+hints:
+- '`cross_val_score(pipe, X, y, cv=cv, scoring="roc_auc")`.'
+explanation: |
+  About 0.79. Because the scaler lives inside the pipeline, each fold fits it on that fold's training
+  part only. Report the spread of the five scores too: with about 60 patients per fold, a single fold's
+  AUC can move by 0.05 just from which patients it holds.
+other_language:
+  r: |
+    folds <- rsample::vfold_cv(heart, v = 5, strata = disease)

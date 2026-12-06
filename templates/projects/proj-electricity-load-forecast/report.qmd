@@ -1,0 +1,36 @@
+---
+title: "Day-ahead electricity load forecast"
+format:
+  html:
+    embed-resources: true
+execute:
+  echo: false
+  warning: false
+jupyter: python3
+---
+
+```{python}
+import json
+from pathlib import Path
+
+import pandas as pd
+
+metrics = json.loads(Path("outputs/metrics.json").read_text())
+backtest = pd.read_csv("outputs/backtest.csv", parse_dates=["time"])
+```
+
+## Recommendation
+
+<!-- Lead with the answer: can the desk use this forecast, for which hours, with what error? -->
+
+Over `{python} metrics["n_folds"]` backtest days, the model's mean absolute error was
+`{python} f"{metrics['mae_model']:.1f}"` kWh per hour against `{python} f"{metrics['mae_snaive']:.1f}"`
+for "same hour last week".
+
+## Error by hour of day
+
+<!-- One figure; title states the finding. -->
+
+## Where the forecast fails
+
+## Limits

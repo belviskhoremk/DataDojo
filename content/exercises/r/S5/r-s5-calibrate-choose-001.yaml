@@ -1,0 +1,33 @@
+id: r-s5-calibrate-choose-001
+title: Good ranking, inflated probabilities
+language: r
+type: choose
+module: S5
+skills:
+- ml.calibration
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 2
+interview: true
+packages: []
+prompt: |
+  A model trained on a balanced sample (50% fraud) is deployed where 0.5% of transactions are fraud. It
+  ranks transactions well, but the finance team uses its probabilities to estimate expected losses,
+  which come out far too high. What helps?
+choices:
+- text: Recalibrate the probabilities on data with the real base rate (for example Platt scaling or isotonic regression),
+    or correct them for the sampling.
+  correct: true
+  why: Rebalanced training shifts probabilities upwards; ranking survives, calibration does not.
+- text: Retrain with more trees.
+  correct: false
+  why: A bigger model does not fix a base-rate mismatch.
+- text: Use AUC instead of probabilities in the loss estimate.
+  correct: false
+  why: AUC is a ranking measure and cannot produce expected losses.
+explanation: |
+  Whenever probabilities feed a calculation (expected value, pricing, triage capacity), check
+  calibration on data that resemble deployment. In scikit-learn, `CalibratedClassifierCV`; in
+  tidymodels, the probably package.

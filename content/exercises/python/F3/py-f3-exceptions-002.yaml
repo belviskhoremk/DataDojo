@@ -1,0 +1,47 @@
+id: py-f3-exceptions-002
+title: Parse what you can
+language: python
+type: write
+module: F3
+skills:
+- py.exceptions
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages: []
+prompt: |
+  `raw` holds readings typed by hand. Build `parsed`, a list of the same length where each reading is
+  converted with `float()`, or `None` when the conversion fails. Also store in `n_bad` the number of
+  readings that could not be parsed. Catch only the error that `float()` raises for bad text.
+setup: |
+  raw = ["3.5", "n/a", "7", "", "1e3", "2,5"]
+starter: |
+  parsed = [float(x) for x in raw]
+  n_bad = 0
+solution: |
+  parsed = []
+  for x in raw:
+      try:
+          parsed.append(float(x))
+      except ValueError:
+          parsed.append(None)
+  n_bad = parsed.count(None)
+checks:
+- kind: compare_object
+  name: parsed
+- kind: compare_object
+  name: n_bad
+- kind: code_avoids
+  pattern: 'except\s*:'
+  message: 'Catch `ValueError` specifically: a bare `except:` also hides typos and interrupts.'
+hints:
+- '`float("n/a")` raises `ValueError`.'
+- Put the conversion in `try:` and the fallback in `except ValueError:`.
+explanation: |
+  Catch the narrowest exception you expect. A bare `except:` would also swallow a `NameError` from a typo
+  or a keyboard interrupt, hiding real bugs. Note that `"2,5"` (a decimal comma) fails: counting the
+  failures, rather than silently dropping them, shows that the data need a locale-aware parser.
+other_language:
+  r: |
+    parsed <- suppressWarnings(as.numeric(raw)); n_bad <- sum(is.na(parsed))

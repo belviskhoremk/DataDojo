@@ -1,0 +1,36 @@
+{
+  "relations": {
+    "Student": {
+      "columns": ["sid", "name", "programme", "year"],
+      "rows": [
+        [1, "Adjo", "MADS", 1], [2, "Ben", "MADS", 2], [3, "Clara", "Physics", 1],
+        [4, "Dami", "MADS", 1], [5, "Elif", "Physics", 2], [6, "Felix", "Maths", 1]
+      ]
+    },
+    "Course": {
+      "columns": ["cid", "title", "credits", "dept"],
+      "rows": [
+        ["DB", "Advanced databases", 5, "CS"], ["ML", "Machine learning", 5, "CS"],
+        ["ST", "Statistics", 4, "Maths"], ["QM", "Quantum mechanics", 6, "Physics"]
+      ]
+    },
+    "Enrolled": {
+      "columns": ["sid", "cid", "grade"],
+      "rows": [
+        [1, "DB", 16], [1, "ML", 14], [1, "ST", 17], [1, "QM", 11],
+        [2, "DB", 12], [2, "ML", 9],
+        [3, "QM", 18], [3, "ST", 13],
+        [4, "DB", 15], [4, "ST", 10],
+        [5, "QM", 14], [6, "ST", 19], [6, "DB", 8]
+      ]
+    },
+    "Lecturer": {
+      "columns": ["lid", "lname", "dept"],
+      "rows": [["L1", "Haas", "CS"], ["L2", "Mbaye", "Maths"], ["L3", "Rossi", "Physics"], ["L4", "Kirsch", "CS"]]
+    },
+    "Teaches": {
+      "columns": ["lid", "cid"],
+      "rows": [["L1", "DB"], ["L4", "ML"], ["L2", "ST"], ["L3", "QM"], ["L1", "ML"], ["L2", "ML"]]
+    }
+  }
+}

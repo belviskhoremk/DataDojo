@@ -1,0 +1,28 @@
+id: py-choose-composition-001
+title: Nine categories over four years
+language: python
+type: choose
+module: V3
+skills:
+- viz.choose_composition
+- viz.choose_time
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 2
+prompt: |
+  You want to show how the share of revenue from nine product categories changed over 16 quarters. Which
+  chart serves the reader best?
+choices:
+- text: Small multiples of lines (one panel per category, shared y axis) showing each category's share.
+  correct: true
+  why: Every category gets a common baseline, so changes in any of them are readable.
+- text: One pie chart per quarter, 16 pies in a row.
+  correct: false
+  why: Comparing angles across 16 pies is close to impossible.
+- text: A stacked area chart with all nine categories.
+  correct: false
+  why: Only the bottom layer has a flat baseline; the middle layers' changes are hard to read. It works for two or three parts.
+explanation: |
+  Composition charts (pies, stacks) show parts of a whole at one moment. For change over time, give each
+  part its own baseline. If one category is the story, highlight it and grey out the rest.

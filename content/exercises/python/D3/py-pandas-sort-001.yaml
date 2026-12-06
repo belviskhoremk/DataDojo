@@ -1,0 +1,44 @@
+id: py-pandas-sort-001
+title: Sort by two keys
+language: python
+type: write
+module: D3
+skills:
+- transform.arrange
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+packages:
+- pandas
+datasets:
+- penguins
+prompt: |
+  Sort `penguins` by `species` alphabetically and, within species, by `body_mass_g` from heaviest to
+  lightest. Reset the index so it runs 0, 1, 2, ... in the new order. Store the result in `result`.
+setup: |
+  import pandas as pd
+  penguins = pd.read_csv("/data/penguins/penguins.csv")
+starter: |
+  result = penguins.sort_values("body_mass_g")
+solution: |
+  result = (penguins
+            .sort_values(["species", "body_mass_g"], ascending=[True, False])
+            .reset_index(drop=True))
+checks:
+- kind: compare_object
+  name: result
+- kind: custom
+  name: index reset
+  code: |
+    import pandas as pd
+    passed = user.result.index.equals(pd.RangeIndex(len(user.result)))
+    message = "The index runs 0, 1, 2, ..." if passed else "Call `.reset_index(drop=True)` after sorting."
+hints:
+- '`ascending` accepts a list with one flag per sort column.'
+explanation: |
+  `sort_values` keeps the original row labels, so after sorting the index is scrambled. `reset_index(drop=True)`
+  renumbers rows and drops the old labels instead of turning them into a column.
+other_language:
+  r: |
+    result <- penguins |> arrange(species, desc(body_mass_g))

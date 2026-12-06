@@ -1,0 +1,45 @@
+id: proj-west-africa-briefing
+title: "Development in West Africa: a data briefing"
+usecase: west-africa-development
+language: r
+tracks: [C, D]
+modules: [D1, D2, D4, V1, V3, T5]
+skills: [tidy.pivot_wider, group.rank, viz.facets, viz.scales, import.api]
+estimated_hours: 12
+requires: [r, renv, quarto]
+summary: |
+  Build an R pipeline from the World Bank API to a short Quarto briefing on development in West Africa
+  since 2000, with honest handling of data gaps and charts that compare very different countries fairly.
+deliverables:
+  - "R/wdi.R implemented and tested with testthat"
+  - "outputs/coverage.csv, latest.csv and figures/electricity.png"
+  - "report.qmd rendered as a 2 to 3 page briefing"
+milestones:
+  - id: m1
+    title: Data access
+    description: Fetch script, read and check the data, document the indicators.
+  - id: m2
+    title: Coverage and change
+    description: Coverage, latest values and changes; tests pass.
+  - id: m3
+    title: Figures
+    description: Small multiples, log scales where needed, finding titles.
+  - id: m4
+    title: Briefing
+    description: Render the report with key messages and caveats.
+rubric:
+  - criterion: Correctness
+    excellent: Sound method, no leakage or double counting, results reproducible from a clean checkout.
+    adequate: Results correct, with minor reproducibility gaps.
+  - criterion: Code quality
+    excellent: Small tested functions, one command reproduces every output, all acceptance tests pass.
+    adequate: Code works and tests pass, but some logic lives in the report.
+  - criterion: Figures
+    excellent: Few honest figures with titles that state the finding, readable labels and a source line.
+    adequate: Readable figures with descriptive titles.
+  - criterion: Reasoning
+    excellent: Explains why results hold, where they fail, and what the data cannot show.
+    adequate: Reports results with brief interpretation.
+  - criterion: Written conclusion
+    excellent: A clear recommendation for the stakeholder in plain language, with stated uncertainty.
+    adequate: A summary of results without a clear recommendation.

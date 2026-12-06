@@ -1,0 +1,69 @@
+id: r-v4-diverging-001
+title: A diverging palette for anomalies
+language: r
+type: write
+module: V4
+skills:
+- viz.color
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 6
+packages:
+- dplyr
+- readr
+- ggplot2
+datasets:
+- weather-lome-lux
+prompt: |
+  `anom` holds Luxembourg's monthly temperature anomalies (each month's mean minus that calendar month's
+  ten-year average). Make `p`, a heat map with `year` on x, `month` on y and tiles filled by `anomaly`,
+  using a **diverging** fill scale centred on 0 (blue for colder, red for warmer), and a title that states
+  the finding.
+setup: |
+  library(dplyr)
+  library(ggplot2)
+  daily <- readr::read_csv("/data/weather-lome-lux/daily.csv", show_col_types = FALSE)
+  anom <- daily |>
+    filter(city == "Luxembourg") |>
+    mutate(year = as.integer(format(date, "%Y")), month = as.integer(format(date, "%m"))) |>
+    summarise(temp = mean(temperature_2m_mean), .by = c(year, month)) |>
+    mutate(anomaly = temp - mean(temp), .by = month)
+starter: |
+  p <- ggplot(anom, aes(year, month, fill = anomaly)) + geom_tile()
+solution: |
+  p <- ggplot(anom, aes(year, month, fill = anomaly)) +
+    geom_tile() +
+    scale_fill_gradient2(low = "#2166ac", mid = "white", high = "#b2182b", midpoint = 0, name = "°C vs normal") +
+    scale_y_continuous(breaks = 1:12, labels = month.abb, trans = "reverse") +
+    scale_x_continuous(breaks = 2015:2024) +
+    labs(title = "Most months since 2018 were warmer than normal in Luxembourg", x = NULL, y = NULL)
+checks:
+- kind: plot
+  object: p
+  expect:
+    geoms:
+    - tile
+    labels:
+    - title
+- kind: custom
+  name: diverging scale centred on zero
+  code: |
+    sc <- user$p$scales$get_scales("fill")
+    built <- tryCatch(ggplot2::ggplot_build(user$p)$data[[1]], error = function(e) NULL)
+    zero_col <- if (is.null(sc) || is.null(built)) NA else sc$map(0)
+    white_ish <- !is.na(zero_col) && all(grDevices::col2rgb(zero_col) > 200)
+    passed <- !is.null(sc) && white_ish
+    message <- if (passed) "A diverging scale with a neutral midpoint at 0." else "Use `scale_fill_gradient2(low = ..., mid = \"white\", high = ..., midpoint = 0)` (or `scale_fill_distiller(palette = \"RdBu\")` with symmetric limits) so that zero is neutral."
+hints:
+- '`scale_fill_gradient2(midpoint = 0)` maps 0 to the middle colour.'
+explanation: |
+  Anomalies have a meaningful centre (normal), so a diverging palette with a neutral midpoint shows
+  direction and size at once. A sequential palette would make "slightly below normal" and "much below
+  normal" look like a single dark-to-light ramp, and readers could not tell where normal is. Use
+  sequential palettes for amounts, diverging for deviations from a reference, and qualitative for
+  categories.
+other_language:
+  python: |
+    ax.imshow(grid, cmap="RdBu_r", norm=matplotlib.colors.TwoSlopeNorm(vcenter=0))

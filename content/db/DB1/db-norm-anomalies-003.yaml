@@ -1,0 +1,30 @@
+id: db-norm-anomalies-003
+title: Insertion anomaly
+type: choose
+language: sql
+module: DB1
+skills:
+- norm.anomalies
+tracks:
+- A
+difficulty: 1
+estimated_minutes: 2
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  `Enrolment(student_id, course_code, course_title, lecturer)` has key (student_id, course_code). A new course
+  opens but nobody has enrolled yet. What is the problem?
+choices:
+- text: Its title and lecturer cannot be recorded without inventing a student (or a NULL in the key).
+  correct: true
+  why: 'Facts about courses can only be stored inside enrolment rows: an insertion anomaly.'
+- text: 'Nothing: insert a row with the course and leave the other columns empty.'
+  correct: false
+  why: student_id is part of the primary key and cannot be NULL.
+- text: It is an update anomaly.
+  correct: false
+  why: Nothing is being updated; a fact cannot be inserted on its own.
+explanation: |
+  course_code -> course_title, lecturer is a partial dependency on the key. Splitting off
+  Course(course_code, course_title, lecturer) lets courses exist without enrolments.

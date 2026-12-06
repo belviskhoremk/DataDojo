@@ -1,0 +1,35 @@
+id: r-choose-distribution-001
+title: Showing a distribution
+language: r
+type: choose
+module: V3
+skills:
+- viz.choose_distribution
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 2
+sources:
+  course:
+  - Choosing the right chart
+prompt: |
+  You want to show the distribution of arrival delays (about 33,000 flights, long right tail, many values
+  near zero) to a manager. Which chart is the best first choice?
+choices:
+- text: A histogram, possibly with the x axis limited to a sensible range and a note on the tail.
+  correct: true
+  why: It shows the shape (peak, skew, tail) and is easy to read.
+- text: A pie chart of delay values.
+  correct: false
+  why: Pie charts show parts of a whole for a few categories, not a continuous distribution.
+- text: A bar chart of the mean delay.
+  correct: false
+  why: 'One number hides the skew: the mean is pulled up by a few very late flights.'
+- text: A line chart of delays in row order.
+  correct: false
+  why: Row order has no meaning here.
+explanation: |
+  For one numeric variable: histogram or density for shape, box plot to compare many groups, ECDF for exact
+  percentiles ("80% of flights arrive within 20 minutes"). For heavy tails, consider a log scale or
+  limiting the axis, and say so.

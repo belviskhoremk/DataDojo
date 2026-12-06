@@ -1,0 +1,48 @@
+id: d10-translate-rank-001
+title: Each carrier's busiest destination, in pandas
+language: python
+type: translate
+module: D10
+skills: [sql.translate, sql.window]
+tracks: [A, B]
+difficulty: 3
+estimated_minutes: 6
+packages: [dplyr, readr, pandas]
+datasets: [flights-sample]
+from: r
+to: python
+prompt: |
+  The R pipeline is a grouped window function, like `RANK() OVER (PARTITION BY carrier ORDER BY n DESC)`
+  in SQL. Translate it to pandas so that `result` has the same rows and values. `flights` is loaded.
+source_setup: |
+  library(dplyr)
+  flights <- readr::read_csv("/data/flights-sample/flights.csv", show_col_types = FALSE)
+setup: |
+  import pandas as pd
+  flights = pd.read_csv("/data/flights-sample/flights.csv")
+source_code: |
+  result <- flights |>
+    count(carrier, dest) |>
+    mutate(rank = min_rank(desc(n)), .by = carrier) |>
+    filter(rank == 1) |>
+    arrange(carrier, dest)
+starter: |
+  result = flights.groupby(["carrier", "dest"]).size()
+solution: |
+  counts = flights.groupby(["carrier", "dest"], as_index=False).size().rename(columns={"size": "n"})
+  counts["rank"] = counts.groupby("carrier")["n"].rank(method="min", ascending=False).astype(int)
+  result = counts[counts["rank"] == 1].sort_values(["carrier", "dest"])
+compare:
+  - name: result
+    options: { ignore_row_order: true }
+hints:
+  - "`count()` is `groupby(...).size()`; `mutate(.by = carrier)` is `groupby(\"carrier\")[...]` with a transform-like method."
+  - "`min_rank(desc(n))` is `rank(method=\"min\", ascending=False)`."
+explanation: |
+  The three dialects share one idea: rank within a partition, then filter. SQL needs a subquery or
+  QUALIFY because window functions run after WHERE; dplyr and pandas just filter the next step.
+  `min_rank` and `method="min"` keep ties, like SQL's RANK, so a carrier with two equally busy
+  destinations keeps both rows. pandas returns float ranks, hence the `astype(int)`.
+other_language:
+  r: |
+    result <- flights |> count(carrier, dest) |> filter(n == max(n), .by = carrier)

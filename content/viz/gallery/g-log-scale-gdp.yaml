@@ -1,0 +1,22 @@
+id: g-log-scale-gdp
+title: Log scale for values spanning orders of magnitude
+verdict: good
+question_type: comparison
+chart_type: dot
+language: python
+packages: [pandas, matplotlib]
+datasets: [wdi-west-africa]
+code: |
+  import pandas as pd
+  import matplotlib.pyplot as plt
+  wdi = pd.read_csv("/data/wdi-west-africa/indicators_long.csv")
+  g = wdi.query("indicator == 'NY.GDP.PCAP.KD' and year == 2022").dropna(subset=["value"]).sort_values("value")
+  fig, ax = plt.subplots(figsize=(6, 4))
+  ax.scatter(g["value"], g["iso3"], color="#1f4e79")
+  ax.set_xscale("log")
+  ax.set_xlabel("GDP per capita, 2022 (constant 2015 US$, log scale)")
+  ax.set_title("Luxembourg's income is more than 50 times that of most West African countries")
+alt: Dots on a logarithmic axis, nine West African countries between about 500 and 2500 dollars, Luxembourg near 110000.
+explanation: |
+  On a linear axis, all West African countries would collapse near zero. The log scale shows ratios, and
+  the axis label says it is a log scale.

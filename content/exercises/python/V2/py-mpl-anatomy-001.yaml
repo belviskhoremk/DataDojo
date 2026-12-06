@@ -1,0 +1,54 @@
+id: py-mpl-anatomy-001
+title: Figure and Axes
+language: python
+type: write
+module: V2
+skills:
+- viz.mpl_anatomy
+tracks:
+- A
+difficulty: 1
+estimated_minutes: 4
+packages:
+- pandas
+- matplotlib
+datasets:
+- weather-lome-lux
+sources:
+  course:
+  - matplotlib and seaborn
+  pda:
+  - 9
+prompt: |
+  Using the object-oriented interface (`fig, ax = plt.subplots()`), plot the daily mean temperature of
+  Luxembourg in 2023 as a line. Set a title, an x label and a y label on `ax`.
+setup: |
+  import pandas as pd
+  import matplotlib.pyplot as plt
+  w = pd.read_csv("/data/weather-lome-lux/daily.csv", parse_dates=["date"])
+  lux = w[(w["city"] == "Luxembourg") & (w["date"].dt.year == 2023)]
+starter: |
+  plt.plot(lux["temperature_2m_mean"])
+solution: |
+  fig, ax = plt.subplots(figsize=(8, 3.5))
+  ax.plot(lux["date"], lux["temperature_2m_mean"], linewidth=1)
+  ax.set_title("Luxembourg, 2023: daily means from below freezing to almost 24 °C")
+  ax.set_xlabel("Date")
+  ax.set_ylabel("Mean temperature (°C)")
+checks:
+- kind: plot
+  expect:
+    geoms:
+    - line
+    labels:
+    - title
+    - x
+    - y
+hints:
+- '`fig, ax = plt.subplots()` then call methods on `ax`: `ax.plot`, `ax.set_title`, ...'
+explanation: |
+  A Figure is the canvas; each Axes is one plot with its own axes, title and labels. Calling methods on
+  `ax` keeps you in control once there are several panels, unlike the state-based `plt.*` functions.
+other_language:
+  r: |
+    ggplot(lux, aes(date, temperature_2m_mean)) + geom_line() + labs(title = "...", x = "Date", y = "Mean temperature (°C)")

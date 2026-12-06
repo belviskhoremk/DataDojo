@@ -1,0 +1,40 @@
+id: sql-d10-self-join-001
+title: Colder in Lomé than in Luxembourg
+language: sql
+type: sql
+module: D10
+skills:
+- sql.joins
+tracks:
+- A
+- C
+difficulty: 2
+estimated_minutes: 4
+packages:
+- duckdb
+- pandas
+schema_datasets:
+- weather-lome-lux
+prompt: |
+  The `daily` table holds both cities. Count the days on which Lomé's mean temperature was lower than
+  Luxembourg's. Return one column, `days`.
+starter: |
+  SELECT COUNT(*) AS days FROM daily WHERE city = 'Lome'
+solution_sql: |
+  SELECT COUNT(*) AS days
+  FROM daily l
+  JOIN daily x ON l.date = x.date
+  WHERE l.city = 'Lome'
+    AND x.city = 'Luxembourg'
+    AND l.temperature_2m_mean < x.temperature_2m_mean
+solution_python: |
+  import pandas as pd
+  d = pd.read_csv("/data/weather-lome-lux/daily.csv")
+  w = d.pivot(index="date", columns="city", values="temperature_2m_mean")
+  result = pd.DataFrame({"days": [int((w["Lome"] < w["Luxembourg"]).sum())]})
+hints:
+- Join the table to itself on date, with one alias per city.
+explanation: |
+  31 days in ten years. A self-join compares rows of the same table; the
+  pandas equivalent here is a pivot to one column per city. Filter both aliases on their city, or every
+  day matches itself.

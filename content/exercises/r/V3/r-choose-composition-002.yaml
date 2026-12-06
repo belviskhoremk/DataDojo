@@ -1,0 +1,54 @@
+id: r-choose-composition-002
+title: Proportions within each island
+language: r
+type: write
+module: V3
+skills:
+- viz.choose_composition
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- ggplot2
+- readr
+datasets:
+- penguins
+prompt: |
+  The question is "what share of each island's penguins belongs to each species?", not how many there are.
+  Create `p`: a bar per island filled by species, where every bar reaches 100%
+  (`geom_bar(position = "fill")`), with a y label saying it is a share.
+setup: |
+  library(ggplot2)
+  penguins <- readr::read_csv("/data/penguins/penguins.csv", show_col_types = FALSE)
+starter: |
+  p <- ggplot(penguins, aes(island, fill = species)) + geom_bar()
+  p
+solution: |
+  p <- ggplot(penguins, aes(island, fill = species)) +
+    geom_bar(position = "fill") +
+    scale_y_continuous(labels = scales::label_percent()) +
+    labs(y = "Share of penguins", x = NULL, title = "Torgersen has only Adelie penguins")
+  p
+checks:
+- kind: plot
+  object: p
+  expect:
+    geoms:
+    - bar
+    aes:
+      x: island
+      fill: species
+- kind: custom
+  name: position fill
+  code: |
+    passed <- inherits(user$p$layers[[1]]$position, "PositionFill")
+    message <- if (passed) "Bars show shares." else "Use `position = \"fill\"` so every bar shows proportions."
+hints:
+- '`geom_bar(position = "fill")` rescales each bar to 1.'
+explanation: |
+  Stacked counts answer "how many"; filled bars answer "what share". Filled bars hide that Biscoe has
+  168 penguins and Torgersen 52, so say so in the text or add counts if size matters to the reader.
+other_language:
+  python: |
+    pd.crosstab(penguins["island"], penguins["species"], normalize="index").plot.bar(stacked=True)

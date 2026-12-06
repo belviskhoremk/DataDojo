@@ -1,0 +1,42 @@
+---
+title: "The data layer of a ride-hailing app"
+author: "Your name"
+format:
+  html:
+    toc: true
+execute:
+  echo: true
+jupyter: python3
+---
+
+```{python}
+import sys
+sys.path.insert(0, "src")
+from rides import connect, queries
+db, r = connect.mongo(), connect.redis_client()
+```
+
+## Recommendation
+
+<!-- Which store holds what, in one paragraph for the CTO. -->
+
+## Revenue and ratings
+
+```{python}
+queries.revenue_by_city(db)
+```
+
+## Indexes, before and after
+
+```{python}
+plan = db.trips.find({"driver_id": "d001"}).sort("requested_at", -1).limit(20).explain()
+plan["queryPlanner"]["winningPlan"]
+```
+
+## Hot data in Redis
+
+<!-- Geo search, rate limiting (and the burst at window boundaries), leaderboard. -->
+
+## Failures and consistency
+
+<!-- What happens if Redis restarts? If a MongoDB primary fails? Where would payments live? -->

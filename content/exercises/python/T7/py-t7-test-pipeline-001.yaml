@@ -1,0 +1,85 @@
+id: py-t7-test-pipeline-001
+title: Test a cleaning function
+language: python
+type: write
+module: T7
+skills:
+- eng.tests
+- clean.duplicates
+tracks:
+- A
+- C
+difficulty: 3
+estimated_minutes: 7
+packages:
+- pandas
+prompt: |
+  `clean_orders(df)` should drop exact duplicate rows, drop rows with a non-positive `qty`, and add a column
+  `total = qty * price`. Write `test_clean_orders()` that builds a small DataFrame by hand and asserts the
+  behaviour. It is run against the correct function (must pass) and three buggy versions (must fail).
+setup: |
+  import pandas as pd
+  def clean_orders(df):
+      out = df.drop_duplicates()
+      out = out[out["qty"] > 0]
+      return out.assign(total=out["qty"] * out["price"])
+starter: |
+  def test_clean_orders():
+      df = pd.DataFrame({"qty": [1], "price": [2.0]})
+      assert len(clean_orders(df)) == 1
+solution: |
+  def test_clean_orders():
+      df = pd.DataFrame({
+          "order_id": [1, 1, 2, 3, 4],
+          "qty": [2, 2, 0, -1, 3],
+          "price": [5.0, 5.0, 4.0, 4.0, 1.5],
+      })
+      out = clean_orders(df)
+      assert list(out["order_id"]) == [1, 4]
+      assert list(out["total"]) == [10.0, 4.5]
+checks:
+- kind: custom
+  name: passes on the correct function, fails on bugs
+  code: |
+    env = user_env
+    test = env.get("test_clean_orders")
+    right = env["clean_orders"]
+    bugs = {
+        "a version that keeps duplicates": lambda df: df[df["qty"] > 0].assign(total=lambda d: d["qty"] * d["price"]),
+        "a version that keeps zero quantities": lambda df: df.drop_duplicates().loc[lambda d: d["qty"] >= 0].assign(total=lambda d: d["qty"] * d["price"]),
+        "a version that adds qty and price": lambda df: df.drop_duplicates().loc[lambda d: d["qty"] > 0].assign(total=lambda d: d["qty"] + d["price"]),
+    }
+    message = ""
+    if not callable(test):
+        message = "Define a function `test_clean_orders()`."
+    else:
+        try:
+            test()
+        except Exception as e:
+            message = f"Your test fails on the correct function ({type(e).__name__}). Check your expected values."
+    if not message:
+        for label, bug in bugs.items():
+            env["clean_orders"] = bug
+            try:
+                test()
+                message = f"Your test passes on {label}. Add a case that catches it."
+            except Exception:
+                pass
+            finally:
+                env["clean_orders"] = right
+            if message:
+                break
+    passed = message == ""
+    if passed:
+        message = "Your test passes on the correct function and catches all three bugs."
+hints:
+- Include a duplicated row, a zero quantity and a negative quantity in your input.
+- Check the totals with values where qty × price differs from qty + price.
+explanation: |
+  Good tests use tiny, hand-made inputs whose correct output you can compute in your head, and include
+  each edge the function promises to handle (duplicates, zero, negative). Then a refactor or a new pandas
+  version cannot silently change behaviour. In a project, such tests live in `tests/` and run with
+  `pytest`.
+other_language:
+  r: |
+    testthat::test_that("clean_orders drops bad rows", { out <- clean_orders(df); testthat::expect_equal(out$total, c(10, 4.5)) })

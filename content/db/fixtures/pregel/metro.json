@@ -1,0 +1,6 @@
+{
+ "description": "Stations of a small tram network (undirected, unweighted). Two lines cross at Gare.",
+ "directed": false,
+ "vertices": ["Gare", "Hamilius", "Theatre", "Kirchberg", "Stade", "Luxexpo", "Bonnevoie", "Howald", "Cloche", "Lycee"],
+ "edges": [["Gare", "Hamilius"], ["Hamilius", "Theatre"], ["Theatre", "Kirchberg"], ["Kirchberg", "Stade"], ["Stade", "Luxexpo"], ["Gare", "Bonnevoie"], ["Bonnevoie", "Howald"], ["Gare", "Cloche"], ["Cloche", "Lycee"], ["Lycee", "Howald"]]
+}

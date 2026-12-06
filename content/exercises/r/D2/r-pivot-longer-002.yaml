@@ -1,0 +1,48 @@
+id: r-pivot-longer-002
+title: Two measures in the names
+language: r
+type: write
+module: D2
+skills:
+- tidy.pivot_longer
+- tidy.pivot_wider
+tracks:
+- A
+- B
+difficulty: 4
+estimated_minutes: 7
+packages:
+- tidyr
+- dplyr
+prompt: |
+  `wide` has columns `country`, `pop_2020`, `pop_2021`, `gdp_2020`, `gdp_2021`. Reshape it into `tidy`
+  with columns `country`, `year` (integer), `pop` and `gdp`: one row per country and year.
+setup: |
+  library(tidyr)
+  library(dplyr)
+  wide <- tibble(
+    country = c("Togo", "Benin"),
+    pop_2020 = c(8.4, 12.6), pop_2021 = c(8.6, 12.9),
+    gdp_2020 = c(870, 1260), gdp_2021 = c(910, 1310)
+  )
+starter: |
+  tidy <- wide |> pivot_longer(-country)
+solution: |
+  tidy <- wide |>
+    pivot_longer(-country, names_to = c(".value", "year"), names_sep = "_",
+                 names_transform = list(year = as.integer))
+checks:
+- kind: compare_object
+  name: tidy
+  options:
+    ignore_row_order: true
+    ignore_col_order: true
+hints:
+- '`names_sep = "_"` splits each name into two parts.'
+- 'The special name `.value` says: this part of the name becomes the output column name.'
+explanation: |
+  `.value` tells `pivot_longer()` that the first part of each name (`pop`, `gdp`) is a variable, so it stays a
+  column, while the second part (the year) becomes values. Without it you would pivot longer and then wider.
+other_language:
+  python: |
+    tidy = pd.wide_to_long(wide, stubnames=["pop", "gdp"], i="country", j="year", sep="_").reset_index()

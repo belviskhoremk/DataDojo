@@ -1,0 +1,47 @@
+id: r-control-001
+title: Grade bands with if_else and case_when
+language: r
+type: write
+module: F2
+skills:
+- r.control
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 5
+packages:
+- dplyr
+prompt: |
+  Using `dplyr::case_when()`, create `band`, a character vector the same length as `score`:
+  "fail" below 50, "pass" from 50 to below 70, "merit" from 70 to below 85, "distinction" from 85 up.
+  A missing score must stay `NA`.
+setup: |
+  score <- c(91, 47, 70, NA, 84.5, 50, 69.9, 85)
+starter: |
+  library(dplyr)
+  band <- if (score < 50) "fail" else "pass"
+solution: |
+  library(dplyr)
+  band <- case_when(
+    score < 50 ~ "fail",
+    score < 70 ~ "pass",
+    score < 85 ~ "merit",
+    score >= 85 ~ "distinction"
+  )
+checks:
+- kind: compare_object
+  name: band
+hints:
+- '`if` works on one value only; you need a vectorised tool.'
+- '`case_when()` tests conditions in order and uses the first that is TRUE.'
+explanation: |
+  `if` expects a single TRUE or FALSE, so on a vector it is an error. `case_when()` evaluates each
+  condition for every element and takes the first match, which lets later conditions stay short
+  (`score < 70` is only reached when the score is at least 50). An NA score matches nothing and stays NA.
+  Using `.default = "distinction"` instead of the last condition would turn NA into "distinction".
+other_language:
+  python: |
+    band = pd.cut(pd.Series(score), [-np.inf, 50, 70, 85, np.inf], right=False,
+                  labels=["fail", "pass", "merit", "distinction"])
+pitfalls:
+- 'Boundaries: decide whether 70 is a pass or a merit and test the edges.'

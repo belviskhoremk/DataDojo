@@ -1,0 +1,50 @@
+id: py-s6-silhouette-001
+title: The silhouette prefers two clusters
+language: python
+type: write
+module: S6
+skills:
+- ml.kmeans
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 4
+interview: true
+packages:
+- pandas
+- scikit-learn
+datasets:
+- penguins
+prompt: |
+  For k from 2 to 5, cluster `Z` with `KMeans(k, n_init=10, random_state=0)` and compute the mean
+  silhouette score. Store a dict `{k: score}` in `sil` and the k with the highest score in `best_k`.
+setup: |
+  import pandas as pd
+  from sklearn.cluster import KMeans
+  from sklearn.metrics import silhouette_score
+  from sklearn.preprocessing import StandardScaler
+  cols = ["bill_length_mm", "bill_depth_mm", "flipper_length_mm", "body_mass_g"]
+  penguins = pd.read_csv("/data/penguins/penguins.csv").dropna(subset=cols)
+  Z = StandardScaler().fit_transform(penguins[cols])
+starter: |
+  sil = {}
+  best_k = None
+solution: |
+  sil = {k: silhouette_score(Z, KMeans(k, n_init=10, random_state=0).fit_predict(Z)) for k in range(2, 6)}
+  best_k = max(sil, key=sil.get)
+checks:
+- kind: compare_object
+  name: best_k
+- kind: custom
+  name: four scores
+  code: |
+    s = getattr(user, "sil", {})
+    passed = isinstance(s, dict) and sorted(s) == [2, 3, 4, 5] and all(abs(s[k] - sol.sil[k]) < 1e-6 for k in s)
+    message = "Correct scores." if passed else "`sil` should map k = 2, 3, 4, 5 to `silhouette_score(Z, labels)`."
+hints:
+- '`max(d, key=d.get)` returns the key with the largest value.'
+explanation: |
+  The silhouette is highest for k = 2 (0.53), not 3, although there are three species: Adelie and
+  Chinstrap overlap in body size, while Gentoos stand apart. Internal criteria measure geometric
+  separation, not meaning; a "best k" is a starting point for interpretation, not an answer.

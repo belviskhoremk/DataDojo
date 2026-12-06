@@ -1,0 +1,30 @@
+id: db-col-compression-003
+title: Why columns compress better than rows
+type: choose
+language: sql
+module: DB8
+skills:
+- col.compression
+- col.storage
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+sources:
+  course:
+  - 'Chapter 4: Column-oriented, HBase'
+prompt: |
+  The same table usually compresses several times better stored by column than by row. Why?
+choices:
+- text: A column holds values of one type and similar distribution next to each other, so patterns repeat.
+  correct: true
+  why: Compression exploits redundancy, which is higher within a column than across a row of mixed types.
+- text: Column stores use a stronger general compression algorithm.
+  correct: false
+  why: Both can use the same algorithms; the data layout is what differs.
+- text: Column stores drop NULL values.
+  correct: false
+  why: NULLs are encoded cheaply in both, but that is not the main reason.
+explanation: |
+  Better compression means less I/O and more data in memory, which is why column stores often beat row stores on
+  analytics by more than the column-selection ratio alone.

@@ -1,0 +1,25 @@
+id: py-s9-handshake-predict-001
+title: The handshake lemma
+language: python
+type: predict
+module: S9
+skills:
+- net.degree
+tracks:
+- B
+- C
+difficulty: 2
+estimated_minutes: 2
+interview: true
+packages:
+- networkx
+prompt: What does this code print?
+code: |
+  import networkx as nx
+  G = nx.karate_club_graph()
+  print(sum(d for _, d in G.degree()), G.number_of_edges())
+answer: 156 78
+explanation: |
+  Every edge adds one to the degree of each of its two ends, so the degrees sum to twice the number of
+  edges. Hence the mean degree is 2E / N = 156 / 34 ≈ 4.6. In a directed graph the in-degrees and the
+  out-degrees each sum to E.

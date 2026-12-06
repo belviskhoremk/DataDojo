@@ -1,0 +1,32 @@
+id: py-t1-reframe-choose-001
+title: Why are sales down?
+language: python
+type: choose
+module: T1
+skills:
+- think.framing
+tracks:
+- B
+- C
+- D
+difficulty: 2
+estimated_minutes: 2
+interview: true
+packages: []
+prompt: |
+  A sales director writes: "Sales are down. Can you look into the data?" What is the best first reply?
+choices:
+- text: Ask what decision the answer will inform, compared with what (last month, last year, the forecast), by how much, and
+    for which products or regions; then propose two or three specific questions to check first.
+  correct: true
+  why: A vague question becomes answerable once the comparison, the size of the drop and the decision are clear.
+- text: Start building a machine learning model of sales.
+  correct: false
+  why: Modelling before the question is defined usually answers the wrong question.
+- text: Send a dashboard with every sales metric so the director can find the cause.
+  correct: false
+  why: That hands the analysis back without framing it.
+explanation: |
+  Framing turns a worry into questions with a clear comparison, a unit, a time window and a decision. Many
+  "drops" disappear once seasonality or the right baseline is applied, and the ones that remain point to
+  a few concrete hypotheses (price change, stock-outs, a lost customer) that the data can test.

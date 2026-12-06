@@ -1,0 +1,50 @@
+id: r-sim-clt-001
+title: The standard error of a mean, by simulation
+language: r
+type: write
+module: S1
+skills:
+- stats.simulation
+- stats.lln_clt
+tracks:
+- B
+difficulty: 3
+estimated_minutes: 6
+packages: []
+datasets: []
+sources:
+  course:
+  - Sampling distributions and the central limit theorem
+prompt: |
+  With `set.seed(1)`, draw 2,000 samples of size 30 from an exponential distribution with rate 1 and
+  keep the mean of each sample in `means`. Store the standard deviation of `means` in `se_sim`.
+  Theory says it should be close to 1 / sqrt(30), about 0.183.
+starter: |
+  set.seed(1)
+  means <- numeric(0)
+  se_sim <- NA
+solution: |
+  set.seed(1)
+  means <- replicate(2000, mean(rexp(30, rate = 1)))
+  se_sim <- sd(means)
+checks:
+- kind: value_range
+  name: se_sim
+  min: 0.165
+  max: 0.2
+- kind: custom
+  name: 2,000 sample means
+  code: |
+    passed <- is.numeric(user$means) && length(user$means) == 2000
+    message <- if (passed) "2,000 means." else paste0("`means` should hold 2,000 sample means, it has ", length(user$means), ".")
+hints:
+- '`replicate(n, expr)` evaluates `expr` n times and collects the results.'
+explanation: |
+  The exponential distribution is strongly skewed, yet the distribution of sample means of size 30 is
+  already close to normal, centred on 1 with standard deviation sigma / sqrt(n). That is the central
+  limit theorem, and sigma / sqrt(n) is what a standard error estimates from a single sample.
+other_language:
+  python: |
+    rng = np.random.default_rng(1)
+    means = rng.exponential(1, size=(2000, 30)).mean(axis=1)
+    se_sim = means.std(ddof=1)

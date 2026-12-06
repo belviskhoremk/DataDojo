@@ -1,0 +1,46 @@
+id: proj-electricity-load-forecast
+title: Day-ahead electricity load forecast
+usecase: electricity-load
+language: python
+tracks: [A, B, D]
+modules: [S7, S5, D7, D11, T7]
+skills: [ts.resample, ts.baseline, ts.evaluation, ml.pipelines, ml.leakage, scale.chunking, eng.tests]
+estimated_hours: 12
+requires: [python, uv, quarto]
+summary: |
+  Forecast tomorrow's hourly electricity consumption of large clients as a trading desk would use it:
+  made at midnight with only the information available then, backtested over rolling origins and compared
+  with "same hour last week".
+deliverables:
+  - "src/loadcast implemented and tested (uv run pytest)"
+  - "outputs/metrics.json and outputs/backtest.csv from one command"
+  - "report.qmd rendered with errors by hour and a recommendation"
+milestones:
+  - id: m1
+    title: Data
+    description: Read the 15-minute file, convert to hourly kWh, explore three clients.
+  - id: m2
+    title: Features without leakage
+    description: Calendar features and lags available at forecast time; leakage test passes.
+  - id: m3
+    title: Backtest
+    description: Rolling-origin evaluation against the seasonal naive baseline.
+  - id: m4
+    title: Report
+    description: Errors by hour and weekday, failure cases, recommendation for the desk.
+rubric:
+  - criterion: Correctness
+    excellent: Only information available at forecast time, model refitted at each origin, baseline compared fairly.
+    adequate: Correct backtest with minor leakage risks acknowledged.
+  - criterion: Code quality
+    excellent: Small tested functions, one command reproduces every output, all acceptance tests pass.
+    adequate: Code works and tests pass, but some logic lives in the report.
+  - criterion: Figures
+    excellent: Errors by hour or weekday with a finding as title, and one example week of forecast versus actual.
+    adequate: Readable figures with descriptive titles.
+  - criterion: Reasoning
+    excellent: Explains where and why the forecast fails (holidays, regime changes) and what that costs.
+    adequate: Reports error metrics with brief interpretation.
+  - criterion: Written conclusion
+    excellent: Clear guidance for the trading desk with stated uncertainty.
+    adequate: A summary of results without a clear recommendation.

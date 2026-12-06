@@ -1,0 +1,46 @@
+module: V8
+cards:
+- id: card-v8-when-interactive
+  front: When does interactivity help?
+  back: For exploration of many points or many slices by users with their own questions. For explanation, a static
+    chart with the message in the title works better.
+  skills:
+  - viz.plotly
+  tracks:
+  - B
+  - D
+- id: card-v8-ggplotly
+  front: Fastest route from a ggplot to an interactive chart?
+  back: '`plotly::ggplotly(p)`; in Python, plotly express (`px.scatter(...)`) and `fig.write_html()` for a self-contained
+    file.'
+  code_r: plotly::ggplotly(p)
+  code_python: px.scatter(df, x="a", y="b").write_html("f.html")
+  skills:
+  - viz.plotly
+  tracks:
+  - B
+  - D
+- id: card-v8-shiny-model
+  front: How does Shiny decide what to recompute?
+  back: It tracks which inputs each reactive expression and output reads, and reruns only those whose inputs changed.
+  skills:
+  - viz.apps
+  tracks:
+  - B
+  - D
+- id: card-v8-streamlit-model
+  front: How does Streamlit rerun?
+  back: The whole script reruns from the top on every interaction; cache expensive loading with `@st.cache_data`.
+  skills:
+  - viz.apps
+  tracks:
+  - B
+  - D
+- id: card-v8-app-cost
+  front: What does an app cost beyond building it?
+  back: Hosting, data refresh, access control, tests, and maintenance when data or questions change.
+  skills:
+  - viz.apps
+  tracks:
+  - B
+  - D

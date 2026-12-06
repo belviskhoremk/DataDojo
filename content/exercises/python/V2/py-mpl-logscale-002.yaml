@@ -1,0 +1,54 @@
+id: py-mpl-logscale-002
+title: Line revenue on a log axis
+language: python
+type: write
+module: V2
+skills:
+- viz.mpl_styling
+- viz.scales
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- pandas
+- matplotlib
+datasets:
+- online-retail-sample
+prompt: |
+  Compute each sales line's revenue (`Quantity * Price`, positive lines only) and draw its histogram with 50
+  bins, with the y axis on a log scale so the rare large orders remain visible. Add axis labels.
+setup: |
+  import pandas as pd
+  import matplotlib.pyplot as plt
+  t = pd.read_csv("/data/online-retail-sample/transactions.csv", dtype={"StockCode": str, "Invoice": str})
+starter: |
+  revenue = t["Quantity"] * t["Price"]
+  fig, ax = plt.subplots()
+  ax.hist(revenue, bins=50)
+solution: |
+  revenue = (t["Quantity"] * t["Price"]).loc[lambda s: s > 0]
+  fig, ax = plt.subplots()
+  ax.hist(revenue, bins=50)
+  ax.set_yscale("log")
+  ax.set_xlabel("Revenue per line (£)")
+  ax.set_ylabel("Lines (log scale)")
+checks:
+- kind: plot
+  expect:
+    geoms:
+    - bar
+    scales:
+      y: log10
+    labels:
+    - x
+    - y
+hints:
+- '`ax.set_yscale("log")`'
+explanation: |
+  Most lines are a few pounds and a handful are thousands. On a linear count axis the right tail has bars
+  of height 1 next to bars of height 40,000, so they vanish. A log count axis shows them. A log x axis
+  (with log-spaced bins) is the other option when you care about the shape of the bulk.
+other_language:
+  r: |
+    ggplot(tibble(revenue), aes(revenue)) + geom_histogram(bins = 50) + scale_y_log10()

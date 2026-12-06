@@ -1,0 +1,32 @@
+id: r-v8-reactive-choose-001
+title: Where to put the expensive step
+language: r
+type: choose
+module: V8
+skills:
+- viz.apps
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 2
+beyond_course: true
+packages: []
+prompt: |
+  A Shiny app reads a 200 MB file, then filters it by the selected region and draws three charts from the
+  filtered data. It feels slow every time the user changes the region. What is the best structure?
+choices:
+- text: Read the file once, outside the server function (or in a startup step), and compute the filtered data in one `reactive()`
+    that all three outputs use.
+  correct: true
+  why: Reading once avoids repeated I/O; one reactive filter is computed once per change and shared.
+- text: Read and filter the file inside each `renderPlot()`.
+  correct: false
+  why: That reads 200 MB three times on every change.
+- text: Use `observe()` to read the file whenever anything changes.
+  correct: false
+  why: Observers are for side effects; re-reading on every change is the problem, not the solution.
+explanation: |
+  Do the heavy work as early and as rarely as possible: precompute and store an aggregated file (Parquet)
+  when the data change, load it at startup, and keep per-interaction work small. In Streamlit, the same
+  idea is `@st.cache_data` on the loading function, because the script reruns on every interaction.

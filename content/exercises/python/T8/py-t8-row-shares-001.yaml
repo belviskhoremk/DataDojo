@@ -1,0 +1,41 @@
+id: py-t8-row-shares-001
+title: Carrier mix at each airport
+language: python
+type: write
+module: T8
+skills:
+- interview.pandas
+tracks:
+- B
+difficulty: 2
+estimated_minutes: 3
+interview: true
+packages:
+- pandas
+datasets:
+- flights-sample
+prompt: |
+  Store a table `mix` with one row per origin and one column per carrier, giving each carrier's share
+  of that origin's flights (rows sum to 1). Use `pd.crosstab`.
+setup: |
+  import pandas as pd
+  flights = pd.read_csv("/data/flights-sample/flights.csv")
+starter: |
+  mix = pd.crosstab(flights["origin"], flights["carrier"])
+solution: |
+  mix = pd.crosstab(flights["origin"], flights["carrier"], normalize="index")
+checks:
+- kind: compare_object
+  name: mix
+  hint: '`normalize="index"` divides each row by its total; `"columns"` and `True` divide by other totals.'
+  options:
+    tolerance: 1.0e-09
+hints:
+- '`crosstab` has a `normalize` argument.'
+explanation: |
+  JetBlue has 38% of JFK's flights but 5% of Newark's. Be explicit about the denominator: shares of a
+  row, of a column and of the whole table answer three different questions, and mixing them up is a
+  common mistake in dashboards.
+other_language:
+  r: |
+    mix <- prop.table(table(flights$origin, flights$carrier), margin = 1)

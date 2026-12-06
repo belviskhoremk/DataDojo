@@ -1,0 +1,61 @@
+id: r-d7-fct-lump-001
+title: Keep the big carriers, lump the rest
+language: r
+type: write
+module: D7
+skills:
+- cat.factors
+- group.count
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- dplyr
+- readr
+- forcats
+datasets:
+- flights-sample
+sources:
+  r4ds:
+  - 16
+prompt: |
+  Sixteen carriers is too many for a chart legend. Create `top`, with one row per carrier group: the five
+  carriers with the most flights keep their code, every other carrier becomes `"Other"`. Columns:
+  `carrier` (a factor) and `n`, sorted from most to fewest flights.
+setup: |
+  library(dplyr)
+  library(forcats)
+  flights <- readr::read_csv("/data/flights-sample/flights.csv", show_col_types = FALSE)
+starter: |
+  top <- flights |> count(carrier, sort = TRUE)
+solution: |
+  top <- flights |>
+    mutate(carrier = fct_lump_n(carrier, n = 5)) |>
+    count(carrier, sort = TRUE)
+checks:
+- kind: custom
+  name: five carriers and Other
+  code: |
+    t <- user$top
+    ok <- is.data.frame(t) && all(c("carrier", "n") %in% names(t)) && nrow(t) == 6
+    passed <- ok && setequal(as.character(t$carrier), as.character(sol$top$carrier)) &&
+      isTRUE(all.equal(sort(t$n), sort(sol$top$n)))
+    message <- if (passed) "Five carriers plus Other." else if (!ok) "`top` should have 6 rows (five carriers and Other) with columns carrier and n." else "Lump with `fct_lump_n(carrier, n = 5)` before counting."
+- kind: custom
+  name: sorted by n
+  code: |
+    t <- user$top
+    passed <- is.data.frame(t) && "n" %in% names(t) && !is.unsorted(rev(t$n))
+    message <- if (passed) "Sorted." else "Sort from most to fewest flights (`count(..., sort = TRUE)`)."
+hints:
+- '`fct_lump_n(x, n = 5)` keeps the 5 most frequent levels and collapses the rest into `Other`.'
+explanation: |
+  UA, B6, EV, DL and AA keep their codes; the other eleven carriers together are `Other`, which is
+  bigger than any single carrier. That is worth showing rather than hiding: lumping keeps a chart readable
+  but the `Other` bar reminds the reader how much was collapsed.
+other_language:
+  python: |
+    top5 = flights["carrier"].value_counts().index[:5]
+    top = (flights["carrier"].where(flights["carrier"].isin(top5), "Other")
+           .value_counts().rename_axis("carrier").reset_index(name="n"))

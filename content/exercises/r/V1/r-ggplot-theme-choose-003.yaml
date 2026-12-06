@@ -1,0 +1,28 @@
+id: r-ggplot-theme-choose-003
+title: Which layer changes what?
+language: r
+type: choose
+module: V1
+skills:
+- viz.themes
+- viz.scales
+- viz.labels
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 2
+prompt: |
+  You want the y axis to show "40%" instead of "0.4". Which part of the ggplot grammar is responsible?
+choices:
+- text: 'The scale: `scale_y_continuous(labels = scales::label_percent())`'
+  correct: true
+  why: Scales map data values to visual values, including axis breaks and their labels.
+- text: 'The theme: `theme(axis.text.y = ...)`'
+  correct: false
+  why: The theme controls how labels look (font, size, colour), not what they say.
+- text: 'The labels: `labs(y = "%")`'
+  correct: false
+  why: '`labs()` sets the axis title, not the tick labels.'
+explanation: |
+  Data-related appearance (breaks, limits, tick text, colours for values) belongs to scales; non-data
+  appearance (fonts, grid lines, legend position) belongs to the theme; titles belong to `labs()`.

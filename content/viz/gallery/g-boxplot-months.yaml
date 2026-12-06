@@ -1,0 +1,24 @@
+id: g-boxplot-months
+title: Box plots to compare many distributions
+verdict: good
+question_type: distribution
+chart_type: boxplot
+language: r
+packages: [ggplot2, dplyr, readr]
+datasets: [weather-lome-lux]
+code: |
+  library(ggplot2)
+  library(dplyr)
+  w <- readr::read_csv("/data/weather-lome-lux/daily.csv", show_col_types = FALSE) |>
+    filter(city == "Luxembourg") |>
+    mutate(month = factor(format(date, "%b"), levels = month.abb))
+  ggplot(w, aes(month, temperature_2m_mean)) +
+    geom_boxplot(fill = "grey90", outlier.size = 0.6) +
+    labs(title = "In Luxembourg, winter days vary more than summer days",
+         x = NULL, y = "Daily mean temperature (°C)",
+         caption = "Data: Open-Meteo.com (CC BY 4.0), 2015 to 2024") +
+    theme_minimal()
+alt: Twelve box plots of daily mean temperature by month in Luxembourg, low and wide in winter, high in summer.
+explanation: |
+  With twelve groups, box plots compare medians and spreads compactly where twelve histograms would not.
+  The month factor is ordered by the calendar, not alphabetically.

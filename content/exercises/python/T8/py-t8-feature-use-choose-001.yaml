@@ -1,0 +1,32 @@
+id: py-t8-feature-use-choose-001
+title: Users of the feature stay longer
+language: python
+type: choose
+module: T8
+skills:
+- interview.stats
+- interview.cases
+tracks:
+- B
+- D
+difficulty: 3
+estimated_minutes: 2
+interview: true
+packages: []
+prompt: |
+  Users who set up a weekly goal in an app have 60% higher 6-month retention than users who do not.
+  Product wants to force every new user to set a goal during signup. What do you say?
+choices:
+- text: The comparison is confounded by self-selection; motivated users both set goals and stay. Test the forced setup in
+    a randomised experiment before rolling it out.
+  correct: true
+  why: Observational differences between users who choose a feature mix the feature's effect with who chooses it.
+- text: Good idea; a 60% lift is large enough to be causal.
+  correct: false
+  why: Size does not make an association causal.
+- text: Run a regression of retention on goal setting to get the causal effect.
+  correct: false
+  why: A regression controls only for what you measured; motivation is not measured.
+explanation: |
+  Forcing a step also changes the experience (more friction at signup), so even the true effect of
+  goals might not transfer to forced goals. An experiment answers the actual decision.

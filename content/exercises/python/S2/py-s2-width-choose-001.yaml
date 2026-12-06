@@ -1,0 +1,31 @@
+id: py-s2-width-choose-001
+title: Four times the data
+language: python
+type: choose
+module: S2
+skills:
+- stats.se
+- stats.ci
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 1
+interview: true
+packages: []
+prompt: |
+  A 95% interval for a mean has width 10 with 400 observations. Roughly how wide is it with 1,600
+  observations, all else equal?
+choices:
+- text: '5'
+  correct: true
+  why: Width is proportional to 1 / sqrt(n); four times the data halves it.
+- text: '2.5'
+  correct: false
+  why: That would need width proportional to 1 / n.
+- text: 10, since the confidence level is unchanged
+  correct: false
+  why: The level is fixed, but the standard error shrinks with n.
+explanation: |
+  Precision grows with the square root of the sample size, so each halving of the interval costs four
+  times the data. This is the arithmetic behind sample size planning.

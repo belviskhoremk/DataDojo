@@ -1,0 +1,31 @@
+id: db-sql-ws-003
+title: Attended together
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.multi_joins
+- sql.aggregation
+difficulty: 4
+estimated_minutes: 7
+interview: true
+fixture: sql/workshops.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Return pairs of members `member_a`, `member_b` (ids, with `member_a < member_b`) who attended at least three
+  of the same workshops, with `shared`, the number of workshops they share.
+starter: ''
+solution_sql: |
+  SELECT a1.member_id AS member_a, a2.member_id AS member_b, COUNT(*) AS shared
+  FROM attendance a1
+  JOIN attendance a2 ON a2.workshop_id = a1.workshop_id AND a1.member_id < a2.member_id
+  GROUP BY a1.member_id, a2.member_id
+  HAVING COUNT(*) >= 3;
+hints:
+- 'Self-join attendance on workshop_id: each row is then a pair of members at the same workshop.'
+- '`a1.member_id < a2.member_id` removes self-pairs and mirrored duplicates.'
+explanation: |
+  Pair counting is a self-join plus GROUP BY. Using `<` instead of `<>` keeps each unordered pair once.
+  On large tables this join grows with the square of the attendees per workshop: worth knowing before running it.

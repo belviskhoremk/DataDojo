@@ -1,0 +1,74 @@
+id: py-v4-okabe-ito-001
+title: Colours everyone can tell apart
+language: python
+type: write
+module: V4
+skills:
+- viz.color
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 5
+packages:
+- pandas
+- matplotlib
+datasets:
+- penguins
+prompt: |
+  Draw `fig`: a scatter of bill depth against bill length with one colour per species, using the
+  Okabe-Ito colours in `palette` (Adelie orange, Chinstrap sky blue, Gentoo bluish green), a legend
+  without a frame, axis labels and a title that states the finding.
+setup: |
+  import pandas as pd
+  import matplotlib.pyplot as plt
+  penguins = pd.read_csv("/data/penguins/penguins.csv")
+  palette = {"Adelie": "#E69F00", "Chinstrap": "#56B4E9", "Gentoo": "#009E73"}
+starter: |
+  fig, ax = plt.subplots()
+  for sp, d in penguins.groupby("species"):
+      ax.scatter(d["bill_length_mm"], d["bill_depth_mm"], label=sp)
+  ax.legend()
+solution: |
+  fig, ax = plt.subplots(figsize=(6, 4.5))
+  for sp, d in penguins.groupby("species"):
+      ax.scatter(d["bill_length_mm"], d["bill_depth_mm"], s=16, color=palette[sp], label=sp)
+  ax.legend(frameon=False)
+  ax.set_xlabel("Bill length (mm)")
+  ax.set_ylabel("Bill depth (mm)")
+  ax.set_title("Each species occupies its own region of bill shape")
+checks:
+- kind: plot
+  expect:
+    geoms:
+    - point
+    labels:
+    - title
+    - x
+    - y
+- kind: custom
+  name: Okabe-Ito colours by species
+  code: |
+    import matplotlib.colors as mcolors
+    ax = user.fig.axes[0]
+    got = {}
+    for c in ax.collections:
+        lab = c.get_label()
+        fc = c.get_facecolor()
+        if len(fc):
+            got[lab] = mcolors.to_hex(fc[0])
+    want = {k: v.lower() for k, v in user.palette.items()}
+    leg = ax.get_legend()
+    passed = got == want and leg is not None and not leg.get_frame_on()
+    message = "Colour-blind safe colours, one per species." if passed else ("Colour each species with `color=palette[sp]` and label it." if got != want else "Remove the legend frame: `ax.legend(frameon=False)`.")
+hints:
+- Pass `color=palette[sp]` inside the loop, so each species gets its own colour.
+explanation: |
+  About 1 in 12 men has a red-green colour vision deficiency. The Okabe-Ito palette was designed so its
+  colours stay distinct for the common types and in greyscale-like lightness. matplotlib's default cycle
+  (blue, orange, green) is better than red against green, but a designed palette is safer. Check charts
+  with a colour-blindness simulator, and do not rely on colour alone when a second cue (shape, direct
+  label) is cheap.
+other_language:
+  r: |
+    p + scale_colour_manual(values = c(Adelie = "#E69F00", Chinstrap = "#56B4E9", Gentoo = "#009E73"))

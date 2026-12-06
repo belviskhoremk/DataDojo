@@ -1,0 +1,30 @@
+id: db-col-storage-003
+title: Rows are reconstructed at a cost
+type: choose
+language: sql
+module: DB8
+skills:
+- col.storage
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 4
+sources:
+  course:
+  - 'Chapter 4: Column-oriented, HBase'
+prompt: |
+  In a column store, each column is stored as a separate sequence in the same row order. What makes `SELECT * ...
+  WHERE id = 42` relatively expensive?
+choices:
+- text: The row must be stitched together from every column file at the same position (tuple reconstruction).
+  correct: true
+  why: Each column is a separate read, so a wide row costs one seek or block read per column.
+- text: Column stores do not support WHERE clauses on ids.
+  correct: false
+  why: They do, often with zone maps or sorted ids to skip blocks.
+- text: The query must decompress the whole table.
+  correct: false
+  why: Only the blocks that contain the row, but in every column.
+explanation: |
+  Column stores use late materialisation: they filter on the few columns in the WHERE clause, then fetch the
+  other columns only for qualifying positions. SELECT * defeats that.

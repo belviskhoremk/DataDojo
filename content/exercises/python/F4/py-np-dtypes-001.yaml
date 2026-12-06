@@ -1,0 +1,29 @@
+id: py-np-dtypes-001
+title: Silent truncation
+language: python
+type: predict
+module: F4
+skills:
+- np.dtypes
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 2
+packages:
+- numpy
+prompt: What does this code print?
+code: |
+  import numpy as np
+  a = np.array([1, 2, 3])
+  a[0] = 2.9
+  print(a)
+answer: '[2 2 3]'
+explanation: |
+  The array was created from integers, so its dtype is int64. Assigning 2.9 converts it to the array's
+  dtype, truncating to 2 without a warning. Create the array as float (`np.array([1, 2, 3], dtype=float)`)
+  when it will hold fractional values.
+other_language:
+  r: |
+    x <- c(1L, 2L, 3L); x[1] <- 2.9; x  # R upgrades the whole vector to double: 2.9 2 3
+pitfalls:
+- pandas integer columns behave like NumPy here, while R upgrades the type.

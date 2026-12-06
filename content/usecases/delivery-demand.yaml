@@ -1,0 +1,19 @@
+id: delivery-demand
+title: Forecasting daily orders for a delivery service
+story: |
+  A delivery service schedules couriers a week ahead. Too few couriers means late deliveries and angry
+  customers; too many means paying people to wait. The operations planner wants a forecast of daily orders
+  for the coming weeks that is honest about its error.
+stakeholder: Operations planner of a delivery service
+decision: How many couriers to schedule for each day of the next weeks.
+questions:
+  - How strong are the weekly and yearly cycles, and is there a trend?
+  - How wrong is a seasonal naive forecast (same day last week)?
+  - Does a simple model with trend and seasonality beat it on held-out weeks?
+  - How much error should the planner expect, and on which days?
+datasets: [seasonal-demand]
+license_notes: Simulated with a fixed seed (CC0); the true trend and seasonal effects are documented in the generator script.
+skills: [ts.seasonality, ts.baseline, ts.evaluation, model.linear]
+tracks: [A, B, D]
+labs: [lab-seasonal-backtest]
+projects: []

@@ -1,0 +1,58 @@
+id: py-s4-logit-or-001
+title: Odds ratios from a logistic model
+language: python
+type: write
+module: S4
+skills:
+- model.logistic
+- model.interpret
+tracks:
+- A
+- B
+- C
+difficulty: 3
+estimated_minutes: 5
+interview: true
+packages:
+- numpy
+- pandas
+- statsmodels
+datasets:
+- heart-disease
+prompt: |
+  Fit `disease ~ age + sex + thalach` with `smf.logit`. Store the odds ratio for male sex in `or_sex`,
+  and the odds ratio for a 10 beats per minute higher maximum heart rate in `or_thalach_10`.
+setup: |
+  import numpy as np
+  import pandas as pd
+  import statsmodels.formula.api as smf
+  heart = pd.read_csv("/data/heart-disease/cleveland.csv")
+starter: |
+  model = smf.logit("disease ~ age + sex + thalach", data=heart).fit(disp=0)
+  or_sex = None
+  or_thalach_10 = None
+solution: |
+  model = smf.logit("disease ~ age + sex + thalach", data=heart).fit(disp=0)
+  or_sex = np.exp(model.params["sex"])
+  or_thalach_10 = np.exp(10 * model.params["thalach"])
+checks:
+- kind: compare_object
+  name: or_sex
+  hint: Coefficients are on the log-odds scale; exponentiate them.
+  options:
+    tolerance: 1.0e-06
+- kind: compare_object
+  name: or_thalach_10
+  hint: For 10 units, multiply the coefficient by 10 before exponentiating (not the odds ratio by 10).
+  options:
+    tolerance: 1.0e-06
+hints:
+- exp(coefficient) is the odds ratio for a one-unit increase.
+explanation: |
+  Men have 4.4 times the odds of disease at the same age and heart rate; each extra 10 bpm multiplies
+  the odds by 0.67. Odds ratios are not risk ratios: with a 45% base rate, quadrupled odds mean far less
+  than quadrupled risk. Convert to predicted probabilities for stakeholders.
+other_language:
+  r: |
+    g <- glm(disease ~ age + sex + thalach, data = heart, family = binomial)
+    or_sex <- exp(coef(g)[["sex"]]); or_thalach_10 <- exp(10 * coef(g)[["thalach"]])

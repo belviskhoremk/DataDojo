@@ -1,0 +1,50 @@
+id: py-merge-001
+title: Merge with validation
+language: python
+type: write
+module: D5
+skills:
+- join.mutating
+- join.cardinality
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 4
+packages:
+- pandas
+datasets:
+- flights-sample
+sources:
+  pda:
+  - 8
+prompt: |
+  Add destination airport `name` and `tzone` to `flights` with a left merge (flights `dest` to airports
+  `faa`). Use `validate` so the merge fails if an airport appears twice. Store `dest`, `name`, `tzone`
+  and `arr_delay` in `result`.
+setup: |
+  import pandas as pd
+  flights = pd.read_csv("/data/flights-sample/flights.csv")
+  airports = pd.read_csv("/data/flights-sample/airports.csv")
+starter: |
+  result = flights
+solution: |
+  result = flights.merge(
+      airports[["faa", "name", "tzone"]],
+      left_on="dest", right_on="faa", how="left", validate="many_to_one",
+  )[["dest", "name", "tzone", "arr_delay"]]
+checks:
+- kind: compare_object
+  name: result
+- kind: code_uses
+  pattern: validate\s*=
+  message: Pass `validate="many_to_one"` so a duplicated airport raises an error instead of duplicating flights.
+hints:
+- 'Key columns with different names: `left_on=` and `right_on=`.'
+explanation: |
+  `validate="many_to_one"` turns an assumption ("one row per airport") into a check that fails loudly.
+  A few destinations (for example in Puerto Rico) are missing from `airports`, so their name is NaN:
+  left joins keep unmatched rows.
+other_language:
+  r: |
+    result <- flights |> left_join(airports, by = join_by(dest == faa), relationship = "many-to-one") |> select(dest, name, tzone, arr_delay)

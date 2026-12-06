@@ -1,0 +1,47 @@
+id: py-ols-001
+title: Add species to the model
+language: python
+type: write
+module: S4
+skills:
+- model.linear
+tracks:
+- B
+difficulty: 2
+estimated_minutes: 4
+packages:
+- pandas
+- statsmodels
+datasets:
+- penguins
+sources:
+  course:
+  - Linear regression
+prompt: |
+  With the statsmodels formula API, fit `body_mass_g ~ flipper_length_mm + species` and store the fitted
+  model in `fit` and its R squared in `r2`.
+setup: |
+  import pandas as pd
+  import statsmodels.formula.api as smf
+  penguins = pd.read_csv("/data/penguins/penguins.csv")
+starter: |
+  fit = None
+  r2 = None
+solution: |
+  fit = smf.ols("body_mass_g ~ flipper_length_mm + species", data=penguins).fit()
+  r2 = fit.rsquared
+checks:
+- kind: compare_object
+  name: r2
+  options:
+    tolerance: 1.0e-06
+hints:
+- Formulas turn text columns into dummy variables automatically, with the first level as reference.
+- '`.fit()` returns the results object; `.rsquared` is one of its attributes.'
+explanation: |
+  Species shifts the intercept: each species gets its own baseline mass, with one common slope for flipper
+  length. Rows with missing values are dropped by the formula interface, so check `fit.nobs`.
+other_language:
+  r: |
+    fit <- lm(body_mass_g ~ flipper_length_mm + species, data = penguins)
+    r2 <- summary(fit)$r.squared

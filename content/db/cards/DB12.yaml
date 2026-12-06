@@ -1,0 +1,60 @@
+module: DB12
+cards:
+- id: card-db12-choose
+  front: Four questions to ask before choosing a store.
+  back: How big is the data and the write rate? What are the access patterns? What consistency do the invariants need? Who
+    will operate it?
+  skills:
+  - arch.choose
+  interview: true
+- id: card-db12-default
+  front: Sensible default store for a new app with modest data.
+  back: A relational database such as PostgreSQL (with JSONB for flexible fields), until a measured need appears.
+  skills:
+  - arch.choose
+  interview: true
+- id: card-db12-cacheaside
+  front: Cache-aside in three steps.
+  back: Read the cache; on a miss read the database and fill the cache with a TTL; on writes update the database and delete
+    the cache key.
+  skills:
+  - arch.design
+  interview: true
+- id: card-db12-outbox
+  front: What is the transactional outbox pattern?
+  back: Write the change and an event row in one database transaction; a separate process publishes the events to other systems.
+  skills:
+  - arch.design
+  interview: true
+- id: card-db12-cdc
+  front: What is change data capture?
+  back: Reading a database's change log (WAL, oplog) to stream every change to other systems.
+  skills:
+  - arch.design
+- id: card-db12-oltpolap
+  front: Why separate OLTP and OLAP stores?
+  back: Analytical scans and transactional point queries compete for the same resources and need different layouts (rows versus
+    columns).
+  skills:
+  - arch.design
+- id: card-db12-managed
+  front: What does a managed database still leave to you?
+  back: Data model, queries and indexes, access control, and cost.
+  skills:
+  - arch.cloud
+- id: card-db12-separation
+  front: 'Separating storage and compute: gain and loss.'
+  back: 'Gain: scale and pay for each independently, shut down idle compute. Loss: data locality.'
+  skills:
+  - arch.cloud
+  interview: true
+- id: card-db12-multiregion
+  front: What does a multi-region write setup have to accept?
+  back: Either cross-region latency on writes (consistency) or conflicts resolved after the fact (availability, low latency).
+  skills:
+  - arch.cloud
+- id: card-db12-lakehouse
+  front: What is a lakehouse?
+  back: Open columnar files (Parquet) in object storage plus a table format (Iceberg, Delta) that adds transactions and schemas.
+  skills:
+  - arch.cloud

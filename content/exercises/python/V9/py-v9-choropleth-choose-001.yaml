@@ -1,0 +1,32 @@
+id: py-v9-choropleth-choose-001
+title: A choropleth of counts
+language: python
+type: choose
+module: V9
+skills:
+- viz.maps
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 2
+interview: true
+packages: []
+prompt: |
+  A choropleth shades each region of a country by the number of burglaries last year. The dark regions are
+  exactly the most populous ones. What is the problem, and the fix?
+choices:
+- text: Counts mostly reflect population; shade by a rate (burglaries per 1,000 households) and show counts, if needed, as
+    proportional symbols.
+  correct: true
+  why: Choropleths encode intensity per area or per person; raw counts make the map a population map.
+- text: Use more colours so smaller differences show.
+  correct: false
+  why: More classes do not fix the wrong variable.
+- text: Use a 3D map with bars on each region.
+  correct: false
+  why: 3D adds distortion and occlusion, and still shows counts.
+explanation: |
+  Normalise before mapping (per capita, per household, per km²), and remember that large, sparsely
+  populated regions dominate a choropleth visually. A cartogram or a dot map can counter that, and a
+  sorted bar chart of rates often answers the question better than any map.

@@ -1,0 +1,41 @@
+id: py-f1-help-signature-001
+title: Find a default without leaving Python
+language: python
+type: write
+module: F1
+skills:
+- f1.help
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+packages:
+- numpy
+prompt: |
+  Using `inspect.signature`, store in `default_method` the default value of the `method` argument of
+  `np.quantile`, and in `param_names` the list of its parameter names, in order.
+setup: |
+  import inspect
+  import numpy as np
+starter: |
+  default_method = None
+  param_names = []
+solution: |
+  sig = inspect.signature(np.quantile)
+  default_method = sig.parameters["method"].default
+  param_names = list(sig.parameters)
+checks:
+- kind: compare_object
+  name: default_method
+- kind: compare_object
+  name: param_names
+hints:
+- '`inspect.signature(f).parameters` is an ordered mapping from names to parameters.'
+- Each parameter has a `.default`.
+explanation: |
+  `help(np.quantile)` or `np.quantile?` in Jupyter shows the documentation; `inspect.signature` gives the
+  same facts as data, which is handy for checking defaults quickly. The default `linear` method is the same
+  as R's type 7.
+other_language:
+  r: |
+    default_type <- formals(getS3method("quantile", "default"))$type

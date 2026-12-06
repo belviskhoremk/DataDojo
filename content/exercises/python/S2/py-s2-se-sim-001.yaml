@@ -1,0 +1,46 @@
+id: py-s2-se-sim-001
+title: The standard error by simulation
+language: python
+type: write
+module: S2
+skills:
+- stats.se
+- stats.simulation
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- numpy
+prompt: |
+  Draw 5,000 samples of size 25 from an exponential distribution with scale 2
+  (`rng = np.random.default_rng(5)`). Store the standard deviation of the 5,000 sample means
+  (ddof=1) in `se_sim` and the theoretical standard error `sigma / sqrt(n)` in `se_theory`
+  (the exponential's standard deviation equals its scale).
+starter: |
+  import numpy as np
+  rng = np.random.default_rng(5)
+  se_sim = None
+  se_theory = None
+solution: |
+  import numpy as np
+  rng = np.random.default_rng(5)
+  means = rng.exponential(scale=2, size=(5000, 25)).mean(axis=1)
+  se_sim = means.std(ddof=1)
+  se_theory = 2 / np.sqrt(25)
+checks:
+- kind: value_range
+  name: se_sim
+  min: 0.38
+  max: 0.42
+- kind: compare_object
+  name: se_theory
+  options:
+    tolerance: 1.0e-09
+hints:
+- A `(5000, 25)` array holds one sample per row; `.mean(axis=1)` averages each row.
+- The exponential with scale 2 has standard deviation 2.
+explanation: |
+  The simulated standard error (about 0.398) matches 2 / sqrt(25) = 0.4. The standard error is the
+  standard deviation of a statistic across repeated samples; simulation makes that definition concrete
+  and works for statistics with no formula.

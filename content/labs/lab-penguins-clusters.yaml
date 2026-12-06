@@ -1,0 +1,216 @@
+id: lab-penguins-clusters
+title: Would we find the species without the labels?
+usecase: penguins-field-study
+language: python
+tracks: [B, C]
+modules: [S6, D8, V3]
+skills: [ml.kmeans, ml.pca, ml.pipelines, viz.choose_relationship]
+estimated_minutes: 60
+datasets: [penguins]
+packages: [pandas, numpy, scikit-learn, matplotlib]
+context: |
+  A field team will soon measure penguins on islands where species are hard to tell apart in the field.
+  The project lead asks: "If we only had the four body measurements, would the groups we find in the data
+  match the species? And how many groups would the data suggest on their own?"
+
+  You will test this on the Palmer penguins, where the species are known: cluster the four measurements
+  with k-means, see how much scaling matters, look at the data through PCA, let the silhouette score pick
+  a number of clusters, and compare the clusters with the species.
+steps:
+  - id: s1
+    title: Load the measurements
+    task: |
+      Read `/data/penguins/penguins.csv`. Keep rows with all four measurements (`bill_length_mm`,
+      `bill_depth_mm`, `flipper_length_mm`, `body_mass_g`) and reset the index; store the result in `pen`.
+      Store the four columns in `X` and the species in `species`.
+    hints:
+      - "`dropna(subset=cols).reset_index(drop=True)`."
+    explanation: |
+      Two penguins have no measurements at all; 342 remain. Species stays aside: it is only used at the
+      end to judge the clusters, never to find them.
+    starter: |
+      import numpy as np
+      import pandas as pd
+      penguins = pd.read_csv("/data/penguins/penguins.csv")
+      pen = X = species = None
+    solution: |
+      import numpy as np
+      import pandas as pd
+      penguins = pd.read_csv("/data/penguins/penguins.csv")
+      cols = ["bill_length_mm", "bill_depth_mm", "flipper_length_mm", "body_mass_g"]
+      pen = penguins.dropna(subset=cols).reset_index(drop=True)
+      X = pen[cols]
+      species = pen["species"]
+    checks:
+      - kind: columns
+        name: X
+        columns: [bill_length_mm, bill_depth_mm, flipper_length_mm, body_mass_g]
+      - kind: compare_object
+        name: X
+  - id: s2
+    title: k-means, with and without scaling
+    task: |
+      Fit `KMeans(n_clusters=3, n_init=10, random_state=0)` on the raw `X` and store the labels in
+      `labels_raw`. Then fit the same model inside a pipeline after `StandardScaler()` and store those
+      labels in `labels_scaled`. Store the adjusted Rand index of each against `species` in `ari_raw` and
+      `ari_scaled`.
+    hints:
+      - "`make_pipeline(StandardScaler(), KMeans(...)).fit_predict(X)`."
+      - "`adjusted_rand_score(species, labels)`: 0 is chance agreement, 1 is identical groupings."
+    explanation: |
+      Unscaled, body mass (thousands of grams) dominates every distance, so k-means essentially cuts the
+      penguins by weight: ARI about 0.33. Scaled, all four measurements count and the ARI jumps to about
+      0.79. For distance-based methods, the units you happen to measure in decide the answer unless you
+      scale.
+    starter: |
+      from sklearn.cluster import KMeans
+      from sklearn.metrics import adjusted_rand_score
+      labels_raw = labels_scaled = None
+      ari_raw = ari_scaled = None
+    solution: |
+      from sklearn.cluster import KMeans
+      from sklearn.metrics import adjusted_rand_score
+      from sklearn.pipeline import make_pipeline
+      from sklearn.preprocessing import StandardScaler
+      labels_raw = KMeans(n_clusters=3, n_init=10, random_state=0).fit_predict(X)
+      labels_scaled = make_pipeline(StandardScaler(), KMeans(n_clusters=3, n_init=10, random_state=0)).fit_predict(X)
+      ari_raw = float(adjusted_rand_score(species, labels_raw))
+      ari_scaled = float(adjusted_rand_score(species, labels_scaled))
+    checks:
+      - kind: value_range
+        name: ari_raw
+        min: 0.28
+        max: 0.38
+      - kind: value_range
+        name: ari_scaled
+        min: 0.74
+        max: 0.84
+        hint: "Scale inside a pipeline: `make_pipeline(StandardScaler(), KMeans(...))`."
+  - id: s3
+    title: Look through PCA
+    task: |
+      Standardise `X` and fit a `PCA()` on it. Store the explained variance ratios in `evr` (an array of 4)
+      and the scores on the first two components in `scores` (a DataFrame with columns `PC1`, `PC2`).
+      Then draw a scatter of PC2 against PC1 coloured by species, with a title that states what you see.
+    hints:
+      - "`Z = StandardScaler().fit_transform(X)`, then `pca = PCA().fit(Z)` and `pca.transform(Z)[:, :2]`."
+      - "Loop over species and call `ax.scatter` once per species, with `label=` for the legend."
+    explanation: |
+      The first component explains about 69% of the variance and the first two about 88%. PC1 is mostly
+      overall size (flipper length and body mass); PC2 is mostly bill shape. In that plane Gentoo forms a
+      separate cloud while Adelie and Chinstrap overlap, which already predicts what k-means will find.
+    starter: |
+      from sklearn.decomposition import PCA
+      import matplotlib.pyplot as plt
+      evr = None
+      scores = None
+      fig, ax = plt.subplots()
+    solution: |
+      from sklearn.decomposition import PCA
+      import matplotlib.pyplot as plt
+      Z = StandardScaler().fit_transform(X)
+      pca = PCA().fit(Z)
+      evr = pca.explained_variance_ratio_
+      scores = pd.DataFrame(pca.transform(Z)[:, :2], columns=["PC1", "PC2"])
+      fig, ax = plt.subplots(figsize=(6, 5))
+      for name, colour in zip(["Adelie", "Chinstrap", "Gentoo"], ["#E69F00", "#56B4E9", "#009E73"]):
+          m = (species == name).to_numpy()
+          ax.scatter(scores.loc[m, "PC1"], scores.loc[m, "PC2"], s=14, color=colour, label=name)
+      ax.set_xlabel("PC1 (size, 69%)")
+      ax.set_ylabel("PC2 (bill shape, 19%)")
+      ax.legend(frameon=False)
+      ax.set_title("Gentoo stands apart; Adelie and Chinstrap overlap")
+    checks:
+      - kind: compare_object
+        name: evr
+        options: { tolerance: 1.0e-6 }
+      - kind: custom
+        name: two component scores
+        code: |
+          import numpy as np
+          s = getattr(user, "scores", None)
+          ok = s is not None and list(s.columns) == ["PC1", "PC2"] and len(s) == 342
+          passed = ok and np.allclose(np.abs(s.to_numpy()), np.abs(sol.scores.to_numpy()), atol=1e-6)
+          message = "Scores match (up to sign)." if passed else "Store the first two PCA scores of the standardised X, 342 rows, columns PC1 and PC2."
+      - kind: plot
+        expect:
+          geoms: [point]
+          labels: [title]
+  - id: s4
+    title: Let the data choose k
+    task: |
+      For k from 2 to 6, cluster the standardised data with `KMeans(k, n_init=10, random_state=0)` and
+      compute the silhouette score. Store a DataFrame `sil` with columns `k` and `silhouette`, and the k
+      with the highest score in `best_k`.
+    hints:
+      - "`silhouette_score(Z, labels)` uses the same standardised data the clusters were fitted on."
+    explanation: |
+      The silhouette prefers k = 2 (about 0.53, against 0.45 for k = 3). The clearest structure in the
+      measurements is "Gentoo versus the rest", because Adelie and Chinstrap differ mainly in bill length
+      and overlap in size. A purely data-driven choice of k answers "how separated are the groups", not
+      "how many species are there".
+    starter: |
+      from sklearn.metrics import silhouette_score
+      sil = None
+      best_k = None
+    solution: |
+      from sklearn.metrics import silhouette_score
+      rows = []
+      for k in range(2, 7):
+          lab = KMeans(n_clusters=k, n_init=10, random_state=0).fit_predict(Z)
+          rows.append({"k": k, "silhouette": float(silhouette_score(Z, lab))})
+      sil = pd.DataFrame(rows)
+      best_k = int(sil.loc[sil["silhouette"].idxmax(), "k"])
+    checks:
+      - kind: compare_object
+        name: sil
+        options: { tolerance: 1.0e-6 }
+      - kind: compare_object
+        name: best_k
+  - id: s5
+    title: Clusters against species
+    task: |
+      Cross-tabulate `species` (rows) against `labels_scaled` (columns) and store the table in `ct`.
+    hints:
+      - "`pd.crosstab(species, labels_scaled)`."
+    explanation: |
+      Every Gentoo is in one cluster, alone. Most Adelie share a cluster, but 24 Adelie end up with the
+      Chinstraps, and 5 Chinstraps with the Adelie. Cluster numbers are arbitrary, so compare groupings
+      with a cross-table or the ARI, never by matching label numbers.
+    starter: |
+      ct = None
+    solution: |
+      ct = pd.crosstab(species, labels_scaled)
+    checks:
+      - kind: custom
+        name: species by cluster
+        code: |
+          import numpy as np
+          c = getattr(user, "ct", None)
+          passed = c is not None and c.shape == (3, 3) and sorted(np.ravel(c.to_numpy()).tolist()) == sorted(np.ravel(sol.ct.to_numpy()).tolist())
+          message = "The cross-table matches." if passed else "Cross-tabulate species against the scaled k-means labels: `pd.crosstab(species, labels_scaled)`."
+  - id: q1
+    type: interpret
+    title: What do we tell the field team?
+    question: |
+      Which conclusion is supported?
+    choices:
+      - text: "Measurements alone separate Gentoo reliably, but would mix up about one in seven Adelie and Chinstrap penguins; for those two, the field team should record bill length carefully or use another cue (island, plumage)."
+        correct: true
+        why: "It reports what the clusters recover (Gentoo) and where they fail (Adelie versus Chinstrap), and turns it into advice."
+      - text: "There are only two kinds of penguin, since the silhouette score is highest for k = 2."
+        correct: false
+        why: "The silhouette measures how well separated clusters are, not how many species exist."
+      - text: "k-means found the three species with 79% accuracy."
+        correct: false
+        why: "The ARI is not an accuracy, and clusters carry no species labels."
+conclusion_prompt: |
+  Write 3 to 5 sentences for the project lead: would unlabelled measurements recover the species, what
+  matters in the method, and what you recommend for the field season.
+model_conclusion: |
+  From the four measurements alone, k-means on standardised data recovers the species fairly well
+  (adjusted Rand index about 0.79): every Gentoo forms its own group, but about 30 of the 219 Adelie and
+  Chinstrap penguins land in the other's cluster. Scaling is essential: without it, body mass dominates
+  and agreement falls to 0.33. Left to choose, the silhouette prefers two groups, because Gentoo versus
+  the rest is the clearest structure. For the field season, measurements will identify Gentoo; telling
+  Adelie from Chinstrap needs bill length measured carefully plus another cue such as island or plumage.

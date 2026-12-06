@@ -1,0 +1,45 @@
+id: r-transform-case-when-003
+title: Size classes with case_when
+language: r
+type: write
+module: D3
+skills:
+- transform.conditional
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- dplyr
+- readr
+datasets:
+- penguins
+prompt: |
+  Add `size` to `penguins`: "small" below 3500 g, "medium" from 3500 to below 4750 g, "large" from 4750 g.
+  Penguins with a missing mass get `NA`, not a class.
+setup: |
+  library(dplyr)
+  penguins <- readr::read_csv("/data/penguins/penguins.csv", show_col_types = FALSE)
+starter: |
+  penguins <- penguins |> mutate(size = if_else(body_mass_g < 3500, "small", "large"))
+solution: |
+  penguins <- penguins |>
+    mutate(size = case_when(
+      body_mass_g < 3500 ~ "small",
+      body_mass_g < 4750 ~ "medium",
+      body_mass_g >= 4750 ~ "large"
+    ))
+checks:
+- kind: compare_object
+  name: penguins
+hints:
+- '`case_when()` checks conditions in order; the second can rely on the first being false.'
+explanation: |
+  Conditions are evaluated top to bottom, so `body_mass_g < 4750` only sees penguins that are not small.
+  An `NA` mass makes every condition `NA`, so no branch matches and the result is `NA`. A catch-all
+  `.default = "large"` would wrongly put missing masses in the large class.
+other_language:
+  python: |
+    penguins["size"] = pd.cut(penguins["body_mass_g"], [0, 3500, 4750, float("inf")], right=False, labels=["small", "medium", "large"])
+pitfalls:
+- '`.default` catches NA too.'

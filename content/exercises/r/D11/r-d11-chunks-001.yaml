@@ -1,0 +1,59 @@
+id: r-d11-chunks-001
+title: Chunked reading with readr
+language: r
+type: write
+module: D11
+skills:
+- scale.chunking
+tracks:
+- A
+- C
+difficulty: 3
+estimated_minutes: 6
+packages:
+- dplyr
+- readr
+datasets:
+- flights-sample
+prompt: |
+  Use `readr::read_csv_chunked()` with a `DataFrameCallback` and `chunk_size = 5000` to compute, per
+  chunk, the number of flights and the summed `dep_delay` (known values only) per `origin`. Combine the
+  chunks into `by_origin` with columns `origin`, `n` and `mean_dep_delay` (summed delay divided by the
+  number of flights with a known delay), sorted by origin.
+setup: |
+  library(dplyr)
+  library(readr)
+starter: |
+  by_origin <- read_csv("/data/flights-sample/flights.csv", show_col_types = FALSE) |>
+    summarise(n = n(), mean_dep_delay = mean(dep_delay, na.rm = TRUE), .by = origin)
+solution: |
+  part <- function(x, pos) {
+    x |> summarise(n = n(), n_known = sum(!is.na(dep_delay)), sum_delay = sum(dep_delay, na.rm = TRUE), .by = origin)
+  }
+  parts <- read_csv_chunked("/data/flights-sample/flights.csv", DataFrameCallback$new(part),
+                            chunk_size = 5000, show_col_types = FALSE)
+  by_origin <- parts |>
+    summarise(n = sum(n), mean_dep_delay = sum(sum_delay) / sum(n_known), .by = origin) |>
+    arrange(origin)
+checks:
+- kind: custom
+  name: combined correctly
+  code: |
+    b <- user$by_origin
+    ok <- is.data.frame(b) && all(c("origin", "n", "mean_dep_delay") %in% names(b))
+    passed <- ok && isTRUE(all.equal(as.numeric(b$n), as.numeric(sol$by_origin$n))) && isTRUE(all.equal(as.numeric(b$mean_dep_delay), as.numeric(sol$by_origin$mean_dep_delay), tolerance = 1e-9))
+    message <- if (passed) "Combined correctly." else if (!ok) "`by_origin` needs columns origin, n and mean_dep_delay." else "Keep a sum and a count of known delays per chunk and divide only after combining."
+- kind: code_uses
+  pattern: read_csv_chunked
+  message: Read the file with `read_csv_chunked()`.
+hints:
+- The callback receives each chunk `x` and its starting row `pos`.
+- Averaging the chunk means is wrong when chunks have different sizes per origin.
+explanation: |
+  Keeping sums and counts makes the per-chunk results additive, and the final mean is exact. The
+  starter's in-memory answer gives the same numbers here, but only because the file fits; the chunked
+  version has bounded memory. In practice DuckDB is usually simpler than hand-written chunking, but the
+  idea (combine additive partial aggregates) is the same one MapReduce uses.
+other_language:
+  python: |
+    for chunk in pd.read_csv(path, chunksize=5000): ...

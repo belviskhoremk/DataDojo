@@ -1,0 +1,33 @@
+id: py-import-parquet-002
+title: When Parquet beats CSV
+language: python
+type: choose
+module: D1
+skills:
+- import.parquet
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 2
+sources:
+  course:
+  - Importing data
+prompt: |
+  A 4 GB CSV of transactions is read every morning to compute revenue per country from 3 of its 40 columns.
+  The team considers converting it once to Parquet. What is the main gain?
+choices:
+- text: Only the 3 needed columns are read from disk, and their types are stored, so nothing is re-parsed or guessed.
+  correct: true
+  why: Columnar layout plus a stored schema is exactly what this workload needs.
+- text: Parquet files can be opened in a spreadsheet, so analysts can check the numbers by hand.
+  correct: false
+  why: Parquet is a binary format; spreadsheets do not open it directly. CSV is the readable one.
+- text: Parquet keeps the rows sorted by country, so grouping needs no work.
+  correct: false
+  why: Parquet does not sort rows for you. It can store statistics per row group, which helps filtering, not grouping.
+- text: Nothing; the file size is the same, so reading takes the same time.
+  correct: false
+  why: Parquet compresses each column, usually to a fraction of the CSV, and reads only the columns asked for.
+explanation: |
+  CSV is row-oriented text: every read parses every byte and guesses types. Parquet is columnar, compressed
+  and typed. Keep CSV for exchange with people, Parquet for repeated analysis.

@@ -1,0 +1,62 @@
+id: r-s1-coupon-sim-001
+title: How many packs to complete the set?
+language: r
+type: write
+module: S1
+skills:
+- stats.simulation
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 6
+interview: true
+packages: []
+prompt: |
+  A cereal brand hides one of 6 stickers, equally likely, in each pack. Estimate by simulation the
+  expected number of packs needed to collect all 6. Use `set.seed(42)` and 5,000 simulated collectors.
+  Store the vector of packs per collector in `packs` and its mean in `expected_packs`.
+starter: |
+  set.seed(42)
+  packs <- NA
+  expected_packs <- NA
+solution: |
+  set.seed(42)
+  one_collector <- function() {
+    seen <- integer(0)
+    n <- 0
+    while (length(unique(seen)) < 6) {
+      seen <- c(seen, sample(1:6, 1))
+      n <- n + 1
+    }
+    n
+  }
+  packs <- replicate(5000, one_collector())
+  expected_packs <- mean(packs)
+checks:
+- kind: custom
+  name: 5,000 collectors
+  code: |
+    passed <- is.numeric(user$packs) && length(user$packs) == 5000 && min(user$packs) >= 6
+    message <- if (passed) "5,000 simulated collectors." else "`packs` should hold 5,000 counts, each at least 6."
+- kind: value_range
+  name: expected_packs
+  min: 14.3
+  max: 15.1
+  hint: The exact expectation is 6 * (1 + 1/2 + ... + 1/6) = 14.7.
+hints:
+- Write a function that simulates one collector, then `replicate()` it.
+- A collector stops when `length(unique(seen))` reaches 6.
+explanation: |
+  The exact answer is 14.7 packs: the last sticker alone takes 6 packs on average. Simulating one unit
+  in a function and replicating it is the general recipe; the spread of `packs` (some collectors need
+  more than 30) is as useful as the mean.
+other_language:
+  python: |
+    rng = np.random.default_rng(42)
+    def one():
+        seen, n = set(), 0
+        while len(seen) < 6:
+            seen.add(rng.integers(6)); n += 1
+        return n
+    packs = np.array([one() for _ in range(5000)])

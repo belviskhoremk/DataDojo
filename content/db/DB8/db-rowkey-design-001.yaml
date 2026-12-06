@@ -1,0 +1,32 @@
+id: db-rowkey-design-001
+title: One key cannot serve every query
+type: choose
+language: sql
+module: DB8
+skills:
+- hbase.rowkey
+- hbase.model
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 4
+sources:
+  course:
+  - 'Chapter 4: Column-oriented, HBase'
+prompt: |
+  The air quality table must serve "latest 4 PM2.5 readings of a station" and "all readings of a station on one
+  day, both pollutants". No single row key makes both one exact scan. What do HBase designs usually do?
+choices:
+- text: Write each reading to two tables keyed for each access pattern (or keep an index table), and accept the extra writes
+    and storage.
+  correct: true
+  why: Wide-column stores have one sort order per table; denormalising per query is the standard answer.
+- text: Add a secondary index with CREATE INDEX, as in a relational database.
+  correct: false
+  why: HBase has no built-in secondary indexes; layers such as Phoenix add them, by maintaining extra tables.
+- text: Use a full-table scan with a filter for the second query; filters make it cheap.
+  correct: false
+  why: Filters run on the server but still read every row; they cut network traffic, not disk reads.
+explanation: |
+  Query-first design: list the queries, then design one table (or one key) per query. Duplicated data is the
+  price of fast reads at scale, as in Cassandra's "one table per query" rule.

@@ -1,0 +1,24 @@
+id: db-dist-gen-hashslot
+title: Hash slots in Redis Cluster (generated)
+type: db
+sandbox: distributed
+module: DB7
+skills:
+- redis.ops
+- redis.keys
+- nosql.sharding
+difficulty: 3
+estimated_minutes: 6
+generator:
+  preset: hashslot
+sources:
+  course:
+  - 'Chapter 3: Redis'
+  docs:
+  - https://redis.io/docs/latest/operate/oss_and_stack/reference/cluster-spec/
+prompt: |
+  A Redis Cluster splits the 16384 hash slots between its primaries. Use the slot table to answer. Remember that
+  only the part of a key inside the first `{...}` is hashed when it is not empty.
+explanation: |
+  slot = CRC16(key) mod 16384. Multi-key commands (MGET, SUNION, MULTI with several keys) are accepted only when all
+  keys hash to the same slot, which hash tags make possible on purpose.

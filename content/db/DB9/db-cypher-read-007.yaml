@@ -1,0 +1,188 @@
+id: db-cypher-read-007
+title: Keeping people who rode nothing
+type: predict
+language: sql
+module: DB9
+skills:
+- graph.cypher_read
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 3
+sources:
+  course:
+  - 'Chapter 5: Graph, Neo4j'
+  docs:
+  - https://neo4j.com/docs/cypher-manual/current/
+prompt: How many rows does this query return, and what is Ines's count?
+code: |
+  MATCH (p:Person)
+  OPTIONAL MATCH (p)-[:RODE]->(r:Route)
+  RETURN p.name, count(r)
+code_language: cypher
+graph:
+  description: 'A cycling club: people who know each other, the routes they rode (and how many times), and where they live.'
+  nodes:
+  - id: ama
+    labels:
+    - Person
+    props:
+      name: Ama
+      age: 24
+  - id: kofi
+    labels:
+    - Person
+    props:
+      name: Kofi
+      age: 31
+  - id: lea
+    labels:
+    - Person
+    props:
+      name: Lea
+      age: 28
+  - id: tom
+    labels:
+    - Person
+    props:
+      name: Tom
+      age: 35
+  - id: ines
+    labels:
+    - Person
+    props:
+      name: Ines
+      age: 22
+  - id: r1
+    labels:
+    - Route
+    props:
+      name: Moselle loop
+      km: 62
+  - id: r2
+    labels:
+    - Route
+    props:
+      name: Ardennes climb
+      km: 85
+  - id: lux
+    labels:
+    - City
+    props:
+      name: Luxembourg
+  - id: esch
+    labels:
+    - City
+    props:
+      name: Esch
+  rels:
+  - from: ama
+    to: kofi
+    type: KNOWS
+    props: {}
+  - from: kofi
+    to: lea
+    type: KNOWS
+    props: {}
+  - from: lea
+    to: tom
+    type: KNOWS
+    props: {}
+  - from: ama
+    to: ines
+    type: KNOWS
+    props: {}
+  - from: ama
+    to: r1
+    type: RODE
+    props:
+      times: 3
+  - from: kofi
+    to: r2
+    type: RODE
+    props:
+      times: 1
+  - from: lea
+    to: r1
+    type: RODE
+    props:
+      times: 2
+  - from: tom
+    to: r2
+    type: RODE
+    props:
+      times: 5
+  - from: tom
+    to: r1
+    type: RODE
+    props:
+      times: 2
+  - from: ama
+    to: lux
+    type: LIVES_IN
+    props: {}
+  - from: kofi
+    to: lux
+    type: LIVES_IN
+    props: {}
+  - from: lea
+    to: esch
+    type: LIVES_IN
+    props: {}
+  - from: ines
+    to: esch
+    type: LIVES_IN
+    props: {}
+  - from: tom
+    to: lux
+    type: LIVES_IN
+    props: {}
+  - from: r1
+    to: lux
+    type: STARTS_IN
+    props: {}
+  - from: r2
+    to: esch
+    type: STARTS_IN
+    props: {}
+  positions:
+    ama:
+    - 0.3
+    - 0.45
+    kofi:
+    - 0.55
+    - 0.22
+    lea:
+    - 0.72
+    - 0.5
+    tom:
+    - 0.55
+    - 0.85
+    ines:
+    - 0.1
+    - 0.2
+    r1:
+    - 0.33
+    - 0.85
+    r2:
+    - 0.88
+    - 0.15
+    lux:
+    - 0.1
+    - 0.72
+    esch:
+    - 0.9
+    - 0.85
+choices:
+- text: 5 rows; Ines has 0
+  correct: true
+  why: Every person stays; count ignores the null route.
+- text: 4 rows; Ines is missing
+  correct: false
+  why: That is what a plain MATCH would do.
+- text: 5 rows; Ines has 1
+  correct: false
+  why: count(r) skips nulls; count(*) would give 1.
+verify_output: false
+explanation: 'OPTIONAL MATCH is Cypher''s left outer join: people without RODE get null for r, and count(r) ignores nulls,
+  so Ines gets 0. With a plain MATCH she would disappear and the query would return 4 rows.'

@@ -1,0 +1,48 @@
+id: db-sql-tx-001
+title: An order in one transaction
+type: db
+sandbox: sql
+module: DB4
+skills:
+- tx.control
+- tx.acid
+- sql.dml
+difficulty: 3
+estimated_minutes: 6
+fixture: sql/shop.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+  docs:
+  - https://www.postgresql.org/docs/current/tutorial-transactions.html
+prompt: |
+  Record order 1011 for customer 6, dated 2025-07-01, status pending, with one line: 2 units of product 105 at
+  its current price. Decrease the product's stock accordingly. Do it in a single explicit transaction.
+starter: |
+  -- BEGIN; ... COMMIT;
+solution_sql: |
+  BEGIN;
+  INSERT INTO orders VALUES (1011, 6, DATE '2025-07-01', 'pending', NULL);
+  INSERT INTO order_line (order_id, line_no, product_id, quantity, unit_price)
+    SELECT 1011, 1, product_id, 2, price FROM product WHERE product_id = 105;
+  UPDATE product SET stock = stock - 2 WHERE product_id = 105;
+  COMMIT;
+checks:
+- kind: sql_result
+  query: SELECT order_id, customer_id, ordered_on, status FROM orders WHERE order_id = 1011
+  label: The order exists
+- kind: sql_result
+  query: SELECT line_no, product_id, quantity, unit_price FROM order_line WHERE order_id = 1011
+  label: Its line has the current price
+- kind: sql_result
+  query: SELECT stock FROM product WHERE product_id = 105
+  label: Stock went down by 2
+- kind: code_uses
+  pattern: \b(BEGIN|START\s+TRANSACTION)\b
+  message: Wrap the statements in an explicit transaction (BEGIN ... COMMIT).
+hints:
+- '`INSERT ... SELECT` can read the current price from product.'
+explanation: |
+  The three changes belong together: an order line without its stock update, or the reverse, leaves the
+  database inconsistent. A transaction makes them atomic: all are committed or none. With concurrent sessions,
+  `SELECT ... FOR UPDATE` or a conditional `UPDATE ... WHERE stock >= 2` would also protect against overselling.

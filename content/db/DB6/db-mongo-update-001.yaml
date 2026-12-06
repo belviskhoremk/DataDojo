@@ -1,0 +1,31 @@
+id: db-mongo-update-001
+title: English after the training
+type: db
+sandbox: mongo
+module: DB6
+skills:
+- mongo.crud
+- mongo.model
+difficulty: 2
+estimated_minutes: 4
+fixture: mongo/rides.json
+sources:
+  course:
+  - 'Chapter 2: MongoDB'
+  docs:
+  - https://www.mongodb.com/docs/manual/reference/operator/update/addToSet/
+prompt: |
+  Every driver in Lomé completed an English course. Add "en" to their `languages`, without creating duplicates for
+  drivers who already list it.
+starter: |
+  db.drivers.updateMany({ city: "Lomé" }, { $push: { languages: "en" } })
+solution: |
+  db.drivers.updateMany({ city: "Lomé" }, { $addToSet: { languages: "en" } })
+checks:
+- kind: mongo_state
+  collection: drivers
+hints:
+- '`$push` always appends; another operator appends only if the value is absent.'
+explanation: |
+  `$addToSet` treats the array as a set. `$push` appends unconditionally, so drivers who already spoke English
+  would list it twice. Both are atomic per document.

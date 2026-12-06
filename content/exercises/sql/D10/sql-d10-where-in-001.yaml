@@ -1,0 +1,45 @@
+id: sql-d10-where-in-001
+title: Very late to California
+language: sql
+type: sql
+module: D10
+skills:
+- sql.select
+tracks:
+- A
+- B
+difficulty: 1
+estimated_minutes: 3
+packages:
+- duckdb
+- pandas
+schema_datasets:
+- flights-sample
+prompt: |
+  List July flights from JFK to LAX or SFO that arrived more than two hours late: `carrier`, `flight`,
+  `dest` and `arr_delay`, latest first (ties by flight number).
+starter: |
+  SELECT carrier, flight, dest, arr_delay
+  FROM flights
+  WHERE origin = 'JFK'
+solution_sql: |
+  SELECT carrier, flight, dest, arr_delay
+  FROM flights
+  WHERE origin = 'JFK'
+    AND dest IN ('LAX', 'SFO')
+    AND month = 7
+    AND arr_delay > 120
+  ORDER BY arr_delay DESC, flight
+solution_python: |
+  import pandas as pd
+  flights = pd.read_csv("/data/flights-sample/flights.csv")
+  result = (
+      flights.query("origin == 'JFK' and dest in ['LAX', 'SFO'] and month == 7 and arr_delay > 120")
+      .sort_values(["arr_delay", "flight"], ascending=[False, True])[["carrier", "flight", "dest", "arr_delay"]]
+  )
+hints:
+- '`IN (''LAX'', ''SFO'')` is shorter and safer than two ORs with parentheses.'
+explanation: |
+  Nine flights. Mixing AND and OR without parentheses is the classic bug here:
+  `dest = 'LAX' OR dest = 'SFO' AND month = 7` applies the month only to SFO, because AND binds tighter.
+  `IN` sidesteps the problem.

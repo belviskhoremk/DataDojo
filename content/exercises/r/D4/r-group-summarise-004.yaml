@@ -1,0 +1,36 @@
+id: r-group-summarise-004
+title: Mean of means is not the mean
+language: r
+type: interpret
+module: D4
+skills:
+- group.summarise
+- trap.simpson
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 4
+prompt: |
+  A colleague computes the mean arrival delay per destination (103 destinations in the flights sample),
+  then averages those 103 means to report "the average delay of flights from New York".
+output: |
+  # destination means:  ATL 11.3 (1,684 flights)  LAX 1.3 (1,645)  ORD 4.7 (1,642) ...
+  #                     MTJ 31.0 (1 flight)  PSP -28.0 (1)  ANC -4.0 (1) ...
+  # mean of the 103 destination means: 8.5 minutes
+  # mean over all flights:             6.7 minutes
+choices:
+- text: The mean of means weights every destination equally, so a destination with 1 flight counts as much as one with 1,684.
+    The overall mean weights each flight equally.
+  correct: true
+  why: 'Which one is right depends on the question: the typical destination, or the typical flight. For ''the average delay
+    of flights'', it is 6.7.'
+- text: The two numbers differ only because of rounding.
+  correct: false
+  why: A gap of more than a minute is far beyond rounding; the weights differ.
+- text: The mean of means is always the more correct figure.
+  correct: false
+  why: For 'the average flight', the flight-weighted mean is correct; the mean of means answers a different question.
+explanation: |
+  Aggregating aggregates changes the weights. If you need the overall mean from group summaries, weight
+  each group mean by its count: `weighted.mean(mean_delay, n)`.

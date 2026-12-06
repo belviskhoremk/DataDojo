@@ -1,0 +1,30 @@
+id: db-nosql-families-002
+title: Aggregates and their limits
+type: choose
+language: sql
+module: DB5
+skills:
+- nosql.families
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+sources:
+  course:
+  - 'Chapter 1: Intro to NoSQL'
+prompt: |
+  An app stores each order as one document with its lines embedded. Which query becomes harder than in a
+  relational design?
+choices:
+- text: Total quantity sold per product across all orders.
+  correct: true
+  why: It cuts across aggregates, so every order must be opened and its lines unwound.
+- text: Show order 1007 with all its lines.
+  correct: false
+  why: That is exactly one aggregate, read in one go.
+- text: Insert a new order with three lines.
+  correct: false
+  why: One document write, atomic by itself.
+explanation: |
+  Aggregate orientation optimises the access pattern the aggregate was designed for and penalises the others.
+  Choosing the aggregate boundary is choosing which queries are cheap.

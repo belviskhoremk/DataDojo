@@ -1,0 +1,33 @@
+id: db-mongo-scaling-001
+title: Write concern majority
+type: choose
+language: sql
+module: DB6
+skills:
+- mongo.scaling
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 4
+sources:
+  course:
+  - 'Chapter 2: MongoDB'
+  docs:
+  - https://www.mongodb.com/docs/manual/reference/write-concern/
+prompt: |
+  A payment service writes to a three-member MongoDB replica set. Which write concern guarantees that an
+  acknowledged write survives the failure of the primary?
+choices:
+- text: '`{ w: "majority" }`: the write is on 2 of 3 members before the acknowledgement, and any new primary must come from
+    a majority.'
+  correct: true
+  why: Every possible winner of the election holds the write.
+- text: '`{ w: 1 }`: the primary has applied it.'
+  correct: false
+  why: If the primary dies before replicating, the write is rolled back.
+- text: '`{ w: 0 }`: the fastest option.'
+  correct: false
+  why: No acknowledgement at all; errors are not even reported.
+explanation: |
+  `w: "majority"` (the default since MongoDB 5.0) trades a few milliseconds of latency for durability across
+  failover. Add `j: true` to require the write in the on-disk journal of those members.

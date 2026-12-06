@@ -1,0 +1,29 @@
+id: r-packages-001
+title: Which filter?
+language: r
+type: choose
+module: F2
+skills:
+- r.packages
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 2
+prompt: |
+  In a fresh R session you run `library(dplyr)` and see a message that `filter` from `stats` is masked.
+  What does `filter(df, x > 1)` call, and how do you make your code robust to load order?
+choices:
+- text: '`dplyr::filter`, because the package attached last is searched first. Write `dplyr::filter()` when the intent must
+    be explicit.'
+  correct: true
+  why: Attaching puts the package in front of the search path, so its `filter` masks the one in `stats`. The `pkg::` prefix
+    always calls the named function.
+- text: '`stats::filter`, because base packages always take priority.'
+  correct: false
+  why: Base packages are searched after attached packages.
+- text: R raises an error because the name is ambiguous.
+  correct: false
+  why: R does not error; it uses the first match on the search path and only prints a message when attaching.
+explanation: |
+  Name conflicts are resolved by search order. `pkg::fun()` removes the ambiguity and also documents
+  where a function comes from, which helps readers of your code.

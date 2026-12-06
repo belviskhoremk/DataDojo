@@ -1,0 +1,28 @@
+id: db-sql-union-001
+title: All countries we deal with
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.set_ops
+difficulty: 2
+estimated_minutes: 3
+fixture: sql/shop.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Return a single column `country` with every country where we have a customer or a supplier, without duplicates.
+starter: |
+  SELECT country FROM customer
+  UNION ALL
+  SELECT country FROM supplier;
+solution_sql: |
+  SELECT country FROM customer
+  UNION
+  SELECT country FROM supplier;
+hints:
+- UNION ALL keeps duplicates; UNION removes them.
+explanation: |
+  UNION is a set operation and removes duplicates (which costs a sort or a hash). UNION ALL just appends.
+  Use UNION ALL when duplicates are impossible or wanted: it is cheaper.

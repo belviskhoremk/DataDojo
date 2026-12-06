@@ -1,0 +1,54 @@
+id: py-import-options-002
+title: Dates as dates
+language: python
+type: write
+module: D1
+skills:
+- import.options
+- import.csv
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- pandas
+datasets:
+- seasonal-demand
+sources:
+  course:
+  - Importing data
+prompt: |
+  Read `/data/seasonal-demand/daily_orders.csv` into `orders` with `date` parsed as a datetime column, then
+  create `first_day` (the earliest date, a `Timestamp`) and `weekday_mean`: mean orders per weekday name
+  (`orders["date"].dt.day_name()`), a Series indexed by day name.
+starter: |
+  import pandas as pd
+  orders = pd.read_csv("/data/seasonal-demand/daily_orders.csv")
+  first_day = orders["date"].min()
+  weekday_mean = None
+solution: |
+  import pandas as pd
+  orders = pd.read_csv("/data/seasonal-demand/daily_orders.csv", parse_dates=["date"])
+  first_day = orders["date"].min()
+  weekday_mean = orders.groupby(orders["date"].dt.day_name())["orders"].mean()
+checks:
+- kind: exists
+  name: first_day
+  class: Timestamp
+- kind: compare_object
+  name: orders
+  options:
+    check_types: true
+- kind: compare_object
+  name: weekday_mean
+  options:
+    tolerance: 1.0e-06
+hints:
+- '`parse_dates=["date"]` converts while reading; then the `.dt` accessor works.'
+explanation: |
+  Without `parse_dates`, `date` is a column of strings: `min()` happens to work because ISO dates sort as
+  text, but `.dt` fails and so does any date arithmetic. Parse once at import time.
+other_language:
+  r: |
+    orders <- readr::read_csv("/data/seasonal-demand/daily_orders.csv")  # readr parses ISO dates itself
+    weekday_mean <- orders |> group_by(wd = lubridate::wday(date, label = TRUE)) |> summarise(mean(orders))

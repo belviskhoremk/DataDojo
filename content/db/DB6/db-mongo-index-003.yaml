@@ -1,0 +1,39 @@
+id: db-mongo-index-003
+title: Equality, sort, range
+type: db
+sandbox: mongo
+module: DB6
+skills:
+- mongo.indexes
+difficulty: 4
+estimated_minutes: 6
+fixture: mongo/rides.json
+sources:
+  course:
+  - 'Chapter 2: MongoDB'
+  docs:
+  - https://www.mongodb.com/docs/manual/tutorial/equality-sort-range-guideline/
+beyond_course: true
+prompt: |
+  The dispatch dashboard runs
+  `db.trips.find({ city: "Lomé", fare: { $gte: 3000 } }).sort({ requested_at: -1 })`. Create the compound index
+  that lets MongoDB avoid sorting in memory and scan as few keys as possible.
+starter: |
+  db.trips.createIndex({ city: 1, fare: 1, requested_at: -1 })
+solution: |
+  db.trips.createIndex({ city: 1, requested_at: -1, fare: 1 })
+checks:
+- kind: mongo_index
+  collection: trips
+  key:
+    city: 1
+    requested_at: -1
+    fare: 1
+hints:
+- After a range on `fare`, entries are ordered by fare, not by time.
+- 'Guideline: equality fields, then sort fields, then range fields.'
+explanation: |
+  With `{ city, fare, requested_at }` the index returns Lomé trips ordered by fare; the time order holds only
+  within equal fares, so MongoDB must sort the results in memory. With `{ city, requested_at, fare }` it walks
+  Lomé's trips in time order and checks `fare` from the index key itself. That reads some non-matching keys but
+  never sorts, which usually wins, especially with a `limit`.

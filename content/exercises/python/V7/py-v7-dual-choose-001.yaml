@@ -1,0 +1,29 @@
+id: py-v7-dual-choose-001
+title: Is a dual axis ever acceptable?
+language: python
+type: choose
+module: V7
+skills:
+- viz.honest_dual
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 2
+packages: []
+prompt: |
+  Which use of a second y axis is the most defensible?
+choices:
+- text: The same quantity in two units, such as temperature in °C on the left and °F on the right.
+  correct: true
+  why: Both axes describe one series, so no false relationship can be suggested.
+- text: Sales and advertising spend, scaled so their peaks line up.
+  correct: false
+  why: Aligning peaks by axis choice manufactures a relationship.
+- text: Unemployment and stock prices, to show they move together.
+  correct: false
+  why: Independent scales let the author make any two series look related.
+explanation: |
+  A secondary axis is fine for unit conversions of one series. For two different quantities, use
+  separate panels, an indexed chart, or a scatter plot of one against the other if the relationship is
+  the point.

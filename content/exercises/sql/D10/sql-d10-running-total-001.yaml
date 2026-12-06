@@ -1,0 +1,43 @@
+id: sql-d10-running-total-001
+title: Orders so far this year
+language: sql
+type: sql
+module: D10
+skills:
+- sql.window
+tracks:
+- A
+- B
+- D
+difficulty: 2
+estimated_minutes: 4
+packages:
+- duckdb
+- pandas
+schema_datasets:
+- seasonal-demand
+prompt: |
+  For every day, return `date`, `orders` and `cum_orders`: the running total of orders since 1 January
+  of the same year. Sort by date.
+starter: |
+  SELECT date, orders, SUM(orders) OVER () AS cum_orders
+  FROM daily_orders
+solution_sql: |
+  SELECT
+    date,
+    orders,
+    SUM(orders) OVER (PARTITION BY year(date) ORDER BY date) AS cum_orders
+  FROM daily_orders
+  ORDER BY date
+solution_python: |
+  import pandas as pd
+  d = pd.read_csv("/data/seasonal-demand/daily_orders.csv", parse_dates=["date"]).sort_values("date")
+  result = d.assign(cum_orders=d["orders"].fillna(0).groupby(d["date"].dt.year).cumsum())[["date", "orders", "cum_orders"]]
+hints:
+- '`PARTITION BY` restarts the sum each year; `ORDER BY` inside OVER makes it cumulative.'
+explanation: |
+  With ORDER BY inside OVER, the default frame runs from the start of the partition to the current
+  row, giving a running total. Without ORDER BY the frame is the whole partition, so every row gets the
+  year's grand total. Four days have no recorded orders: SQL's SUM skips the NULL and carries the
+  total forward, while pandas' `cumsum` leaves NaN on those days, so the pandas version needs
+  `fillna(0)` to agree. Decide whether a missing day means zero orders or unknown before choosing.

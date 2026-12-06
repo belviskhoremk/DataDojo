@@ -1,0 +1,30 @@
+id: py-f1-quarto-choose-001
+title: It works in my session but not when rendering
+language: python
+type: choose
+module: F1
+skills:
+- f1.quarto
+- f1.debugging
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 2
+packages: []
+prompt: |
+  `quarto render report.qmd` fails with `NameError: name 'sales' is not defined`, although every chunk
+  ran fine in your interactive session. What is the most likely cause?
+choices:
+- text: '`sales` was created in the interactive session (or in a chunk you later deleted), but no chunk in the document creates
+    it; rendering starts from a fresh session and runs only what is in the file.'
+  correct: true
+  why: A clean render is the test that the document is self-contained.
+- text: Quarto does not support pandas data frames.
+  correct: false
+  why: It runs ordinary Python code through Jupyter.
+- text: The chunks were rendered in the wrong order.
+  correct: false
+  why: Quarto runs chunks from top to bottom, always.
+explanation: |
+  Restart the kernel and run all chunks before you trust a document. Hidden state from an interactive
+  session is the most common reason a report cannot be reproduced.

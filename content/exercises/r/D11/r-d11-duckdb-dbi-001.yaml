@@ -1,0 +1,52 @@
+id: r-d11-duckdb-dbi-001
+title: DuckDB from R with DBI
+language: r
+type: write
+module: D11
+skills:
+- scale.duckdb
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 4
+packages:
+- DBI
+- duckdb
+- readr
+datasets:
+- bike-sharing
+prompt: |
+  Register the `hour` data frame as a DuckDB view named `hour` on `con`, then use SQL to compute the mean
+  `cnt` per hour of the day (`hr`) on working days only (`workingday = 1`). Store the result in
+  `rush` (columns `hr`, `mean_cnt`, sorted by `hr`).
+setup: |
+  library(DBI)
+  con <- dbConnect(duckdb::duckdb())
+  hour <- readr::read_csv("/data/bike-sharing/hour.csv", show_col_types = FALSE)
+starter: |
+  rush <- dbGetQuery(con, "SELECT 1")
+solution: |
+  duckdb::duckdb_register(con, "hour", hour)
+  rush <- dbGetQuery(con, "
+    SELECT hr, AVG(cnt) AS mean_cnt
+    FROM hour
+    WHERE workingday = 1
+    GROUP BY hr
+    ORDER BY hr")
+checks:
+- kind: custom
+  name: mean per hour
+  code: |
+    r <- user$rush
+    passed <- is.data.frame(r) && nrow(r) == 24 && isTRUE(all.equal(as.numeric(r$mean_cnt), as.numeric(sol$rush$mean_cnt)))
+    message <- if (passed) "24 hourly means on working days." else "Register the data frame with `duckdb::duckdb_register(con, \"hour\", hour)` and group by `hr` on working days, ordered by `hr`."
+hints:
+- '`duckdb::duckdb_register()` exposes an R data frame to SQL without copying it.'
+explanation: |
+  Working days have two peaks, about 480 rentals at 8:00 and 525 at 17:00: commuters. Registering
+  a data frame avoids copying it into the database; for large data you would instead query files
+  directly. With the dbplyr package, the same query could be written in dplyr verbs and translated to SQL.
+other_language:
+  python: |
+    rush = duckdb.sql("SELECT hr, AVG(cnt) AS mean_cnt FROM hour WHERE workingday = 1 GROUP BY hr ORDER BY hr").df()

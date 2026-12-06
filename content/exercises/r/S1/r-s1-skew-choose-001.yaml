@@ -1,0 +1,30 @@
+id: r-s1-skew-choose-001
+title: What the mean and median say
+language: r
+type: choose
+module: S1
+skills:
+- stats.descriptive
+tracks:
+- A
+- B
+difficulty: 1
+estimated_minutes: 2
+interview: true
+packages: []
+prompt: |
+  In a country's household income data, the mean is 41,000 and the median is 29,000. What does this
+  most likely tell you?
+choices:
+- text: The distribution is right-skewed; a minority of high incomes pulls the mean above the median.
+  correct: true
+  why: The mean is sensitive to extreme values; the median is not.
+- text: The data contain errors, because the mean and median should be close.
+  correct: false
+  why: They are close only for roughly symmetric distributions; income rarely is.
+- text: Most households earn more than 41,000.
+  correct: false
+  why: Half of households earn less than 29,000, so most earn less than the mean.
+explanation: |
+  Mean above median signals right skew (a long upper tail). For "what does a typical household earn",
+  report the median; for totals (tax revenue), the mean is the relevant number.

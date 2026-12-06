@@ -1,0 +1,64 @@
+id: py-t4-cohort-matrix-001
+title: A retention matrix
+language: python
+type: write
+module: T4
+skills:
+- biz.cohorts
+- tidy.pivot_wider
+tracks:
+- B
+- D
+difficulty: 4
+estimated_minutes: 10
+packages:
+- pandas
+datasets:
+- online-retail-sample
+prompt: |
+  Build `retention`, a cohort matrix: rows are cohorts (the month of a customer's first purchase, as a
+  `Period` index named `cohort`), columns are months since the first purchase (integers 0, 1, 2, ...),
+  and values are the share of the cohort's customers who bought in that month (0 where nobody did). Use
+  `sales`, whose `month` column is a monthly `Period`.
+setup: |
+  import pandas as pd
+  tx = pd.read_csv("/data/online-retail-sample/transactions.csv", dtype={"Invoice": str, "StockCode": str},
+                   parse_dates=["InvoiceDate"])
+  sales = (tx[~tx["Invoice"].str.startswith("C") & (tx["Quantity"] > 0) & (tx["Price"] > 0)]
+           .dropna(subset=["CustomerID"])
+           .assign(month=lambda d: d["InvoiceDate"].dt.to_period("M")))
+starter: |
+  retention = sales.groupby("month")["CustomerID"].nunique()
+solution: |
+  cm = sales[["CustomerID", "month"]].drop_duplicates()
+  cm["cohort"] = cm.groupby("CustomerID")["month"].transform("min")
+  cm["age"] = (cm["month"] - cm["cohort"]).apply(lambda off: off.n)
+  counts = cm.pivot_table(index="cohort", columns="age", values="CustomerID", aggfunc="nunique", fill_value=0)
+  retention = counts.div(counts[0], axis=0)
+checks:
+- kind: custom
+  name: retention matrix
+  code: |
+    import numpy as np
+    u, s = user.retention, sol.retention
+    ok_shape = hasattr(u, "shape") and u.shape == s.shape
+    ok = ok_shape and np.allclose(np.asarray(u, dtype=float), np.asarray(s, dtype=float), atol=1e-9)
+    passed = bool(ok)
+    if passed:
+        message = "Cohort matrix matches."
+    elif not ok_shape:
+        message = f"Expected shape {s.shape} (cohorts by months since first purchase), got {getattr(u, 'shape', None)}."
+    else:
+        message = "Values differ: divide each row by its month-0 count and fill months without buyers with 0."
+hints:
+- One row per customer and month first, then the cohort is the minimum month per customer.
+- Subtracting two monthly Periods gives an offset; `.n` is the number of months.
+- '`pivot_table(..., fill_value=0)`, then `div(counts[0], axis=0)`.'
+explanation: |
+  The first cohort (December 2009) is unusually loyal: about a third to two fifths come back in each of
+  the following months, partly because it contains every long-standing customer active that month, not
+  only new ones. Later cohorts return far less (often 10 to 25%). Read cohort tables along diagonals too:
+  a dip on one diagonal is a calendar month (for example a holiday) affecting every cohort at once.
+other_language:
+  r: |
+    cm <- sales |> distinct(CustomerID, month) |> mutate(cohort = min(month), .by = CustomerID)

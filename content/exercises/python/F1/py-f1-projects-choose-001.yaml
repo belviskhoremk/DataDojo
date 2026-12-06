@@ -1,0 +1,28 @@
+id: py-f1-projects-choose-001
+title: Where does each file belong?
+language: python
+type: choose
+module: F1
+skills:
+- f1.projects
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 2
+packages: []
+prompt: |
+  You clean a raw export and want to keep the cleaned table. Which project layout is the best practice?
+choices:
+- text: Keep the export untouched in `data/raw/`, write the cleaned table to `data/processed/` from a script in `src/`, and
+    never edit files in `data/raw/` by hand.
+  correct: true
+  why: Raw data stay the single source of truth, and the processed data can always be regenerated from code.
+- text: Clean the export in a spreadsheet and save it over the original to avoid duplicates.
+  correct: false
+  why: The original is lost and the cleaning steps are not recorded anywhere.
+- text: Put the cleaned table next to the notebook so it is easy to find.
+  correct: false
+  why: Mixing data and code in one folder makes it hard to know what is input and what is output.
+explanation: |
+  Treat raw data as read-only and every derived file as disposable: if you can delete `data/processed/`
+  and rebuild it with one command, the analysis is reproducible.

@@ -1,0 +1,63 @@
+id: r-group-summarise-001
+title: Mean mass per species
+language: r
+type: write
+module: D4
+skills:
+- group.summarise
+tracks:
+- A
+difficulty: 1
+estimated_minutes: 4
+packages:
+- dplyr
+- readr
+datasets:
+- penguins
+sources:
+  course:
+  - Grouping and aggregation in dplyr and pandas
+  r4ds:
+  - 3
+prompt: |
+  Create `by_species` with one row per species and columns `species`, `mean_mass` (mean body mass,
+  ignoring missing values), `sd_mass` and `n` (number of penguins, missing mass included).
+setup: |
+  library(dplyr)
+  penguins <- readr::read_csv("/data/penguins/penguins.csv", show_col_types = FALSE)
+starter: |
+  by_species <- penguins |> summarise(mean_mass = mean(body_mass_g))
+solution: |
+  by_species <- penguins |>
+    group_by(species) |>
+    summarise(
+      mean_mass = mean(body_mass_g, na.rm = TRUE),
+      sd_mass = sd(body_mass_g, na.rm = TRUE),
+      n = n()
+    )
+checks:
+- kind: columns
+  name: by_species
+  columns:
+  - species
+  - mean_mass
+  - sd_mass
+  - n
+- kind: compare_object
+  name: by_species
+  options:
+    tolerance: 1.0e-06
+    ignore_row_order: true
+hints:
+- '`group_by()` then `summarise()`: one output row per group.'
+- '`n()` counts rows in the group.'
+explanation: |
+  Split-apply-combine: `group_by()` splits rows by species, `summarise()` computes one value per summary
+  per group, and the results are combined into a new tibble. After `summarise()`, one level of grouping is
+  dropped automatically.
+other_language:
+  python: |
+    by_species = penguins.groupby("species", as_index=False).agg(
+        mean_mass=("body_mass_g", "mean"), sd_mass=("body_mass_g", "std"), n=("body_mass_g", "size"))
+pitfalls:
+- '`n()` counts rows including missing values; `sum(!is.na(x))` counts observed values.'

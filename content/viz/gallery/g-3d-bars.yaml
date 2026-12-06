@@ -1,0 +1,24 @@
+id: g-3d-bars
+title: Perspective bars
+verdict: bad
+question_type: comparison
+chart_type: 3D bar
+language: python
+packages: [pandas, matplotlib]
+datasets: [bike-sharing]
+code: |
+  import pandas as pd
+  import matplotlib.pyplot as plt
+  day = pd.read_csv("/data/bike-sharing/day.csv")
+  m = day.groupby("season")["cnt"].mean()
+  fig = plt.figure(figsize=(5, 4))
+  ax = fig.add_subplot(projection="3d")
+  ax.bar3d(m.index, [0] * 4, [0] * 4, 0.6, 0.6, m.values, color="tab:orange", shade=True)
+  ax.set_title("Season")
+alt: Four orange 3D bars seen in perspective, heights hard to compare.
+explanation: |
+  The third dimension encodes nothing and perspective distorts heights. Season codes 1 to 4 are not decoded.
+problems:
+  - "3D adds distortion without information."
+  - "Codes instead of season names."
+  - "No axis labels or units."

@@ -1,0 +1,50 @@
+id: r-t6-error-rates-001
+title: Who is wrongly flagged?
+language: r
+type: write
+module: T6
+skills:
+- ethics.fairness
+- ml.metrics
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 5
+packages:
+- dplyr
+prompt: |
+  `scored` holds a fraud model's flags (`flagged`) and the truth (`fraud`) for customers in two regions.
+  Build `rates` with one row per `region` and columns `n`, `fpr` (share of honest customers flagged) and
+  `fnr` (share of frauds not flagged).
+setup: |
+  library(dplyr)
+  set.seed(77)
+  scored <- tibble(
+    region = sample(c("north", "south"), 4000, TRUE),
+    fraud = runif(4000) < 0.05
+  ) |>
+    mutate(flagged = if_else(fraud, runif(n()) < 0.8, runif(n()) < if_else(region == "south", 0.09, 0.04)))
+starter: |
+  rates <- scored |> count(region)
+solution: |
+  rates <- scored |>
+    summarise(n = n(), fpr = mean(flagged[!fraud]), fnr = mean(!flagged[fraud]), .by = region) |>
+    arrange(region)
+checks:
+- kind: compare_object
+  name: rates
+  options:
+    ignore_row_order: true
+    tolerance: 1.0e-09
+    check_types: false
+hints:
+- Inside `summarise()`, `flagged[!fraud]` keeps the flags of honest customers only.
+explanation: |
+  Honest customers in the south are flagged about twice as often as in the north, while frauds are caught
+  at broadly similar rates (about 77% and 83%, with only about 100 frauds per region). Each false flag costs an honest customer a blocked card and a phone call, so equalising
+  false positive rates (adjusting thresholds or investigating which features drive southern flags) may be
+  the fairness goal that matches this harm.
+other_language:
+  python: |
+    scored.groupby("region").apply(lambda g: pd.Series({"fpr": g.loc[~g.fraud, "flagged"].mean(), "fnr": (~g.loc[g.fraud, "flagged"]).mean()}))

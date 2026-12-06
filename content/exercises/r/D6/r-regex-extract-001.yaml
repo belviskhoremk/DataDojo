@@ -1,0 +1,40 @@
+id: r-regex-extract-001
+title: Pull numbers out of text
+language: r
+type: write
+module: D6
+skills:
+- string.regex_extract
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 5
+packages:
+- stringr
+- tibble
+prompt: |
+  From the same bus notes, create a tibble `parts` with `bus` (like "BUS-104", NA if absent) and `km`
+  (integer odometer reading before "km", NA if absent).
+setup: |
+  library(stringr)
+  notes <- c("Checked BUS-104 brakes at 120500 km", "BUS-007: oil change, 98200km",
+             "tyres replaced on bus 12", "BUS-231 odometer 45010 km, all fine")
+starter: |
+  parts <- tibble::tibble(bus = notes)
+solution: |
+  parts <- tibble::tibble(
+    bus = str_extract(notes, "BUS-\\d{3}"),
+    km = as.integer(str_match(notes, "(\\d+)\\s?km")[, 2])
+  )
+checks:
+- kind: compare_object
+  name: parts
+hints:
+- '`str_extract()` returns the whole match; `str_match()` returns a matrix whose column 2 is the first group.'
+- 'In R strings, a regex backslash is written twice: `\\d`.'
+explanation: |
+  `str_match()` is the tool for capture groups. In R strings, backslashes are doubled, or use raw strings
+  `r"(\d+)\s?km"` to avoid it.
+other_language:
+  python: |
+    notes.str.extract(r"(?P<km>\d+)\s?km")

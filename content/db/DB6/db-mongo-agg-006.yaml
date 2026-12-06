@@ -1,0 +1,35 @@
+id: db-mongo-agg-006
+title: The platform's commission
+type: db
+sandbox: mongo
+module: DB6
+skills:
+- mongo.aggregation
+difficulty: 2
+estimated_minutes: 4
+fixture: mongo/rides.json
+sources:
+  course:
+  - 'Chapter 2: MongoDB'
+  docs:
+  - https://www.mongodb.com/docs/manual/reference/operator/aggregation/multiply/
+prompt: |
+  The platform keeps 20% of each completed trip's fare. For completed trips in Sokodé, return `_id`, `fare` and
+  a computed `commission`.
+starter: |
+  db.trips.aggregate([
+    { $match: { status: "completed", city: "Sokodé" } },
+    { $project: { fare: 1, commission: "$fare * 0.2" } }
+  ])
+solution: |
+  db.trips.aggregate([
+    { $match: { status: "completed", city: "Sokodé" } },
+    { $project: { fare: 1, commission: { $multiply: ["$fare", 0.2] } } }
+  ])
+checks:
+- kind: mongo_result
+hints:
+- 'Arithmetic is written with operators such as `$multiply: [a, b]`, not infix.'
+explanation: |
+  In `$project` a field is either included (1), excluded (0), or computed from an expression. Expressions are
+  documents with an operator: `{ $multiply: ["$fare", 0.2] }`. A string that is not a field path is a literal.

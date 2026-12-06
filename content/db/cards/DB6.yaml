@@ -1,0 +1,62 @@
+module: DB6
+cards:
+- id: card-db6-bson
+  front: What is BSON and why does MongoDB use it?
+  back: 'Binary JSON: typed (dates, integers, decimals, ObjectId), length-prefixed for fast traversal. Documents are limited
+    to 16 MB.'
+  skills:
+  - mongo.model
+- id: card-db6-embed
+  front: When do you embed and when do you reference in MongoDB?
+  back: Embed what is read with the parent, owned by it and bounded in size; reference what is unbounded, shared or queried
+    on its own.
+  skills:
+  - mongo.design
+  interview: true
+- id: card-db6-elemmatch
+  front: 'What is the difference between {"a.x": 1, "a.y": 2} and {a: {$elemMatch: {x: 1, y: 2}}}?'
+  back: The first can match with x and y in different elements of array a; $elemMatch needs one element satisfying both.
+  skills:
+  - mongo.crud
+  interview: true
+- id: card-db6-upsert
+  front: 'What does updateOne(filter, update, {upsert: true}) do when nothing matches?'
+  back: Inserts a document built from the filter's equality fields, then applies the update.
+  skills:
+  - mongo.crud
+- id: card-db6-pipeline
+  front: Name five aggregation stages and their SQL counterparts.
+  back: $match (WHERE or HAVING), $group (GROUP BY), $project (SELECT list), $sort (ORDER BY), $lookup (LEFT JOIN). Also $unwind
+    (flatten an array), $limit.
+  skills:
+  - mongo.aggregation
+  interview: true
+- id: card-db6-unwind
+  front: What does $unwind do to a document whose array is empty?
+  back: Drops it, unless preserveNullAndEmptyArrays is true.
+  skills:
+  - mongo.aggregation
+- id: card-db6-esr
+  front: What is the ESR guideline for compound indexes?
+  back: Order fields Equality, then Sort, then Range, so the index serves the sort and bounds the scan.
+  skills:
+  - mongo.indexes
+  interview: true
+- id: card-db6-multikey
+  front: What is a multikey index?
+  back: 'An index on an array field: one entry per element, so queries on any element use it.'
+  skills:
+  - mongo.indexes
+- id: card-db6-wmajority
+  front: Why use write concern majority?
+  back: 'An acknowledged write is on a majority of members, so any newly elected primary has it: it survives failover.'
+  skills:
+  - mongo.scaling
+  interview: true
+- id: card-db6-shardkey
+  front: Three properties of a good shard key.
+  back: High cardinality, low frequency of any one value, and not monotonically increasing; ideally present in the frequent
+    queries.
+  skills:
+  - mongo.scaling
+  interview: true

@@ -1,0 +1,50 @@
+id: r-group-window-001
+title: Difference from the species mean
+language: r
+type: write
+module: D4
+skills:
+- group.window
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 4
+packages:
+- dplyr
+- readr
+datasets:
+- penguins
+prompt: |
+  Add a column `mass_vs_species` to `penguins`: each penguin's body mass minus the mean mass of its
+  species (ignoring missing values). Keep every row and every column, and make sure the result is not
+  grouped. Store it in `result`.
+setup: |
+  library(dplyr)
+  penguins <- readr::read_csv("/data/penguins/penguins.csv", show_col_types = FALSE)
+starter: |
+  result <- penguins |> group_by(species) |> summarise(m = mean(body_mass_g, na.rm = TRUE))
+solution: |
+  result <- penguins |>
+    mutate(mass_vs_species = body_mass_g - mean(body_mass_g, na.rm = TRUE), .by = species)
+checks:
+- kind: compare_object
+  name: result
+  options:
+    tolerance: 1.0e-09
+- kind: custom
+  name: not grouped
+  code: |
+    passed <- !dplyr::is_grouped_df(user$result)
+    message <- if (passed) "The result is not grouped." else "`result` is still grouped. Use `.by =` or call `ungroup()`."
+hints:
+- A grouped `mutate()` computes per group but keeps all rows.
+- '`.by = species` groups for one verb only.'
+explanation: |
+  `summarise()` collapses groups; a grouped `mutate()` keeps every row and broadcasts the group value back.
+  `.by` (dplyr 1.1+) groups for a single verb, so you never forget to `ungroup()`.
+other_language:
+  python: |
+    result = penguins.assign(mass_vs_species=penguins["body_mass_g"] - penguins.groupby("species")["body_mass_g"].transform("mean"))
+pitfalls:
+- 'A forgotten group carries into later steps: `slice_head(n = 1)` then returns one row per group.'

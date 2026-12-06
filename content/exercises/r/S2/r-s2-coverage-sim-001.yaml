@@ -1,0 +1,49 @@
+id: r-s2-coverage-sim-001
+title: Does the 95% interval cover 95%?
+language: r
+type: write
+module: S2
+skills:
+- stats.ci
+- stats.simulation
+tracks:
+- A
+- C
+difficulty: 3
+estimated_minutes: 6
+interview: true
+packages: []
+prompt: |
+  Check the t interval's coverage by simulation: 2,000 times, draw 10 values from a normal with mean 5
+  and sd 2, compute `t.test(x)$conf.int`, and record whether it contains 5. Use `set.seed(10)` and
+  store the share of intervals that contain 5 in `coverage`.
+starter: |
+  set.seed(10)
+  coverage <- NA
+solution: |
+  set.seed(10)
+  covers <- replicate(2000, {
+    x <- rnorm(10, mean = 5, sd = 2)
+    ci <- t.test(x)$conf.int
+    ci[1] <= 5 && 5 <= ci[2]
+  })
+  coverage <- mean(covers)
+checks:
+- kind: value_range
+  name: coverage
+  min: 0.935
+  max: 0.965
+  hint: For normal data the t interval covers the true mean about 95% of the time.
+hints:
+- Each replicate returns TRUE or FALSE; the mean of those is the coverage.
+explanation: |
+  About 94 to 95%, as promised. Coverage simulations are how you check a method you are unsure of: swap
+  `rnorm` for a skewed distribution such as `rexp` with n = 10 and the coverage drops below 95%.
+other_language:
+  python: |
+    rng = np.random.default_rng(10)
+    def covers():
+        x = rng.normal(5, 2, 10)
+        lo, hi = stats.t.interval(0.95, 9, loc=x.mean(), scale=stats.sem(x))
+        return lo <= 5 <= hi
+    coverage = np.mean([covers() for _ in range(2000)])

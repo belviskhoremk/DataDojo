@@ -1,0 +1,32 @@
+id: db-sql-staff-014
+title: A raise for the busiest
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.dml
+- sql.subqueries
+difficulty: 3
+estimated_minutes: 5
+fixture: sql/staff.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Give a 5 percent raise (rounded to 2 decimals) to every employee assigned more than 200 hours in total across
+  projects. The check reads `emp_id, salary` afterwards.
+starter: |
+  -- UPDATE employee SET ...
+solution_sql: |
+  UPDATE employee
+  SET salary = ROUND(salary * 1.05, 2)
+  WHERE emp_id IN (
+    SELECT emp_id FROM assignment GROUP BY emp_id HAVING SUM(hours) > 200);
+checks:
+- kind: sql_result
+  query: SELECT emp_id, salary FROM employee ORDER BY emp_id
+hints:
+- The subquery finds the employees; the UPDATE changes them.
+explanation: |
+  IN with a subquery is safe here because emp_id in assignment is never NULL. Zoe has exactly 200 hours and
+  does not qualify: "more than" is strict.

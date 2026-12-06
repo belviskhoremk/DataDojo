@@ -1,0 +1,29 @@
+id: db-sql-filter-003
+title: Orders still on their way
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.filtering
+difficulty: 1
+estimated_minutes: 2
+fixture: sql/shop.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Return `order_id` and `status` of every order that is pending or shipped (not yet delivered, not cancelled).
+starter: |
+  SELECT order_id, status
+  FROM orders
+  WHERE status = 'pending' OR 'shipped';
+solution_sql: |
+  SELECT order_id, status
+  FROM orders
+  WHERE status IN ('pending', 'shipped');
+hints:
+- '`IN (...)` tests membership in a list.'
+explanation: |
+  `status = 'pending' OR 'shipped'` is not English: the right side of OR must itself be a condition.
+  PostgreSQL rejects it because a text value is not a boolean. `IN` is the idiomatic way to write a list
+  of ORs on one column.

@@ -1,0 +1,33 @@
+id: r-s6-kmeans-shape-choose-001
+title: When k-means fails
+language: r
+type: choose
+module: S6
+skills:
+- ml.kmeans
+- ml.hclust
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 2
+interview: true
+packages: []
+prompt: |
+  The data form two long, parallel, thin bands (like two parallel rows of trees). k-means with k = 2
+  splits each band in half and mixes them, instead of returning the two bands. Why?
+choices:
+- text: k-means assigns points to the nearest centre, so it favours compact, round clusters of similar size; long thin shapes
+    violate that.
+  correct: true
+  why: Each point goes to the closest centroid, which cuts across elongated clusters.
+- text: k was wrong; with k = 2 it should work if run long enough.
+  correct: false
+  why: More iterations converge to the same kind of solution.
+- text: The data must be scaled first, after which k-means always finds the bands.
+  correct: false
+  why: Scaling helps with units, not with cluster shape.
+explanation: |
+  For non-convex or elongated clusters use single-linkage clustering, DBSCAN, spectral clustering, or a
+  Gaussian mixture with full covariances for elliptical shapes. Always look at the clusters, not only
+  at a score.

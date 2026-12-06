@@ -1,0 +1,31 @@
+id: db-col-compression-001
+title: Run-length encoding a sorted column
+type: choose
+language: sql
+module: DB8
+skills:
+- col.compression
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+sources:
+  course:
+  - 'Chapter 4: Column-oriented, HBase'
+prompt: |
+  A column `country` holds AAAABBBCCCCCCC... after the table is sorted by country (4 A, 3 B, 7 C). What does
+  run-length encoding store, and why does sorting matter?
+choices:
+- text: (A,4)(B,3)(C,7); sorting groups equal values into long runs, so there are few pairs.
+  correct: true
+  why: RLE stores value and run length; its gain grows with run length.
+- text: A dictionary A=0, B=1, C=2 and one code per row; sorting does not matter.
+  correct: false
+  why: That is dictionary encoding, which works without sorting but still stores one code per row.
+- text: The differences between consecutive values; sorting makes them small.
+  correct: false
+  why: That is delta encoding, used for numbers such as timestamps.
+explanation: |
+  Column stores combine encodings: dictionary codes for strings, RLE for sorted low-cardinality columns, delta
+  for increasing numbers, bit packing for small integers. Queries can often run on the encoded data directly,
+  for example counting a run without expanding it.

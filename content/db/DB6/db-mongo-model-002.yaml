@@ -1,0 +1,33 @@
+id: db-mongo-model-002
+title: One line, both conditions
+type: db
+sandbox: mongo
+module: DB6
+skills:
+- mongo.model
+- mongo.crud
+difficulty: 4
+estimated_minutes: 6
+fixture: mongo/shop.json
+sources:
+  course:
+  - 'Chapter 2: MongoDB'
+  docs:
+  - https://www.mongodb.com/docs/manual/reference/operator/query/elemMatch/
+prompt: |
+  Return the `_id` of the orders in which a single line has product 105 with a quantity of at least 4.
+starter: |
+  db.orders.find({ "lines.product_id": 105, "lines.qty": { $gte: 4 } }, { _id: 1 })
+solution: |
+  db.orders.find({ lines: { $elemMatch: { product_id: 105, qty: { $gte: 4 } } } }, { _id: 1 })
+checks:
+- kind: mongo_result
+hints:
+- Each dotted condition may be satisfied by a different element of the array.
+- One operator requires one element to satisfy all its conditions.
+explanation: |
+  The starter also returns order 1005: one line has product 105 (qty 2) and another line has qty 6. Conditions
+  on `lines.x` and `lines.y` are tested independently across elements. `$elemMatch` requires a single element to
+  satisfy all of them. This is the most common bug in queries on arrays of documents.
+pitfalls:
+- Dotted conditions on an array of documents can match across different elements.

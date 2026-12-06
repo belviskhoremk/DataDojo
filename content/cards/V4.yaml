@@ -1,0 +1,62 @@
+module: V4
+cards:
+- id: card-v4-encoding
+  front: Which visual encodings are read most accurately?
+  back: Position on a common scale, then length, then angle and area, then colour intensity. Put the most important
+    comparison on position.
+  skills:
+  - viz.encoding
+  tracks:
+  - B
+  - C
+  - D
+- id: card-v4-pie
+  front: When is a pie chart acceptable?
+  back: For two or three parts of a whole where the message is roughly "about half". For more slices or comparisons,
+    use sorted bars.
+  skills:
+  - viz.encoding
+  tracks:
+  - B
+  - C
+  - D
+- id: card-v4-palette-types
+  front: Sequential, diverging or qualitative palette?
+  back: Sequential for ordered values, diverging for values around a meaningful center (zero, average), qualitative
+    for unordered categories (few, distinct hues).
+  code_r: scale_fill_distiller(palette = "RdBu")
+  skills:
+  - viz.color
+  tracks:
+  - B
+  - C
+  - D
+- id: card-v4-cvd
+  front: How do you make colours safe for colour-blind readers?
+  back: 'Use tested palettes (Okabe-Ito, viridis), avoid red against green, and add redundant cues: direct labels,
+    shapes, line styles.'
+  skills:
+  - viz.color
+  tracks:
+  - B
+  - C
+  - D
+- id: card-v4-declutter
+  front: What can you usually remove from a chart?
+  back: Heavy gridlines, borders, background fill, legends that direct labels can replace, redundant axis titles,
+    3D effects and decimal places nobody needs.
+  skills:
+  - viz.clutter
+  tracks:
+  - B
+  - C
+  - D
+- id: card-v4-direct-labels
+  front: Why label lines directly?
+  back: The reader does not have to match colours to a legend; label at the end of each line, in the line's colour.
+  skills:
+  - viz.clutter
+  tracks:
+  - B
+  - C
+  - D

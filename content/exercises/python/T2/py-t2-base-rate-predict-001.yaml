@@ -1,0 +1,26 @@
+id: py-t2-base-rate-predict-001
+title: Counting the false alarms
+language: python
+type: predict
+module: T2
+skills:
+- trap.base_rates
+tracks:
+- B
+- C
+difficulty: 2
+estimated_minutes: 2
+packages: []
+prompt: |
+  A fraud model flags 1% of legitimate transactions and catches 90% of frauds. Out of 100,000
+  transactions, 50 are fraudulent. What does this code print?
+code: |
+  frauds, legit = 50, 100_000 - 50
+  caught = 0.9 * frauds
+  false_alarms = 0.01 * legit
+  print(round(caught), round(false_alarms), round(caught / (caught + false_alarms), 3))
+answer: 45 1000 0.043
+explanation: |
+  Only about 4% of flagged transactions are fraud: 1,000 false alarms swamp 45 true ones. A 1% false
+  positive rate sounds small until it multiplies a huge number of legitimate cases. Work in natural
+  frequencies (counts per 100,000) to make base rates intuitive for stakeholders.

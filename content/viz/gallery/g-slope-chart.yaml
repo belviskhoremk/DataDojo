@@ -1,0 +1,24 @@
+id: g-slope-chart
+title: Slope chart for two time points
+verdict: good
+question_type: comparison
+chart_type: slope
+language: r
+packages: [ggplot2, dplyr, readr]
+datasets: [wdi-west-africa]
+code: |
+  library(ggplot2)
+  library(dplyr)
+  wdi <- readr::read_csv("/data/wdi-west-africa/indicators_long.csv", show_col_types = FALSE)
+  d <- wdi |> filter(indicator == "SP.URB.TOTL.IN.ZS", year %in% c(2000, 2023), iso3 != "LUX", !is.na(value))
+  ggplot(d, aes(factor(year), value, group = iso3)) +
+    geom_line(colour = "grey60") +
+    geom_point() +
+    geom_text(data = filter(d, year == 2023), aes(label = iso3), hjust = -0.3, size = 3) +
+    labs(title = "Every country became more urban between 2000 and 2023",
+         x = NULL, y = "Urban population (% of total)") +
+    theme_minimal()
+alt: Lines connecting each country's urban share in 2000 to 2023, all sloping upward.
+explanation: |
+  When only the start and end matter, a slope chart shows direction and size of change for many units at
+  once.

@@ -1,0 +1,36 @@
+id: py-t1-eda-explain-001
+title: The first 30 minutes with a new dataset
+language: python
+type: explain
+module: T1
+skills:
+- think.eda_checklist
+tracks:
+- A
+- B
+- C
+difficulty: 2
+estimated_minutes: 5
+interview: true
+prompt: Explain, then compare with the model answer.
+question: |
+  You receive a CSV of 2 million customer orders and the question "what drives repeat purchases?". What do
+  you check in the first 30 minutes, before any modelling?
+model_answer: |
+  Read the documentation and ask how the data were produced. Check that the file loads with the right types
+  (dates as dates, ids as text). Count rows and look at what one row means (an order, a line, a customer)
+  and whether the key is unique. Check the time range and gaps, missing values per column, and impossible
+  or suspicious values (negative quantities, returns, test accounts, extreme prices). Look at the
+  distributions of key variables and the counts of key categories. Verify a few totals against a known
+  figure (monthly revenue from finance). Define "repeat purchase" precisely and compute its base rate. Write
+  down surprises and questions for the data owner.
+key_points:
+- what one row is and whether the key is unique
+- types, time range and gaps
+- missing and impossible values
+- distributions and category counts
+- reconcile totals with a known figure
+- define the outcome and its base rate
+explanation: |
+  The checklist catches problems that would invalidate everything downstream, and the base rate of the
+  outcome tells you what a useful model must beat.

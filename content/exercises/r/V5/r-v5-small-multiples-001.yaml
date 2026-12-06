@@ -1,0 +1,61 @@
+id: r-v5-small-multiples-001
+title: Ten countries, one panel each
+language: r
+type: write
+module: V5
+skills:
+- viz.small_multiples
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 5
+packages:
+- dplyr
+- readr
+- ggplot2
+datasets:
+- wdi-west-africa
+prompt: |
+  Make `p`: under-5 mortality (per 1,000 live births) from 2000 to 2023 as a line, one panel per country
+  (`facet_wrap(~ country, nrow = 2)`) with a **shared** y axis, and a title that states the finding.
+setup: |
+  library(dplyr)
+  library(ggplot2)
+  wdi <- readr::read_csv("/data/wdi-west-africa/indicators_long.csv", show_col_types = FALSE)
+  countries <- readr::read_csv("/data/wdi-west-africa/countries.csv", show_col_types = FALSE)
+  u5 <- wdi |> filter(indicator == "SH.DYN.MORT") |> inner_join(countries, by = "iso3")
+starter: |
+  p <- ggplot(u5, aes(year, value, colour = country)) + geom_line()
+solution: |
+  p <- ggplot(u5, aes(year, value)) +
+    geom_line() +
+    facet_wrap(~ country, nrow = 2) +
+    labs(title = "Under-5 mortality has fallen in every West African country since 2000, least in Nigeria",
+         x = NULL, y = "Deaths before age 5 per 1,000 births")
+checks:
+- kind: plot
+  object: p
+  expect:
+    geoms:
+    - line
+    facets:
+    - country
+    labels:
+    - title
+- kind: custom
+  name: shared y scale
+  code: |
+    sc <- user$p$facet$params$free
+    passed <- !isTRUE(sc$y) && identical(as.integer(user$p$facet$params$nrow), 2L)
+    message <- if (passed) "Two rows, shared y axis." else "Use `facet_wrap(~ country, nrow = 2)` and keep the default fixed scales."
+hints:
+- Facets share scales unless you pass `scales = "free_y"`.
+explanation: |
+  Ten coloured lines in one panel would be a tangle. Small multiples give each country its own panel,
+  and the shared y axis keeps levels comparable: Niger and Nigeria start far higher than Senegal, and
+  Luxembourg is a flat line near zero. Free scales would show each country's shape better but make the
+  panels look alike when they are not; choose based on whether level or shape is the message.
+other_language:
+  python: |
+    fig, axes = plt.subplots(2, 5, sharey=True)

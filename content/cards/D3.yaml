@@ -1,0 +1,128 @@
+module: D3
+cards:
+- id: card-d3-filter-na
+  front: Why does `filter(df, x > 5)` drop rows where `x` is NA?
+  back: The condition is NA, not TRUE, and filter keeps only TRUE rows. Say explicitly if you want to keep them.
+  code_r: filter(df, x > 5 | is.na(x))
+  code_python: df[(df["x"] > 5) | df["x"].isna()]
+  skills:
+  - transform.filter
+  tracks:
+  - A
+- id: card-d3-in-vs-or
+  front: Why is `month == 1 | 2` always TRUE?
+  back: It parses as `(month == 1) | 2`, and 2 is truthy. Use `month %in% c(1, 2)`.
+  code_r: filter(df, month %in% c(1, 2))
+  code_python: df[df["month"].isin([1, 2])]
+  skills:
+  - transform.filter
+  - logical.combine
+  tracks:
+  - A
+- id: card-d3-case-when
+  front: In `case_when()`, which condition wins when several are TRUE?
+  back: The first one, in order. Put specific conditions before general ones.
+  code_python: np.select(conds, choices, default)
+  skills:
+  - transform.conditional
+  tracks:
+  - A
+- id: card-d3-arrange-na
+  front: Where do missing values go when sorting?
+  back: Last, in both dplyr `arrange()` and pandas `sort_values()` (na_position='last').
+  skills:
+  - transform.arrange
+  tracks:
+  - A
+- id: card-d3-across
+  front: How do you apply the same function to several columns in one step?
+  back: '`across()` inside mutate or summarise; in pandas select the columns and use vectorised operations or `.apply`.'
+  code_r: mutate(df, across(where(is.numeric), scale))
+  code_python: df[cols] = (df[cols] - df[cols].mean()) / df[cols].std()
+  skills:
+  - transform.mutate
+  tracks:
+  - A
+  - B
+- id: card-d3-copy-warning
+  front: What does pandas' SettingWithCopyWarning tell you?
+  back: You may be modifying a temporary copy, so the original frame may not change. Use `.loc[mask, col] = value` on the
+    frame itself, or `.copy()` explicitly.
+  code_python: df.loc[df["x"] < 0, "x"] = np.nan
+  skills:
+  - transform.mutate
+  tracks:
+  - A
+  - B
+- id: card-d3-pipe
+  front: What does the native pipe `x |> f(y)` mean?
+  back: '`f(x, y)`: the left side becomes the first argument. Pipelines read top to bottom like a recipe.'
+  skills:
+  - transform.chaining
+  tracks:
+  - A
+- id: card-d3-np-select
+  front: pandas equivalent of `case_when()`?
+  back: '`np.select(conditions, choices, default=...)`: the first true condition wins, row by row.'
+  code_r: case_when(x < 0 ~ "neg", x == 0 ~ "zero", .default = "pos")
+  code_python: np.select([x < 0, x == 0], ["neg", "zero"], default="pos")
+  skills:
+  - transform.conditional
+  tracks:
+  - A
+- id: card-d3-default-na
+  front: What happens to NA in `case_when()` with `.default`?
+  back: NA makes every condition NA, so the row falls through to `.default`. Handle `is.na(x)` first if missing should stay
+    missing.
+  code_r: case_when(is.na(x) ~ NA, x < 10 ~ "low", .default = "high")
+  skills:
+  - transform.conditional
+  tracks:
+  - A
+- id: card-d3-assign-lambda
+  front: 'Why `assign(col=lambda d: ...)` in a pandas chain?'
+  back: The lambda receives the frame at that point of the chain, so it can use columns created in earlier steps, and the
+    original frame is not modified.
+  code_python: 'df.assign(b=lambda d: d.a * 2).query("b > 10")'
+  skills:
+  - transform.chaining
+  - transform.mutate
+  tracks:
+  - A
+- id: card-d3-keep-last
+  front: How do you keep each customer's latest row?
+  back: Sort by time, then keep the last row per key, or take the maximum per group.
+  code_r: slice_max(date, n = 1, with_ties = FALSE, by = customer)
+  code_python: df.sort_values("date").drop_duplicates("customer", keep="last")
+  skills:
+  - transform.distinct
+  tracks:
+  - A
+- id: card-d3-stable-sort
+  front: Why does sort stability matter?
+  back: With ties, a stable sort keeps the original order, so results are reproducible across runs and languages.
+  code_r: 'arrange(desc(x))  # always stable'
+  code_python: df.sort_values("x", ascending=False, kind="stable")
+  skills:
+  - transform.arrange
+  tracks:
+  - A
+- id: card-d3-select-helpers
+  front: How do you select columns by pattern?
+  back: Use selection helpers rather than listing names.
+  code_r: select(starts_with("temp"), ends_with("_mm"))
+  code_python: df.filter(regex="^temp|_mm$")
+  skills:
+  - transform.select
+  tracks:
+  - A
+- id: card-d3-query
+  front: When is `DataFrame.query()` handy?
+  back: Readable filters inside a chain, referring to columns by name and to Python variables with `@name`.
+  code_r: filter(x > lim, g == "a")
+  code_python: df.query("x > @lim and g == 'a'")
+  skills:
+  - transform.filter
+  - transform.chaining
+  tracks:
+  - A

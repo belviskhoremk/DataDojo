@@ -1,0 +1,30 @@
+id: db-graph-modeling-004
+title: Relationship types or properties?
+type: choose
+language: sql
+module: DB9
+skills:
+- graph.modeling
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 4
+sources:
+  course:
+  - 'Chapter 5: Graph, Neo4j'
+  docs:
+  - https://neo4j.com/docs/cypher-manual/current/
+prompt: Rides can be training, race or commute. Queries usually ask for one kind. Which model is usually faster to query?
+choices:
+- text: Separate relationship types (:TRAINED_ON, :RACED_ON, :COMMUTED_ON), because traversal can filter by type without reading
+    properties.
+  correct: true
+  why: Types are stored with the relationship and checked first.
+- text: One RODE type with a `kind` property.
+  correct: false
+  why: That works, but every traversal must read the property of each relationship.
+- text: A :Kind node for each kind.
+  correct: false
+  why: That adds a hop and a supernode per kind.
+explanation: Specific relationship types are a classic Neo4j modelling technique for hot filters. Keep a generic type with
+  a property when kinds are many or change often.

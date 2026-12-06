@@ -1,0 +1,217 @@
+id: lab-west-africa-figure
+title: One figure for a brief on electricity in West Africa
+usecase: west-africa-development
+language: r
+tracks: [B, C, D]
+modules: [V4, V5, V6, V7]
+skills: [viz.encoding, viz.color, viz.highlight, viz.annotation, viz.honest_dual, viz.export]
+estimated_minutes: 70
+datasets: [wdi-west-africa]
+packages: [dplyr, readr, tidyr, ggplot2]
+context: |
+  A regional energy NGO is writing a two-page brief for ministers on access to electricity in West Africa.
+  The policy officer asks: "We need one figure that shows where countries started in 2000, where they are
+  now, and who is being left behind. It will be printed in black and white too, and read by people who
+  have seconds, not minutes."
+
+  You will reshape World Bank indicators, build a sorted dumbbell chart with a highlight and annotations,
+  replace a misleading dual-axis chart with an index chart, write alt text, and export the figure at print
+  size.
+steps:
+  - id: s1
+    title: Start and end values
+    task: |
+      Read `/data/wdi-west-africa/indicators_long.csv` and `/data/wdi-west-africa/countries.csv`. Build
+      `elec`: one row per West African country (region `West Africa`) with columns `country`, `y2000`,
+      `y2023` (access to electricity, indicator `EG.ELC.ACCS.ZS`, % of population) and `gain`, sorted by
+      `y2023` descending.
+    hints:
+      - "Filter the indicator and the two years, join the country names, then `tidyr::pivot_wider(names_from = year, values_from = value, names_prefix = \"y\")`."
+    explanation: |
+      Every country gained, but from very different starts: Mali went from under 10% to over half of the
+      population, Ghana from 44% to about 90%, while Niger and Burkina Faso are still near 20%. Luxembourg
+      (100% throughout) is left out: it would only flatten the scale for the countries the brief is about.
+    starter: |
+      library(dplyr)
+      library(ggplot2)
+      wdi <- readr::read_csv("/data/wdi-west-africa/indicators_long.csv", show_col_types = FALSE)
+      countries <- readr::read_csv("/data/wdi-west-africa/countries.csv", show_col_types = FALSE)
+    solution: |
+      library(dplyr)
+      library(ggplot2)
+      wdi <- readr::read_csv("/data/wdi-west-africa/indicators_long.csv", show_col_types = FALSE)
+      countries <- readr::read_csv("/data/wdi-west-africa/countries.csv", show_col_types = FALSE)
+      elec <- wdi |>
+        filter(indicator == "EG.ELC.ACCS.ZS", year %in% c(2000, 2023)) |>
+        inner_join(countries, by = "iso3") |>
+        filter(region == "West Africa") |>
+        select(country, year, value) |>
+        tidyr::pivot_wider(names_from = year, values_from = value, names_prefix = "y") |>
+        mutate(gain = y2023 - y2000) |>
+        arrange(desc(y2023))
+    checks:
+      - kind: compare_object
+        name: elec
+        options: { tolerance: 1.0e-9, check_types: false }
+  - id: s2
+    title: A dumbbell chart with one highlight
+    task: |
+      Make `p`: one row per country ordered by `y2023`, a grey segment from `y2000` to `y2023`, a light grey
+      point for 2000 and a dark point for 2023. Highlight the two countries below 25% in 2023 in one accent
+      colour (segment and 2023 point), put the x axis from 0 to 100 with percent labels, and write a title
+      that states the finding.
+    hints:
+      - "Add a column `behind = y2023 < 25` and map `colour = behind` with `scale_colour_manual(values = c(\"FALSE\" = \"grey30\", \"TRUE\" = \"#D55E00\"), guide = \"none\")`."
+      - "`reorder(country, y2023)` orders the rows."
+    explanation: |
+      Position on a common scale is the most accurate encoding, so a dumbbell beats two sets of bars. Grey for
+      context and one accent colour for the message tell the reader where to look in a second; the accent is
+      orange-red from the Okabe-Ito palette, which stays distinct for colour-blind readers, and the
+      difference between light and dark points survives black-and-white printing.
+    solution: |
+      plot_data <- elec |> mutate(behind = y2023 < 25)
+      p <- ggplot(plot_data, aes(y = reorder(country, y2023))) +
+        geom_segment(aes(x = y2000, xend = y2023, yend = reorder(country, y2023), colour = behind), linewidth = 1) +
+        geom_point(aes(x = y2000), colour = "grey70", size = 2.5) +
+        geom_point(aes(x = y2023, colour = behind), size = 3) +
+        scale_colour_manual(values = c("FALSE" = "grey30", "TRUE" = "#D55E00"), guide = "none") +
+        scale_x_continuous(limits = c(0, 100), labels = function(x) paste0(x, "%")) +
+        labs(title = "Electricity access rose everywhere, but Niger and Burkina Faso remain near 20%",
+             subtitle = "Share of the population with access to electricity, 2000 (light) and 2023 (dark)",
+             x = NULL, y = NULL, caption = "Source: World Bank, World Development Indicators")
+      p
+    checks:
+      - kind: plot
+        object: p
+        expect:
+          geoms: [segment, point]
+          labels: [title, caption]
+      - kind: custom
+        name: x axis from 0 to 100
+        code: |
+          sc <- user$p$scales$get_scales("x")
+          lim <- if (is.null(sc)) NULL else sc$get_limits()
+          passed <- !is.null(lim) && isTRUE(all.equal(as.numeric(lim), c(0, 100)))
+          message <- if (passed) "The axis covers the full 0 to 100% range." else "Set `scale_x_continuous(limits = c(0, 100))` so shares are shown on their full scale."
+  - id: s3
+    title: Annotate the turning point
+    task: |
+      Add to `p` a text annotation next to Mali's 2023 point saying that it went from under 10% in 2000 to
+      over half in 2023, and store the result in `p2`.
+    hints:
+      - "`annotate(\"text\", x = 57, y = \"Mali\", label = \"...\", hjust = 0, size = 3)` places text at Mali's row."
+    explanation: |
+      One annotation turns a pattern into a story the minister can repeat ("Mali went from under 10% to over
+      half"). Annotate the single most useful example, not every point: more text would compete with the
+      title.
+    solution: |
+      p2 <- p + annotate("text", x = 57, y = "Mali", label = "Mali: under 10% in 2000, over half in 2023",
+                         hjust = 0, size = 3, colour = "grey20")
+      p2
+    checks:
+      - kind: custom
+        name: annotation layer
+        code: |
+          layers <- user$p2$layers
+          has_text <- any(vapply(layers, function(l) inherits(l$geom, "GeomText"), logical(1)))
+          passed <- has_text && length(layers) > length(user$p$layers)
+          message <- if (passed) "Annotation added." else "Add an `annotate(\"text\", ...)` layer to `p` and store it in `p2`."
+  - id: s4
+    title: Replace a dual-axis chart
+    task: |
+      A draft of the brief plots Nigeria's population and GDP per capita on two y axes. Build `nga`: one row
+      per year (2000 to 2023) and indicator (`SP.POP.TOTL`, `NY.GDP.PCAP.KD`) with `index`, the value
+      divided by its 2000 value times 100, and a readable `series` label ("Population", "GDP per person").
+      Plot `p3`: both indexes as lines on one axis, a dashed reference line at 100, direct labels instead of
+      a legend, and a title stating the finding.
+    hints:
+      - "`mutate(index = 100 * value / value[year == 2000], .by = indicator)`."
+      - "Direct labels: `geom_text(data = filter(nga, year == 2023), aes(label = series), hjust = 0)` and `theme(legend.position = \"none\")`."
+    explanation: |
+      With two y axes, the author chooses the scales and can make the lines cross anywhere. An index puts both
+      series in the same unit (percent of 2000), so the comparison is honest: GDP per person grew faster
+      until 2015 (index about 182), then fell back to about 160, while population kept rising steadily to
+      about 180.
+    solution: |
+      nga <- wdi |>
+        filter(iso3 == "NGA", indicator %in% c("SP.POP.TOTL", "NY.GDP.PCAP.KD")) |>
+        mutate(index = 100 * value / value[year == 2000], .by = indicator) |>
+        mutate(series = if_else(indicator == "SP.POP.TOTL", "Population", "GDP per person")) |>
+        select(year, indicator, series, index) |>
+        arrange(indicator, year)
+      p3 <- ggplot(nga, aes(year, index, colour = series)) +
+        geom_hline(yintercept = 100, linetype = "dashed", colour = "grey60") +
+        geom_line(linewidth = 1) +
+        geom_text(data = filter(nga, year == 2023), aes(label = series), hjust = -0.05, size = 3.2) +
+        scale_colour_manual(values = c("Population" = "grey40", "GDP per person" = "#0072B2")) +
+        scale_x_continuous(limits = c(2000, 2028)) +
+        theme(legend.position = "none") +
+        labs(title = "Since 2015, Nigeria's income per person has fallen while its population kept growing",
+             x = NULL, y = "Index, 2000 = 100")
+      p3
+    checks:
+      - kind: compare_object
+        name: nga
+        options: { tolerance: 1.0e-9, check_types: false, ignore_row_order: true }
+      - kind: plot
+        object: p3
+        expect:
+          geoms: [line, text]
+          labels: [title]
+  - id: s5
+    title: Alt text and export
+    task: |
+      Write `alt`, a one-paragraph alt text for `p2` that names the chart type and states the finding with
+      at least two numbers. Then save `p2` with `ggsave()` to `file.path(tempdir(), "electricity.png")` at 7
+      by 4.5 inches and 200 dpi, and store that path in `out_file`.
+    hints:
+      - "Alt text: what the chart is, what it shows, and the key numbers a sighted reader would take away."
+      - "`ggsave(out_file, p2, width = 7, height = 4.5, dpi = 200)`."
+    explanation: |
+      Saving at the size the figure will be printed keeps text at the intended point size; a figure saved
+      large and shrunk on the page has tiny labels. Alt text lets screen-reader users get the same message,
+      and writing it is a good test of whether the figure has one.
+    solution: |
+      alt <- paste(
+        "Dumbbell chart of the share of people with access to electricity in nine West African countries,",
+        "2000 and 2023. Access rose everywhere: Ghana reached about 90% and Mali went from under 10% to 55%,",
+        "but Niger and Burkina Faso remain near 20%."
+      )
+      out_file <- file.path(tempdir(), "electricity.png")
+      ggsave(out_file, p2, width = 7, height = 4.5, dpi = 200)
+    checks:
+      - kind: custom
+        name: file and alt text
+        code: |
+          f <- user$out_file
+          ok_file <- is.character(f) && file.exists(f) && file.size(f) > 10000
+          a <- user$alt
+          n_numbers <- if (is.character(a)) length(regmatches(a, gregexpr("[0-9]+", a))[[1]]) else 0
+          ok_alt <- is.character(a) && nchar(a) > 80 && n_numbers >= 2
+          passed <- ok_file && ok_alt
+          message <- if (passed) "Figure saved and alt text written." else if (!ok_file) "Save `p2` with `ggsave()` to `out_file`." else "Write alt text of at least a sentence with two or more numbers."
+  - id: q1
+    type: interpret
+    title: A reviewer's suggestion
+    question: |
+      A reviewer suggests colouring each country's dumbbell in a different bright colour "to make the figure
+      livelier". What do you answer?
+    choices:
+      - text: "Nine colours would make the reader decode a legend and would hide the message; grey for context and one accent for the countries left behind says it in a second, and survives grayscale printing and colour blindness."
+        correct: true
+        why: "Colour should encode meaning; here the meaning is 'left behind'."
+      - text: "Agree, colour always increases engagement."
+        correct: false
+        why: "Decorative colour competes with the message and fails in black-and-white print."
+      - text: "Use a rainbow scale ordered by 2023 access."
+        correct: false
+        why: "Position already encodes the value; a rainbow adds no information and is not perceptually ordered."
+conclusion_prompt: |
+  Write the 2 to 3 sentence caption or text box that would sit next to your figure in the ministers' brief:
+  the finding, the key numbers and what it implies.
+model_conclusion: |
+  Since 2000, access to electricity has risen in every West African country in our sample, often
+  dramatically: Ghana now reaches about 90% of its population, and Mali went from under 10% to more than
+  half. But Niger and Burkina Faso still connect only about one person in five, and at their current pace
+  they would need decades to reach their neighbours. These two countries are where support for grid
+  extension and off-grid solar would make the largest difference.

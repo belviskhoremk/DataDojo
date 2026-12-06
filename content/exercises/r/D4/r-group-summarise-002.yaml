@@ -1,0 +1,60 @@
+id: r-group-summarise-002
+title: Delay profile per carrier
+language: r
+type: write
+module: D4
+skills:
+- group.summarise
+- transform.arrange
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 5
+packages:
+- dplyr
+- readr
+datasets:
+- flights-sample
+prompt: |
+  For each carrier, compute `flights` (number of flights), `cancelled` (flights with missing `dep_time`),
+  `median_delay` (median `arr_delay` of flights that arrived) and `share_late` (share of arrived flights
+  more than 15 minutes late). Keep carriers with at least 100 flights and sort by `share_late`, highest
+  first. Store it in `carriers`.
+setup: |
+  library(dplyr)
+  flights <- readr::read_csv("/data/flights-sample/flights.csv", show_col_types = FALSE)
+starter: |
+  carriers <- flights |> group_by(carrier) |> summarise(flights = n())
+solution: |
+  carriers <- flights |>
+    group_by(carrier) |>
+    summarise(
+      flights = n(),
+      cancelled = sum(is.na(dep_time)),
+      median_delay = median(arr_delay, na.rm = TRUE),
+      share_late = mean(arr_delay > 15, na.rm = TRUE)
+    ) |>
+    filter(flights >= 100) |>
+    arrange(desc(share_late))
+checks:
+- kind: compare_object
+  name: carriers
+  options:
+    tolerance: 1.0e-06
+hints:
+- '`sum(is.na(x))` counts missing values; `mean(condition, na.rm = TRUE)` is a share.'
+- Filter after summarising to drop small groups.
+explanation: |
+  Several summaries in one `summarise()` describe a group from different angles. The median resists the
+  few extreme delays that dominate the mean. Dropping small groups avoids ranking carriers on a handful of
+  flights, where shares are noisy.
+other_language:
+  python: |
+    carriers = (flights.assign(late=flights["arr_delay"].gt(15).where(flights["arr_delay"].notna()))
+                .groupby("carrier", as_index=False)
+                .agg(flights=("carrier", "size"), cancelled=("dep_time", lambda s: s.isna().sum()),
+                     median_delay=("arr_delay", "median"), share_late=("late", "mean"))
+                .query("flights >= 100").sort_values("share_late", ascending=False))
+pitfalls:
+- Ranking groups of very different sizes by a share or a mean rewards the small groups' noise.

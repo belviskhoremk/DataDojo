@@ -1,0 +1,30 @@
+id: db-rowkey-messages-001
+title: Open a conversation at the bottom
+type: db
+sandbox: rowkey
+module: DB8
+skills:
+- hbase.rowkey
+difficulty: 2
+estimated_minutes: 4
+fixture: rowkey/messages.json
+sources:
+  course:
+  - 'Chapter 4: Column-oriented, HBase'
+prompt: |
+  The chat app opens a conversation at its 10 newest messages (q1) and sometimes exports a whole conversation
+  (q2). Design the key.
+starter: |
+  {conversation}#{ts}
+solution: |
+  {conversation}#{rev(ts, 10)}
+checks:
+- kind: rowkey_scans
+  queries:
+  - q1
+  - q2
+hints:
+- The newest messages must come first under the conversation prefix.
+explanation: |
+  Messenger-style stores key messages by conversation and reverse time, so opening a chat is a short scan from
+  the start of the prefix. If two messages could share a second, append a message id to keep keys unique.

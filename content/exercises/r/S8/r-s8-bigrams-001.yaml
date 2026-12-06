@@ -1,0 +1,53 @@
+id: r-s8-bigrams-001
+title: Bigrams with lead()
+language: r
+type: write
+module: S8
+skills:
+- text.ngrams
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 5
+packages:
+- dplyr
+- readr
+- stringr
+- tidyr
+datasets:
+- sms-spam
+prompt: |
+  From the tidy `words` table (in message order), build all bigrams within each message by pairing each
+  word with the next word of the same message. Store the counts for ham messages in `ham_bigrams`
+  (columns `bigram`, `n`, where bigram is `"word next"`), sorted by `n` descending, top 5.
+setup: |
+  library(dplyr)
+  library(stringr)
+  library(tidyr)
+  sms <- readr::read_csv("/data/sms-spam/messages.csv", show_col_types = FALSE)
+  words <- sms |> mutate(word = str_extract_all(str_to_lower(text), "[a-z']+")) |>
+    select(id, label, word) |> unnest_longer(word)
+starter: |
+  ham_bigrams <- words |> filter(label == "ham") |> count(word, sort = TRUE) |> slice_head(n = 5)
+solution: |
+  ham_bigrams <- words |>
+    filter(label == "ham") |>
+    mutate(next_word = lead(word), .by = id) |>
+    filter(!is.na(next_word)) |>
+    count(bigram = paste(word, next_word), sort = TRUE) |>
+    slice_head(n = 5)
+checks:
+- kind: compare_object
+  name: ham_bigrams
+hints:
+- '`lead(word)` inside `.by = id` stays within the message, so the last word has no successor (NA).'
+explanation: |
+  The top ham bigram is `lt gt`: the corpus replaced some numbers with the HTML-escaped placeholder
+  `&lt;#&gt;`, and the tokeniser turned it into two words. Then come conversational pairs (`are you`,
+  `i am`, `i will`). Always read the top tokens before trusting them; here a cleaning step should remove
+  the placeholder. Grouping by message is essential; without it the last word of one message pairs with the first
+  word of the next.
+other_language:
+  python: |
+    pairs = words.assign(next_word=words.groupby("id")["word"].shift(-1)).dropna(subset=["next_word"])

@@ -1,0 +1,61 @@
+id: py-s6-rf-importance-001
+title: Two kinds of feature importance
+language: python
+type: write
+module: S6
+skills:
+- ml.ensembles
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 5
+packages:
+- pandas
+- scikit-learn
+datasets:
+- heart-disease
+prompt: |
+  Fit `RandomForestClassifier(n_estimators=100, random_state=0)` on the training data and store it in
+  `rf`. Store the test accuracy in `test_acc`, the feature with the largest impurity-based importance
+  (`feature_importances_`) in `top_impurity`, and the permutation importances on the test set
+  (`n_repeats=5, random_state=0`) as a Series indexed by feature name in `perm`.
+setup: |
+  import pandas as pd
+  from sklearn.ensemble import RandomForestClassifier
+  from sklearn.inspection import permutation_importance
+  from sklearn.model_selection import train_test_split
+  heart = pd.read_csv("/data/heart-disease/cleveland.csv").dropna()
+  X = heart.drop(columns=["num", "disease"])
+  y = heart["disease"]
+  X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, stratify=y, random_state=1)
+starter: |
+  rf = None
+  test_acc = None
+  top_impurity = None
+  perm = None
+solution: |
+  rf = RandomForestClassifier(n_estimators=100, random_state=0).fit(X_train, y_train)
+  test_acc = rf.score(X_test, y_test)
+  top_impurity = pd.Series(rf.feature_importances_, index=X.columns).idxmax()
+  pi = permutation_importance(rf, X_test, y_test, n_repeats=5, random_state=0)
+  perm = pd.Series(pi.importances_mean, index=X.columns)
+checks:
+- kind: compare_object
+  name: test_acc
+  options:
+    tolerance: 1.0e-09
+- kind: compare_object
+  name: top_impurity
+- kind: compare_object
+  name: perm
+  options:
+    tolerance: 1.0e-09
+hints:
+- '`pd.Series(values, index=X.columns).idxmax()` gives the name of the largest value.'
+explanation: |
+  Impurity importance ranks `thal` first; permutation importance on the test set ranks `ca` first, with
+  small values overall (shuffling one feature costs at most about 3 accuracy points). Impurity importance
+  is computed on training data and favours features with many split points; permutation importance
+  measures the drop in held-out performance. Neither is causal, and correlated features share or hide
+  importance.

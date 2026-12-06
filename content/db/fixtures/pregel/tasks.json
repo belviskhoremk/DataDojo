@@ -1,0 +1,7 @@
+{
+ "description": "Tasks of a data platform migration (a DAG). An edge u to v means v can start only after u is done; the edge weight is u's duration in days.",
+ "directed": true,
+ "vertices": ["plan", "schema", "export", "infra", "load", "indexes", "tests", "train", "cutover"],
+ "edges": [["plan", "schema", 3], ["plan", "infra", 3], ["plan", "export", 3], ["schema", "load", 4], ["export", "load", 6], ["infra", "load", 5], ["load", "indexes", 2], ["load", "tests", 2], ["indexes", "tests", 1], ["plan", "train", 3], ["train", "cutover", 4], ["tests", "cutover", 3]],
+ "values": {"plan": 0, "schema": 0, "export": 0, "infra": 0, "load": 0, "indexes": 0, "tests": 0, "train": 0, "cutover": 0}
+}

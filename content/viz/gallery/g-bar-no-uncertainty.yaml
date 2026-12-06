@@ -1,0 +1,25 @@
+id: g-bar-no-uncertainty
+title: Two bars, no uncertainty, truncated axis
+verdict: bad
+question_type: uncertainty
+chart_type: bar
+language: python
+packages: [pandas, matplotlib]
+datasets: [ab-test-checkout]
+code: |
+  import pandas as pd
+  import matplotlib.pyplot as plt
+  s = pd.read_csv("/data/ab-test-checkout/sessions.csv")
+  r = s.groupby("variant")["converted"].mean() * 100
+  fig, ax = plt.subplots(figsize=(4, 3.5))
+  ax.bar(r.index, r.values, color=["grey", "green"])
+  ax.set_ylim(4.4, 4.9)
+  ax.set_title("Treatment wins!")
+alt: Two bars, the green treatment bar about twice as tall as control because the axis starts at 4.4 percent.
+explanation: |
+  The truncated axis exaggerates a 0.26 point difference, there is no interval, and the title declares a
+  winner the data do not support.
+problems:
+  - "Truncated bar axis."
+  - "No uncertainty."
+  - "Title overclaims."

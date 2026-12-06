@@ -1,0 +1,34 @@
+id: py-ci-choose-001
+title: What a 95% confidence interval means
+language: python
+type: choose
+module: S2
+skills:
+- stats.ci
+tracks:
+- B
+- D
+difficulty: 2
+estimated_minutes: 2
+interview: true
+packages: []
+datasets: []
+prompt: |
+  A 95% confidence interval for the mean delivery time is 31 to 35 minutes. Which statement is correct?
+choices:
+- text: If we repeated the study many times, about 95% of the intervals built this way would contain the true mean.
+  correct: true
+  why: The 95% describes the procedure, not this one interval.
+- text: There is a 95% probability that the true mean lies between 31 and 35 minutes.
+  correct: false
+  why: In the frequentist view the true mean is fixed; this interval either contains it or not. (A Bayesian credible interval
+    does allow this reading.)
+- text: 95% of deliveries take between 31 and 35 minutes.
+  correct: false
+  why: That would be a prediction interval for individual deliveries, which is much wider.
+- text: The sample mean is within 2 minutes of the truth.
+  correct: false
+  why: Not guaranteed; about 5% of such intervals miss.
+explanation: |
+  Confusing a confidence interval for the mean with the spread of individual values is the most common
+  error in reports. Ask: is this statement about the average, or about single cases?

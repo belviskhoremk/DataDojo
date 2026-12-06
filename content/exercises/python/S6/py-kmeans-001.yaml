@@ -1,0 +1,57 @@
+id: py-kmeans-001
+title: Do clusters recover species?
+language: python
+type: write
+module: S6
+skills:
+- ml.kmeans
+tracks:
+- B
+difficulty: 3
+estimated_minutes: 5
+packages:
+- pandas
+- scikit-learn
+datasets:
+- penguins
+sources:
+  course:
+  - Unsupervised learning
+prompt: |
+  Drop penguins with missing bill length, bill depth or flipper length. Standardise those three columns and
+  cluster with `KMeans(n_clusters=3, n_init=10, random_state=42)`. Store the cluster labels in `labels` and
+  the adjusted Rand index between `species` and the labels in `ari`.
+setup: |
+  import pandas as pd
+  from sklearn.cluster import KMeans
+  from sklearn.metrics import adjusted_rand_score
+  from sklearn.preprocessing import StandardScaler
+  penguins = pd.read_csv("/data/penguins/penguins.csv")
+starter: |
+  cols = ["bill_length_mm", "bill_depth_mm", "flipper_length_mm"]
+  labels = None
+  ari = None
+solution: |
+  cols = ["bill_length_mm", "bill_depth_mm", "flipper_length_mm"]
+  df = penguins.dropna(subset=cols)
+  Z = StandardScaler().fit_transform(df[cols])
+  labels = KMeans(n_clusters=3, n_init=10, random_state=42).fit_predict(Z)
+  ari = adjusted_rand_score(df["species"], labels)
+checks:
+- kind: value_range
+  name: ari
+  min: 0.85
+  max: 1.0
+hints:
+- 'k-means uses Euclidean distance, so standardise first: millimetres of flipper would dominate otherwise.'
+- '`adjusted_rand_score(true, pred)` ignores how clusters are numbered.'
+explanation: |
+  The three clusters match the species well (ARI above 0.9). Without standardising, flipper length (in a
+  range of about 60 mm) dominates bill depth (about 8 mm) and the agreement drops. Cluster labels are
+  arbitrary numbers, so compare them with an index that is invariant to relabelling.
+other_language:
+  r: |
+    set.seed(42)
+    km <- kmeans(scale(df[cols]), centers = 3, nstart = 10)
+pitfalls:
+- 'Comparing raw labels with species codes: cluster 0 need not be Adelie.'

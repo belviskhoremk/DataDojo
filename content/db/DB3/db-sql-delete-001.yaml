@@ -1,0 +1,33 @@
+id: db-sql-delete-001
+title: Delete cancelled orders
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.dml
+- rdb.referential_actions
+difficulty: 2
+estimated_minutes: 4
+fixture: sql/shop.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Delete all cancelled orders. Look at the definition of `order_line`: what happens to their lines? The checks
+  count orders and order lines afterwards.
+starter: |
+  -- Write your DELETE here
+solution_sql: |
+  DELETE FROM orders WHERE status = 'cancelled';
+checks:
+- kind: sql_result
+  query: SELECT COUNT(*) AS n_orders FROM orders
+  label: Orders left
+- kind: sql_result
+  query: SELECT COUNT(*) AS n_lines FROM order_line
+  label: Order lines left
+hints:
+- '`order_line.order_id` references orders with ON DELETE CASCADE.'
+explanation: |
+  ON DELETE CASCADE deletes the dependent lines automatically, so the database never holds lines of an order
+  that does not exist. Without it (the default, NO ACTION), the DELETE would fail while lines exist.

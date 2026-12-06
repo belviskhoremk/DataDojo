@@ -1,0 +1,33 @@
+id: r-indexing-002
+title: Replace values by condition
+language: r
+type: fix
+module: F2
+skills:
+- r.indexing
+- r.na
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+prompt: |
+  Sensor readings use -999 for "no reading". The code should turn those into NA in place (in `temp`),
+  but it changes nothing. Fix it.
+setup: |
+  temp <- c(14.2, -999, 15.1, 16.0, -999, 13.7)
+broken_code: |
+  temp[temp == "-999.0"] <- NA
+solution: |
+  temp[temp == -999] <- NA
+checks:
+- kind: compare_object
+  name: temp
+hints:
+- Compare a number with a number. What does `-999 == "-999.0"` give in R?
+explanation: |
+  Comparing a number with a string coerces the number to character: -999 becomes "-999", which is not
+  equal to "-999.0". Compare with the number itself. In practice, declare sentinels when reading
+  (`read_csv(na = c("", "NA", "-999"))`).
+other_language:
+  python: |
+    temp = np.where(temp == -999, np.nan, temp)  # or pd.read_csv(..., na_values=[-999])

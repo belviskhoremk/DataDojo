@@ -1,0 +1,59 @@
+module: T8
+cards:
+- id: card-t8-star
+  front: How should you structure an answer to an open case question?
+  back: Clarify the goal, state assumptions, break the problem into parts, decide on metrics, name risks, end with a recommendation and how you would check it.
+  skills:
+  - interview.cases
+  tracks: &id001
+  - B
+  interview: true
+- id: card-t8-metric-drop
+  front: A key metric dropped. First three steps?
+  back: Check the data (pipeline, definitions, tracking), compare with seasonality, then decompose the metric into factors and segment to find where it moved.
+  skills:
+  - interview.cases
+  tracks: *id001
+  interview: true
+- id: card-t8-bayes
+  front: Why do most positives from a rare-disease test turn out false?
+  back: With low prevalence, false positives from the large healthy group outnumber true positives. Use counts out of 10,000 to explain it.
+  skills:
+  - interview.stats
+  tracks: *id001
+  interview: true
+- id: card-t8-regression-mean
+  front: What is regression to the mean?
+  back: Units selected for an extreme measurement tend to be less extreme next time, because part of the extreme was luck. Needs a control group before crediting an intervention.
+  skills:
+  - interview.stats
+  tracks: *id001
+  interview: true
+- id: card-t8-row-per-group
+  front: Latest row per group in SQL?
+  back: ROW_NUMBER() OVER (PARTITION BY group ORDER BY time DESC) in a CTE, then keep rn = 1 (or QUALIFY in DuckDB). Add a tie-breaker.
+  skills:
+  - interview.sql
+  tracks: *id001
+  interview: true
+- id: card-t8-gaps-islands
+  front: How do you find consecutive runs (streaks) in SQL?
+  back: Number the rows in order; within a run, value minus row number is constant. Group by that key.
+  skills:
+  - interview.sql
+  tracks: *id001
+  interview: true
+- id: card-t8-many-to-many
+  front: How do you guard a join against silent row multiplication?
+  back: Check key uniqueness first; in pandas pass validate='one_to_many'; compare COUNT(*) with COUNT(DISTINCT key) after joining.
+  skills:
+  - interview.pandas
+  tracks: *id001
+  interview: true
+- id: card-t8-bias-variance
+  front: How do learning curves tell bias from variance?
+  back: 'Both errors high and close: bias, add capacity. Low training error with a large gap that shrinks with data: variance, add data or regularize.'
+  skills:
+  - interview.ml
+  tracks: *id001
+  interview: true

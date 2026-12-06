@@ -1,0 +1,25 @@
+id: py-d9-between-nan-001
+title: A range check that fails on missing values
+language: python
+type: predict
+module: D9
+skills:
+- validate.assertions
+- clean.na_semantics
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 2
+packages:
+- pandas
+prompt: What does this code print?
+code: |
+  import pandas as pd
+  share = pd.Series([0.2, None, 0.9])
+  print(share.between(0, 1).all(), share.dropna().between(0, 1).all())
+answer: False True
+explanation: |
+  Comparisons with NaN are False, so `between` marks the missing value as out of range and the check
+  fails. Decide whether missing values are allowed: if yes, drop them before the range test; if no, test
+  for them separately with a clear message. In R the comparison gives `NA`, and `all()` returns `NA`,
+  which makes `stopifnot()` fail.

@@ -1,0 +1,46 @@
+id: r-string-split-001
+title: Multi-answer survey fields
+language: r
+type: write
+module: D6
+skills:
+- string.split
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 5
+packages:
+- dplyr
+- tidyr
+prompt: |
+  In a developer survey, `langs` holds all languages a respondent uses, separated by `;`. Create
+  `lang_counts`: one row per language with `n` respondents, sorted by `n` descending then language.
+  Ignore empty answers.
+setup: |
+  library(dplyr)
+  library(tidyr)
+  survey <- tibble(id = 1:6, langs = c("Python;SQL;R", "Python", "JavaScript;SQL", NA, "R;Python", "SQL"))
+starter: |
+  lang_counts <- count(survey, langs)
+solution: |
+  lang_counts <- survey |>
+    filter(!is.na(langs)) |>
+    separate_longer_delim(langs, delim = ";") |>
+    count(langs, name = "n") |>
+    rename(lang = langs) |>
+    arrange(desc(n), lang)
+checks:
+- kind: compare_object
+  name: lang_counts
+hints:
+- '`separate_longer_delim()` gives one row per piece.'
+explanation: |
+  Multi-answer fields must be split into one row per answer before counting. The total of `n` is larger
+  than the number of respondents; shares should be computed against respondents (6 minus 1 missing), not
+  against answers.
+other_language:
+  python: |
+    lang_counts = survey["langs"].dropna().str.split(";").explode().value_counts().rename_axis("lang").reset_index(name="n")
+pitfalls:
+- Dividing by the number of answers instead of respondents understates every language's reach.

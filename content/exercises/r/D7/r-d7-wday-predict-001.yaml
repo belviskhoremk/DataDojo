@@ -1,0 +1,25 @@
+id: r-d7-wday-predict-001
+title: Which day is day 2?
+language: r
+type: predict
+module: D7
+skills:
+- time.components
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 2
+packages:
+- lubridate
+prompt: |
+  7 January 2013 was a Monday. What does this code print?
+code: |
+  library(lubridate)
+  d <- ymd("2013-01-07")
+  cat(wday(d), wday(d, week_start = 1))
+answer: 2 1
+explanation: |
+  `wday()` counts from Sunday = 1 by default (the US convention), so Monday is 2. `week_start = 1` makes
+  Monday the first day (ISO 8601). pandas `dt.dayofweek` uses Monday = 0. When weekday numbers cross
+  languages or tools, use labels or check the convention, because an off-by-one shifts every weekday
+  pattern.

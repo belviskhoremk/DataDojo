@@ -1,0 +1,52 @@
+id: py-d8-species-labels-001
+title: Eleven ways to write three species
+language: python
+type: write
+module: D8
+skills:
+- clean.labels
+- string.clean
+tracks:
+- A
+- C
+difficulty: 3
+estimated_minutes: 5
+packages:
+- pandas
+datasets:
+- messy-gauntlet
+prompt: |
+  The field log's `species` column has eleven spellings of three species (extra spaces, case, `Adélie`, a
+  trailing ` penguin`). Clean it in place so that it contains only `Adelie`, `Chinstrap` and `Gentoo`.
+setup: |
+  import pandas as pd
+  log = pd.read_csv("/data/messy-gauntlet/penguin_field_log.csv")
+starter: |
+  log["species"] = log["species"].str.strip()
+solution: |
+  log["species"] = (
+      log["species"].str.strip().str.lower()
+      .str.replace(" penguin", "", regex=False)
+      .str.replace("é", "e", regex=False)
+      .str.capitalize()
+  )
+checks:
+- kind: custom
+  name: three species
+  code: |
+    v = sorted(user.log["species"].dropna().unique().tolist())
+    passed = v == ["Adelie", "Chinstrap", "Gentoo"]
+    message = "Three clean labels." if passed else f"Still {len(v)} labels: {v}. Strip, lowercase, remove ' penguin', replace 'é' and capitalise."
+- kind: compare_object
+  name: log
+hints:
+- 'Normalise step by step: `.str.strip()`, `.str.lower()`, remove the suffix, remove the accent, `.str.capitalize()`.'
+- Check with `log["species"].value_counts()` after each step.
+explanation: |
+  Normalise in a fixed order and then check against the list of allowed values: an unexpected label
+  should make the script fail rather than create a fourth species. For many variants, a mapping table
+  (`{"adelie penguin": "Adelie", ...}`) is easier to review than chains of replacements.
+other_language:
+  r: |
+    log <- log |> mutate(species = species |> str_trim() |> str_to_lower() |>
+      str_remove(" penguin") |> str_replace("é", "e") |> str_to_title())

@@ -1,0 +1,32 @@
+id: db-sql-window-001
+title: Price rank within category
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.windows_db
+difficulty: 3
+estimated_minutes: 5
+fixture: sql/shop.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+  docs:
+  - https://www.postgresql.org/docs/current/tutorial-window.html
+prompt: |
+  Return `category_id`, `name`, `price` and `price_rank` (1 = most expensive in its category, ties share a rank).
+  Order by `category_id`, then `price_rank`.
+starter: ''
+solution_sql: |
+  SELECT category_id, name, price,
+         RANK() OVER (PARTITION BY category_id ORDER BY price DESC) AS price_rank
+  FROM product
+  ORDER BY category_id, price_rank;
+hints:
+- PARTITION BY restarts the ranking for each category.
+explanation: |
+  A window function computes a value per row from a set of related rows, without collapsing them as GROUP BY
+  does. RANK leaves gaps after ties, DENSE_RANK does not, ROW_NUMBER breaks ties arbitrarily.
+other_language:
+  python: |
+    products["price_rank"] = products.groupby("category_id")["price"].rank(method="min", ascending=False)

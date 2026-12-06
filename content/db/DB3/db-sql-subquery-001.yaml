@@ -1,0 +1,28 @@
+id: db-sql-subquery-001
+title: Above the average price
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.subqueries
+difficulty: 2
+estimated_minutes: 3
+fixture: sql/shop.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Return `product_id`, `name` and `price` of products priced above the average price of all products.
+starter: |
+  SELECT product_id, name, price
+  FROM product
+  WHERE price > AVG(price);
+solution_sql: |
+  SELECT product_id, name, price
+  FROM product
+  WHERE price > (SELECT AVG(price) FROM product);
+hints:
+- Aggregates are not allowed in WHERE. Compute the average in a subquery.
+explanation: |
+  WHERE looks at one row at a time, so it cannot see an aggregate over all rows. A scalar subquery computes
+  the average once and the outer query compares each row with it.

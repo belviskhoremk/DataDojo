@@ -1,0 +1,22 @@
+id: db-dist-gen-quorum
+title: Read and write quorums (generated)
+type: db
+sandbox: distributed
+module: DB5
+skills:
+- nosql.replication
+- nosql.cap
+difficulty: 3
+estimated_minutes: 6
+generator:
+  preset: quorum
+sources:
+  course:
+  - 'Chapter 1: Intro to NoSQL'
+prompt: |
+  A replicated store keeps N copies of each key and waits for W acknowledgements on writes and R replies on
+  reads. Answer the questions about the configuration below. Every attempt draws a new configuration.
+explanation: |
+  A read is guaranteed to see the latest acknowledged write when every read quorum overlaps every write quorum:
+  R + W > N. Writes stay available while at least W replicas are up, reads while at least R are. Lowering R or W
+  buys latency and availability at the price of possibly stale reads.

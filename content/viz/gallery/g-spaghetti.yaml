@@ -1,0 +1,22 @@
+id: g-spaghetti
+title: Too many coloured lines on one chart
+verdict: bad
+question_type: change_over_time
+chart_type: line
+language: r
+packages: [ggplot2, dplyr, readr]
+datasets: [wdi-west-africa]
+code: |
+  library(ggplot2)
+  library(dplyr)
+  wdi <- readr::read_csv("/data/wdi-west-africa/indicators_long.csv", show_col_types = FALSE)
+  ggplot(filter(wdi, indicator == "IT.NET.USER.ZS"), aes(year, value, colour = iso3)) +
+    geom_line()
+alt: Ten tangled coloured lines of internet use with a legend of country codes.
+explanation: |
+  Ten similar colours and a legend force the reader to match colours back and forth. Missing values make
+  some lines break without explanation.
+problems:
+  - "Ten categorical colours are hard to tell apart."
+  - "Legend lookup instead of direct labels."
+  - "No title or axis labels."

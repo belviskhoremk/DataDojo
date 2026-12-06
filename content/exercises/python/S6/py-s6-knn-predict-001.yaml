@@ -1,0 +1,30 @@
+id: py-s6-knn-predict-001
+title: One neighbour on the training set
+language: python
+type: predict
+module: S6
+skills:
+- ml.knn
+tracks:
+- B
+- C
+difficulty: 2
+estimated_minutes: 2
+interview: true
+packages:
+- numpy
+- scikit-learn
+prompt: What does this code print?
+code: |
+  import numpy as np
+  from sklearn.neighbors import KNeighborsClassifier
+  rng = np.random.default_rng(0)
+  X = rng.normal(size=(200, 3))
+  y = rng.integers(0, 2, 200)
+  model = KNeighborsClassifier(n_neighbors=1).fit(X, y)
+  print(model.score(X, y))
+answer: '1.0'
+explanation: |
+  The labels are pure noise, yet training accuracy is perfect: each point's nearest neighbour is itself.
+  With k = 1 the model memorises the data, maximal variance. Training accuracy says nothing here; only
+  held-out data reveal the 50% truth.

@@ -1,0 +1,39 @@
+id: py-group-rolling-002
+title: A seven-day moving average
+language: python
+type: write
+module: D4
+skills:
+- group.rolling
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- pandas
+datasets:
+- seasonal-demand
+prompt: |
+  Add `ma7` to `orders`: the mean of `orders` over the current day and the 6 days before it. The first six
+  days do not have a full window and should be missing.
+setup: |
+  import pandas as pd
+  orders = pd.read_csv("/data/seasonal-demand/daily_orders.csv", parse_dates=["date"])
+starter: |
+  orders["ma7"] = orders["orders"].rolling(7, min_periods=1).mean()
+solution: |
+  orders["ma7"] = orders["orders"].rolling(7).mean()
+checks:
+- kind: compare_object
+  name: orders
+  options:
+    tolerance: 1.0e-09
+hints:
+- By default `rolling(7)` needs 7 values and returns NaN until it has them.
+explanation: |
+  A seven-day window removes the weekly cycle, so the trend shows. `min_periods=1` fills the start with
+  averages of fewer days, which look like real values but are not comparable. With gaps in the dates, use a
+  time-based window (`rolling("7D")` on a date index) instead of a row count.
+other_language:
+  r: |
+    orders <- orders |> mutate(ma7 = slider::slide_dbl(orders, mean, .before = 6, .complete = TRUE))

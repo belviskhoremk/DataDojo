@@ -1,0 +1,32 @@
+id: py-t3-randomise-choose-001
+title: What randomisation buys
+language: python
+type: choose
+module: T3
+skills:
+- causal.experiments
+tracks:
+- B
+- C
+difficulty: 2
+estimated_minutes: 2
+interview: true
+packages: []
+prompt: |
+  Why does random assignment of users to two versions of a page allow a causal conclusion that a
+  comparison of self-selected users does not?
+choices:
+- text: It makes the two groups alike on average in every characteristic, measured or not, so the only systematic difference
+    is the version shown.
+  correct: true
+  why: Randomisation balances confounders in expectation, including unmeasured ones.
+- text: It guarantees the groups are identical in every characteristic.
+  correct: false
+  why: Only on average; chance imbalances remain, which is what the statistical test accounts for.
+- text: It increases the sample size.
+  correct: false
+  why: Sample size is unrelated to how units are assigned.
+explanation: |
+  When experiments are impossible, quasi-experimental designs try to mimic randomisation: natural
+  experiments, regression discontinuity, difference in differences and instrumental variables, each with
+  its own assumptions to defend.

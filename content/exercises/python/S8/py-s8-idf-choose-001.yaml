@@ -1,0 +1,32 @@
+id: py-s8-idf-choose-001
+title: Why down-weight common words?
+language: python
+type: choose
+module: S8
+skills:
+- text.tfidf
+tracks:
+- B
+- C
+difficulty: 2
+estimated_minutes: 2
+interview: true
+packages: []
+prompt: |
+  In a bag-of-words model of support tickets, the word `please` appears in 90% of tickets. What does
+  TF-IDF do with it, and why?
+choices:
+- text: 'Gives it a small weight: a word that appears almost everywhere does not distinguish one ticket from another.'
+  correct: true
+  why: The inverse document frequency log(N / df) is close to 0 when df is close to N.
+- text: Gives it a large weight, because it is frequent.
+  correct: false
+  why: That is raw term frequency; IDF does the opposite for words common across documents.
+- text: Removes it from the vocabulary.
+  correct: false
+  why: TF-IDF keeps it with a low weight; removal is what stop-word lists or `max_df` do.
+explanation: |
+  TF rewards words frequent in the document; IDF penalises words frequent in the collection. Their product
+  highlights what makes a document different. For classification with a linear model the gain over raw
+  counts is often modest, because the model learns weights anyway, but TF-IDF matters a lot for search
+  and similarity.

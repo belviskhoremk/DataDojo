@@ -1,0 +1,29 @@
+id: db-hbase-compare-002
+title: Wide-column or relational?
+type: choose
+language: sql
+module: DB8
+skills:
+- hbase.compare
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+sources:
+  course:
+  - 'Chapter 4: Column-oriented, HBase'
+prompt: |
+  Which workload fits HBase better than PostgreSQL?
+choices:
+- text: Billions of sensor readings written continuously and read by device and time range.
+  correct: true
+  why: High write throughput, horizontal scaling and key-range reads are HBase's strengths.
+- text: An accounting system with multi-row transactions and ad hoc reports joining ten tables.
+  correct: false
+  why: HBase has no joins and atomicity only per row.
+- text: A small catalogue of 10,000 products edited by a few staff.
+  correct: false
+  why: That fits on one PostgreSQL server with room to spare.
+explanation: |
+  Reach for a wide-column store when one machine cannot hold the data or the write rate, and the access patterns
+  are known and key-based.

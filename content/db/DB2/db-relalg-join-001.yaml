@@ -1,0 +1,22 @@
+id: db-relalg-join-001
+title: High grades with course titles
+type: db
+sandbox: relalg
+module: DB2
+skills:
+- relalg.joins
+difficulty: 2
+estimated_minutes: 4
+fixture: relalg/campus.json
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Return `name` and `title` for every enrolment with a grade of at least 15.
+solution: |
+  π[name, title](σ[grade >= 15](Student ⋈ Enrolled ⋈ Course))
+hints:
+- Natural joins on sid, then on cid.
+explanation: |
+  The natural join matches attributes with the same name: sid between Student and Enrolled, cid between
+  Enrolled and Course. Check the shared names before relying on it (see the next item).

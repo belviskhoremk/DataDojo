@@ -1,0 +1,28 @@
+id: db-sql-anti-001
+title: Products nobody bought
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.not_exists
+difficulty: 2
+estimated_minutes: 4
+fixture: sql/shop.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Return `product_id` and `name` of products that appear in no order line.
+starter: ''
+solution_sql: |
+  SELECT p.product_id, p.name
+  FROM product p
+  WHERE NOT EXISTS (SELECT 1 FROM order_line ol WHERE ol.product_id = p.product_id);
+hints:
+- 'An anti-join: keep a product if there is no matching order line.'
+explanation: |
+  NOT EXISTS with a correlated subquery is the clearest anti-join. `LEFT JOIN ... WHERE ol.product_id IS NULL`
+  is equivalent. Both are safe with NULLs, unlike NOT IN (see the next item).
+other_language:
+  python: |
+    result = products[~products.product_id.isin(lines.product_id)][["product_id", "name"]]

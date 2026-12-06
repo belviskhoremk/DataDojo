@@ -1,0 +1,28 @@
+id: db-sql-league-005
+title: Unbeaten teams
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.not_exists
+difficulty: 3
+estimated_minutes: 6
+fixture: sql/league.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Return the `name` of every team that has not lost any played match.
+starter: ''
+solution_sql: |
+  SELECT t.name
+  FROM team t
+  WHERE NOT EXISTS (
+    SELECT 1 FROM match m
+    WHERE (m.home_id = t.team_id AND m.home_goals < m.away_goals)
+       OR (m.away_id = t.team_id AND m.away_goals < m.home_goals));
+hints:
+- A team loses at home when home_goals < away_goals, and away in the opposite case.
+explanation: |
+  Unplayed matches have NULL scores, so both comparisons are UNKNOWN and the match never counts as a loss: the
+  three-valued logic does the right thing here without an explicit IS NOT NULL.

@@ -1,0 +1,51 @@
+id: d2-translate-002
+title: Riders by season, in R
+language: r
+type: translate
+module: D2
+skills:
+- tidy.pivot_longer
+- group.summarise
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 5
+packages:
+- dplyr
+- tidyr
+- readr
+- pandas
+datasets:
+- bike-sharing
+from: python
+to: r
+prompt: |
+  Translate to tidyr and dplyr. `result` has one row per season and rider type with the mean daily rides
+  `mean_rides`.
+source_setup: |
+  import pandas as pd
+  bikes = pd.read_csv("/data/bike-sharing/day.csv")
+setup: |
+  library(dplyr)
+  library(tidyr)
+  bikes <- readr::read_csv("/data/bike-sharing/day.csv", show_col_types = FALSE)
+source_code: |
+  long = bikes.melt(id_vars=["dteday", "season"], value_vars=["casual", "registered"],
+                    var_name="rider_type", value_name="rides")
+  result = long.groupby(["season", "rider_type"], as_index=False).agg(mean_rides=("rides", "mean"))
+starter: |
+  result <- bikes
+solution: |
+  result <- bikes |>
+    pivot_longer(c(casual, registered), names_to = "rider_type", values_to = "rides") |>
+    summarise(mean_rides = mean(rides), .by = c(season, rider_type))
+compare:
+- name: result
+  options:
+    ignore_row_order: true
+    tolerance: 1.0e-09
+hints:
+- '`melt` is `pivot_longer`; then a grouped `summarise`.'
+explanation: |
+  Reshaping first means one summary handles both rider types. Casual riders are far more seasonal than
+  registered ones, which is easier to see in this long summary than in two wide columns.

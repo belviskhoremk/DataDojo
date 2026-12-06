@@ -1,0 +1,17 @@
+id: ranking-pages
+title: Ranking pages by their links
+story: |
+  A small web shop wants to know which of its pages the link structure promotes, and how that changes if the home
+  page links differently. PageRank answers that, and Pregel is how it runs on graphs with billions of pages. The
+  browser items use a small invented site; a Wikipedia link subset can be used in local projects.
+stakeholder: SEO lead of a web shop
+decision: Which pages to link from the home page.
+questions:
+  - Compute PageRank with damping 0.85. Which page ranks highest, and why?
+  - How many supersteps until ranks change by less than 0.001?
+  - What happens to rank with a page that has no out-links, and how do you fix it with an aggregator?
+  - How do the results compare with a library implementation (networkx or igraph)?
+datasets: []
+license_notes: The in-browser link graph is invented by DataDojo (CC0). Wikipedia link data is under CC BY-SA 4.0 and only used in local projects that download it.
+skills: [pregel.bsp, pregel.algorithms, pregel.combiners, pregel.halting]
+tracks: [A, C]

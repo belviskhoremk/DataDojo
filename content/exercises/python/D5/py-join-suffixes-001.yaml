@@ -1,0 +1,54 @@
+id: py-join-suffixes-001
+title: Two columns called year
+language: python
+type: write
+module: D5
+skills:
+- join.mutating
+- join.keys
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 4
+packages:
+- pandas
+datasets:
+- flights-sample
+prompt: |
+  Add each plane's manufacturing year and seat count to `flights` (left join on `tailnum`, using only
+  `tailnum`, `year` and `seats` from `planes`). Both tables have a `year` column with different meanings:
+  keep the flight's as `year` and name the plane's `year_built`. Store the result in `fp`.
+setup: |
+  import pandas as pd
+  flights = pd.read_csv("/data/flights-sample/flights.csv")
+  planes = pd.read_csv("/data/flights-sample/planes.csv")
+starter: |
+  fp = flights.merge(planes[["tailnum", "year", "seats"]], on="tailnum", how="left")
+solution: |
+  fp = flights.merge(
+      planes[["tailnum", "year", "seats"]].rename(columns={"year": "year_built"}),
+      on="tailnum",
+      how="left",
+  )
+checks:
+- kind: columns
+  name: fp
+  columns:
+  - year
+  - year_built
+  - seats
+  mode: at_least
+- kind: compare_object
+  name: fp
+  options:
+    ignore_col_order: true
+hints:
+- Rename the plane's column before merging, or use `suffixes=` and rename after.
+explanation: |
+  pandas adds `_x` and `_y` to clashing columns, and joining on all common columns (the default in some
+  tools) would match on `year` too and lose almost every row. Name what each column means before the join.
+other_language:
+  r: |
+    fp <- flights |> left_join(planes |> select(tailnum, year_built = year, seats), join_by(tailnum))
+pitfalls:
+- '`flights.merge(planes)` with no `on=` joins on both `tailnum` and `year`.'

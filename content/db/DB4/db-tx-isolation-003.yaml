@@ -1,0 +1,33 @@
+id: db-tx-isolation-003
+title: Write skew
+type: choose
+language: sql
+module: DB4
+skills:
+- tx.isolation
+tracks:
+- A
+difficulty: 4
+estimated_minutes: 5
+beyond_course: true
+sources:
+  docs:
+  - https://www.postgresql.org/docs/current/transaction-iso.html
+prompt: |
+  Rule: at least one doctor must be on call. Alice and Bob are both on call. Each, in a separate REPEATABLE READ
+  transaction in PostgreSQL, checks that two doctors are on call, then takes themself off call, and commits. Both
+  commits succeed. What happened?
+choices:
+- text: 'Write skew: each transaction read a snapshot and wrote a different row, so no write conflict was detected.'
+  correct: true
+  why: Snapshot isolation prevents conflicting writes to the same row, not decisions based on stale reads of other rows. SERIALIZABLE
+    would abort one.
+- text: A dirty read.
+  correct: false
+  why: Neither transaction read uncommitted data.
+- text: A lost update.
+  correct: false
+  why: They updated different rows.
+explanation: |
+  Write skew is the anomaly that separates snapshot isolation from true serializability. PostgreSQL's
+  SERIALIZABLE (serializable snapshot isolation) detects the dangerous pattern and aborts one transaction.

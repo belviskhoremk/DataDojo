@@ -1,0 +1,24 @@
+id: r-group-summarise-003
+title: Grouping persists
+language: r
+type: predict
+module: D4
+skills:
+- group.summarise
+- group.window
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 3
+packages:
+- dplyr
+prompt: What does this code print?
+code: |
+  library(dplyr)
+  df <- tibble(g = c("a", "a", "b", "b", "b"), x = 1:5)
+  out <- df |> group_by(g) |> mutate(m = mean(x)) |> slice_head(n = 1)
+  print(nrow(out))
+answer: '2'
+explanation: |
+  `mutate()` keeps the grouping, so `slice_head(n = 1)` takes the first row of each group: 2 rows. If you
+  meant the first row of the whole table, `ungroup()` first (or use `.by` in the mutate).

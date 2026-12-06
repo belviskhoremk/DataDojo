@@ -1,0 +1,49 @@
+id: r-f2-control-003
+title: How long until savings double?
+language: r
+type: write
+module: F2
+skills:
+- r.control
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages: []
+prompt: |
+  Savings of 100 grow by 3.5% a year. With a `while` loop, store in `years` the number of whole years
+  until the savings reach at least 200, and in `final` the amount at that point.
+starter: |
+  savings <- 100
+  years <- 0
+solution: |
+  savings <- 100
+  years <- 0
+  while (savings < 200) {
+    savings <- savings * 1.035
+    years <- years + 1
+  }
+  final <- savings
+checks:
+- kind: compare_object
+  name: years
+  options:
+    check_types: false
+- kind: compare_object
+  name: final
+  options:
+    tolerance: 1.0e-09
+hints:
+- 'The loop body runs while the condition is TRUE: grow the savings and count the year.'
+explanation: |
+  A `while` loop fits when you do not know the number of iterations in advance. Here the closed form is
+  `ceiling(log(2) / log(1.035))`, 21 years, which is a good check of the loop (the "rule of 72" gives
+  72 / 3.5, about 20.6).
+other_language:
+  python: |
+    savings, years = 100, 0
+    while savings < 200:
+        savings *= 1.035
+        years += 1
+pitfalls:
+- 'A loop whose condition never becomes FALSE runs forever: make sure the body changes the condition.'

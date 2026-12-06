@@ -1,0 +1,59 @@
+id: py-bootstrap-001
+title: Bootstrap a median
+language: python
+type: write
+module: S2
+skills:
+- stats.bootstrap
+- stats.ci
+tracks:
+- B
+difficulty: 3
+estimated_minutes: 6
+packages:
+- numpy
+- pandas
+datasets:
+- penguins
+sources:
+  course:
+  - Resampling and the bootstrap
+prompt: |
+  Estimate a 95% percentile bootstrap interval for the median body mass of Gentoo penguins. Use
+  `rng = np.random.default_rng(1)`, 2,000 resamples, and store the bounds in `ci_low` and `ci_high`.
+setup: |
+  import numpy as np
+  import pandas as pd
+  penguins = pd.read_csv("/data/penguins/penguins.csv")
+starter: |
+  mass = penguins.loc[penguins["species"] == "Gentoo", "body_mass_g"].dropna().to_numpy()
+  ci_low, ci_high = None, None
+solution: |
+  mass = penguins.loc[penguins["species"] == "Gentoo", "body_mass_g"].dropna().to_numpy()
+  rng = np.random.default_rng(1)
+  medians = np.array([np.median(rng.choice(mass, size=mass.size, replace=True)) for _ in range(2000)])
+  ci_low, ci_high = np.percentile(medians, [2.5, 97.5])
+checks:
+- kind: value_range
+  name: ci_low
+  min: 4850
+  max: 4975
+- kind: value_range
+  name: ci_high
+  min: 5100
+  max: 5300
+hints:
+- Each resample draws `mass.size` values with replacement.
+- The interval is the 2.5th and 97.5th percentiles of the bootstrap medians.
+explanation: |
+  The bootstrap treats the sample as a stand-in for the population: resampling it shows how much the
+  median would vary between samples. It needs no formula for the standard error of a median. Drop
+  missing values first, or `np.median` returns NaN.
+other_language:
+  r: |
+    set.seed(1)
+    meds <- replicate(2000, median(sample(mass, replace = TRUE)))
+    ci <- quantile(meds, c(0.025, 0.975))
+pitfalls:
+- Resampling without replacement returns the same sample every time.
+- Medians of discrete data jump between few values, so bootstrap intervals for a median look lumpy.

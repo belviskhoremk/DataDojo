@@ -1,0 +1,50 @@
+id: py-pandas-plot-001
+title: Quick plots from pandas
+language: python
+type: write
+module: V2
+skills:
+- viz.pandas_plot
+- viz.choose_time
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 4
+packages:
+- pandas
+- matplotlib
+datasets:
+- bike-sharing
+prompt: |
+  Compute monthly total rentals for casual and registered users from `day` (group by `yr` and `mnth`), and
+  plot both series as lines with `DataFrame.plot` on an Axes you create. Add a title.
+setup: |
+  import pandas as pd
+  import matplotlib.pyplot as plt
+  day = pd.read_csv("/data/bike-sharing/day.csv", parse_dates=["dteday"])
+starter: |
+  day.plot()
+solution: |
+  monthly = day.set_index("dteday")[["casual", "registered"]].resample("MS").sum()
+  fig, ax = plt.subplots(figsize=(8, 3.5))
+  monthly.plot(ax=ax)
+  ax.set_title("Registered users drive most rentals, and both groups peak in summer")
+  ax.set_xlabel("")
+  ax.set_ylabel("Rentals per month")
+checks:
+- kind: plot
+  expect:
+    geoms:
+    - line
+    labels:
+    - title
+hints:
+- With a DatetimeIndex, `resample("MS").sum()` gives monthly totals.
+- '`df.plot(ax=ax)` draws one line per column.'
+explanation: |
+  `DataFrame.plot` is a thin layer over matplotlib: one line per column, index on the x axis. It is ideal
+  for quick exploration; for final charts, take the returned Axes and refine it.
+other_language:
+  r: |
+    day |> summarise(across(c(casual, registered), sum), .by = c(yr, mnth))

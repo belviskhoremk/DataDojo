@@ -1,0 +1,28 @@
+id: py-t5-summary-choose-001
+title: The first sentence
+language: python
+type: choose
+module: T5
+skills:
+- comm.summaries
+tracks:
+- B
+- D
+difficulty: 2
+estimated_minutes: 2
+packages: []
+prompt: Which is the best first sentence of an executive summary of a churn analysis?
+choices:
+- text: '"Customers who have not ordered within 90 days of their first purchase rarely come back, so a reminder at day 60
+    could keep an estimated 300 customers and £90,000 a year."'
+  correct: true
+  why: It gives the finding, its size and the action in one sentence.
+- text: '"This report presents an analysis of customer churn using data from 2009 to 2011."'
+  correct: false
+  why: It describes the document instead of saying anything.
+- text: '"Churn is a complex, multi-faceted phenomenon influenced by many factors."'
+  correct: false
+  why: True of everything and useful for nothing.
+explanation: |
+  Executives may read only the first sentence. Put the answer and its consequence there (the "pyramid"
+  principle: conclusion first, then the supporting arguments, then the details).

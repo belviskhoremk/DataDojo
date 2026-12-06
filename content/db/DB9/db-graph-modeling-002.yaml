@@ -1,0 +1,30 @@
+id: db-graph-modeling-002
+title: City as a node or a property?
+type: choose
+language: sql
+module: DB9
+skills:
+- graph.modeling
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+sources:
+  course:
+  - 'Chapter 5: Graph, Neo4j'
+  docs:
+  - https://neo4j.com/docs/cypher-manual/current/
+prompt: Should `city` be a property of Person or a :City node with LIVES_IN relationships?
+choices:
+- text: A node, if queries traverse through it (who lives in the same city, routes starting there); a property if it is only
+    displayed.
+  correct: true
+  why: Model as nodes the things you navigate through.
+- text: Always a property, because nodes are expensive.
+  correct: false
+  why: Nodes are cheap; the question is how you query.
+- text: Always a node, because everything should be a node.
+  correct: false
+  why: Over-modelling makes simple reads into traversals.
+explanation: Graph modelling starts from the questions. Values you filter on can be properties (with an index); entities you
+  connect through deserve nodes.

@@ -1,0 +1,51 @@
+id: r-dplyr-filter-001
+title: Long winter delays
+language: r
+type: write
+module: D3
+skills:
+- transform.filter
+- logical.combine
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- dplyr
+- readr
+datasets:
+- flights-sample
+sources:
+  course:
+  - 'Data wrangling with dplyr: selection and transformation'
+  r4ds:
+  - 3
+  - 12
+prompt: |
+  Keep only flights from January or February that arrived more than one hour late. Store the result in
+  `result`.
+setup: |
+  library(dplyr)
+  flights <- readr::read_csv("/data/flights-sample/flights.csv", show_col_types = FALSE)
+starter: |
+  result <- flights
+solution: |
+  result <- flights |>
+    filter(month %in% c(1, 2), arr_delay > 60)
+checks:
+- kind: compare_object
+  name: result
+  options:
+    ignore_row_order: true
+hints:
+- '`filter()` keeps rows where every condition is TRUE.'
+- '`%in%` tests membership in a set of values.'
+explanation: |
+  Comma-separated conditions in `filter()` are combined with AND. Rows where `arr_delay` is NA are dropped
+  because the condition is NA, not TRUE. Those are mostly cancelled flights: whether to keep them is an
+  analysis decision.
+other_language:
+  python: |
+    result = flights[flights["month"].isin([1, 2]) & (flights["arr_delay"] > 60)]
+pitfalls:
+- '`month == 1 | 2` is always TRUE.'

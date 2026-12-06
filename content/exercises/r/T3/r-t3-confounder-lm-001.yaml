@@ -1,0 +1,53 @@
+id: r-t3-confounder-lm-001
+title: Adjusting for a confounder in R
+language: r
+type: write
+module: T3
+skills:
+- causal.confounding
+- model.interpret
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 5
+packages:
+- dplyr
+- readr
+datasets:
+- penguins
+prompt: |
+  Does a longer flipper go with a heavier penguin within a species, and by how much? Fit
+  `fit_pooled <- lm(body_mass_g ~ flipper_length_mm)` and `fit_adj <- lm(body_mass_g ~ flipper_length_mm +
+  species)` on the penguins with complete values. Store the flipper coefficients in `b_pooled` and `b_adj`.
+setup: |
+  library(dplyr)
+  penguins <- readr::read_csv("/data/penguins/penguins.csv", show_col_types = FALSE) |>
+    filter(!is.na(body_mass_g), !is.na(flipper_length_mm))
+starter: |
+  b_pooled <- NA
+  b_adj <- NA
+solution: |
+  fit_pooled <- lm(body_mass_g ~ flipper_length_mm, data = penguins)
+  fit_adj <- lm(body_mass_g ~ flipper_length_mm + species, data = penguins)
+  b_pooled <- unname(coef(fit_pooled)["flipper_length_mm"])
+  b_adj <- unname(coef(fit_adj)["flipper_length_mm"])
+checks:
+- kind: compare_object
+  name: b_pooled
+  options:
+    tolerance: 1.0e-06
+- kind: compare_object
+  name: b_adj
+  options:
+    tolerance: 1.0e-06
+hints:
+- '`coef(fit)["flipper_length_mm"]` extracts one coefficient.'
+explanation: |
+  Pooled, each extra millimetre of flipper goes with about 50 g more mass; within species it is about 40 g.
+  Species affects both flipper length and mass, so part of the pooled slope is the Gentoo-versus-the-rest
+  difference. Here the confounding only shrinks the estimate; in other data it can flip its sign (Simpson's
+  paradox). This is association, not cause: growing a longer flipper would not add 40 g.
+other_language:
+  python: |
+    smf.ols("body_mass_g ~ flipper_length_mm + C(species)", data=penguins).fit().params["flipper_length_mm"]

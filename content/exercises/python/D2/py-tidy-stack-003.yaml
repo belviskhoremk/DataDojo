@@ -1,0 +1,27 @@
+id: py-tidy-stack-003
+title: What stack returns
+language: python
+type: choose
+module: D2
+skills:
+- tidy.stack_unstack
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 2
+prompt: |
+  `t` is a DataFrame with index `["Adelie", "Gentoo"]` and columns `["female", "male"]` (4 numbers, none
+  missing). What is `t.stack()`?
+choices:
+- text: A Series of 4 values with a two-level index (species, sex).
+  correct: true
+  why: '`stack` moves the column labels into the innermost index level, giving one value per (row, column) pair.'
+- text: A DataFrame with 2 rows and 4 columns.
+  correct: false
+  why: That would widen the table; `stack` makes it longer.
+- text: A DataFrame with columns `species`, `sex` and `value`.
+  correct: false
+  why: That is what `t.stack().reset_index(name="value")` gives. `stack` alone keeps the labels in the index.
+explanation: |
+  `stack` and `unstack` are inverse operations on index levels. Add `reset_index()` to turn index levels
+  into columns, which is the usual last step before plotting or joining.

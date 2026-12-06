@@ -1,0 +1,23 @@
+id: db-norm-gen-bcnf
+title: Decompose to BCNF (generated)
+type: db
+sandbox: normalization
+module: DB1
+skills:
+- norm.bcnf
+- norm.normal_forms
+- norm.keys
+difficulty: 4
+estimated_minutes: 10
+generator:
+  preset: bcnf
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Find the candidate keys and the highest normal form of the generated relation, then give a lossless
+  decomposition into BCNF relations.
+explanation: |
+  BCNF decomposition: pick an FD X -> Y that violates BCNF (X is not a superkey), split R into X+ and
+  R - (X+ - X), and repeat on each part using the FDs projected onto it. The result is always lossless but may
+  lose dependencies; any valid BCNF decomposition is accepted.

@@ -1,0 +1,85 @@
+module: DB1
+cards:
+- id: card-db1-fd
+  front: What does the FD X -> Y mean?
+  back: Any two tuples that agree on X also agree on Y, in every legal instance of the relation.
+  skills:
+  - norm.fd
+- id: card-db1-fd-data
+  front: Can a table instance prove that an FD holds?
+  back: No. Data can only refute an FD (two tuples equal on X, different on Y). FDs come from the meaning of the data.
+  skills:
+  - norm.fd
+- id: card-db1-anomalies
+  front: Name the three update anomalies.
+  back: Insertion (cannot record a fact without an unrelated one), update (a repeated fact changed in some rows only), deletion
+    (losing a fact with an unrelated one).
+  skills:
+  - norm.anomalies
+- id: card-db1-armstrong
+  front: Armstrong's axioms?
+  back: Reflexivity (Y within X gives X -> Y), augmentation (X -> Y gives XZ -> YZ), transitivity (X -> Y and Y -> Z give
+    X -> Z). Sound and complete.
+  skills:
+  - norm.armstrong
+- id: card-db1-closure-algo
+  front: How do you compute the closure X+?
+  back: 'Start with X. Repeat: for each FD whose left side is inside the current set, add its right side. Stop when nothing
+    changes.'
+  skills:
+  - norm.closure
+- id: card-db1-closure-use
+  front: Three uses of attribute closure?
+  back: Test X -> Y (is Y in X+?), test superkeys (X+ = all attributes), and compute projected FDs and minimal covers.
+  skills:
+  - norm.closure
+- id: card-db1-keys-trick
+  front: A shortcut when searching candidate keys?
+  back: Attributes on no right-hand side belong to every key; attributes only on right-hand sides belong to none. Start from
+    the first group and add attributes from the middle group.
+  skills:
+  - norm.keys
+  interview: true
+- id: card-db1-prime
+  front: What is a prime attribute?
+  back: An attribute that belongs to at least one candidate key.
+  skills:
+  - norm.keys
+  - norm.normal_forms
+- id: card-db1-2nf
+  front: When is a relation in 2NF?
+  back: In 1NF and no non-prime attribute depends on a proper subset of a candidate key (no partial dependency).
+  skills:
+  - norm.normal_forms
+- id: card-db1-3nf
+  front: When is a relation in 3NF?
+  back: For every non-trivial FD X -> A, X is a superkey or A is prime.
+  skills:
+  - norm.normal_forms
+  interview: true
+- id: card-db1-bcnf
+  front: When is a relation in BCNF?
+  back: 'For every non-trivial FD X -> Y, X is a superkey. Stricter than 3NF: no exception for prime attributes.'
+  skills:
+  - norm.bcnf
+  - norm.normal_forms
+  interview: true
+- id: card-db1-lossless
+  front: Binary decomposition test for lossless join?
+  back: R1, R2 is lossless iff R1 ∩ R2 -> R1 or R1 ∩ R2 -> R2 (the common attributes form a key of one side). For more parts,
+    use the chase.
+  skills:
+  - norm.decomposition
+- id: card-db1-bcnf-vs-3nf
+  front: 'BCNF or 3NF: what is the trade-off?'
+  back: BCNF decomposition is always lossless but may lose dependencies; 3NF synthesis is lossless and dependency preserving
+    but may keep some redundancy.
+  skills:
+  - norm.bcnf
+  - norm.3nf_synthesis
+- id: card-db1-synthesis
+  front: Steps of 3NF synthesis?
+  back: Minimal cover; one relation per left-hand side with its right sides; add a relation with a candidate key if none contains
+    one; drop relations contained in others.
+  skills:
+  - norm.3nf_synthesis

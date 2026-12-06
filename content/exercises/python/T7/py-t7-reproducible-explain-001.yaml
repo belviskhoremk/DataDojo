@@ -1,0 +1,34 @@
+id: py-t7-reproducible-explain-001
+title: Raw data are read-only
+language: python
+type: explain
+module: T7
+skills:
+- eng.reproducible
+tracks:
+- A
+- C
+difficulty: 3
+estimated_minutes: 5
+prompt: Explain, then compare with the model answer.
+question: |
+  Describe a folder layout and workflow that let someone rebuild every number and figure in your report
+  from scratch, one year from now.
+model_answer: |
+  Keep `data/raw/` untouched (downloaded by a script that records the source URL, date and a checksum, and
+  never edited by hand); write cleaned outputs to `data/processed/` only from code. Put reusable logic in
+  `src/` (or `R/`) as functions with tests in `tests/`; keep notebooks or the Quarto report thin, calling
+  those functions. Pin the environment with a lock file (`uv.lock`, `renv.lock`) and set seeds. Provide one
+  command (`make all`, `uv run python -m pipeline`, `targets::tar_make()`) that runs everything from raw
+  data to the rendered report. Use version control for code and the report, record the data version, and
+  write a README that says how to run it. Then test it: clone into a new folder and run the command.
+key_points:
+- raw data read-only, downloaded by a script
+- processed data only from code
+- functions with tests, thin notebooks
+- lock file and seeds
+- one command rebuilds everything
+- test by rebuilding from a fresh clone
+explanation: |
+  Reproducibility is mostly discipline about where things live and what may change them. The final test
+  is mechanical: can a fresh clone produce the same report with one command?

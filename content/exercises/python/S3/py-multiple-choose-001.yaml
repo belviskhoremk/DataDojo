@@ -1,0 +1,31 @@
+id: py-multiple-choose-001
+title: Twenty metrics, one winner
+language: python
+type: choose
+module: S3
+skills:
+- stats.multiple
+tracks:
+- B
+- D
+difficulty: 2
+estimated_minutes: 2
+interview: true
+packages: []
+datasets: []
+prompt: |
+  An experiment tracks 20 independent metrics with no real effect on any of them. Each is tested at the 5%
+  level. What should you expect?
+choices:
+- text: About one significant result by chance, and a 64% chance of at least one.
+  correct: true
+  why: 20 times 0.05 is 1 expected false positive; 1 - 0.95^20 is about 0.64.
+- text: No significant results, since there is no effect.
+  correct: false
+  why: Each test still has a 5% false positive rate.
+- text: Exactly one significant result.
+  correct: false
+  why: One is the expected number; the actual count varies (often 0, 1 or 2).
+explanation: |
+  Fix one primary metric before the test. For the rest, control the error rate (Bonferroni or Holm for the
+  family-wise rate, Benjamini-Hochberg for the false discovery rate) and treat findings as hypotheses.

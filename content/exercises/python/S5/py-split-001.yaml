@@ -1,0 +1,56 @@
+id: py-split-001
+title: A stratified split
+language: python
+type: write
+module: S5
+skills:
+- ml.split
+tracks:
+- B
+- C
+difficulty: 2
+estimated_minutes: 4
+packages:
+- pandas
+- scikit-learn
+datasets:
+- heart-disease
+sources:
+  course:
+  - Machine learning workflow
+prompt: |
+  Split the heart data into train and test sets: features `X` are all columns except `num` and `disease`,
+  target `y` is `disease`. Keep 25% for testing, stratify on `y` and use `random_state=0`. Name the results
+  `X_train, X_test, y_train, y_test`.
+setup: |
+  import pandas as pd
+  from sklearn.model_selection import train_test_split
+  heart = pd.read_csv("/data/heart-disease/cleveland.csv")
+starter: |
+  X = heart.drop(columns=["disease"])
+  y = heart["disease"]
+solution: |
+  X = heart.drop(columns=["num", "disease"])
+  y = heart["disease"]
+  X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, stratify=y, random_state=0)
+checks:
+- kind: custom
+  name: no target in the features
+  code: |
+    cols = list(user.X_train.columns)
+    passed = "num" not in cols and "disease" not in cols
+    message = "The features exclude the target." if passed else "Drop both `disease` and `num` from the features: `num` is the original diagnosis, so it leaks the answer."
+- kind: compare_object
+  name: y_test
+hints:
+- '`num` is the diagnosis that `disease` was derived from: keeping it is leakage.'
+- '`stratify=y` keeps the share of patients with disease the same in both sets.'
+explanation: |
+  Stratifying matters for small data sets: with 303 patients, an unlucky split could change the disease rate
+  in the test set noticeably and make metrics noisy. Fixing `random_state` makes the split reproducible.
+other_language:
+  r: |
+    set.seed(0)
+    split <- rsample::initial_split(heart, prop = 0.75, strata = disease)
+pitfalls:
+- Keeping a column derived from the target in the features.

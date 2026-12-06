@@ -1,0 +1,58 @@
+id: py-s6-knn-scaling-001
+title: k-NN needs scaling
+language: python
+type: write
+module: S6
+skills:
+- ml.knn
+- ml.pipelines
+tracks:
+- B
+- C
+difficulty: 2
+estimated_minutes: 4
+interview: true
+packages:
+- pandas
+- scikit-learn
+datasets:
+- penguins
+prompt: |
+  Classify species from the four body measurements with `KNeighborsClassifier(5)`. Store the 5-fold
+  cross-validated accuracy (using `cv`) without scaling in `acc_raw`, and with `StandardScaler` in a
+  pipeline in `acc_scaled`.
+setup: |
+  import pandas as pd
+  from sklearn.model_selection import StratifiedKFold, cross_val_score
+  from sklearn.neighbors import KNeighborsClassifier
+  from sklearn.pipeline import make_pipeline
+  from sklearn.preprocessing import StandardScaler
+  cols = ["bill_length_mm", "bill_depth_mm", "flipper_length_mm", "body_mass_g"]
+  penguins = pd.read_csv("/data/penguins/penguins.csv").dropna(subset=cols)
+  X, y = penguins[cols], penguins["species"]
+  cv = StratifiedKFold(5, shuffle=True, random_state=0)
+starter: |
+  acc_raw = None
+  acc_scaled = None
+solution: |
+  acc_raw = cross_val_score(KNeighborsClassifier(5), X, y, cv=cv).mean()
+  acc_scaled = cross_val_score(make_pipeline(StandardScaler(), KNeighborsClassifier(5)), X, y, cv=cv).mean()
+checks:
+- kind: value_range
+  name: acc_raw
+  min: 0.72
+  max: 0.8
+- kind: value_range
+  name: acc_scaled
+  min: 0.96
+  max: 1.0
+  hint: Put the scaler inside the pipeline so it is fitted per fold.
+hints:
+- '`make_pipeline(StandardScaler(), KNeighborsClassifier(5))`.'
+explanation: |
+  0.77 without scaling, 0.98 with. Distances in grams dwarf distances in millimetres, so unscaled k-NN
+  effectively uses body mass alone. Any distance-based method (k-NN, k-means, SVMs with RBF kernels,
+  PCA) needs features on comparable scales; tree-based models do not.
+other_language:
+  r: |
+    rec <- recipe(species ~ ., data = train) |> step_normalize(all_numeric_predictors())

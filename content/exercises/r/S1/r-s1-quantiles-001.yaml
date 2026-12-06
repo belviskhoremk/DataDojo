@@ -1,0 +1,59 @@
+id: r-s1-quantiles-001
+title: Rentals per season, by quantile
+language: r
+type: write
+module: S1
+skills:
+- stats.descriptive
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 4
+packages:
+- dplyr
+- readr
+datasets:
+- bike-sharing
+prompt: |
+  For each `season`, summarise daily rentals (`cnt`) by their 10th, 50th and 90th percentiles in
+  columns `p10`, `p50` and `p90`. Store the result, one row per season, in `q`.
+setup: |
+  library(dplyr)
+  bike <- readr::read_csv("/data/bike-sharing/day.csv", show_col_types = FALSE)
+starter: |
+  q <- bike |>
+    summarise(p50 = median(cnt))
+solution: |
+  q <- bike |>
+    summarise(
+      p10 = quantile(cnt, 0.1),
+      p50 = quantile(cnt, 0.5),
+      p90 = quantile(cnt, 0.9),
+      .by = season
+    ) |>
+    arrange(season)
+checks:
+- kind: columns
+  name: q
+  columns:
+  - season
+  - p10
+  - p50
+  - p90
+- kind: compare_object
+  name: q
+  options:
+    ignore_row_order: true
+    tolerance: 1.0e-06
+hints:
+- '`quantile(cnt, 0.1)` returns one number, so it works inside `summarise()`.'
+- Group with `.by = season`.
+explanation: |
+  Quantiles describe spread without assuming a shape. Winter (season 1) has a median near 2,200 but a
+  90th percentile near 4,400: the spread is as informative as the centre. R and pandas use the same
+  default interpolation for quantiles (type 7), so the numbers agree across languages.
+other_language:
+  python: |
+    q = bike.groupby("season", as_index=False).agg(
+        p10=("cnt", lambda s: s.quantile(0.1)), p50=("cnt", "median"), p90=("cnt", lambda s: s.quantile(0.9)))

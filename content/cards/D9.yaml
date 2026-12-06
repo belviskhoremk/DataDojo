@@ -1,0 +1,64 @@
+module: D9
+cards:
+- id: card-d9-assert
+  front: Why put assertions in an analysis pipeline?
+  back: They turn assumptions (unique keys, no negative prices, row counts) into checks that stop the pipeline loudly
+    when new data violate them, instead of producing quietly wrong numbers.
+  code_r: stopifnot(!anyDuplicated(df$id))
+  code_python: assert df["id"].is_unique
+  skills:
+  - validate.assertions
+  tracks:
+  - B
+  - C
+  - D
+- id: card-d9-between-nan
+  front: Why can `s.between(0, 100).all()` pass the wrong data or fail the right data?
+  back: NaN is not between anything, so `.all()` fails when missing values are allowed; decide whether NaN is valid
+    and test it separately.
+  skills:
+  - validate.assertions
+  tracks:
+  - B
+  - C
+  - D
+- id: card-d9-schema
+  front: What does a schema check cover?
+  back: Column names, types, allowed values or ranges, nullability and uniqueness, checked as soon as data arrive
+    (pandera, pointblank or plain code).
+  skills:
+  - validate.schema
+  tracks:
+  - B
+  - C
+  - D
+- id: card-d9-mutation
+  front: How do you know a test is useful?
+  back: Run it against deliberately broken versions of the code (mutation testing). A useful test fails for each
+    plausible bug, especially at boundaries.
+  skills:
+  - validate.tests
+  tracks:
+  - B
+  - C
+  - D
+- id: card-d9-fail-fast
+  front: Where should validation happen in a pipeline?
+  back: 'At the boundaries: when raw data are read, after each major transformation (joins, filters), and before
+    outputs are written.'
+  skills:
+  - validate.schema
+  tracks:
+  - B
+  - C
+  - D
+- id: card-d9-join-check
+  front: What should you check after every join?
+  back: The row count (did it grow or shrink unexpectedly?) and the number of unmatched keys. pandas `validate="many_to_one"`
+    and dplyr `relationship = "many-to-one"` make it automatic.
+  skills:
+  - validate.assertions
+  tracks:
+  - B
+  - C
+  - D

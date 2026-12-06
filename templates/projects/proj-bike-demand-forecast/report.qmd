@@ -1,0 +1,43 @@
+---
+title: "Day-ahead bike demand forecast"
+author: "Your name"
+format:
+  html:
+    toc: true
+    code-fold: true
+execute:
+  echo: false
+jupyter: python3
+---
+
+```{python}
+import json
+from pathlib import Path
+metrics = json.loads(Path("outputs/metrics.json").read_text())
+```
+
+## Summary for the operations manager
+
+<!-- Three to five sentences: the recommendation, the expected error, and when to be careful. -->
+
+## Data
+
+<!-- Source, license, period, what one row is, cleaning decisions. -->
+
+## How demand behaves
+
+<!-- Two or three figures, each with a title that states the finding. -->
+
+## Forecasting method
+
+<!-- Features available the evening before, time-based split, why no leakage. -->
+
+## Evaluation
+
+```{python}
+print(f"MAE model: {metrics['mae_model']:.0f} | same as yesterday: {metrics['mae_naive1']:.0f} | same as last week: {metrics['mae_naive7']:.0f}")
+```
+
+<!-- Forecast versus actual; where the largest errors happen. -->
+
+## Limits and next steps

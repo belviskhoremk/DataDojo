@@ -1,0 +1,44 @@
+id: r-t3-srm-001
+title: Sample ratio check in R
+language: r
+type: write
+module: T3
+skills:
+- causal.experiments
+- stats.tests
+tracks:
+- B
+- C
+- D
+difficulty: 2
+estimated_minutes: 4
+packages:
+- readr
+datasets:
+- ab-test-checkout
+prompt: |
+  Before comparing conversions, check that the checkout experiment split users 50/50: store the table of
+  users per variant in `counts` and the p-value of a chi-square goodness-of-fit test against equal
+  proportions in `p_srm`.
+setup: |
+  ab <- readr::read_csv("/data/ab-test-checkout/sessions.csv", show_col_types = FALSE)
+starter: |
+  counts <- table(ab$variant)
+  p_srm <- NA
+solution: |
+  counts <- table(ab$variant)
+  p_srm <- chisq.test(counts, p = c(0.5, 0.5))$p.value
+checks:
+- kind: compare_object
+  name: p_srm
+  options:
+    tolerance: 1.0e-09
+hints:
+- '`chisq.test(x, p = ...)` on a vector of counts tests goodness of fit.'
+explanation: |
+  p ≈ 0.59: 11,958 against 12,042 users is consistent with a fair split. A sample ratio mismatch (for
+  example p below 0.001) means something in assignment or logging is broken, and no conversion result from
+  the test should be trusted until it is explained.
+other_language:
+  python: |
+    p_srm = stats.chisquare(ab["variant"].value_counts().to_numpy()).pvalue

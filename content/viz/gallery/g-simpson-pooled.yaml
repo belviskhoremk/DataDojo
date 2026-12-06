@@ -1,0 +1,26 @@
+id: g-simpson-pooled
+title: One trend line over mixed groups
+verdict: bad
+question_type: relationship
+chart_type: scatter with trend
+language: python
+packages: [pandas, matplotlib, numpy]
+datasets: [penguins]
+code: |
+  import numpy as np
+  import pandas as pd
+  import matplotlib.pyplot as plt
+  p = pd.read_csv("/data/penguins/penguins.csv").dropna(subset=["bill_length_mm", "bill_depth_mm"])
+  b, a = np.polyfit(p["bill_length_mm"], p["bill_depth_mm"], 1)
+  fig, ax = plt.subplots(figsize=(5.5, 4))
+  ax.scatter(p["bill_length_mm"], p["bill_depth_mm"], s=10, color="grey")
+  xs = np.linspace(p["bill_length_mm"].min(), p["bill_length_mm"].max(), 50)
+  ax.plot(xs, a + b * xs, color="red")
+  ax.set_title("Longer bills are shallower")
+alt: Grey scatter of bill length and depth with one downward red trend line.
+explanation: |
+  The single line has the wrong sign for every species: it reflects differences between species, not the
+  relationship within any of them. The title turns an artefact into a claim.
+problems:
+  - "One trend over three groups with different means."
+  - "Title states a misleading causal-sounding finding."

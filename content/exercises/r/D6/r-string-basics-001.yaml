@@ -1,0 +1,40 @@
+id: r-string-basics-001
+title: Clean country names
+language: r
+type: write
+module: D6
+skills:
+- string.basics
+- string.clean
+tracks:
+- A
+difficulty: 1
+estimated_minutes: 3
+packages:
+- stringr
+sources:
+  course:
+  - Strings and regular expressions
+  r4ds:
+  - 14
+prompt: |
+  `raw` has country names typed by hand. Create `clean`: trimmed, internal runs of spaces reduced to one,
+  and in title case ("côte d'ivoire " becomes "Côte D'ivoire" with `str_to_title`).
+setup: |
+  library(stringr)
+  raw <- c("  togo", "BENIN ", "burkina   faso", "côte d'ivoire ")
+starter: |
+  clean <- raw
+solution: |
+  clean <- raw |> str_squish() |> str_to_title()
+checks:
+- kind: compare_object
+  name: clean
+hints:
+- '`str_squish()` trims both ends and collapses internal whitespace.'
+explanation: |
+  `str_squish()` handles the most common whitespace problems in one call. Title casing is rarely perfect
+  for names ("D'ivoire"), so for a fixed set of countries a lookup table to official names is better.
+other_language:
+  python: |
+    clean = pd.Series(raw).str.split().str.join(" ").str.title()

@@ -1,0 +1,33 @@
+id: py-s7-cv-choose-001
+title: Cross-validation for a time series
+language: python
+type: choose
+module: S7
+skills:
+- ts.evaluation
+- ml.cv
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 2
+interview: true
+packages: []
+prompt: |
+  You tune a daily demand model with `KFold(5, shuffle=True)`. Validation error is much lower than the
+  error after deployment. What is the most likely cause, and the fix?
+choices:
+- text: Shuffled folds let the model train on days after (and right next to) the days it is validated on; use `TimeSeriesSplit`
+    or a rolling-origin backtest so training always precedes validation.
+  correct: true
+  why: Neighbouring days are highly correlated, and future information leaks into training.
+- text: Five folds are too few; use twenty.
+  correct: false
+  why: More shuffled folds leak in the same way.
+- text: The model needs more features.
+  correct: false
+  why: The evaluation, not the model, is the problem.
+explanation: |
+  Time series evaluation must respect time order: train on the past, test on the future, repeatedly with
+  expanding or sliding windows. Add a gap between training and test if features use lags, so that the
+  test period is not partly visible through them.

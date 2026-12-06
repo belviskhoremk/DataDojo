@@ -1,0 +1,32 @@
+id: py-s6-pca-scale-choose-001
+title: One component explains everything
+language: python
+type: choose
+module: S6
+skills:
+- ml.pca
+tracks:
+- B
+- C
+difficulty: 2
+estimated_minutes: 2
+interview: true
+packages: []
+prompt: |
+  PCA on the four penguin measurements (bill length and depth in mm, flipper length in mm, body mass in
+  g) without scaling gives a first component explaining 99.99% of the variance. Why?
+choices:
+- text: Body mass is in grams, so its variance is millions of times larger than the others'; the first component is just body
+    mass.
+  correct: true
+  why: PCA maximises variance, so it follows whichever variable has the largest numbers.
+- text: The four measurements are almost perfectly correlated.
+  correct: false
+  why: With standardised variables the first component explains 69%, not 99.99%.
+- text: PCA always concentrates variance in the first component.
+  correct: false
+  why: How much depends on the data and the scaling.
+explanation: |
+  Standardise variables measured in different units before PCA (`scale. = TRUE` in R's `prcomp`, a
+  `StandardScaler` in scikit-learn). Leave them unscaled only when they share a unit and their variances
+  are meaningful, such as pixel intensities.

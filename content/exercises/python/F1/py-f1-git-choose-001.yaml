@@ -1,0 +1,29 @@
+id: py-f1-git-choose-001
+title: A key in the repository
+language: python
+type: choose
+module: F1
+skills:
+- f1.git
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 2
+packages: []
+prompt: |
+  You notice that last week you committed and pushed a file containing an API key. You delete the file
+  and commit again. Is the problem solved?
+choices:
+- text: No. The key is still in the repository history and anyone with access can read it. Revoke and rotate the key now,
+    then add the file to `.gitignore` (and rewrite history if the repository must stay clean).
+  correct: true
+  why: Git keeps every committed version; the only safe assumption is that the key is compromised.
+- text: Yes, the latest commit no longer contains the key.
+  correct: false
+  why: Earlier commits still contain it, and they were pushed.
+- text: Yes, as long as the repository is private.
+  correct: false
+  why: Private repositories get shared, forked and made public; the key must be rotated anyway.
+explanation: |
+  Keep secrets in environment variables or an ignored `.env` file from the start. Once a secret is pushed,
+  rotating it is the fix; deleting it is only cleanup.

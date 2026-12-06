@@ -1,0 +1,30 @@
+id: r-lm-log-choose-001
+title: A coefficient on a log scale
+language: r
+type: choose
+module: S4
+skills:
+- model.interpret
+tracks:
+- B
+- D
+difficulty: 3
+estimated_minutes: 2
+interview: true
+packages: []
+datasets: []
+prompt: |
+  In `lm(log(price) ~ rooms, data = flats)`, the coefficient of `rooms` is 0.12. What does it mean?
+choices:
+- text: Each extra room is associated with a price about 13% higher (exp(0.12) is 1.127).
+  correct: true
+  why: In a log-level model, coefficients are multiplicative effects; for small values, 100 times b is a close approximation.
+- text: Each extra room adds 0.12 euros.
+  correct: false
+  why: The outcome is on a log scale, so effects are relative, not additive.
+- text: Each extra room adds 12% of the average price in euros.
+  correct: false
+  why: The effect is a percentage of each flat's own price, not of the average.
+explanation: |
+  Log outcome: percentage change per unit. Log predictor: change per percentage increase. Both logged: an
+  elasticity. Write the interpretation in the units the stakeholder uses.

@@ -1,0 +1,32 @@
+id: py-s7-baseline-choose-001
+title: Is 6% error good?
+language: python
+type: choose
+module: S7
+skills:
+- ts.baseline
+tracks:
+- B
+- C
+- D
+difficulty: 2
+estimated_minutes: 2
+interview: true
+packages: []
+prompt: |
+  A gradient-boosting model forecasts daily orders with a mean absolute percentage error (MAPE) of 6% on
+  the last year. The team is pleased. What should you ask first?
+choices:
+- text: What does a seasonal naive forecast (same day last week) achieve on the same period, with the same metric?
+  correct: true
+  why: Without a baseline, 6% has no meaning; the naive forecast might already reach 7%, or 5%.
+- text: How many trees does the model use?
+  correct: false
+  why: Model details matter later; first establish whether it adds value.
+- text: Can we get the MAPE below 1%?
+  correct: false
+  why: The achievable error depends on the noise in the series, which a baseline helps reveal.
+explanation: |
+  Report forecast accuracy relative to simple baselines (naive, seasonal naive, a mean of recent weeks),
+  computed on the same test period. Skill scores such as `1 - MAE_model / MAE_baseline` make the
+  comparison explicit.

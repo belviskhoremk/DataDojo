@@ -1,0 +1,39 @@
+id: py-regex-extract-002
+title: The year in two date formats
+language: python
+type: write
+module: D6
+skills:
+- string.regex_extract
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- pandas
+datasets:
+- messy-gauntlet
+prompt: |
+  `date_recorded` mixes `23/11/2007` and `2007-12-01`. Without parsing the dates, add an integer column
+  `year` to `log` by extracting the four-digit year with a regular expression.
+setup: |
+  import pandas as pd
+  log = pd.read_csv("/data/messy-gauntlet/penguin_field_log.csv")
+starter: |
+  log["year"] = log["date_recorded"].str[:4]
+solution: |
+  log["year"] = log["date_recorded"].str.extract(r"(\d{4})", expand=False).astype(int)
+checks:
+- kind: compare_object
+  name: log
+  options:
+    check_types: true
+hints:
+- '`str.extract` returns the first capture group; `expand=False` gives a Series.'
+explanation: |
+  Slicing by position assumes one format. A capture group `(\d{4})` finds the year wherever it sits. To get
+  full dates, parse each format separately (`format="%d/%m/%Y"` and `format="%Y-%m-%d"`) and combine; never
+  let a parser guess day-first versus month-first.
+other_language:
+  r: |
+    log <- log |> mutate(year = as.integer(str_extract(date_recorded, "\\d{4}")))

@@ -1,0 +1,27 @@
+id: db-sql-null-002
+title: Not in Lomé, or unknown
+type: db
+sandbox: sql
+module: DB0
+skills:
+- rdb.null_logic
+- sql.filtering
+difficulty: 2
+estimated_minutes: 3
+fixture: sql/workshops.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  The organiser wants to invite every member who is not known to live in Lomé, including members whose city is
+  unknown. Return their `name`.
+starter: |
+  SELECT name FROM member WHERE city <> 'Lomé';
+solution_sql: |
+  SELECT name FROM member WHERE city IS DISTINCT FROM 'Lomé';
+hints:
+- What does `NULL <> 'Lomé'` evaluate to?
+explanation: |
+  `NULL <> 'Lomé'` is UNKNOWN, so the starter drops Yao. `city <> 'Lomé' OR city IS NULL` fixes it, and so does
+  the standard predicate IS DISTINCT FROM, which treats NULL as a comparable value.
+dialect_note: Oracle supports IS DISTINCT FROM only from 23ai; write `city <> 'Lomé' OR city IS NULL` for older versions.

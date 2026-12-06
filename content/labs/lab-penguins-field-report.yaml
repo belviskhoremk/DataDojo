@@ -1,0 +1,288 @@
+id: lab-penguins-field-report
+title: A field report on three penguin species
+usecase: penguins-field-study
+language: both
+tracks: [A, B]
+modules: [D1, D3, D4, D8, V1, V3, T2]
+skills: [transform.filter, group.summarise, clean.na_semantics, viz.aesthetics, trap.simpson]
+estimated_minutes: 50
+datasets: [penguins]
+packages:
+  r: [readr, dplyr, ggplot2]
+  python: [pandas, matplotlib, seaborn]
+context: |
+  The station lead of a long-term research programme asks for a short field report before next season.
+  Three questions matter: is the dataset complete enough, how do the species differ, and which
+  measurements separate them? Your report will decide which measurements the team keeps.
+
+  You will load the data, inspect it, clean it with explicit rules, summarise it, draw one chart that
+  explains a surprising pattern, and write a conclusion for the station lead.
+steps:
+  - id: s1
+    title: Load the data
+    task: |
+      Read `/data/penguins/penguins.csv` into `penguins`. Then store the number of rows in `n_rows`.
+    hints:
+      - "R: `readr::read_csv(path, show_col_types = FALSE)`; Python: `pd.read_csv(path)`."
+    r:
+      starter: |
+        library(dplyr)
+        library(ggplot2)
+        penguins <- NULL
+        n_rows <- NA
+      solution: |
+        library(dplyr)
+        library(ggplot2)
+        penguins <- readr::read_csv("/data/penguins/penguins.csv", show_col_types = FALSE)
+        n_rows <- nrow(penguins)
+      checks:
+        - kind: compare_object
+          name: penguins
+        - kind: compare_object
+          name: n_rows
+    python:
+      starter: |
+        import pandas as pd
+        import matplotlib.pyplot as plt
+        import seaborn as sns
+        penguins = None
+        n_rows = None
+      solution: |
+        import pandas as pd
+        import matplotlib.pyplot as plt
+        import seaborn as sns
+        penguins = pd.read_csv("/data/penguins/penguins.csv")
+        n_rows = len(penguins)
+      checks:
+        - kind: compare_object
+          name: penguins
+        - kind: compare_object
+          name: n_rows
+  - id: s2
+    title: How complete is it?
+    task: |
+      Count missing values per column and store them in `missing` (a named vector in R, a Series in
+      Python, one entry per column). Then store in `n_complete` the number of rows with no missing value
+      at all.
+    hints:
+      - "R: `colSums(is.na(penguins))`; Python: `penguins.isna().sum()`."
+      - "Complete rows: `sum(complete.cases(penguins))` or `len(penguins.dropna())`."
+    explanation: |
+      Two birds have no measurements at all, and nine more lack only `sex`. Missingness concentrated in one
+      column is a different problem from missingness spread across many.
+    r:
+      starter: |
+        missing <- NULL
+        n_complete <- NA
+      solution: |
+        missing <- colSums(is.na(penguins))
+        n_complete <- sum(complete.cases(penguins))
+      checks:
+        - kind: compare_object
+          name: missing
+        - kind: compare_object
+          name: n_complete
+    python:
+      starter: |
+        missing = None
+        n_complete = None
+      solution: |
+        missing = penguins.isna().sum()
+        n_complete = len(penguins.dropna())
+      checks:
+        - kind: compare_object
+          name: missing
+        - kind: compare_object
+          name: n_complete
+  - id: q1
+    type: choose
+    title: A cleaning rule
+    question: |
+      For comparing body mass between sexes, which rule is best for the 11 birds with missing values?
+    choices:
+      - text: "Drop rows where `sex` or `body_mass_g` is missing for this comparison, and report how many were dropped."
+        correct: true
+        why: "The analysis needs both variables; dropping only what it needs, and saying so, is transparent."
+      - text: "Fill missing sex with the most common value."
+        correct: false
+        why: "That invents data and biases the comparison toward one sex."
+      - text: "Drop every row with any missing value in any column, without reporting it."
+        correct: false
+        why: "It may drop more than necessary, and the reader cannot judge the effect."
+  - id: s3
+    title: Clean for the comparison
+    task: |
+      Create `measured`: the rows of `penguins` where both `sex` and `body_mass_g` are present. Store the
+      number of dropped rows in `n_dropped`. Do not modify `penguins` itself.
+    hints:
+      - "R: `filter(!is.na(sex), !is.na(body_mass_g))`; Python: `penguins.dropna(subset=[...])`."
+    r:
+      starter: |
+        measured <- penguins
+        n_dropped <- 0
+      solution: |
+        measured <- penguins |> filter(!is.na(sex), !is.na(body_mass_g))
+        n_dropped <- nrow(penguins) - nrow(measured)
+      checks:
+        - kind: compare_object
+          name: measured
+        - kind: compare_object
+          name: n_dropped
+    python:
+      starter: |
+        measured = penguins
+        n_dropped = 0
+      solution: |
+        measured = penguins.dropna(subset=["sex", "body_mass_g"])
+        n_dropped = len(penguins) - len(measured)
+      checks:
+        - kind: compare_object
+          name: measured
+        - kind: compare_object
+          name: n_dropped
+  - id: s4
+    title: Summarise by species and sex
+    task: |
+      From `measured`, compute `by_group`: one row per `species` and `sex` with `n`, `mean_mass` and
+      `mean_bill` (mean `bill_length_mm`), sorted by species then sex.
+    hints:
+      - "Group by two columns, then summarise."
+    r:
+      starter: |
+        by_group <- measured
+      solution: |
+        by_group <- measured |>
+          summarise(n = n(), mean_mass = mean(body_mass_g), mean_bill = mean(bill_length_mm),
+                    .by = c(species, sex)) |>
+          arrange(species, sex)
+      checks:
+        - kind: compare_object
+          name: by_group
+          options: { tolerance: 1.0e-6 }
+    python:
+      starter: |
+        by_group = measured
+      solution: |
+        by_group = (measured.groupby(["species", "sex"], as_index=False)
+                    .agg(n=("body_mass_g", "size"), mean_mass=("body_mass_g", "mean"),
+                         mean_bill=("bill_length_mm", "mean"))
+                    .sort_values(["species", "sex"])
+                    .reset_index(drop=True))
+      checks:
+        - kind: compare_object
+          name: by_group
+          options: { tolerance: 1.0e-6 }
+  - id: s5
+    title: The bill puzzle
+    task: |
+      Compute the correlation between bill length and bill depth over all birds in `measured` and store it
+      in `cor_all`. Then compute it within each species and store it in `cor_by_species` (a data frame with
+      columns `species` and `r`).
+    hints:
+      - "R: `cor(x, y)` inside `summarise(.by = species)`; Python: `groupby(\"species\").apply(...)` or a loop."
+    explanation: |
+      The overall correlation is negative (about -0.23), but within every species it is positive (0.4 to
+      0.65). Mixing groups with different averages can reverse a relationship: Simpson's paradox.
+    r:
+      starter: |
+        cor_all <- NA
+        cor_by_species <- NULL
+      solution: |
+        cor_all <- cor(measured$bill_length_mm, measured$bill_depth_mm)
+        cor_by_species <- measured |>
+          summarise(r = cor(bill_length_mm, bill_depth_mm), .by = species) |>
+          arrange(species)
+      checks:
+        - kind: compare_object
+          name: cor_all
+          options: { tolerance: 1.0e-9 }
+        - kind: compare_object
+          name: cor_by_species
+          options: { tolerance: 1.0e-9, ignore_row_order: true }
+    python:
+      starter: |
+        cor_all = None
+        cor_by_species = None
+      solution: |
+        cor_all = measured["bill_length_mm"].corr(measured["bill_depth_mm"])
+        cor_by_species = pd.DataFrame(
+            [{"species": s, "r": g["bill_length_mm"].corr(g["bill_depth_mm"])} for s, g in measured.groupby("species")]
+        )
+      checks:
+        - kind: compare_object
+          name: cor_all
+          options: { tolerance: 1.0e-9 }
+        - kind: compare_object
+          name: cor_by_species
+          options: { tolerance: 1.0e-9, ignore_row_order: true }
+  - id: s6
+    title: One chart that explains it
+    task: |
+      Draw bill length (x) against bill depth (y) with points coloured by species and one linear trend
+      line per species. Give it a title that states the finding. In R, store the plot in `p`.
+    hints:
+      - "R: map `colour = species` in `ggplot()` so `geom_smooth(method = \"lm\")` fits per species."
+      - "Python: `sns.scatterplot(..., hue=\"species\")` then `sns.regplot` per species, or `sns.lmplot`."
+    r:
+      starter: |
+        p <- ggplot(measured, aes(bill_length_mm, bill_depth_mm)) + geom_point()
+        p
+      solution: |
+        p <- ggplot(measured, aes(bill_length_mm, bill_depth_mm, colour = species)) +
+          geom_point(alpha = 0.7) +
+          geom_smooth(method = "lm", se = FALSE, formula = y ~ x) +
+          labs(title = "Within each species, longer bills are deeper",
+               x = "Bill length (mm)", y = "Bill depth (mm)", colour = "Species")
+        p
+      checks:
+        - kind: plot
+          object: p
+          expect:
+            geoms: [point, smooth]
+            aes: { colour: species }
+            labels: [title]
+    python:
+      starter: |
+        fig, ax = plt.subplots()
+        ax.scatter(measured["bill_length_mm"], measured["bill_depth_mm"])
+      solution: |
+        fig, ax = plt.subplots(figsize=(6, 4.5))
+        for s, g in measured.groupby("species"):
+            sns.regplot(data=g, x="bill_length_mm", y="bill_depth_mm", ci=None, label=s, ax=ax,
+                        scatter_kws={"alpha": 0.6, "s": 15})
+        ax.legend(title="Species")
+        ax.set_xlabel("Bill length (mm)")
+        ax.set_ylabel("Bill depth (mm)")
+        ax.set_title("Within each species, longer bills are deeper")
+      checks:
+        - kind: plot
+          expect:
+            geoms: [point, line]
+            labels: [title]
+  - id: q2
+    type: interpret
+    title: Read your chart
+    question: |
+      Your colleague says: "Across all penguins, longer bills are shallower, so bill length predicts a
+      shallow bill." What is the best reply?
+    choices:
+      - text: "That pattern comes from comparing species: Gentoos have long, shallow bills. Within each species, longer bills are deeper."
+        correct: true
+        why: "The between-group difference drives the overall trend; the within-group relationship has the opposite sign."
+      - text: "The correlation of -0.23 is too weak to mean anything."
+        correct: false
+        why: "Weak or not, the sign itself is misleading here; the issue is the grouping."
+      - text: "The colleague is right; the overall correlation is the true relationship."
+        correct: false
+        why: "Which one is 'true' depends on the question, but for a bird of a given species the within-species relationship is what applies."
+conclusion_prompt: |
+  Write 3 to 5 sentences for the station lead: how complete the data are, how the species differ, which
+  measurements separate them best, and one recommendation for next season.
+model_conclusion: |
+  The 2007 to 2009 records are nearly complete: 2 of 344 birds have no measurements and 9 more lack sex, so
+  conclusions rest on 333 birds. Gentoo penguins are about 1.3 kg heavier than Adelie and Chinstrap
+  penguins, and males are heavier than females in every species. Bill length separates Adelies from the
+  other two species, and bill depth separates Gentoos, so the pair of bill measurements tells the three
+  species apart well. Analyses that pool species can reverse real relationships, as the bill measurements
+  show, so future reports should always break results down by species. Next season, the team should keep
+  both bill measurements and record sex for every bird.

@@ -1,0 +1,46 @@
+id: py-s10-sampling-001
+title: One reading a day at 8:00
+language: python
+type: write
+module: S10
+skills:
+- sig.sampling
+tracks:
+- B
+- C
+difficulty: 2
+estimated_minutes: 4
+packages:
+- pandas
+datasets:
+- bike-sharing
+prompt: |
+  A city only counts rentals once a day, at 8:00. Compare the mean hourly count over all hours
+  (`mean_all`) with the mean of the counts recorded at hour 8 (`mean_8am`), and store
+  `ratio = mean_8am / mean_all`.
+setup: |
+  import pandas as pd
+  hour = pd.read_csv("/data/bike-sharing/hour.csv")
+starter: |
+  mean_all = hour["cnt"].mean()
+  mean_8am = mean_all
+  ratio = 1
+solution: |
+  mean_all = hour["cnt"].mean()
+  mean_8am = hour.loc[hour["hr"] == 8, "cnt"].mean()
+  ratio = mean_8am / mean_all
+checks:
+- kind: compare_object
+  name: ratio
+  options:
+    tolerance: 1.0e-09
+hints:
+- Filter `hr == 8` and take the mean of `cnt`.
+explanation: |
+  Sampling at the morning rush overstates the typical hourly demand almost twofold (359 against 189).
+  When the sampling interval equals the period of a cycle (24 hours), every sample sits at the same phase
+  of the cycle and the cycle disappears into a biased constant: an extreme case of aliasing. Sample at
+  least twice per cycle you care about (Nyquist), or at random times.
+other_language:
+  r: |
+    ratio <- mean(hour$cnt[hour$hr == 8]) / mean(hour$cnt)

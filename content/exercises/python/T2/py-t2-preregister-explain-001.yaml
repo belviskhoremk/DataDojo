@@ -1,0 +1,35 @@
+id: py-t2-preregister-explain-001
+title: Guarding against your own p-hacking
+language: python
+type: explain
+module: T2
+skills:
+- trap.phacking
+- stats.ab
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 5
+prompt: Explain, then compare with the model answer.
+question: |
+  You are about to analyse a large observational dataset to test whether a loyalty programme increases
+  spending. What will you write down before looking at the outcome data, and why?
+model_answer: |
+  An analysis plan: the exact question and population, the primary outcome and how it is computed, the
+  comparison group, the covariates to adjust for (chosen from a causal diagram, not from what gives
+  significance), how missing data and outliers will be handled, the model, the decision threshold or the
+  effect size that would matter, and the few secondary analyses planned. Timestamp it (a commit, a shared
+  document). Afterwards, report the planned analysis first and label everything else as exploratory.
+  This protects against the forking paths that make chance results look real, and it makes the analysis
+  credible to others.
+key_points:
+- primary outcome and population fixed in advance
+- covariates chosen from causal reasoning
+- rules for missing data and outliers
+- effect size that matters
+- timestamped plan
+- exploratory analyses labelled
+explanation: |
+  Pre-registration does not forbid exploration; it separates confirmation from exploration so readers
+  know how much a p-value is worth.

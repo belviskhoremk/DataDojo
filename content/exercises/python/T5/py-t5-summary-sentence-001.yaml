@@ -1,0 +1,49 @@
+id: py-t5-summary-sentence-001
+title: The concentration of revenue
+language: python
+type: write
+module: T5
+skills:
+- comm.summaries
+- comm.findings
+tracks:
+- B
+- D
+difficulty: 2
+estimated_minutes: 5
+packages:
+- pandas
+datasets:
+- online-retail-sample
+prompt: |
+  `cust_rev` is total revenue per customer. Let the top group be the `round(0.1 * n)` customers with the
+  highest revenue (n the number of customers). Build `headline`, exactly of the form
+  `"The top 40 customers (10%) bring 67% of revenue."`, with the count and the share computed from the data
+  (the share rounded to a whole percent).
+setup: |
+  import pandas as pd
+  tx = pd.read_csv("/data/online-retail-sample/transactions.csv", dtype={"Invoice": str, "StockCode": str})
+  sales = tx[~tx["Invoice"].str.startswith("C") & (tx["Quantity"] > 0) & (tx["Price"] > 0)].dropna(subset=["CustomerID"])
+  cust_rev = (sales["Quantity"] * sales["Price"]).groupby(sales["CustomerID"]).sum()
+starter: |
+  headline = "The top 40 customers (10%) bring 67% of revenue."
+solution: |
+  k = round(0.1 * len(cust_rev))
+  share = cust_rev.nlargest(k).sum() / cust_rev.sum()
+  headline = f"The top {k} customers (10%) bring {share:.0%} of revenue."
+checks:
+- kind: compare_object
+  name: headline
+- kind: code_avoids
+  pattern: 67%
+  message: Compute the share from `cust_rev` instead of typing it.
+hints:
+- '`cust_rev.nlargest(k)` keeps the k largest values.'
+- '`f"{share:.0%}"` formats 0.674 as 67%.'
+explanation: |
+  Concentration is one of the most useful facts for an executive: losing one of these 40 customers matters
+  as much as losing dozens of others, so account management and churn alerts should focus on them. A
+  summary states the fact, its size and its consequence in one or two sentences.
+other_language:
+  r: |
+    headline <- sprintf("The top %d customers (10%%) bring %s of revenue.", k, scales::percent(share, 1))

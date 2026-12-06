@@ -1,0 +1,29 @@
+id: db-sql-update-001
+title: Mark sold-out products
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.dml
+difficulty: 1
+estimated_minutes: 3
+fixture: sql/shop.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Mark every product with no stock as discontinued. The check reads `product_id, discontinued` afterwards.
+starter: |
+  -- Write your UPDATE here
+solution_sql: |
+  UPDATE product SET discontinued = TRUE WHERE stock = 0;
+checks:
+- kind: sql_result
+  query: SELECT product_id, discontinued FROM product ORDER BY product_id
+hints:
+- '`UPDATE table SET column = value WHERE condition`.'
+explanation: |
+  Without a WHERE clause, UPDATE changes every row. A good habit is to run the matching SELECT first and look
+  at the rows you are about to change.
+pitfalls:
+- Forgetting WHERE.

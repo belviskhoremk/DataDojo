@@ -1,0 +1,66 @@
+id: r-d9-stopifnot-001
+title: stopifnot with named conditions
+language: r
+type: write
+module: D9
+skills:
+- validate.assertions
+tracks:
+- A
+- C
+difficulty: 2
+estimated_minutes: 5
+packages:
+- dplyr
+prompt: |
+  Write `check_station(df)` for a cleaned bike station log. Use `stopifnot()` with named conditions so the
+  error message explains the problem. Rules: `cnt` is never negative and never missing; `humidity` is
+  between 0 and 1 (missing allowed); `timestamp` has no duplicates. Return `TRUE` invisibly when all rules
+  hold.
+starter: |
+  check_station <- function(df) {
+    invisible(TRUE)
+  }
+solution: |
+  check_station <- function(df) {
+    stopifnot(
+      "cnt has missing values" = !anyNA(df$cnt),
+      "cnt has negative values" = all(df$cnt >= 0),
+      "humidity outside 0 to 1" = all(df$humidity >= 0 & df$humidity <= 1, na.rm = TRUE),
+      "duplicated timestamps" = !anyDuplicated(df$timestamp)
+    )
+    invisible(TRUE)
+  }
+checks:
+- kind: custom
+  name: accepts good data, rejects each problem
+  code: |
+    good <- data.frame(timestamp = c("2012-01-01T00", "2012-01-01T01", "2012-01-01T02"),
+                       cnt = c(48, 93, 75), humidity = c(0.66, NA, 0.76))
+    bad <- list(
+      "a negative count" = transform(good, cnt = c(48, -1, 75)),
+      "a missing count" = transform(good, cnt = c(48, NA, 75)),
+      "humidity of 66" = transform(good, humidity = c(66, NA, 0.76)),
+      "a repeated timestamp" = transform(good, timestamp = c("2012-01-01T00", "2012-01-01T00", "2012-01-01T02"))
+    )
+    f <- user$check_station
+    ok <- tryCatch(isTRUE(f(good)), error = function(e) FALSE)
+    message <- if (!ok) "`check_station` should return TRUE for valid data (missing humidity is allowed)." else ""
+    if (ok) for (nm in names(bad)) {
+      failed <- tryCatch({ f(bad[[nm]]); FALSE }, error = function(e) TRUE)
+      if (!failed) { message <- paste0("`check_station` accepted data with ", nm, "."); break }
+    }
+    passed <- ok && message == ""
+    if (passed) message <- "Valid data pass and every broken rule stops with an error."
+hints:
+- '`stopifnot("message" = condition, ...)` uses the name as the error message.'
+- '`all(x >= 0 & x <= 1, na.rm = TRUE)` ignores missing values.'
+explanation: |
+  Named conditions in `stopifnot()` (R 4.0 and later) give readable errors without writing `if (...)
+  stop(...)` for each rule. Note the asymmetry: `all(..., na.rm = TRUE)` allows missing humidity on
+  purpose, while `cnt` must be complete. Every validation rule encodes a decision about missing values;
+  make it explicit.
+other_language:
+  python: |
+    def check_station(df):
+        assert df["cnt"].notna().all() and (df["cnt"] >= 0).all(), "bad counts"

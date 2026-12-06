@@ -1,0 +1,30 @@
+id: py-diagnostics-choose-001
+title: A funnel in the residuals
+language: python
+type: choose
+module: S4
+skills:
+- model.diagnostics
+tracks:
+- B
+difficulty: 2
+estimated_minutes: 2
+interview: true
+packages: []
+datasets: []
+prompt: |
+  In a residuals versus fitted values plot of a revenue model, residuals spread out more and more as fitted
+  revenue grows (a funnel). What does it suggest, and what helps?
+choices:
+- text: Non-constant variance; model log revenue or use robust standard errors.
+  correct: true
+  why: Spread that grows with the level is typical of money; a log scale often stabilises it.
+- text: The model is biased and must be thrown away.
+  correct: false
+  why: The coefficients can still be unbiased; it is mainly the standard errors that are wrong.
+- text: Outliers; delete the largest residuals.
+  correct: false
+  why: The pattern is systematic, not a few points; deleting data hides the problem.
+explanation: |
+  Read the four standard diagnostic plots: residuals vs fitted (curvature, funnel), Q-Q (tails), scale
+  location (variance) and leverage (influential points). They guide the fix; they are not pass or fail tests.

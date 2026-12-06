@@ -1,0 +1,52 @@
+id: r-d8-impossible-001
+title: Zero-millimetre flippers
+language: r
+type: write
+module: D8
+skills:
+- clean.outliers
+- clean.na_semantics
+tracks:
+- A
+- C
+difficulty: 2
+estimated_minutes: 3
+packages:
+- dplyr
+- readr
+datasets:
+- messy-gauntlet
+prompt: |
+  Some flipper lengths in the field log are 0. Replace values outside the plausible range 150 to 250 mm
+  with `NA` (leave existing `NA` as they are). Modify `log` and store the number of values you replaced in
+  `n_fixed`.
+setup: |
+  library(dplyr)
+  log <- readr::read_csv("/data/messy-gauntlet/penguin_field_log.csv", show_col_types = FALSE)
+starter: |
+  n_fixed <- 0
+  log <- log |> filter(flipper_length_mm > 0)
+solution: |
+  bad <- !is.na(log$flipper_length_mm) & !between(log$flipper_length_mm, 150, 250)
+  n_fixed <- sum(bad)
+  log <- log |> mutate(flipper_length_mm = if_else(between(flipper_length_mm, 150, 250), flipper_length_mm, NA))
+checks:
+- kind: compare_object
+  name: n_fixed
+- kind: custom
+  name: rows kept, zeros gone
+  code: |
+    f <- user$log$flipper_length_mm
+    passed <- nrow(user$log) == nrow(sol$log) && identical(is.na(f), is.na(sol$log$flipper_length_mm))
+    message <- if (passed) "Impossible values are NA and every row is kept." else if (nrow(user$log) != nrow(sol$log)) "Keep all rows: set impossible values to NA instead of filtering the penguins out." else "Set values outside 150 to 250 mm to NA."
+hints:
+- '`if_else(between(x, 150, 250), x, NA)` keeps plausible values; `between()` of NA is NA, so NA stays NA.'
+explanation: |
+  Twelve flippers are recorded as 0 mm, which is impossible: a missing measurement written as zero.
+  Setting them to `NA` keeps the rest of each penguin's measurements, while filtering would throw away
+  good bill and mass data. Choose the plausible range from domain knowledge (known flipper lengths run
+  from about 170 to 235 mm), not from the data's own quantiles.
+other_language:
+  python: |
+    ok = log["flipper_length_mm"].between(150, 250)
+    log["flipper_length_mm"] = log["flipper_length_mm"].where(ok)

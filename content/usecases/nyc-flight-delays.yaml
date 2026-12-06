@@ -1,0 +1,19 @@
+id: nyc-flight-delays
+title: Why are flights from New York late?
+story: |
+  A travel company books business trips from New York and wants to advise travellers: which airline, which
+  airport and which time of day give the best chance of arriving on time? You have a 10% sample of 2013
+  departures with weather and plane information.
+stakeholder: Travel policy manager at a company
+decision: Which booking guidelines to give employees.
+questions:
+  - How are arrival delays distributed, and what share of flights is more than 15 minutes late?
+  - How do delays depend on the hour of departure?
+  - Which carriers are late most often, accounting for the number of flights?
+  - Does weather at departure explain part of the delays?
+datasets: [flights-sample]
+license_notes: nycflights13 R package data (CC0), originally from the US Bureau of Transportation Statistics; 10% sample.
+skills: [transform.filter, group.summarise, join.mutating]
+tracks: [A, B]
+labs: [lab-flight-delays, lab-flight-clocks, lab-carriers-fair]
+projects: []

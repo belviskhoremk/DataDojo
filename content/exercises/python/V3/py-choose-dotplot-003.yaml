@@ -1,0 +1,27 @@
+id: py-choose-dotplot-003
+title: Twenty values close together
+language: python
+type: choose
+module: V3
+skills:
+- viz.choose_comparison
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 2
+prompt: |
+  You compare life expectancy across 20 countries; values range from 58 to 67 years. A bar chart starting
+  at zero makes all bars look equal. What is the honest fix?
+choices:
+- text: A sorted dot plot with an axis that starts near the data, labelled clearly.
+  correct: true
+  why: Dots encode position, not length, so the axis does not have to include zero, and the differences become visible.
+- text: Keep bars but start the y axis at 55.
+  correct: false
+  why: Bar length then misrepresents ratios; a bar twice as long is not twice the value.
+- text: Show the numbers in a table only.
+  correct: false
+  why: A table is fine for lookup, but loses the ranking and gaps you want readers to see.
+explanation: |
+  Bars encode length and must start at zero. Points encode position and can use a focused axis. That is the
+  rule that separates honest zoom from distortion.

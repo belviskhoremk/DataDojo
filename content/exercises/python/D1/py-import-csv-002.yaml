@@ -1,0 +1,44 @@
+id: py-import-csv-002
+title: Only the columns you need
+language: python
+type: write
+module: D1
+skills:
+- import.csv
+- import.options
+tracks:
+- A
+difficulty: 1
+estimated_minutes: 3
+packages:
+- pandas
+datasets:
+- flights-sample
+sources:
+  course:
+  - Importing data
+prompt: |
+  Read `/data/flights-sample/airports.csv` into `airports`, keeping only the columns `faa`, `name` and
+  `tzone`, in that order. Read only those columns from the file instead of dropping the rest afterwards.
+starter: |
+  import pandas as pd
+  airports = pd.read_csv("/data/flights-sample/airports.csv")
+solution: |
+  import pandas as pd
+  airports = pd.read_csv("/data/flights-sample/airports.csv", usecols=["faa", "name", "tzone"])
+checks:
+- kind: compare_object
+  name: airports
+- kind: code_uses
+  pattern: usecols
+  message: Pass `usecols=` so pandas never parses the columns you do not need.
+hints:
+- '`pd.read_csv` takes a `usecols=` list.'
+explanation: |
+  `usecols` filters columns while parsing, which saves memory on wide files. It keeps the file's column
+  order, not the order of your list; reorder with `airports[[...]]` if you need a different one.
+other_language:
+  r: |
+    airports <- readr::read_csv("/data/flights-sample/airports.csv", col_select = c(faa, name, tzone))
+pitfalls:
+- '`usecols` does not reorder columns: `usecols=[''tzone'', ''faa'']` still returns `faa` first.'

@@ -1,0 +1,71 @@
+id: py-leakage-fix-001
+title: Scaling before the split
+language: python
+type: fix
+module: S5
+skills:
+- ml.leakage
+- ml.pipelines
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 5
+interview: true
+packages:
+- pandas
+- scikit-learn
+datasets:
+- heart-disease
+sources:
+  course:
+  - Machine learning workflow
+prompt: |
+  This code scales the features on the full data before splitting, so the test set influences the
+  training. Fix it: build `pipe` (scaler then logistic regression with `max_iter=1000`), fit it on the
+  training data only, and store the test accuracy in `test_acc`.
+setup: |
+  import pandas as pd
+  from sklearn.model_selection import train_test_split
+  from sklearn.pipeline import make_pipeline, Pipeline
+  from sklearn.preprocessing import StandardScaler
+  from sklearn.linear_model import LogisticRegression
+  heart = pd.read_csv("/data/heart-disease/cleveland.csv")
+  X = heart[["age", "sex", "cp", "trestbps", "chol", "thalach", "exang", "oldpeak"]]
+  y = heart["disease"]
+broken_code: |
+  X_scaled = StandardScaler().fit_transform(X)
+  X_train, X_test, y_train, y_test = train_test_split(X_scaled, y, test_size=0.25, stratify=y, random_state=0)
+  model = LogisticRegression(max_iter=1000).fit(X_train, y_train)
+  test_acc = model.score(X_test, y_test)
+solution: |
+  X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, stratify=y, random_state=0)
+  pipe = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000))
+  pipe.fit(X_train, y_train)
+  test_acc = pipe.score(X_test, y_test)
+checks:
+- kind: custom
+  name: pipeline fitted on training data
+  code: |
+    from sklearn.pipeline import Pipeline
+    from sklearn.preprocessing import StandardScaler
+    p = getattr(user, "pipe", None)
+    ok_type = isinstance(p, Pipeline) and isinstance(p.steps[0][1], StandardScaler)
+    ok_fit = ok_type and hasattr(p.steps[0][1], "n_samples_seen_") and p.steps[0][1].n_samples_seen_ == len(user.X_train)
+    passed = ok_fit
+    message = ("The scaler was fitted on the training rows only." if passed else
+               "`pipe` should be a Pipeline starting with a StandardScaler." if not ok_type else
+               "Fit the pipeline on `X_train` only: the scaler saw a different number of rows.")
+- kind: value_range
+  name: test_acc
+  min: 0.7
+  max: 0.95
+hints:
+- Split first, on the raw `X`.
+- Then fit a pipeline that contains the scaler on `X_train`.
+explanation: |
+  With a scaler, the leak is small: the test rows shift the means and standard deviations a little. With
+  target encoding, feature selection or imputation from the full data the same mistake can inflate scores
+  a lot. A pipeline makes the right order automatic.
+pitfalls:
+- Calling `fit_transform` on anything that contains test rows.

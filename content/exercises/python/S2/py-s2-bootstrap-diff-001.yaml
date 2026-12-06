@@ -1,0 +1,69 @@
+id: py-s2-bootstrap-diff-001
+title: Bootstrap a difference in means
+language: python
+type: write
+module: S2
+skills:
+- stats.bootstrap
+- stats.ci
+tracks:
+- A
+- B
+- C
+difficulty: 3
+estimated_minutes: 6
+packages:
+- numpy
+- pandas
+datasets:
+- penguins
+prompt: |
+  Among Adelie penguins with known sex and bill length, estimate how much longer male bills are than
+  female bills, with a 95% percentile bootstrap interval. Resample males and females separately,
+  `rng = np.random.default_rng(2)`, 2,000 resamples. Store the observed difference in `diff`, and the
+  interval in `lo` and `hi`.
+setup: |
+  import numpy as np
+  import pandas as pd
+  penguins = pd.read_csv("/data/penguins/penguins.csv")
+  adelie = penguins[penguins["species"] == "Adelie"].dropna(subset=["sex", "bill_length_mm"])
+starter: |
+  male = adelie.loc[adelie["sex"] == "male", "bill_length_mm"].to_numpy()
+  female = adelie.loc[adelie["sex"] == "female", "bill_length_mm"].to_numpy()
+  diff = None
+  lo, hi = None, None
+solution: |
+  male = adelie.loc[adelie["sex"] == "male", "bill_length_mm"].to_numpy()
+  female = adelie.loc[adelie["sex"] == "female", "bill_length_mm"].to_numpy()
+  diff = male.mean() - female.mean()
+  rng = np.random.default_rng(2)
+  boots = np.array([
+      rng.choice(male, male.size).mean() - rng.choice(female, female.size).mean()
+      for _ in range(2000)
+  ])
+  lo, hi = np.percentile(boots, [2.5, 97.5])
+checks:
+- kind: compare_object
+  name: diff
+  options:
+    tolerance: 1.0e-09
+- kind: value_range
+  name: lo
+  min: 2.25
+  max: 2.65
+- kind: value_range
+  name: hi
+  min: 3.6
+  max: 4.0
+hints:
+- Resample each group with its own size, then take the difference of the two means.
+- '`np.percentile(boots, [2.5, 97.5])` gives both bounds.'
+explanation: |
+  Males' bills are about 3.1 mm longer (95% interval roughly 2.4 to 3.8). Resampling each group
+  separately keeps the group sizes fixed, mirroring how the data were collected. The interval excludes
+  0 comfortably, so the difference is not a sampling accident.
+other_language:
+  r: |
+    set.seed(2)
+    boots <- replicate(2000, mean(sample(male, replace = TRUE)) - mean(sample(female, replace = TRUE)))
+    ci <- quantile(boots, c(0.025, 0.975))

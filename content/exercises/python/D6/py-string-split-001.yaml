@@ -1,0 +1,41 @@
+id: py-string-split-001
+title: Explode a list column
+language: python
+type: write
+module: D6
+skills:
+- string.split
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 4
+packages:
+- pandas
+prompt: |
+  Create `share`: for each language, the share of respondents (with a non-missing answer) who use it, as a
+  Series indexed by language and sorted descending (ties by language name).
+setup: |
+  import pandas as pd
+  survey = pd.DataFrame({"id": range(1, 7), "langs": ["Python;SQL;R", "Python", "JavaScript;SQL", None, "R;Python", "SQL"]})
+starter: |
+  share = survey["langs"].value_counts(normalize=True)
+solution: |
+  answered = survey.dropna(subset=["langs"])
+  per_lang = answered["langs"].str.split(";").explode().value_counts()
+  share = (per_lang / len(answered)).rename_axis("lang").sort_index()
+  share = share.sort_values(ascending=False, kind="stable")
+checks:
+- kind: compare_object
+  name: share
+  options:
+    tolerance: 1.0e-09
+hints:
+- '`.str.split(";")` gives lists; `.explode()` gives one row per element.'
+- Divide by the number of respondents who answered.
+explanation: |
+  Python and SQL are each used by 3 of the 5 respondents who answered, so 60%, even though they account
+  for only about a quarter of all answers. Shares of respondents can sum to more than 100%.
+other_language:
+  r: |
+    survey |> filter(!is.na(langs)) |> separate_longer_delim(langs, ";") |> count(langs) |> mutate(share = n / 5)

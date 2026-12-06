@@ -1,0 +1,54 @@
+id: db-pregel-pagerank-001
+title: PageRank of a small site
+type: db
+sandbox: pregel
+language: python
+module: DB10
+skills:
+- pregel.algorithms
+difficulty: 4
+estimated_minutes: 8
+fixture: pregel/web.json
+sources:
+  course:
+  - 'Chapter 5-2: Pregel'
+prompt: |
+  Compute PageRank with damping 0.85 over 30 supersteps: each vertex starts at 1/N; afterwards its rank is
+  (1 - 0.85)/N + 0.85 times the sum of incoming messages; each vertex sends its rank shared among its out-links. The
+  ranks below explode. Fix the program.
+starter_python: |
+  DAMPING = 0.85
+  ROUNDS = 30
+
+  def compute(vertex, messages, superstep):
+      if superstep == 0:
+          vertex.value = 1 / vertex.num_vertices
+      else:
+          vertex.value = (1 - DAMPING) / vertex.num_vertices + DAMPING * sum(messages)
+      if superstep < ROUNDS:
+          vertex.send_to_neighbors(vertex.value)
+      else:
+          vertex.vote_to_halt()
+solution_python: |
+  DAMPING = 0.85
+  ROUNDS = 30
+
+  def compute(vertex, messages, superstep):
+      if superstep == 0:
+          vertex.value = 1 / vertex.num_vertices
+      else:
+          vertex.value = (1 - DAMPING) / vertex.num_vertices + DAMPING * sum(messages)
+      if superstep < ROUNDS:
+          vertex.send_to_neighbors(vertex.value / vertex.out_degree)
+      else:
+          vertex.vote_to_halt()
+checks:
+- kind: pregel_result
+  options:
+    tolerance: 1.0e-09
+hints:
+- What should a page with 3 out-links send to each?
+explanation: |
+  A page splits its rank equally among the pages it links to, so the ranks keep summing to 1. Sending the full
+  rank to every neighbour multiplies the total by the out-degree at each superstep. This graph has no dangling
+  pages (pages without out-links); with them, their rank must be redistributed, often with an aggregator.

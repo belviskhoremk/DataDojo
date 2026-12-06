@@ -1,0 +1,54 @@
+id: py-f5-closures-001
+title: A counter that remembers
+language: python
+type: write
+module: F5
+skills:
+- fn.closures
+- fn.scoping
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 5
+packages: []
+prompt: |
+  Write `make_counter(start=0)` returning a function that, each time it is called, adds 1 to its own count
+  and returns it. Two counters must not share their counts. Create `c = make_counter()`, call it three
+  times and store the last result in `third`.
+starter: |
+  def make_counter(start=0):
+      def step():
+          return start + 1
+      return step
+solution: |
+  def make_counter(start=0):
+      count = start
+      def step():
+          nonlocal count
+          count += 1
+          return count
+      return step
+
+  c = make_counter()
+  c()
+  c()
+  third = c()
+checks:
+- kind: compare_object
+  name: third
+- kind: custom
+  name: independent counters
+  code: |
+    a, b = user.make_counter(), user.make_counter(10)
+    seq = [a(), a(), b(), a()]
+    passed = seq == [1, 2, 11, 3]
+    message = "Each counter keeps its own state." if passed else f"Calling a(), a(), b(), a() with b = make_counter(10) gave {seq}, expected [1, 2, 11, 3]."
+hints:
+- The inner function can read `count` from the enclosing function; to change it, declare `nonlocal count`.
+explanation: |
+  A closure is a function together with the variables of the scope it was created in. Each call to
+  `make_counter` creates a new scope, so counters are independent. Without `nonlocal`, `count += 1` would
+  make `count` local to `step` and fail.
+other_language:
+  r: |
+    make_counter <- function(start = 0) { count <- start; function() { count <<- count + 1; count } }

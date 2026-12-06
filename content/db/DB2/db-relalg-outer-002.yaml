@@ -1,0 +1,21 @@
+id: db-relalg-outer-002
+title: Machine learning grades for everyone
+type: db
+sandbox: relalg
+module: DB2
+skills:
+- relalg.outer_joins
+difficulty: 2
+estimated_minutes: 3
+fixture: relalg/campus.json
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Return `name` and `grade` for every student: their ML grade, or null if they do not take ML.
+solution: |
+  π[name, grade](Student ⟕ σ[cid = 'ML'](Enrolled))
+hints:
+- Select the ML enrolments first, then left outer join from Student.
+explanation: |
+  Same pattern as in SQL: filter the optional side before (or inside) the outer join, never after it.

@@ -1,0 +1,86 @@
+{
+  "name": "heart-disease",
+  "retrieved": "2026-12-04",
+  "synthetic": false,
+  "bundled": true,
+  "full_local_only": false,
+  "title": "Heart disease (Cleveland)",
+  "description": "303 patients referred for angiography at the Cleveland Clinic with 13 clinical attributes (age, sex, chest pain type, resting blood pressure, cholesterol, maximum heart rate, ...). num is the diagnosis (0 none, 1 to 4 increasing severity); disease is num > 0. Codes: sex 1 male; cp 1 typical angina to 4 asymptomatic; thal 3 normal, 6 fixed defect, 7 reversible defect.",
+  "source_url": "https://archive.ics.uci.edu/dataset/45/heart+disease",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": "Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1989). Heart Disease [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C52P4X",
+  "processing": [
+    "Read processed.cleveland.data with column names from the documentation; '?' as missing.",
+    "Added disease = num > 0."
+  ],
+  "files": [
+    {
+      "path": "cleveland.csv",
+      "rows": 303,
+      "columns": [
+        {
+          "name": "age",
+          "type": "integer"
+        },
+        {
+          "name": "sex",
+          "type": "integer"
+        },
+        {
+          "name": "cp",
+          "type": "integer"
+        },
+        {
+          "name": "trestbps",
+          "type": "integer"
+        },
+        {
+          "name": "chol",
+          "type": "integer"
+        },
+        {
+          "name": "fbs",
+          "type": "integer"
+        },
+        {
+          "name": "restecg",
+          "type": "integer"
+        },
+        {
+          "name": "thalach",
+          "type": "integer"
+        },
+        {
+          "name": "exang",
+          "type": "integer"
+        },
+        {
+          "name": "oldpeak",
+          "type": "double"
+        },
+        {
+          "name": "slope",
+          "type": "integer"
+        },
+        {
+          "name": "ca",
+          "type": "integer"
+        },
+        {
+          "name": "thal",
+          "type": "integer"
+        },
+        {
+          "name": "num",
+          "type": "integer"
+        },
+        {
+          "name": "disease",
+          "type": "integer"
+        }
+      ],
+      "bytes": 11886
+    }
+  ]
+}

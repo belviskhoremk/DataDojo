@@ -1,0 +1,53 @@
+module: S1
+cards:
+- id: card-s1-lln-clt
+  front: Law of large numbers versus central limit theorem?
+  back: 'LLN: the sample mean converges to the true mean. CLT: the distribution of the sample mean becomes approximately normal, with spread sigma / sqrt(n).'
+  skills:
+  - stats.lln_clt
+  tracks: &id001
+  - A
+  - B
+- id: card-s1-sd-se
+  front: Standard deviation versus standard error?
+  back: SD describes the spread of individual values. SE describes the spread of an estimate (such as the mean) across repeated samples; for a mean it is SD / sqrt(n).
+  skills:
+  - stats.se
+  tracks: *id001
+- id: card-s1-skew-mean
+  front: In a right-skewed distribution, how do mean and median compare?
+  back: 'The mean is above the median: the long right tail pulls the mean up. Report the median (or both) for incomes, delays, prices.'
+  skills:
+  - stats.descriptive
+  tracks: *id001
+- id: card-s1-binomial
+  front: When is a count binomial?
+  back: A fixed number n of independent trials, each with the same success probability p. Mean np, variance np(1 - p).
+  skills:
+  - stats.distributions
+  tracks: *id001
+- id: card-s1-poisson
+  front: When does a Poisson model fit a count, and what is its signature?
+  back: Independent events at a constant rate in a fixed window. Mean equals variance; a variance much larger than the mean (overdispersion) means it does not fit.
+  skills:
+  - stats.distributions
+  tracks: *id001
+- id: card-s1-zscore
+  front: What is a z-score?
+  back: '(x - mean) / sd: how many standard deviations a value lies from the mean. For roughly normal data, |z| > 2 happens about 5% of the time.'
+  skills:
+  - stats.descriptive
+  tracks: *id001
+- id: card-s1-simulate
+  front: Why simulate instead of deriving a probability?
+  back: Simulation answers questions with awkward or no closed form (birthday problem variants, coupon collector) and checks derivations. Set a seed and use enough repetitions
+    for the precision you need.
+  skills:
+  - stats.simulation
+  tracks: *id001
+- id: card-s1-geometric
+  front: Expected number of trials until the first success with probability p?
+  back: '1 / p (geometric distribution). Rolling a die until a six: 6 rolls on average, though the median is 4.'
+  skills:
+  - stats.distributions
+  tracks: *id001

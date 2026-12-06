@@ -1,0 +1,35 @@
+id: db-sql-division-002
+title: Every intro workshop, by counting
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.division
+- sql.aggregation
+difficulty: 3
+estimated_minutes: 6
+fixture: sql/workshops.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Return the `name` of members who attended every intro-level workshop. Use the counting technique this time.
+starter: ''
+solution_sql: |
+  SELECT m.name
+  FROM member m
+  JOIN attendance a ON a.member_id = m.member_id
+  JOIN workshop w ON w.workshop_id = a.workshop_id AND w.level = 'intro'
+  GROUP BY m.member_id, m.name
+  HAVING COUNT(DISTINCT w.workshop_id) = (SELECT COUNT(*) FROM workshop WHERE level = 'intro');
+checks:
+- kind: sql_result
+- kind: code_uses
+  pattern: \bHAVING\b
+  message: Use GROUP BY with HAVING COUNT(...) = (SELECT COUNT(*) ...).
+hints:
+- Count each member's distinct intro workshops and compare with the number of intro workshops.
+explanation: |
+  Counting is often easier to write than double NOT EXISTS. It relies on two things: only counting rows that
+  belong to the divisor (the join condition on level) and counting distinct values, so duplicates cannot fake
+  completeness. If the divisor is empty, this version returns nobody, while NOT EXISTS returns everybody.

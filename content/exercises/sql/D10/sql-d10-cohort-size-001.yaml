@@ -1,0 +1,50 @@
+id: sql-d10-cohort-size-001
+title: Customers by first-purchase month
+language: sql
+type: sql
+module: D10
+skills:
+- sql.cte
+- sql.groupby
+tracks:
+- B
+- D
+difficulty: 3
+estimated_minutes: 5
+packages:
+- duckdb
+- pandas
+schema_datasets:
+- online-retail-sample
+prompt: |
+  Assign every known customer to the month of their first transaction (`cohort`, the first day of the
+  month) and count customers per cohort: `cohort` and `customers`, sorted by cohort.
+starter: |
+  SELECT date_trunc('month', InvoiceDate) AS cohort, COUNT(DISTINCT CustomerID) AS customers
+  FROM transactions
+  GROUP BY cohort
+solution_sql: |
+  WITH firsts AS (
+    SELECT CustomerID, date_trunc('month', MIN(InvoiceDate)) AS cohort
+    FROM transactions
+    WHERE CustomerID IS NOT NULL
+    GROUP BY CustomerID
+  )
+  SELECT cohort, COUNT(*) AS customers
+  FROM firsts
+  GROUP BY cohort
+  ORDER BY cohort
+solution_python: |
+  import pandas as pd
+  t = pd.read_csv("/data/online-retail-sample/transactions.csv", parse_dates=["InvoiceDate"])
+  firsts = t.dropna(subset=["CustomerID"]).groupby("CustomerID")["InvoiceDate"].min()
+  result = (
+      firsts.dt.to_period("M").dt.to_timestamp().value_counts().sort_index()
+      .rename_axis("cohort").reset_index(name="customers")
+  )
+hints:
+- First find each customer's first transaction (a CTE), then group those by month.
+explanation: |
+  The starter counts active customers per month, so a customer appears in every month they buy in.
+  Cohort analysis needs one fixed label per customer first; the CTE makes that two-step logic readable.
+  The first month (December 2009) is inflated because the data start then: earlier customers look new.

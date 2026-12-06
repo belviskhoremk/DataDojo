@@ -1,0 +1,25 @@
+id: r-predict-join-rows-001
+title: Rows after a left join in R
+language: r
+type: predict
+module: D5
+skills:
+- join.cardinality
+- join.mutating
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 2
+prompt: What does the last line print? (dplyr also warns about a many-to-many relationship.)
+packages:
+- dplyr
+- tibble
+code: |
+  library(dplyr)
+  left <- tibble(key = c(1, 2, 2, 4))
+  right <- tibble(key = c(2, 2, 2, 4), b = 1:4)
+  cat(nrow(left_join(left, right, join_by(key))))
+answer: '8'
+explanation: |
+  Key 1 appears once with `NA`. Each of the two left rows with key 2 matches three right rows: 6 rows. Key 4
+  matches once. 1 + 6 + 1 = 8. The warning is dplyr telling you the key is not unique on either side.

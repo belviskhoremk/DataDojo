@@ -1,0 +1,36 @@
+id: py-t8-cv-choose-001
+title: Scaling before cross-validation
+language: python
+type: choose
+module: T8
+skills:
+- interview.ml
+- ml.leakage
+- ml.pipelines
+tracks:
+- B
+- C
+difficulty: 2
+estimated_minutes: 2
+interview: true
+packages: []
+prompt: |
+  A candidate standardises the whole feature matrix with `StandardScaler().fit_transform(X)` and then
+  runs 5-fold cross-validation of a logistic regression on the result. What is wrong, and how much does
+  it matter?
+choices:
+- text: The scaler saw the validation folds, a mild leak here that inflates scores slightly; put the scaler in a Pipeline
+    so each fold fits it on training rows only.
+  correct: true
+  why: Means and standard deviations are cheap statistics, so the leak is small, but the same pattern with feature selection
+    or target encoding can be severe.
+- text: Nothing; scaling does not use the target, so it cannot leak.
+  correct: false
+  why: Leakage is about any information from held-out rows, not only the target.
+- text: Logistic regression cannot be used with scaled features.
+  correct: false
+  why: Scaling usually helps regularised logistic regression.
+explanation: |
+  Good interview answers show both the principle and a sense of magnitude: scaling leaks little,
+  supervised steps (feature selection, target encoding, oversampling) leak a lot. Pipelines make the
+  correct version the default.

@@ -1,0 +1,56 @@
+id: py-s5-prf-001
+title: Precision, recall and F1
+language: python
+type: write
+module: S5
+skills:
+- ml.metrics
+tracks:
+- B
+- C
+difficulty: 1
+estimated_minutes: 3
+interview: true
+packages:
+- numpy
+- scikit-learn
+prompt: |
+  A fraud model flagged 10 transactions. Compute precision, recall and F1 for the positive class with
+  `sklearn.metrics`, and store them in `precision`, `recall` and `f1`.
+setup: |
+  import numpy as np
+  y_true = np.array([1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0])
+  y_pred = np.array([1, 1, 1, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0])
+starter: |
+  from sklearn.metrics import precision_score, recall_score, f1_score
+  precision = None
+  recall = None
+  f1 = None
+solution: |
+  from sklearn.metrics import precision_score, recall_score, f1_score
+  precision = precision_score(y_true, y_pred)
+  recall = recall_score(y_true, y_pred)
+  f1 = f1_score(y_true, y_pred)
+checks:
+- kind: compare_object
+  name: precision
+  options:
+    tolerance: 1.0e-09
+- kind: compare_object
+  name: recall
+  options:
+    tolerance: 1.0e-09
+- kind: compare_object
+  name: f1
+  options:
+    tolerance: 1.0e-09
+hints:
+- The order is (y_true, y_pred); swapping them swaps precision and recall.
+explanation: |
+  3 of 10 flags are fraud (precision 0.3) and 3 of 5 frauds are caught (recall 0.6); F1 is their
+  harmonic mean, 0.4. Swapping the arguments silently swaps precision and recall, a common bug. Which
+  one matters depends on costs: a missed fraud versus an annoyed customer.
+other_language:
+  r: |
+    d <- tibble(truth = factor(y_true, c(1, 0)), estimate = factor(y_pred, c(1, 0)))
+    yardstick::precision(d, truth, estimate)

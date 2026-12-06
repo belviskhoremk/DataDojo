@@ -1,0 +1,249 @@
+id: lab-lome-warming
+title: Is Lomé getting warmer?
+usecase: lome-lux-climate
+language: r
+tracks: [A, C]
+modules: [S2, S4, D7, V3]
+skills: [time.components, stats.se, stats.bootstrap, stats.ci, model.linear, model.diagnostics, viz.choose_uncertainty]
+estimated_minutes: 70
+datasets: [weather-lome-lux]
+packages: [dplyr, readr, ggplot2]
+context: |
+  A journalist in Lomé is writing about climate change and asks: "Our weather data cover the last ten
+  years. Do they show that Lomé is getting warmer, and by how much?" They want a number they can print,
+  and an honest statement of how sure it is.
+
+  You have daily ERA5 reanalysis data for Lomé from 2015 to 2024. You will remove the seasonal cycle,
+  fit a trend, discover why the obvious standard error is far too small, and estimate the trend and its
+  uncertainty properly from annual means, with a regression and a bootstrap.
+steps:
+  - id: s1
+    title: Load and add time variables
+    task: |
+      Read `/data/weather-lome-lux/daily.csv`, keep Lomé (`city == "Lome"`), and store it in `lome` with
+      three new columns: `year` (integer), `month` (integer 1 to 12) and `t`, the time in years since
+      1 January 2015 (`days / 365.25`).
+    hints:
+      - "`as.integer(format(date, \"%Y\"))` extracts the year; `%m` the month."
+      - "`as.numeric(date - as.Date(\"2015-01-01\")) / 365.25`."
+    explanation: |
+      Ten complete years, 3,653 days, with no missing temperatures. A time variable in years makes the
+      regression slope read directly as degrees per year.
+    starter: |
+      library(dplyr)
+      daily <- readr::read_csv("/data/weather-lome-lux/daily.csv", show_col_types = FALSE)
+      lome <- daily
+    solution: |
+      library(dplyr)
+      daily <- readr::read_csv("/data/weather-lome-lux/daily.csv", show_col_types = FALSE)
+      lome <- daily |>
+        filter(city == "Lome") |>
+        mutate(
+          year = as.integer(format(date, "%Y")),
+          month = as.integer(format(date, "%m")),
+          t = as.numeric(date - as.Date("2015-01-01")) / 365.25
+        )
+    checks:
+      - kind: custom
+        name: Lomé only, with time columns
+        code: |
+          ok_rows <- nrow(user$lome) == 3653 && all(user$lome$city == "Lome")
+          ok_cols <- all(c("year", "month", "t") %in% names(user$lome))
+          ok_t <- ok_cols && isTRUE(abs(max(user$lome$t) - 9.9986) < 0.01)
+          passed <- ok_rows && ok_cols && ok_t
+          message <- if (passed) "3,653 days of Lomé data with year, month and t." else if (!ok_rows) "Keep only the 3,653 Lomé rows." else if (!ok_cols) "Add the columns year, month and t." else "t should be years since 2015-01-01 (days / 365.25), ending near 10."
+  - id: s2
+    title: Remove the seasonal cycle
+    task: |
+      Add a column `anomaly` to `lome`: each day's `temperature_2m_mean` minus the average temperature of
+      its calendar month over all ten years.
+    hints:
+      - "`mutate(anomaly = temperature_2m_mean - mean(temperature_2m_mean), .by = month)`."
+    explanation: |
+      Lomé's monthly means range from about 24.8 °C in August to 28.2 °C in March. A trend of a few tenths
+      of a degree is invisible next to that cycle, and a regression on raw daily values would partly fit
+      the season instead of the trend. Anomalies remove it.
+    starter: |
+      lome <- lome
+    solution: |
+      lome <- lome |>
+        mutate(anomaly = temperature_2m_mean - mean(temperature_2m_mean), .by = month)
+    checks:
+      - kind: custom
+        name: anomalies by calendar month
+        code: |
+          a <- user$lome$anomaly
+          by_month <- if (is.null(a)) NA else tapply(a, user$lome$month, mean)
+          passed <- !is.null(a) && isTRUE(max(abs(by_month)) < 1e-9) && isTRUE(sd(a) > 0.3)
+          message <- if (passed) "Each month's anomalies average zero." else "Subtract each calendar month's mean temperature (over all years) from the daily mean temperature."
+  - id: s3
+    title: The obvious regression
+    task: |
+      Fit `naive <- lm(anomaly ~ t, data = lome)`. Store the slope (degrees per year) in `naive_slope`,
+      its standard error in `naive_se`, and the lag-1 autocorrelation of the residuals in `rho1`.
+    hints:
+      - "`coef(summary(naive))[\"t\", ]` holds the estimate and standard error."
+      - "`acf(residuals(naive), plot = FALSE)$acf[2]` is the lag-1 autocorrelation (the first value is lag 0)."
+    explanation: |
+      The regression treats 3,653 days as independent observations. They are not: a warm day is usually
+      followed by a warm day, and the residual autocorrelation is far from zero. With strong positive
+      autocorrelation the effective number of independent observations is much smaller than 3,653, so the
+      reported standard error is too small and the p-value too optimistic.
+    starter: |
+      naive <- lm(anomaly ~ t, data = lome)
+      naive_slope <- NA
+      naive_se <- NA
+      rho1 <- NA
+    solution: |
+      naive <- lm(anomaly ~ t, data = lome)
+      naive_slope <- unname(coef(naive)["t"])
+      naive_se <- coef(summary(naive))["t", "Std. Error"]
+      rho1 <- acf(residuals(naive), plot = FALSE)$acf[2]
+    checks:
+      - kind: compare_object
+        name: naive_slope
+        options: { tolerance: 1.0e-6 }
+      - kind: compare_object
+        name: naive_se
+        options: { tolerance: 1.0e-6 }
+      - kind: compare_object
+        name: rho1
+        options: { tolerance: 1.0e-6 }
+  - id: q1
+    type: choose
+    title: Why not trust that standard error?
+    question: |
+      The residual autocorrelation is high. What does that do to the naive standard error of the slope?
+    choices:
+      - text: "It makes it too small, because consecutive days carry overlapping information, so there are far fewer independent observations than rows."
+        correct: true
+        why: "Positive autocorrelation shrinks the effective sample size; ordinary least squares assumes independent errors and overstates precision."
+      - text: "It makes it too large, because the noise is larger."
+        correct: false
+        why: "Autocorrelation is about dependence between errors, not their size."
+      - text: "Nothing; autocorrelation only biases the slope."
+        correct: false
+        why: "With autocorrelated errors the OLS slope stays unbiased; it is the standard error that is wrong."
+  - id: s4
+    title: Annual means, honest uncertainty
+    task: |
+      Compute `annual`, the mean `temperature_2m_mean` per `year` (columns `year`, `temp`). Fit
+      `fit <- lm(temp ~ year, data = annual)` and store the trend in degrees per decade in
+      `slope_decade` and its 95% confidence interval (per decade, a numeric vector of length 2) in
+      `ci_decade`.
+    hints:
+      - "`summarise(temp = mean(temperature_2m_mean), .by = year)`."
+      - "Multiply the slope and `confint(fit)[\"year\", ]` by 10."
+    explanation: |
+      Averaging over a year removes most day-to-day dependence, leaving 10 nearly independent points. The
+      trend is about +0.2 °C per decade, but the interval runs from about -0.45 to +0.85: the data are
+      compatible with no warming and with fast warming. Ten years are simply too short for a trend this
+      size against year-to-year swings of a few tenths of a degree (El Niño years, for instance).
+    starter: |
+      annual <- lome
+      fit <- NULL
+      slope_decade <- NA
+      ci_decade <- NA
+    solution: |
+      annual <- lome |> summarise(temp = mean(temperature_2m_mean), .by = year)
+      fit <- lm(temp ~ year, data = annual)
+      slope_decade <- 10 * unname(coef(fit)["year"])
+      ci_decade <- 10 * unname(confint(fit)["year", ])
+    checks:
+      - kind: columns
+        name: annual
+        columns: [year, temp]
+      - kind: compare_object
+        name: slope_decade
+        options: { tolerance: 1.0e-6 }
+      - kind: compare_object
+        name: ci_decade
+        options: { tolerance: 1.0e-6 }
+  - id: s5
+    title: A bootstrap check
+    task: |
+      With `set.seed(42)`, draw 2,000 bootstrap samples of the 10 annual rows (with replacement), refit the
+      regression each time and keep the slope per decade. Store the slopes in `boot_slopes` and the 2.5%
+      and 97.5% quantiles in `boot_ci`.
+    hints:
+      - "`replicate(2000, { i <- sample(nrow(annual), replace = TRUE); 10 * coef(lm(temp ~ year, data = annual[i, ]))[2] })`."
+    explanation: |
+      The percentile bootstrap gives a similar interval, roughly -0.5 to +0.7 per decade. With only ten
+      points both methods are approximate (the bootstrap can draw samples with very few distinct years),
+      but they agree on the message: the sign of the trend is not established by these data.
+    starter: |
+      set.seed(42)
+      boot_slopes <- NA
+      boot_ci <- NA
+    solution: |
+      set.seed(42)
+      boot_slopes <- replicate(2000, {
+        i <- sample(nrow(annual), replace = TRUE)
+        10 * unname(coef(lm(temp ~ year, data = annual[i, ]))[2])
+      })
+      boot_ci <- unname(quantile(boot_slopes, c(0.025, 0.975), na.rm = TRUE))
+    checks:
+      - kind: custom
+        name: bootstrap interval
+        code: |
+          b <- user$boot_ci
+          passed <- length(b) == 2 && isTRUE(b[1] > -0.75 && b[1] < -0.3 && b[2] > 0.5 && b[2] < 0.95)
+          message <- if (passed) "The bootstrap interval spans zero, like the regression interval." else "Expected a 95% interval per decade of roughly -0.5 to +0.7. Resample the 10 annual rows, refit, multiply the slope by 10."
+  - id: s6
+    title: A chart that shows the uncertainty
+    task: |
+      Make `p`, a ggplot of `annual` with `year` on x and `temp` on y: points, a linear trend with its
+      confidence band (`geom_smooth(method = "lm")`), and a title that states the finding honestly.
+    hints:
+      - "`labs(title = ..., y = \"Mean temperature (°C)\")`."
+    explanation: |
+      The band makes the uncertainty visible: a flat line fits inside it. A title such as "Ten years are
+      too short to show a warming trend in Lomé" tells the reader the conclusion, rather than letting the
+      upward-tilted line suggest a certainty the data do not have.
+    starter: |
+      library(ggplot2)
+      p <- ggplot(annual, aes(year, temp))
+    solution: |
+      library(ggplot2)
+      p <- ggplot(annual, aes(year, temp)) +
+        geom_point(size = 2) +
+        geom_smooth(method = "lm", formula = y ~ x) +
+        scale_x_continuous(breaks = 2015:2024) +
+        labs(
+          title = "Ten years are too short to show a warming trend in Lomé",
+          subtitle = "Annual mean temperature, linear trend with 95% confidence band",
+          x = NULL, y = "Mean temperature (°C)"
+        )
+    checks:
+      - kind: plot
+        object: p
+        expect:
+          geoms: [point, smooth]
+          aes: { x: year, y: temp }
+          labels: [title]
+  - id: q2
+    type: interpret
+    title: What can the journalist print?
+    question: |
+      Which sentence is accurate?
+    choices:
+      - text: "Lomé's ten years of data are consistent with warming of about 0.2 °C per decade, but also with no change; a decade is too short to measure a trend this small, and longer records are needed."
+        correct: true
+        why: "It reports the estimate with its uncertainty and explains why the uncertainty is large."
+      - text: "Lomé is not getting warmer: the trend is not statistically significant."
+        correct: false
+        why: "Absence of evidence is not evidence of absence; the interval includes warming as fast as 0.8 °C per decade."
+      - text: "Lomé warmed by 0.2 °C per decade (p < 0.001), based on 3,653 daily observations."
+        correct: false
+        why: "That precision comes from treating autocorrelated days as independent."
+conclusion_prompt: |
+  Write 3 to 5 sentences for the journalist: what the data show, how sure we are, why, and what would
+  give a better answer.
+model_conclusion: |
+  Over 2015 to 2024 Lomé's annual mean temperature rose by about 0.2 °C per decade, but the 95% interval
+  runs from roughly -0.45 to +0.85 °C, so these ten years cannot tell warming apart from no change.
+  Daily data look like 3,653 observations, yet consecutive days are strongly linked, so the honest unit
+  is the year, and ten yearly values vary by a few tenths of a degree from natural swings alone. A
+  bootstrap gives the same answer. To measure the trend, use a longer record (several decades from a
+  station series or the full reanalysis), where the global warming of roughly 0.2 °C per decade becomes
+  clearly visible.

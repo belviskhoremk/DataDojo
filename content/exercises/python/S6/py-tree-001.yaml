@@ -1,0 +1,56 @@
+id: py-tree-001
+title: A shallow decision tree
+language: python
+type: write
+module: S6
+skills:
+- ml.trees
+tracks:
+- B
+- C
+difficulty: 2
+estimated_minutes: 4
+packages:
+- pandas
+- scikit-learn
+datasets:
+- heart-disease
+sources:
+  course:
+  - Tree-based models
+prompt: |
+  Fit a `DecisionTreeClassifier(max_depth=3, random_state=0)` on the training data and store the model in
+  `tree` and its test accuracy in `test_acc`.
+setup: |
+  import pandas as pd
+  from sklearn.model_selection import train_test_split
+  from sklearn.tree import DecisionTreeClassifier
+  heart = pd.read_csv("/data/heart-disease/cleveland.csv")
+  X = heart[["age", "sex", "cp", "trestbps", "chol", "thalach", "exang", "oldpeak"]]
+  y = heart["disease"]
+  X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, stratify=y, random_state=0)
+starter: |
+  tree = None
+  test_acc = None
+solution: |
+  tree = DecisionTreeClassifier(max_depth=3, random_state=0).fit(X_train, y_train)
+  test_acc = tree.score(X_test, y_test)
+checks:
+- kind: custom
+  name: depth limited
+  code: |
+    t = user.tree
+    passed = hasattr(t, "tree_") and t.get_depth() <= 3
+    message = "A fitted tree of depth 3 or less." if passed else "Fit a DecisionTreeClassifier with `max_depth=3`."
+- kind: value_range
+  name: test_acc
+  min: 0.75
+  max: 0.92
+hints:
+- '`.score()` on a classifier returns accuracy.'
+explanation: |
+  Trees need no scaling and capture interactions, but a deep tree memorises the training data. Limiting the
+  depth trades a little bias for much less variance, and a depth 3 tree can still be read and explained.
+other_language:
+  r: |
+    tree <- rpart::rpart(factor(disease) ~ ., data = train, maxdepth = 3)

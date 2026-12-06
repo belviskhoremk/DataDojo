@@ -1,0 +1,30 @@
+id: r-s6-oob-choose-001
+title: The out-of-bag error
+language: r
+type: choose
+module: S6
+skills:
+- ml.ensembles
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 2
+interview: true
+packages: []
+prompt: What is the out-of-bag (OOB) error of a random forest?
+choices:
+- text: The error on each training row using only the trees whose bootstrap sample did not contain it, averaged over rows;
+    a built-in estimate of test error.
+  correct: true
+  why: Each bootstrap sample leaves out about 37% of rows, so every row has trees that never saw it.
+- text: The training error of the forest.
+  correct: false
+  why: Training error uses all trees, including those fitted on the row, and is optimistic.
+- text: The error of the worst tree in the forest.
+  correct: false
+  why: OOB aggregates the forest's predictions; it is not about single trees.
+explanation: |
+  OOB error is close to cross-validated error at almost no cost, handy for tuning `mtry`. It is still
+  computed on the training rows, so leakage in the features or rows that are not independent (repeated
+  customers) make it optimistic, just like ordinary cross-validation.

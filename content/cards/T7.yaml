@@ -1,0 +1,60 @@
+module: T7
+cards:
+- id: card-t7-rule-of-three
+  front: When should repeated code become a function?
+  back: By the third copy. One place to be right, a name that explains, and no copy-paste bugs.
+  skills:
+  - eng.readable
+  tracks:
+  - B
+  - C
+  - D
+- id: card-t7-magic
+  front: What is a magic number?
+  back: An unexplained constant in code (15, 0.3). Name it, document where it comes from, and make it a parameter
+    when it may change.
+  skills:
+  - eng.readable
+  tracks:
+  - B
+  - C
+  - D
+- id: card-t7-good-test
+  front: What makes a good unit test for analysis code?
+  back: A tiny hand-made input whose answer you know, covering edge cases (missing, duplicates, zero), asserting
+    exact outputs.
+  skills:
+  - eng.tests
+  tracks:
+  - B
+  - C
+  - D
+- id: card-t7-review-order
+  front: In what order do you review analysis code?
+  back: Right question, correctness (filters, joins, metrics, leakage), reproducibility, readability, then style
+    (left to formatters).
+  skills:
+  - eng.review
+  tracks:
+  - B
+  - C
+  - D
+- id: card-t7-lockfile
+  front: What does a lock file do?
+  back: Records exact package versions (`uv.lock`, `renv.lock`) so others can recreate the environment with `uv
+    sync` or `renv::restore()`.
+  skills:
+  - eng.reproducible
+  tracks:
+  - B
+  - C
+  - D
+- id: card-t7-one-command
+  front: Final test of reproducibility?
+  back: A fresh clone rebuilds every number and figure with one command from read-only raw data.
+  skills:
+  - eng.reproducible
+  tracks:
+  - B
+  - C
+  - D

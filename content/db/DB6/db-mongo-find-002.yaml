@@ -1,0 +1,34 @@
+id: db-mongo-find-002
+title: Long trips, three fields only
+type: db
+sandbox: mongo
+module: DB6
+skills:
+- mongo.crud
+difficulty: 2
+estimated_minutes: 4
+fixture: mongo/rides.json
+sources:
+  course:
+  - 'Chapter 2: MongoDB'
+  docs:
+  - https://www.mongodb.com/docs/manual/tutorial/project-fields-from-query-results/
+prompt: |
+  Find the trips longer than 15 km. Return only `rider_id`, `distance_km` and `fare` for each, and no `_id`.
+starter: |
+  db.trips.find({ distance_km: { $gt: 15 } }, { rider_id: 1, distance_km: 1, fare: 1 })
+solution: |
+  db.trips.find({ distance_km: { $gt: 15 } }, { _id: 0, rider_id: 1, distance_km: 1, fare: 1 })
+checks:
+- kind: mongo_result
+hints:
+- The second argument of `find` is the projection.
+- '`_id` is always included unless you exclude it explicitly.'
+explanation: |
+  Comparison operators (`$gt`, `$gte`, `$lt`, `$lte`, `$ne`) go inside a document for the field. The projection
+  lists fields to include with 1; `_id` is the one field returned by default, so `_id: 0` is the only exclusion
+  allowed in an inclusion projection.
+pitfalls:
+- 'Forgetting `_id: 0` returns an extra field.'
+other_language:
+  sql: SELECT rider_id, distance_km, fare FROM trips WHERE distance_km > 15;

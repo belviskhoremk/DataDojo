@@ -1,0 +1,28 @@
+id: r-f2-packages-choose-001
+title: Which filter() runs?
+language: r
+type: choose
+module: F2
+skills:
+- r.packages
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 2
+packages: []
+prompt: |
+  After `library(dplyr)`, R prints "The following objects are masked from 'package:stats': filter, lag".
+  What does it mean for your code?
+choices:
+- text: '`filter()` now calls `dplyr::filter()`; to use the time-series filter from stats you must write `stats::filter()`.'
+  correct: true
+  why: The most recently attached package comes first on the search path.
+- text: The stats package has been uninstalled.
+  correct: false
+  why: It is still installed and loaded; its `filter` is just no longer the first one found.
+- text: Calls to `filter()` will now fail because the name is ambiguous.
+  correct: false
+  why: R silently uses the first match on the search path.
+explanation: |
+  Masking is why scripts can behave differently depending on the order of `library()` calls. Writing
+  `pkg::fun()` for rarely used functions, or in package code, makes the choice explicit.

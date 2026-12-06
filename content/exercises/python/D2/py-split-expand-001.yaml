@@ -1,0 +1,38 @@
+id: py-split-expand-001
+title: Split into columns in pandas
+language: python
+type: write
+module: D2
+skills:
+- tidy.separate_unite
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- pandas
+prompt: |
+  Split `samples["id"]` (form `ISLAND-YEAR-NUMBER`) into columns `island`, `year` and `number` (the last
+  two as int), drop `id`, and put the new columns first, followed by `mass`. Store it in `parts`.
+setup: |
+  import pandas as pd
+  samples = pd.DataFrame({"id": ["BIS-2008-017", "DRM-2009-102", "TOR-2007-004"], "mass": [4100, 3550, 3900]})
+starter: |
+  parts = samples
+solution: |
+  pieces = samples["id"].str.split("-", expand=True)
+  pieces.columns = ["island", "year", "number"]
+  parts = pd.concat([pieces.astype({"year": int, "number": int}), samples[["mass"]]], axis=1)
+checks:
+- kind: compare_object
+  name: parts
+  options:
+    check_types: true
+hints:
+- '`.str.split("-", expand=True)` returns a DataFrame with one column per piece.'
+explanation: |
+  `expand=True` turns the list of pieces into columns. Name them, convert types, and combine with the
+  remaining columns.
+other_language:
+  r: |
+    parts <- samples |> separate_wider_delim(id, "-", names = c("island", "year", "number"))

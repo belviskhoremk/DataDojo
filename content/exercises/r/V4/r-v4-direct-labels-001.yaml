@@ -1,0 +1,68 @@
+id: r-v4-direct-labels-001
+title: Direct labels instead of a legend
+language: r
+type: write
+module: V4
+skills:
+- viz.clutter
+- viz.labels
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 6
+packages:
+- dplyr
+- readr
+- ggplot2
+datasets:
+- wdi-west-africa
+prompt: |
+  `elec` holds access to electricity (% of population) for Ghana, Senegal, Togo and Niger, 2000 to 2023.
+  Make `p`: one line per country, with **no legend**; instead, label each line with the country name at
+  its last year (a `geom_text` layer using `last_year`). Use `theme_minimal()` and a title that states the
+  finding.
+setup: |
+  library(dplyr)
+  library(ggplot2)
+  wdi <- readr::read_csv("/data/wdi-west-africa/indicators_long.csv", show_col_types = FALSE)
+  countries <- readr::read_csv("/data/wdi-west-africa/countries.csv", show_col_types = FALSE)
+  elec <- wdi |> filter(indicator == "EG.ELC.ACCS.ZS") |> inner_join(countries, by = "iso3") |>
+    filter(country %in% c("Ghana", "Senegal", "Togo", "Niger"))
+  last_year <- elec |> filter(year == max(year))
+starter: |
+  p <- ggplot(elec, aes(year, value, colour = country)) + geom_line()
+solution: |
+  p <- ggplot(elec, aes(year, value, colour = country)) +
+    geom_line(linewidth = 1) +
+    geom_text(data = last_year, aes(label = country), hjust = -0.1) +
+    scale_x_continuous(limits = c(2000, 2027)) +
+    theme_minimal() +
+    theme(legend.position = "none") +
+    labs(title = "Ghana reaches 90% electricity access; Niger is still near 20%",
+         x = NULL, y = "Population with electricity (%)")
+checks:
+- kind: plot
+  object: p
+  expect:
+    geoms:
+    - line
+    - text
+    labels:
+    - title
+- kind: custom
+  name: no legend
+  code: |
+    pos <- user$p$theme$legend.position
+    passed <- identical(pos, "none")
+    message <- if (passed) "The legend is gone; lines are labelled directly." else "Hide the legend with `theme(legend.position = \"none\")` after `theme_minimal()`."
+hints:
+- '`geom_text(data = last_year, aes(label = country), hjust = -0.1)` writes each name just right of its line end.'
+- Extend the x axis (`scale_x_continuous(limits = ...)`) so the labels fit.
+explanation: |
+  With four lines, direct labels are faster to read than a legend, and they keep working if the chart is
+  printed in greyscale. Keep the colour, mapped to the same variable, so each label matches its line. With
+  a dozen or more lines, highlight a few and grey out the rest instead.
+other_language:
+  python: |
+    for c, d in elec.groupby("country"): ax.plot(d["year"], d["value"]); ax.text(d["year"].iloc[-1] + 0.3, d["value"].iloc[-1], c)

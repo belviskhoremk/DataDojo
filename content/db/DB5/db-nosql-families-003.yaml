@@ -1,0 +1,32 @@
+id: db-nosql-families-003
+title: Schemaless is not schema-free
+type: choose
+language: sql
+module: DB5
+skills:
+- nosql.families
+- mongo.design
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+sources:
+  course:
+  - 'Chapter 1: Intro to NoSQL'
+prompt: |
+  "Document databases are schemaless." What does that mean in practice?
+choices:
+- text: The database does not enforce a schema, so the application code carries an implicit one and must handle every past
+    version of the documents.
+  correct: true
+  why: The schema moves from the database into the code that reads the data.
+- text: Data has no structure, so it cannot be queried by field.
+  correct: false
+  why: Document stores query and index fields inside documents.
+- text: Schema changes are never needed.
+  correct: false
+  why: They are still needed, but happen lazily in code or through migrations of the documents.
+explanation: |
+  Schema-on-read versus schema-on-write. Flexibility helps with heterogeneous or evolving data; the cost is that
+  nothing stops a typo like `prcie` from entering the database. Optional validators (JSON Schema in MongoDB) bring
+  back some guarantees.

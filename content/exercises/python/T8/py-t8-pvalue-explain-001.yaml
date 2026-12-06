@@ -1,0 +1,33 @@
+id: py-t8-pvalue-explain-001
+title: A p-value for a stakeholder
+language: python
+type: explain
+module: T8
+skills:
+- interview.stats
+- stats.pvalues
+tracks:
+- B
+- D
+difficulty: 3
+estimated_minutes: 4
+interview: true
+packages: []
+prompt: Explain, then compare with the model answer.
+question: |
+  A marketing director asks: "The test result says p = 0.02. Does that mean there is a 98% chance the
+  new email works?" Answer in three or four sentences, without jargon.
+model_answer: |
+  Not quite. The p-value says: if the new email made no difference at all, results as strong as ours
+  would happen only about 2% of the time by chance. That makes "no difference" hard to believe, but it
+  does not give the probability that the email works, and it says nothing about how big the effect is.
+  The more useful number is the estimated lift with its range (for example +0.4 to +2.1 points), which
+  tells us whether it is worth rolling out.
+key_points:
+- assumes no effect, then asks how surprising the data are
+- not the probability that the hypothesis is true
+- says nothing about the size of the effect
+- point to the effect estimate and its interval
+explanation: |
+  Interviewers look for the conditional ("if there were no effect"), the refusal to turn p into the
+  probability of the hypothesis, and a move toward effect size, which is what the business decides on.

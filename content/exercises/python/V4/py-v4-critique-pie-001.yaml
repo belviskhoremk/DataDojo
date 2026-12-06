@@ -1,0 +1,52 @@
+id: py-v4-critique-pie-001
+title: Critique the carrier pie
+language: python
+type: critique_chart
+module: V4
+skills:
+- viz.encoding
+- viz.clutter
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 4
+packages:
+- pandas
+- matplotlib
+datasets:
+- flights-sample
+prompt: |
+  A slide uses this chart to show which airlines fly most often from New York. Select every real problem.
+figure:
+  language: python
+  alt: Pie chart with sixteen slices, one per carrier, with similar colours, percentage labels overlapping and a legend.
+  code: |
+    import pandas as pd
+    import matplotlib.pyplot as plt
+    flights = pd.read_csv("/data/flights-sample/flights.csv")
+    counts = flights["carrier"].value_counts().sort_index()
+    fig, ax = plt.subplots(figsize=(6, 6))
+    ax.pie(counts, autopct="%1.0f%%", startangle=90)
+    ax.legend(counts.index, loc="center left", bbox_to_anchor=(1, 0.5))
+    ax.set_title("Carriers")
+problems:
+- text: 'Sixteen slices are too many: small slices are impossible to compare or label.'
+  correct: true
+  why: Pies work, at best, for two or three parts.
+- text: Comparing slices means comparing angles and areas, which readers judge poorly; the top carriers (UA, B6, EV) look
+    almost equal.
+  correct: true
+  why: Sorted bars make the ranking and the small differences visible.
+- text: The slices are in alphabetical order and the reader must match colours to a legend.
+  correct: true
+  why: Legend lookup is slow; direct labels on sorted bars avoid it.
+- text: The title names the variable instead of stating the finding.
+  correct: true
+  why: A title such as 'United, JetBlue and ExpressJet operate half of all flights' tells the reader what to see.
+- text: Percentages should never be shown on a chart.
+  correct: false
+  why: Percentages are fine; the encoding and the number of categories are the problem.
+explanation: |
+  The fix is a sorted horizontal bar chart (or dot plot) of flight counts or shares, with the top five
+  carriers labelled and the rest lumped into "Other", and a title that states the finding.

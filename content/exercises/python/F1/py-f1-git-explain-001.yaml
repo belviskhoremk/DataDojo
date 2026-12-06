@@ -1,0 +1,32 @@
+id: py-f1-git-explain-001
+title: What goes into the repository
+language: python
+type: explain
+module: F1
+skills:
+- f1.git
+- f1.environments
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+prompt: Explain, then compare with the model answer.
+question: |
+  For a data science project, which files should be committed to Git and which should be ignored? Give
+  the reason for each group.
+model_answer: |
+  Commit what is needed to reproduce the work and is written by people: code, tests, the report source
+  (.qmd), configuration, `pyproject.toml` and the lock file (or `renv.lock`), the README, and small data
+  fetching scripts. Ignore what is generated or private: virtual environments and package libraries,
+  caches, rendered reports, large or raw data (fetched by a script instead, or stored with a data tool),
+  model artefacts, and secrets such as `.env` files. Generated files cause noisy diffs and conflicts and
+  can be rebuilt; secrets must never be in history.
+key_points:
+- commit code, tests, report sources, config and lock files
+- ignore environments, caches and rendered outputs
+- large data fetched by script, not committed
+- secrets never committed
+- generated files can be rebuilt and cause noisy diffs
+explanation: |
+  A good rule: if a file can be regenerated from other committed files, ignore it; if it cannot, and it is
+  not secret, commit it.

@@ -1,0 +1,51 @@
+id: py-t6-representation-001
+title: Who is in the training data?
+language: python
+type: write
+module: T6
+skills:
+- ethics.bias
+- group.count
+tracks:
+- B
+- C
+difficulty: 2
+estimated_minutes: 4
+packages:
+- pandas
+datasets:
+- heart-disease
+prompt: |
+  The Cleveland heart disease data are often used to teach diagnosis models. Store in `share_women` the
+  share of patients with `sex == 0` (women), and in `rate_by_sex` the share with disease (`disease`) by sex
+  (a Series indexed by `sex`).
+setup: |
+  import pandas as pd
+  heart = pd.read_csv("/data/heart-disease/cleveland.csv")
+starter: |
+  share_women = 0.5
+  rate_by_sex = None
+solution: |
+  share_women = (heart["sex"] == 0).mean()
+  rate_by_sex = heart.groupby("sex")["disease"].mean()
+checks:
+- kind: compare_object
+  name: share_women
+  options:
+    tolerance: 1.0e-09
+- kind: compare_object
+  name: rate_by_sex
+  options:
+    tolerance: 1.0e-09
+    check_types: false
+hints:
+- The mean of a boolean column is a share.
+explanation: |
+  Only about 32% of the patients are women, and their disease rate in this referral sample (about 26%) is
+  half the men's (about 55%). A model trained here sees few women, mostly healthy ones, so it may learn
+  that being a woman means low risk and miss women's disease, whose symptoms also differ. Before training,
+  ask who is in the data, how they got there (here: referred to a clinic for chest pain testing), and
+  whether the model will be used on the same population.
+other_language:
+  r: |
+    heart |> summarise(rate = mean(disease), n = n(), .by = sex)

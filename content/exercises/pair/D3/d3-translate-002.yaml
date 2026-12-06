@@ -1,0 +1,57 @@
+id: d3-translate-002
+title: Fastest flights, in pandas
+language: python
+type: translate
+module: D3
+skills:
+- transform.mutate
+- transform.arrange
+- transform.chaining
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 5
+packages:
+- dplyr
+- readr
+- pandas
+datasets:
+- flights-sample
+from: r
+to: python
+prompt: |
+  Translate to pandas with method chaining. `result` must have the same columns and rows, in the same order,
+  with a fresh index.
+source_setup: |
+  library(dplyr)
+  flights <- readr::read_csv("/data/flights-sample/flights.csv", show_col_types = FALSE)
+setup: |
+  import pandas as pd
+  flights = pd.read_csv("/data/flights-sample/flights.csv")
+source_code: |
+  result <- flights |>
+    filter(!is.na(air_time)) |>
+    mutate(speed = distance / air_time * 60) |>
+    arrange(desc(speed)) |>
+    slice_head(n = 5) |>
+    select(carrier, flight, origin, dest, speed)
+starter: |
+  result = flights
+solution: |
+  result = (
+      flights.dropna(subset=["air_time"])
+      .assign(speed=lambda d: d["distance"] / d["air_time"] * 60)
+      .sort_values("speed", ascending=False, kind="stable")
+      .head(5)[["carrier", "flight", "origin", "dest", "speed"]]
+      .reset_index(drop=True)
+  )
+compare:
+- name: result
+  options:
+    tolerance: 1.0e-09
+hints:
+- '`.assign(speed=lambda d: ...)` is `mutate`; `.sort_values(ascending=False)` is `arrange(desc())`.'
+explanation: |
+  `filter`, `mutate`, `arrange`, `slice_head` and `select` map to `dropna`/boolean masks, `assign`,
+  `sort_values`, `head` and column selection. `kind="stable"` keeps file order among ties, as `arrange`
+  does, so both versions agree even when two flights have the same speed.

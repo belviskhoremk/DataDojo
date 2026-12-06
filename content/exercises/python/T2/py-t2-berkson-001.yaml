@@ -1,0 +1,53 @@
+id: py-t2-berkson-001
+title: Selection creates a correlation
+language: python
+type: write
+module: T2
+skills:
+- trap.selection
+- stats.simulation
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 5
+interview: true
+packages:
+- numpy
+prompt: |
+  A selective programme admits applicants whose `talent + grades` is in the top 10%. Talent and grades are
+  independent in the population (simulated below). Store the correlation between talent and grades among
+  all applicants in `r_all` and among the admitted in `r_admitted`.
+setup: |
+  import numpy as np
+  rng = np.random.default_rng(3)
+  talent = rng.normal(size=20_000)
+  grades = rng.normal(size=20_000)
+starter: |
+  r_all = np.corrcoef(talent, grades)[0, 1]
+  r_admitted = r_all
+solution: |
+  r_all = np.corrcoef(talent, grades)[0, 1]
+  score = talent + grades
+  admitted = score >= np.quantile(score, 0.9)
+  r_admitted = np.corrcoef(talent[admitted], grades[admitted])[0, 1]
+checks:
+- kind: compare_object
+  name: r_all
+  options:
+    tolerance: 1.0e-09
+- kind: compare_object
+  name: r_admitted
+  options:
+    tolerance: 1.0e-09
+  hint: Admit those with `talent + grades` at or above the 90th percentile, then correlate within that group.
+hints:
+- '`np.quantile(score, 0.9)` is the admission cut-off.'
+explanation: |
+  In the whole population the correlation is about 0; among the admitted it is strongly negative (about
+  -0.7). Selecting on a sum forces a trade-off: an admitted student with low grades must have high
+  talent. This is Berkson's paradox, and it shows up whenever a dataset only contains selected cases
+  (hospital patients, published studies, hired candidates). Ask how rows got into your data.
+other_language:
+  r: |
+    admitted <- talent + grades >= quantile(talent + grades, 0.9); cor(talent[admitted], grades[admitted])

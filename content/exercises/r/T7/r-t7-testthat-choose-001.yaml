@@ -1,0 +1,31 @@
+id: r-t7-testthat-choose-001
+title: What to test in an analysis project
+language: r
+type: choose
+module: T7
+skills:
+- eng.tests
+- validate.tests
+tracks:
+- A
+- C
+difficulty: 2
+estimated_minutes: 2
+packages: []
+prompt: |
+  Your project has functions in `R/` that clean data, compute KPIs and draw figures. Where do
+  `testthat` tests give the most value?
+choices:
+- text: On the cleaning and KPI functions, with small hand-made inputs covering edge cases (missing values, duplicates, empty
+    groups), plus a few checks on invariants of the real outputs.
+  correct: true
+  why: That is where silent errors change numbers; tests pin down the definitions.
+- text: On ggplot theme settings, pixel by pixel.
+  correct: false
+  why: Brittle and low value; check figures by looking at them or with structural checks.
+- text: Nowhere; analysis code is run once.
+  correct: false
+  why: Analysis code is rerun whenever data change, and its errors reach decisions.
+explanation: |
+  `usethis::use_testthat()` sets up `tests/testthat/`, and `devtools::test()` (or `testthat::test_dir()`)
+  runs it. Name tests after the behaviour they protect, so a failure message explains itself.

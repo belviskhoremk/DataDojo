@@ -1,0 +1,45 @@
+id: db-pregel-max-001
+title: Every sensor learns the maximum
+type: db
+sandbox: pregel
+language: python
+module: DB10
+skills:
+- pregel.bsp
+- pregel.halting
+difficulty: 2
+estimated_minutes: 6
+fixture: pregel/ring.json
+sources:
+  course:
+  - 'Chapter 5-2: Pregel'
+prompt: |
+  Eight sensors form a directed ring; each holds a reading as its value. Every vertex must end with the largest
+  reading in the ring. This program spreads the maximum correctly, but the run never ends. Fix it so the job stops
+  after at most 9 supersteps.
+starter_python: |
+  def compute(vertex, messages, superstep):
+      if superstep == 0:
+          vertex.send_to_neighbors(vertex.value)
+      elif messages and max(messages) > vertex.value:
+          vertex.value = max(messages)
+          vertex.send_to_neighbors(vertex.value)
+solution_python: |
+  def compute(vertex, messages, superstep):
+      if superstep == 0:
+          vertex.send_to_neighbors(vertex.value)
+      elif messages and max(messages) > vertex.value:
+          vertex.value = max(messages)
+          vertex.send_to_neighbors(vertex.value)
+      vertex.vote_to_halt()
+checks:
+- kind: pregel_result
+- kind: pregel_supersteps_max
+  value: 9
+hints:
+- What makes a vertex inactive?
+explanation: |
+  A vertex that votes to halt sleeps until a message wakes it. The job ends when every vertex is asleep and no
+  message is in flight. Here each vertex sends only when its value grows, so the messages die out; but without
+  `vote_to_halt()` every vertex stays active forever. On a ring of n vertices the maximum needs n - 1 supersteps to
+  travel round, plus the first and the last.

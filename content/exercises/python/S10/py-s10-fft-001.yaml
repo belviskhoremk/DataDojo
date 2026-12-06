@@ -1,0 +1,60 @@
+id: py-s10-fft-001
+title: Find the cycles in hourly rentals
+language: python
+type: write
+module: S10
+skills:
+- sig.fft
+tracks:
+- B
+- C
+difficulty: 4
+estimated_minutes: 8
+packages:
+- numpy
+- pandas
+datasets:
+- bike-sharing
+prompt: |
+  `x` is the hourly rental series (missing hours interpolated) with its mean removed. Compute the power
+  spectrum with `np.fft.rfft` and the matching frequencies (cycles per hour) with `np.fft.rfftfreq`.
+  Among periods shorter than 1,000 hours, store the period in hours of the strongest peak in `period_1`
+  and of the second strongest in `period_2`.
+setup: |
+  import numpy as np
+  import pandas as pd
+  hour = pd.read_csv("/data/bike-sharing/hour.csv", parse_dates=["dteday"])
+  ts = hour["dteday"] + pd.to_timedelta(hour["hr"], unit="h")
+  s = hour.set_index(ts)["cnt"].asfreq("h").interpolate()
+  x = s.to_numpy() - s.mean()
+starter: |
+  period_1 = None
+  period_2 = None
+solution: |
+  power = np.abs(np.fft.rfft(x)) ** 2
+  freq = np.fft.rfftfreq(len(x), d=1)
+  keep = freq > 1 / 1000
+  order = np.argsort(power[keep])[::-1]
+  periods = 1 / freq[keep][order]
+  period_1, period_2 = float(periods[0]), float(periods[1])
+checks:
+- kind: compare_object
+  name: period_1
+  options:
+    tolerance: 1.0e-06
+- kind: compare_object
+  name: period_2
+  options:
+    tolerance: 1.0e-06
+hints:
+- '`d=1` means one sample per hour, so frequencies are in cycles per hour and the period is `1 / freq`.'
+- Exclude frequency 0 and long periods with `freq > 1 / 1000`.
+explanation: |
+  The strongest cycle is 24 hours and the second 12 hours: the daily cycle is not a sine wave (two rush
+  hours), so its shape needs a harmonic at twice the frequency. Long periods (a year, the two-year trend)
+  carry power too, which is why the question restricts the range. The FFT assumes evenly spaced samples
+  without gaps, hence `asfreq("h")` and interpolation first.
+other_language:
+  r: |
+    p <- Mod(fft(x))^2
+    freq <- (seq_along(x) - 1) / length(x)

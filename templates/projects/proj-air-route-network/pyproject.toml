@@ -1,0 +1,18 @@
+[project]
+name = "airnet"
+version = "0.1.0"
+description = "The world air route network as a graph (DataDojo project pack)"
+requires-python = ">=3.11"
+dependencies = [
+    "pandas>=2.2",
+    "numpy>=1.26",
+    "networkx>=3.2",
+    "matplotlib>=3.8",
+]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

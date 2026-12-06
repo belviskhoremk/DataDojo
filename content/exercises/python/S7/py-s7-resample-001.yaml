@@ -1,0 +1,42 @@
+id: py-s7-resample-001
+title: Monthly averages from daily orders
+language: python
+type: write
+module: S7
+skills:
+- ts.resample
+tracks:
+- B
+- C
+difficulty: 2
+estimated_minutes: 4
+packages:
+- pandas
+datasets:
+- seasonal-demand
+prompt: |
+  `orders` is a daily Series indexed by date (with four missing days during an outage). Store `monthly`,
+  the mean daily orders per calendar month, indexed by the first day of each month.
+setup: |
+  import pandas as pd
+  daily = pd.read_csv("/data/seasonal-demand/daily_orders.csv", parse_dates=["date"]).set_index("date")
+  orders = daily["orders"].astype(float)
+starter: |
+  monthly = orders.resample("ME").sum()
+solution: |
+  monthly = orders.resample("MS").mean()
+checks:
+- kind: compare_object
+  name: monthly
+  options:
+    tolerance: 1.0e-09
+  hint: Use `resample("MS")` (month start) and `.mean()`; a sum would make February look worse just for having fewer days.
+hints:
+- '`resample(rule)` groups by time bins; `"MS"` labels each month by its first day, `"ME"` by its last.'
+explanation: |
+  Monthly means compare months of different lengths fairly, and the outage days simply drop out of
+  March 2024's mean (a sum would show a fake dip). Resampling is a group-by on time bins: choose the bin
+  (`MS`, `W-MON`, `h`), the label and the aggregate deliberately.
+other_language:
+  r: |
+    monthly <- daily |> summarise(orders = mean(orders, na.rm = TRUE), .by = c(month = floor_date(date, "month")))

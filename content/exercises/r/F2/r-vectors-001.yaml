@@ -1,0 +1,46 @@
+id: r-vectors-001
+title: Temperatures in Fahrenheit
+language: r
+type: write
+module: F2
+skills:
+- r.vectors
+- r.vectorization
+tracks:
+- A
+difficulty: 1
+estimated_minutes: 3
+sources:
+  course:
+  - 'R basics: vectors, types and missing values'
+  r4ds:
+  - 27
+prompt: |
+  A week of daily maximum temperatures in Lomé is stored in `temp_c` (degrees Celsius).
+  Create `temp_f` with the same temperatures in Fahrenheit (F = C x 9/5 + 32), without a loop.
+setup: |
+  temp_c <- c(31.2, 30.8, 32.5, 33.1, 31.9, 30.4, 29.8)
+starter: |
+  temp_f <- NULL
+solution: |
+  temp_f <- temp_c * 9 / 5 + 32
+checks:
+- kind: compare_object
+  name: temp_f
+  options:
+    tolerance: 0.001
+- kind: code_avoids
+  pattern: \bfor\s*\(
+  message: 'Arithmetic in R is vectorised: `temp_c * 9 / 5` works on all seven values at once, no loop needed.'
+hints:
+- Arithmetic operators apply element by element to a whole vector.
+explanation: |
+  `temp_c * 9 / 5 + 32` multiplies, divides and adds on every element. R recycles the
+  single numbers 9, 5 and 32 to the length of `temp_c`. This is vectorisation: the loop happens
+  inside compiled code, which is shorter to write and much faster than an R `for` loop.
+other_language:
+  python: |
+    import numpy as np
+    temp_f = np.array(temp_c) * 9 / 5 + 32
+pitfalls:
+- 'A Python list does not do this: `[31.2, 30.8] * 2` repeats the list. Use a NumPy array or pandas Series.'

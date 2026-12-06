@@ -1,0 +1,29 @@
+id: db-mr-ecosystem-002
+title: The Hadoop stack
+type: choose
+language: sql
+module: DB11
+skills:
+- mr.ecosystem
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+sources:
+  course:
+  - 'Course description: HDFS, GFS, MapReduce, Hadoop'
+prompt: |
+  Match the role: storage, resource management, SQL on files, wide-column store. Which list is in that order?
+choices:
+- text: HDFS, YARN, Hive, HBase
+  correct: true
+  why: HDFS stores, YARN allocates containers, Hive compiles SQL to jobs, HBase serves rows.
+- text: YARN, HDFS, HBase, Hive
+  correct: false
+  why: YARN schedules; HDFS stores; Hive is the SQL layer.
+- text: Hive, HBase, HDFS, YARN
+  correct: false
+  why: Hive does not store data by itself; it reads files in HDFS.
+explanation: |
+  YARN separated resource management from the MapReduce engine (Hadoop 2), which let Spark, Tez and others run on
+  the same cluster and data.

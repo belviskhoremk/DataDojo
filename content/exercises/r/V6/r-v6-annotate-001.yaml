@@ -1,0 +1,69 @@
+id: r-v6-annotate-001
+title: Annotate the record year
+language: r
+type: write
+module: V6
+skills:
+- viz.annotation
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 6
+packages:
+- dplyr
+- readr
+- ggplot2
+datasets:
+- weather-lome-lux
+prompt: |
+  `annual` holds Luxembourg's annual mean temperature, 2015 to 2024. Make `p`: points joined by a line,
+  plus an annotation pointing out the warmest year: a text label (with `annotate("text", ...)`) and an
+  arrow or segment (with `annotate("segment", ...)`) towards the point. Add a title that states the
+  finding.
+setup: |
+  library(dplyr)
+  library(ggplot2)
+  daily <- readr::read_csv("/data/weather-lome-lux/daily.csv", show_col_types = FALSE)
+  annual <- daily |> filter(city == "Luxembourg") |>
+    mutate(year = as.integer(format(date, "%Y"))) |>
+    summarise(temp = mean(temperature_2m_mean), .by = year)
+starter: |
+  p <- ggplot(annual, aes(year, temp)) + geom_line() + geom_point()
+solution: |
+  top <- annual |> slice_max(temp, n = 1)
+  p <- ggplot(annual, aes(year, temp)) +
+    geom_line(colour = "grey50") +
+    geom_point(size = 2) +
+    annotate("segment", x = top$year - 1.5, y = top$temp + 0.3, xend = top$year - 0.1, yend = top$temp + 0.05,
+             arrow = arrow(length = unit(2, "mm"))) +
+    annotate("text", x = top$year - 1.6, y = top$temp + 0.3, label = paste0("Warmest: ", top$year), hjust = 1) +
+    scale_x_continuous(breaks = 2015:2024) +
+    labs(title = paste0("Luxembourg's warmest recent year was ", top$year), x = NULL, y = "Annual mean temperature (°C)")
+checks:
+- kind: plot
+  object: p
+  expect:
+    geoms:
+    - line
+    - point
+    labels:
+    - title
+- kind: custom
+  name: text and pointer
+  code: |
+    geoms <- vapply(user$p$layers, function(l) class(l$geom)[1], character(1))
+    has_text <- any(geoms %in% c("GeomText", "GeomLabel"))
+    has_pointer <- any(geoms %in% c("GeomSegment", "GeomCurve"))
+    passed <- has_text && has_pointer
+    message <- if (passed) "The annotation has a label and a pointer." else "Add both `annotate(\"text\", ...)` and `annotate(\"segment\", ..., arrow = arrow())`."
+hints:
+- '`slice_max(temp, n = 1)` finds the warmest year; use its values for the coordinates.'
+- '`annotate()` adds a single element without a data frame.'
+explanation: |
+  The annotation carries the message to where the reader is looking. Compute positions from the data
+  (`top$year`, `top$temp`) rather than typing numbers, so the chart stays right when the data are updated.
+  Keep annotations few: one or two per chart, each saying something the axes cannot.
+other_language:
+  python: |
+    ax.annotate(f"Warmest: {year}", xy=(year, temp), xytext=(year - 2, temp + 0.3), arrowprops=dict(arrowstyle="->"))

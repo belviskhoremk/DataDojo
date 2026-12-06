@@ -1,0 +1,39 @@
+id: py-multiple-holm-001
+title: Holm correction
+language: python
+type: write
+module: S3
+skills:
+- stats.multiple
+tracks:
+- B
+difficulty: 2
+estimated_minutes: 3
+packages:
+- statsmodels
+datasets: []
+sources:
+  course:
+  - Multiple testing
+prompt: |
+  Five metrics have p-values `[0.001, 0.01, 0.02, 0.04, 0.3]`. Apply Holm's method at 5% with
+  `statsmodels.stats.multitest.multipletests` and store the boolean decisions in `reject` as a list.
+starter: |
+  pvals = [0.001, 0.01, 0.02, 0.04, 0.3]
+  reject = None
+solution: |
+  from statsmodels.stats.multitest import multipletests
+  pvals = [0.001, 0.01, 0.02, 0.04, 0.3]
+  reject = list(multipletests(pvals, alpha=0.05, method="holm")[0])
+checks:
+- kind: compare_object
+  name: reject
+hints:
+- '`multipletests` returns a tuple; the first element is the reject array.'
+explanation: |
+  Holm compares the sorted p-values with 0.05/5, 0.05/4, 0.05/3, ... and stops at the first failure:
+  0.001 < 0.01, 0.01 < 0.0125, but 0.02 > 0.0167, so only two metrics survive. Without correction, four
+  would have looked significant.
+other_language:
+  r: |
+    reject <- p.adjust(pvals, method = "holm") < 0.05

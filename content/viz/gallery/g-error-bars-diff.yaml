@@ -1,0 +1,28 @@
+id: g-error-bars-diff
+title: Plot the difference with its interval
+verdict: good
+question_type: uncertainty
+chart_type: dot and interval
+language: python
+packages: [pandas, numpy, matplotlib]
+datasets: [ab-test-checkout]
+code: |
+  import numpy as np
+  import pandas as pd
+  import matplotlib.pyplot as plt
+  s = pd.read_csv("/data/ab-test-checkout/sessions.csv")
+  rows = []
+  for dev, g in s.groupby("device"):
+      t, c = g[g.variant == "treatment"].converted, g[g.variant == "control"].converted
+      d = t.mean() - c.mean()
+      se = np.sqrt(t.var(ddof=1) / len(t) + c.var(ddof=1) / len(c))
+      rows.append((dev, d * 100, 1.96 * se * 100))
+  r = pd.DataFrame(rows, columns=["device", "diff", "half"])
+  fig, ax = plt.subplots(figsize=(6, 2.8))
+  ax.errorbar(r["diff"], r["device"], xerr=r["half"], fmt="o", capsize=4)
+  ax.axvline(0, color="grey", linewidth=0.8)
+  ax.set_xlabel("Conversion lift, treatment minus control (points, 95% CI)")
+  ax.set_title("Only desktop shows a lift clearly above zero")
+alt: Three dots with horizontal intervals for desktop, mobile and tablet; only desktop's interval excludes zero.
+explanation: |
+  The decision depends on the difference, so plot the difference, with its interval and a zero line.

@@ -1,0 +1,28 @@
+id: db-mongo-find-007
+title: Drivers who speak English
+type: db
+sandbox: mongo
+module: DB6
+skills:
+- mongo.crud
+- mongo.model
+difficulty: 1
+estimated_minutes: 3
+fixture: mongo/rides.json
+sources:
+  course:
+  - 'Chapter 2: MongoDB'
+prompt: |
+  Each driver has an array `languages` of language codes. Return the `name` (without `_id`) of every driver whose
+  languages include "en".
+starter: |
+  db.drivers.find({ languages: ["en"] }, { _id: 0, name: 1 })
+solution: |
+  db.drivers.find({ languages: "en" }, { _id: 0, name: 1 })
+checks:
+- kind: mongo_result
+hints:
+- Comparing an array field with a single value tests membership.
+explanation: |
+  A scalar in the filter matches an array field when any element equals it. That one rule makes many document
+  queries short, and it is why a multikey index can index every element of an array.

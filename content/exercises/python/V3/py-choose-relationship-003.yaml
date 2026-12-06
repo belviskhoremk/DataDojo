@@ -1,0 +1,54 @@
+id: py-choose-relationship-003
+title: Transparent points
+language: python
+type: write
+module: V3
+skills:
+- viz.choose_relationship
+- viz.mpl_styling
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- pandas
+- matplotlib
+datasets:
+- flights-sample
+prompt: |
+  Draw arrival delay (y) against departure delay (x) for all flights as a scatter plot with small points
+  (`s=4`) and transparency `alpha` of at most 0.2, so dense areas look darker. Label both axes.
+setup: |
+  import pandas as pd
+  import matplotlib.pyplot as plt
+  flights = pd.read_csv("/data/flights-sample/flights.csv")
+starter: |
+  fig, ax = plt.subplots()
+  ax.scatter(flights["dep_delay"], flights["arr_delay"])
+solution: |
+  fig, ax = plt.subplots()
+  ax.scatter(flights["dep_delay"], flights["arr_delay"], s=4, alpha=0.15)
+  ax.set_xlabel("Departure delay (min)")
+  ax.set_ylabel("Arrival delay (min)")
+checks:
+- kind: plot
+  expect:
+    geoms:
+    - point
+    labels:
+    - x
+    - y
+- kind: custom
+  name: transparent
+  code: |
+    a = user.fig.axes[0].collections[0].get_alpha()
+    passed = a is not None and a <= 0.2
+    message = "Points are transparent." if passed else "Set `alpha=` to 0.2 or less so overlapping points build up density."
+hints:
+- '`ax.scatter(x, y, s=4, alpha=0.15)`'
+explanation: |
+  With transparency, ten overlapping points look darker than one, so the plot shows where the data is
+  concentrated. Most flights cluster near zero; late departures arrive late almost one for one.
+other_language:
+  r: |
+    ggplot(flights, aes(dep_delay, arr_delay)) + geom_point(size = 0.5, alpha = 0.15)

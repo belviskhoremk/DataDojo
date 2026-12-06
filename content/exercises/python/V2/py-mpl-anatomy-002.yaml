@@ -1,0 +1,50 @@
+id: py-mpl-anatomy-002
+title: Figure, axes, labels
+language: python
+type: write
+module: V2
+skills:
+- viz.mpl_anatomy
+- viz.labels
+tracks:
+- A
+difficulty: 1
+estimated_minutes: 4
+packages:
+- pandas
+- matplotlib
+datasets:
+- bike-sharing
+prompt: |
+  Using the object-oriented interface (`fig, ax = plt.subplots()`), draw daily rentals (`cnt`) over
+  `dteday` as a line, with a title stating the finding, an x label and a y label set on `ax`.
+setup: |
+  import pandas as pd
+  import matplotlib.pyplot as plt
+  bikes = pd.read_csv("/data/bike-sharing/day.csv", parse_dates=["dteday"])
+starter: |
+  plt.plot(bikes["dteday"], bikes["cnt"])
+solution: |
+  fig, ax = plt.subplots(figsize=(9, 3.5))
+  ax.plot(bikes["dteday"], bikes["cnt"], linewidth=0.8)
+  ax.set_title("Rentals rose about 65% from 2011 to 2012, peaking each summer")
+  ax.set_xlabel("Date")
+  ax.set_ylabel("Rentals per day")
+checks:
+- kind: plot
+  expect:
+    geoms:
+    - line
+    labels:
+    - title
+    - x
+    - y
+hints:
+- '`ax.set_title()`, `ax.set_xlabel()`, `ax.set_ylabel()`'
+explanation: |
+  A Figure is the canvas; each Axes is one plot with its own data, scales and labels. Calling methods on
+  `ax` says exactly which plot you change, which matters as soon as there are two. The `plt.*` functions
+  act on whichever Axes happens to be current.
+other_language:
+  r: |
+    ggplot(bikes, aes(dteday, cnt)) + geom_line() + labs(title = "...", x = "Date", y = "Rentals per day")

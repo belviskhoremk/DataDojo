@@ -1,0 +1,23 @@
+id: g-map-free-choropleth
+title: A dot plot instead of a map for few regions
+verdict: good
+question_type: geography
+chart_type: dot
+language: r
+packages: [ggplot2, dplyr, readr]
+datasets: [wdi-west-africa]
+code: |
+  library(ggplot2)
+  library(dplyr)
+  wdi <- readr::read_csv("/data/wdi-west-africa/indicators_long.csv", show_col_types = FALSE)
+  d <- wdi |> filter(indicator == "EG.ELC.ACCS.ZS", year == 2021, iso3 != "LUX", !is.na(value))
+  ggplot(d, aes(value, reorder(iso3, value))) +
+    geom_segment(aes(x = 0, xend = value, yend = reorder(iso3, value)), colour = "grey80") +
+    geom_point(size = 3, colour = "#1f4e79") +
+    labs(title = "In 2021, electricity access ranged from about one in five people to almost nine in ten",
+         x = "% of population with access to electricity", y = NULL) +
+    theme_minimal()
+alt: A lollipop chart of electricity access by country, sorted, from Niger and Burkina Faso at the bottom to Ghana at the top.
+explanation: |
+  Maps emphasise area, so large, sparsely populated countries dominate. For nine countries and one value
+  each, a sorted dot plot compares them more accurately. Use a map when location itself matters.

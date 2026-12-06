@@ -1,0 +1,30 @@
+id: db-graph-scaling-001
+title: Why sharding a graph hurts
+type: choose
+language: sql
+module: DB9
+skills:
+- graph.scaling
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 4
+sources:
+  course:
+  - 'Chapter 5: Graph, Neo4j'
+  docs:
+  - https://neo4j.com/docs/cypher-manual/current/
+prompt: A social graph is split over 4 servers by hashing user ids. What happens to a friends-of-friends query?
+choices:
+- text: Most hops cross servers, because neighbours rarely land on the same shard; each crossing is a network round trip.
+  correct: true
+  why: Random partitioning cuts most edges.
+- text: It becomes 4 times faster, since 4 servers work in parallel.
+  correct: false
+  why: Traversals are sequential hop by hop; parallelism does not remove the network hops.
+- text: Nothing changes, because the query only touches one user.
+  correct: false
+  why: It touches the friends and their friends, spread across shards.
+explanation: Finding a partition that cuts few edges is NP-hard in general, and graphs keep changing. That is why Neo4j scales
+  reads with replicas rather than sharding a single graph, and why systems like Pregel accept the network cost for whole-graph
+  batch jobs.

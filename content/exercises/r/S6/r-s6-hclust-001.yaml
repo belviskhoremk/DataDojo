@@ -1,0 +1,45 @@
+id: r-s6-hclust-001
+title: Ward's clustering of penguins
+language: r
+type: write
+module: S6
+skills:
+- ml.hclust
+tracks:
+- B
+- C
+difficulty: 2
+estimated_minutes: 4
+packages:
+- readr
+datasets:
+- penguins
+prompt: |
+  Run hierarchical clustering on the scaled measurements (`hclust(dist(scale(x)), method = "ward.D2")`),
+  cut the tree into 3 clusters, and store the cluster labels in `cl` and the cross-tabulation
+  `table(cl, penguins$species)` in `tab`.
+setup: |
+  penguins <- readr::read_csv("/data/penguins/penguins.csv", show_col_types = FALSE)
+  penguins <- penguins[complete.cases(penguins[, c("bill_length_mm", "bill_depth_mm", "flipper_length_mm", "body_mass_g")]), ]
+  x <- penguins[, c("bill_length_mm", "bill_depth_mm", "flipper_length_mm", "body_mass_g")]
+starter: |
+  cl <- NA
+  tab <- NA
+solution: |
+  hc <- hclust(dist(scale(x)), method = "ward.D2")
+  cl <- cutree(hc, k = 3)
+  tab <- table(cl, penguins$species)
+checks:
+- kind: compare_object
+  name: cl
+hints:
+- '`cutree(hc, k = 3)` returns one label per row.'
+explanation: |
+  Ward's method recovers the species almost perfectly: only 11 Chinstraps join the Adelie cluster
+  (purity 0.97). Hierarchical clustering gives the whole tree, so you can cut at any k, and it is
+  deterministic: no seeds needed. Ward's merges the pair of clusters that least increases the
+  within-cluster variance, which favours compact, similar-sized groups.
+other_language:
+  python: |
+    from scipy.cluster.hierarchy import linkage, fcluster
+    cl = fcluster(linkage(Z, method="ward"), t=3, criterion="maxclust")

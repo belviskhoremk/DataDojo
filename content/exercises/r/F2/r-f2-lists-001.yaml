@@ -1,0 +1,50 @@
+id: r-f2-lists-001
+title: Single and double brackets on a config list
+language: r
+type: write
+module: F2
+skills:
+- r.lists
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages: []
+prompt: |
+  `cfg` is a nested list of settings. Store in `alpha` the number `0.1` (the model's `alpha` parameter),
+  in `model_part` a list containing only the `model` element (still a list with one element named
+  `model`), and in `n_settings` the number of top-level settings.
+setup: |
+  cfg <- list(
+    model = list(name = "ridge", params = list(alpha = 0.1, max_iter = 500)),
+    seed = 42,
+    features = c("age", "income")
+  )
+starter: |
+  alpha <- cfg["model"]
+  model_part <- cfg[["model"]]
+  n_settings <- NA
+solution: |
+  alpha <- cfg$model$params$alpha
+  model_part <- cfg["model"]
+  n_settings <- length(cfg)
+checks:
+- kind: compare_object
+  name: alpha
+- kind: compare_object
+  name: model_part
+- kind: compare_object
+  name: n_settings
+  options:
+    check_types: false
+hints:
+- '`[[` and `$` take one element out of the list; `[` keeps the list wrapper.'
+- Chain `$` to go down several levels.
+explanation: |
+  `cfg["model"]` is a list containing the model element (the train carriage with its contents);
+  `cfg[["model"]]` is the element itself (the contents). Mixing them up is the most common list bug.
+other_language:
+  python: |
+    alpha = cfg["model"]["params"]["alpha"]
+    model_part = {"model": cfg["model"]}
+    n_settings = len(cfg)

@@ -1,0 +1,29 @@
+id: py-f4-views-choose-001
+title: Standardise without touching the raw data
+language: python
+type: choose
+module: F4
+skills:
+- np.views_copies
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 2
+packages: []
+prompt: |
+  `X` is the raw feature matrix. Which line standardises the first two columns into `Z` while leaving `X`
+  unchanged?
+choices:
+- text: '`Z = X[:, :2].copy(); Z -= Z.mean(axis=0); Z /= Z.std(axis=0)`'
+  correct: true
+  why: The copy is independent, so in-place operations on Z cannot reach X.
+- text: '`Z = X[:, :2]; Z -= Z.mean(axis=0); Z /= Z.std(axis=0)`'
+  correct: false
+  why: The slice is a view, so the in-place operations modify X too.
+- text: '`Z = X; Z[:, :2] = (Z[:, :2] - Z[:, :2].mean(axis=0)) / Z[:, :2].std(axis=0)`'
+  correct: false
+  why: '`Z = X` is the same array; X is modified.'
+explanation: |
+  In-place operators (`-=`, `/=`) write into existing memory, which is where views bite. Writing
+  `Z = (X[:, :2] - m) / s` creates a new array anyway; in real pipelines, `StandardScaler` returns new
+  arrays and is fitted on training data only.

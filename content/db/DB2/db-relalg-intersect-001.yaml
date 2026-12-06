@@ -1,0 +1,24 @@
+id: db-relalg-intersect-001
+title: Databases and statistics
+type: db
+sandbox: relalg
+module: DB2
+skills:
+- relalg.set_ops
+difficulty: 2
+estimated_minutes: 3
+fixture: relalg/campus.json
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Return the `sid` of students enrolled in both DB and ST.
+starter: |
+  π[sid](σ[cid = 'DB' ∧ cid = 'ST'](Enrolled))
+solution: |
+  π[sid](σ[cid = 'DB'](Enrolled)) ∩ π[sid](σ[cid = 'ST'](Enrolled))
+hints:
+- A single tuple cannot have cid = 'DB' and cid = 'ST' at the same time.
+explanation: |
+  Selection tests one tuple at a time. "Both" relates two different tuples of Enrolled, so it needs either an
+  intersection of two projections or a self-join.

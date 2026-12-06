@@ -1,0 +1,50 @@
+id: r-t2-sophomore-slump-001
+title: The second-album slump
+language: r
+type: write
+module: T2
+skills:
+- trap.regression_mean
+- stats.simulation
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 5
+packages:
+- dplyr
+prompt: |
+  Each of 500 schools has a stable quality, and each year's average score is quality plus noise. The
+  ministry names the 50 worst schools of year 1 and sends them inspectors. Without any effect from the
+  inspectors (none is simulated), compute `gain_worst`, the mean change from year 1 to year 2 for the 50
+  worst year-1 schools, and `gain_all`, the mean change for all schools.
+setup: |
+  library(dplyr)
+  set.seed(23)
+  schools <- tibble(quality = rnorm(500, 500, 30)) |>
+    mutate(year1 = quality + rnorm(500, 0, 25), year2 = quality + rnorm(500, 0, 25))
+starter: |
+  gain_worst <- NA
+  gain_all <- mean(schools$year2 - schools$year1)
+solution: |
+  worst <- schools |> slice_min(year1, n = 50)
+  gain_worst <- mean(worst$year2 - worst$year1)
+  gain_all <- mean(schools$year2 - schools$year1)
+checks:
+- kind: compare_object
+  name: gain_worst
+  options:
+    tolerance: 1.0e-09
+- kind: compare_object
+  name: gain_all
+  options:
+    tolerance: 1.0e-09
+hints:
+- '`slice_min(year1, n = 50)` keeps the 50 lowest year-1 scores.'
+explanation: |
+  The worst schools improve by more than 20 points on average while the average school does not change:
+  the inspectors would get credit for regression to the mean. To evaluate them, randomly choose which of
+  the low scorers get inspected, or compare with similar schools just above the cut-off.
+other_language:
+  python: |
+    worst = schools.nsmallest(50, "year1"); gain_worst = (worst["year2"] - worst["year1"]).mean()

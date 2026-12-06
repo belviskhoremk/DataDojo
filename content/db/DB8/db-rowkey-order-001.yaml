@@ -1,0 +1,35 @@
+id: db-rowkey-order-001
+title: The latest readings first
+type: db
+sandbox: rowkey
+module: DB8
+skills:
+- hbase.rowkey
+difficulty: 3
+estimated_minutes: 6
+fixture: rowkey/air.json
+sources:
+  course:
+  - 'Chapter 4: Column-oriented, HBase'
+  docs:
+  - https://hbase.apache.org/book.html#reverse.timestamp
+prompt: |
+  The station dashboard shows the 4 most recent readings of one pollutant (q2), and analysts pull a time window
+  (q4). Design a key that serves both with a single scan reading only returned rows. Scans in this store only go
+  forward, from the smallest key.
+starter: |
+  {station}#{pollutant}#{pad(ts, 10)}
+solution: |
+  {station}#{pollutant}#{rev(ts, 10)}
+checks:
+- kind: rowkey_scans
+  queries:
+  - q2
+  - q4
+hints:
+- With ascending timestamps the newest reading is the last one of the prefix.
+- '`rev(ts, 10)` stores 9999999999 minus ts, padded to 10 digits.'
+explanation: |
+  A reverse timestamp makes the newest row the first one under the prefix, so "latest 4" is a scan that stops
+  after 4 rows. A time window still becomes one contiguous range, only with its bounds swapped. HBase can scan
+  in reverse too, but reverse scans are slower; designing the key for the hot query is the common practice.

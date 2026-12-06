@@ -1,0 +1,30 @@
+id: py-t8-l1-l2-choose-001
+title: Lasso or ridge?
+language: python
+type: choose
+module: T8
+skills:
+- interview.ml
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 2
+interview: true
+packages: []
+prompt: |
+  You have 500 candidate features, many of them irrelevant, and you want a model whose coefficients are
+  exactly zero for features that do not matter. Which penalty fits?
+choices:
+- text: L1 (lasso), whose penalty sets some coefficients exactly to zero.
+  correct: true
+  why: The corners of the L1 constraint make exact zeros likely; it performs feature selection.
+- text: L2 (ridge), which shrinks all coefficients smoothly.
+  correct: false
+  why: Ridge shrinks towards zero but almost never reaches it.
+- text: No penalty, then drop features with p > 0.05.
+  correct: false
+  why: With 500 features, p-value screening is unstable and inflates false positives.
+explanation: |
+  With groups of correlated features lasso tends to pick one at random; elastic net (a mix of L1 and
+  L2) keeps groups together. Standardise features first, or the penalty treats them unequally.

@@ -1,0 +1,48 @@
+id: py-s8-naive-bayes-001
+title: Naive Bayes on word counts
+language: python
+type: write
+module: S8
+skills:
+- text.classify
+- text.counts
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 6
+packages:
+- pandas
+- scikit-learn
+datasets:
+- sms-spam
+prompt: |
+  With the same split as before (75/25, stratified, `random_state=42`), fit `CountVectorizer()` followed
+  by `MultinomialNB()`. Store the test F1 score for spam in `f1_nb`.
+setup: |
+  import pandas as pd
+  from sklearn.model_selection import train_test_split
+  from sklearn.pipeline import make_pipeline
+  from sklearn.feature_extraction.text import CountVectorizer
+  from sklearn.naive_bayes import MultinomialNB
+  from sklearn.metrics import f1_score
+  sms = pd.read_csv("/data/sms-spam/messages.csv")
+  y = (sms["label"] == "spam").astype(int)
+  X_train, X_test, y_train, y_test = train_test_split(sms["text"], y, test_size=0.25, stratify=y, random_state=42)
+starter: |
+  f1_nb = None
+solution: |
+  model = make_pipeline(CountVectorizer(), MultinomialNB()).fit(X_train, y_train)
+  f1_nb = f1_score(y_test, model.predict(X_test))
+checks:
+- kind: value_range
+  name: f1_nb
+  min: 0.92
+  max: 0.96
+hints:
+- Multinomial naive Bayes expects counts, so use `CountVectorizer`.
+explanation: |
+  About 0.94, better than the default TF-IDF logistic regression (about 0.92) and trained in
+  milliseconds. Naive Bayes assumes words are independent given the label, which is false, yet its
+  ranking of messages is often good: a classic strong baseline for short texts. Always try it before
+  anything heavier.

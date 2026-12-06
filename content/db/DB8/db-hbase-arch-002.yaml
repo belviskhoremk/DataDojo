@@ -1,0 +1,30 @@
+id: db-hbase-arch-002
+title: Who finds the region?
+type: choose
+language: sql
+module: DB8
+skills:
+- hbase.architecture
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 4
+sources:
+  course:
+  - 'Chapter 4: Column-oriented, HBase'
+prompt: |
+  How does an HBase client find the RegionServer that holds row `p101` of table `products`?
+choices:
+- text: It asks ZooKeeper where the hbase:meta table is, reads meta to find the region whose key range contains the row, caches
+    that location and contacts the RegionServer directly.
+  correct: true
+  why: The master is not on the read or write path; clients cache region locations.
+- text: Every request goes through the HMaster, which forwards it.
+  correct: false
+  why: The master handles assignment, splits and DDL, not data requests.
+- text: It hashes the row key to pick a server, as in Cassandra.
+  correct: false
+  why: HBase partitions by key range, not by hash.
+explanation: |
+  Keeping the master off the data path lets the cluster serve traffic even while the master fails over. Range
+  partitioning is what makes prefix scans efficient, and also what makes increasing keys a hotspot.

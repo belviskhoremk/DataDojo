@@ -1,0 +1,31 @@
+id: py-ensembles-choose-001
+title: Bagging or boosting?
+language: python
+type: choose
+module: S6
+skills:
+- ml.ensembles
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 2
+interview: true
+packages: []
+datasets: []
+prompt: |
+  Which statement about random forests and gradient boosting is correct?
+choices:
+- text: A random forest averages deep trees grown independently to reduce variance; boosting adds shallow trees in sequence,
+    each fixing the errors of the previous ones, to reduce bias.
+  correct: true
+  why: That is the core difference between bagging and boosting.
+- text: Both grow trees in sequence.
+  correct: false
+  why: Forest trees are independent (and can be grown in parallel).
+- text: Boosting cannot overfit, because each tree is small.
+  correct: false
+  why: With too many trees or a high learning rate, boosting overfits; use early stopping on a validation set.
+explanation: |
+  Random forests work well with little tuning. Boosting usually wins on tabular data after tuning the
+  learning rate, number of trees and depth, with early stopping.

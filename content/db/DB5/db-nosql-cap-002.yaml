@@ -1,0 +1,30 @@
+id: db-nosql-cap-002
+title: CA does not exist across a network
+type: choose
+language: sql
+module: DB5
+skills:
+- nosql.cap
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 4
+sources:
+  course:
+  - 'Chapter 1: Intro to NoSQL'
+prompt: |
+  A vendor describes its distributed database as "CA: consistent and available". What is wrong with that claim?
+choices:
+- text: Partitions cannot be ruled out in a distributed system, so it must still choose C or A when one happens; "CA" only
+    describes a single node.
+  correct: true
+  why: P is not a design choice but a fact of networks.
+- text: Nothing; good hardware prevents partitions.
+  correct: false
+  why: Switches fail, links get congested, processes pause; partitions happen.
+- text: CA is impossible even on a single machine.
+  correct: false
+  why: A single-node database is trivially consistent and available while it runs.
+explanation: |
+  The useful reading of CAP is: during a partition, pick C or A. Classify systems by what they do then, and by
+  PACELC's Else for normal operation (MongoDB with majority reads and writes: PC/EC; Cassandra with ONE: PA/EL).

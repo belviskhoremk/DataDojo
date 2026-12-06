@@ -1,0 +1,32 @@
+id: r-s4-interaction-choose-001
+title: Reading a main effect next to an interaction
+language: r
+type: choose
+module: S4
+skills:
+- model.interactions
+- model.interpret
+tracks:
+- A
+- B
+difficulty: 4
+estimated_minutes: 3
+interview: true
+packages: []
+prompt: |
+  In `lm(salary ~ years * remote)`, with `remote` coded 0/1 and `years` of experience from 0 to 30, the
+  coefficient of `remote` is -4,000 and the `years:remote` coefficient is +600. What does -4,000 mean?
+choices:
+- text: The expected salary gap between remote and office workers with zero years of experience.
+  correct: true
+  why: With an interaction, a main effect is the effect when the other variable equals 0.
+- text: Remote workers earn 4,000 less on average.
+  correct: false
+  why: The gap depends on experience; at 20 years it is -4,000 + 20 * 600 = +8,000.
+- text: Remote work lowers salary by 4,000 per year of experience.
+  correct: false
+  why: The per-year difference is the interaction term, +600.
+explanation: |
+  Centre continuous variables (for example years minus their mean) so main effects describe a typical
+  person rather than an edge case, and plot predicted lines per group. Never interpret a main effect in
+  isolation when its interaction is in the model.

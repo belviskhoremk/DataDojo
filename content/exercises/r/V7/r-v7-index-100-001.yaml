@@ -1,0 +1,66 @@
+id: r-v7-index-100-001
+title: Index two series to a common base
+language: r
+type: write
+module: V7
+skills:
+- viz.honest_dual
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 6
+packages:
+- dplyr
+- readr
+- ggplot2
+datasets:
+- wdi-west-africa
+prompt: |
+  For Nigeria, put GDP per capita and population on one honest scale: divide each series by its own 2000
+  value and multiply by 100. Store the indexed data in `idx` (columns `year`, `indicator`, `index`) and
+  draw `p`: one line per indicator, a horizontal reference line at 100, and a title that states the
+  finding.
+setup: |
+  library(dplyr)
+  library(ggplot2)
+  wdi <- readr::read_csv("/data/wdi-west-africa/indicators_long.csv", show_col_types = FALSE)
+  ng <- wdi |> filter(iso3 == "NGA", indicator %in% c("NY.GDP.PCAP.KD", "SP.POP.TOTL"))
+starter: |
+  idx <- ng
+  p <- ggplot(idx, aes(year, value, colour = indicator)) + geom_line()
+solution: |
+  idx <- ng |>
+    mutate(index = 100 * value / value[year == 2000], .by = indicator) |>
+    select(year, indicator, index)
+  p <- ggplot(idx, aes(year, index, colour = indicator)) +
+    geom_hline(yintercept = 100, colour = "grey60") +
+    geom_line(linewidth = 1) +
+    scale_colour_manual(values = c(NY.GDP.PCAP.KD = "#0072B2", SP.POP.TOTL = "#D55E00"),
+                        labels = c("GDP per capita", "Population"), name = NULL) +
+    labs(title = "Since 2015 Nigeria's income per person has fallen while its population kept growing",
+         x = NULL, y = "Index (2000 = 100)")
+checks:
+- kind: compare_object
+  name: idx
+  options:
+    tolerance: 1.0e-09
+    ignore_row_order: true
+- kind: plot
+  object: p
+  expect:
+    geoms:
+    - hline
+    - line
+    labels:
+    - title
+hints:
+- '`value[year == 2000]` inside a grouped `mutate` picks each indicator''s base value.'
+explanation: |
+  Indexing removes units, so both series share one axis honestly: the lines show relative growth from a
+  common starting point. Population is up about 80%; GDP per capita grew faster until 2015 (index 182) and has since
+  fallen back to about 160. The choice of base year matters (a recession year as base flatters later growth), so state
+  it in the axis label.
+other_language:
+  python: |
+    idx = ng.assign(index=ng.groupby("indicator")["value"].transform(lambda v: 100 * v / v.iloc[0]))

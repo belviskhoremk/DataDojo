@@ -1,0 +1,52 @@
+id: r-s10-diff-001
+title: Differencing as a filter
+language: r
+type: write
+module: S10
+skills:
+- sig.filter
+- ts.seasonality
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 4
+packages:
+- dplyr
+- readr
+datasets:
+- seasonal-demand
+prompt: |
+  Fill the outage days by linear interpolation (`approx()`), then compute the lag-7 difference
+  `orders[t] - orders[t - 7]` with `diff(x, lag = 7)`. Store the standard deviation of the filled series
+  in `sd_level` and of the differenced series in `sd_diff7`.
+setup: |
+  library(dplyr)
+  daily <- readr::read_csv("/data/seasonal-demand/daily_orders.csv", show_col_types = FALSE)
+starter: |
+  sd_level <- sd(daily$orders, na.rm = TRUE)
+  sd_diff7 <- NA
+solution: |
+  i <- seq_along(daily$orders)
+  x <- approx(i, daily$orders, xout = i)$y
+  sd_level <- sd(x)
+  sd_diff7 <- sd(diff(x, lag = 7))
+checks:
+- kind: compare_object
+  name: sd_level
+  options:
+    tolerance: 1.0e-09
+- kind: compare_object
+  name: sd_diff7
+  options:
+    tolerance: 1.0e-09
+hints:
+- '`approx(i, y, xout = i)$y` linearly interpolates the missing values.'
+explanation: |
+  The standard deviation falls from about 66 to 29 orders. Lag-7 differencing is a filter that removes
+  the weekly cycle and the trend (both repeat or change slowly over 7 days), leaving week-on-week changes.
+  It also doubles the noise variance, and holidays now appear twice (once as a dip, a week later as a
+  jump), a typical side effect of differencing.
+other_language:
+  python: |
+    x = orders.interpolate(); sd_level, sd_diff7 = x.std(), x.diff(7).std()

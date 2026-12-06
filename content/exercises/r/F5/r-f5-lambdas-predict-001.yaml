@@ -1,0 +1,21 @@
+id: r-f5-lambdas-predict-001
+title: The short lambda syntax in R
+language: r
+type: predict
+module: F5
+skills:
+- fn.lambdas
+- fn.functional
+tracks:
+- A
+difficulty: 1
+estimated_minutes: 1
+prompt: What does this code print?
+code: |
+  sq <- sapply(1:4, \(i) i^2)
+  keep <- Filter(\(v) v %% 2 == 0, sq)
+  cat(sq, "|", keep)
+answer: 1 4 9 16 | 4 16
+explanation: |
+  `\(i) i^2` is R's short form of `function(i) i^2` (R 4.1 and later), like Python's `lambda i: i**2`.
+  `Filter()` keeps the elements for which the function returns TRUE.

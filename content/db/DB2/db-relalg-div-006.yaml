@@ -1,0 +1,34 @@
+id: db-relalg-div-006
+title: Division without ÷
+type: db
+sandbox: relalg
+module: DB2
+skills:
+- relalg.division
+- relalg.set_ops
+difficulty: 5
+estimated_minutes: 10
+interview: true
+fixture: relalg/campus.json
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Return the `sid` of students enrolled in every CS course, **without** the division operator: use π, ×, −.
+solution: |
+  E := π[sid, cid](Enrolled);
+  CS := π[cid](σ[dept = 'CS'](Course));
+  Missing := (π[sid](E) × CS) − E;
+  π[sid](E) − π[sid](Missing)
+checks:
+- kind: code_avoids
+  pattern: ÷|\bdiv\b
+  message: Do not use the division operator here.
+hints:
+- 'Build every (student, CS course) pair that should exist: π[sid](E) × CS.'
+- 'Subtract the pairs that do exist: what is left are missing enrolments.'
+- Students with a missing pair are disqualified.
+explanation: |
+  R ÷ S = π[A](R) − π[A]((π[A](R) × S) − R). The product lists every required pair, the first difference finds the
+  missing ones, the second difference removes students with any missing pair. This is the algebraic twin of the
+  double NOT EXISTS in SQL.

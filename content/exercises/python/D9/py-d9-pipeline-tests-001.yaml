@@ -1,0 +1,38 @@
+id: py-d9-pipeline-tests-001
+title: What to test in a data pipeline
+language: python
+type: explain
+module: D9
+skills:
+- validate.tests
+- validate.assertions
+tracks:
+- A
+- C
+difficulty: 3
+estimated_minutes: 5
+interview: true
+prompt: Explain, then compare with the model answer.
+question: |
+  A nightly job reads three CSV exports (orders, customers, products), cleans and joins them, and writes a
+  table for a revenue dashboard. Which checks and tests would you put in place, and where in the job?
+model_answer: |
+  On input: schema checks per file (columns, types, allowed values, key uniqueness, no nulls in keys) and
+  basic volume checks (row count not zero and within a normal range compared with previous days). After
+  cleaning: invariants such as non-negative quantities and dates within the expected window. Around the
+  join: row counts before and after (a left join must not add rows unless intended), and the share of
+  orders that found a customer and product (referential integrity). On output: totals that reconcile
+  with the source (sum of revenue equals the sum over the raw orders after documented exclusions).
+  Separately, unit tests for the cleaning functions with small hand-made inputs, including edge cases,
+  run in CI on every code change. Failures stop the job and alert someone, instead of publishing.
+key_points:
+- schema checks on each input
+- volume and freshness checks
+- row counts around joins
+- referential integrity
+- reconcile totals with the source
+- unit tests for cleaning functions
+- fail loudly before publishing
+explanation: |
+  Data tests protect against bad data; unit tests protect against bad code. A pipeline needs both, and
+  the most valuable single check is often reconciliation: the dashboard total equals the source total.

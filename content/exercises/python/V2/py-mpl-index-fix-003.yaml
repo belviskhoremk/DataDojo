@@ -1,0 +1,55 @@
+id: py-mpl-index-fix-003
+title: An array of axes
+language: python
+type: fix
+module: V2
+skills:
+- viz.mpl_subplots
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+packages:
+- pandas
+- matplotlib
+datasets:
+- weather-lome-lux
+prompt: |
+  The figure should have Lomé's daily maximum on the left and Luxembourg's on the right, as lines. The code
+  fails. Fix it.
+setup: |
+  import pandas as pd
+  import matplotlib.pyplot as plt
+  w = pd.read_csv("/data/weather-lome-lux/daily.csv", parse_dates=["date"])
+broken_code: |
+  fig, axes = plt.subplots(1, 2, sharey=True, figsize=(10, 3))
+  lome = w[w["city"] == "Lome"]
+  lux = w[w["city"] == "Luxembourg"]
+  axes.plot(lome["date"], lome["temperature_2m_max"])
+  axes.plot(lux["date"], lux["temperature_2m_max"])
+solution: |
+  fig, axes = plt.subplots(1, 2, sharey=True, figsize=(10, 3))
+  lome = w[w["city"] == "Lome"]
+  lux = w[w["city"] == "Luxembourg"]
+  axes[0].plot(lome["date"], lome["temperature_2m_max"])
+  axes[1].plot(lux["date"], lux["temperature_2m_max"])
+checks:
+- kind: plot
+  expect:
+    geoms:
+    - line
+    axes: 2
+- kind: custom
+  name: one line per panel
+  code: |
+    passed = all(len(ax.get_lines()) == 1 for ax in user.fig.axes)
+    message = "Each panel has its line." if passed else "Draw one line in each panel: index the array, `axes[0]` and `axes[1]`."
+hints:
+- With more than one panel, `subplots` returns a NumPy array of Axes, not a single Axes.
+explanation: |
+  `plt.subplots(1, 2)` returns `(fig, array([ax0, ax1]))`. Arrays have no `.plot`, so index them. With a
+  single panel you get one Axes, which is why the same code works with `plt.subplots()`; pass
+  `squeeze=False` to always get a 2D array.
+other_language:
+  r: |
+    ggplot(w, aes(date, temperature_2m_max)) + geom_line() + facet_wrap(~city)

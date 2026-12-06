@@ -1,0 +1,26 @@
+id: g-overloaded-dashboard
+title: Too much on one chart
+verdict: bad
+question_type: comparison
+chart_type: combo
+language: python
+packages: [pandas, matplotlib]
+datasets: [weather-lome-lux]
+code: |
+  import pandas as pd
+  import matplotlib.pyplot as plt
+  w = pd.read_csv("/data/weather-lome-lux/daily.csv", parse_dates=["date"])
+  m = w.groupby(["city", w["date"].dt.month]).mean(numeric_only=True)
+  fig, ax = plt.subplots(figsize=(7, 4))
+  for col in ["temperature_2m_mean", "precipitation_sum", "relative_humidity_2m_mean", "wind_speed_10m_max", "sunshine_hours"]:
+      for city in ["Lome", "Luxembourg"]:
+          ax.plot(m.loc[city].index, m.loc[city][col], label=f"{city} {col}")
+  ax.legend(fontsize=6)
+alt: Ten lines with different units on one axis and a long legend.
+explanation: |
+  Five variables with different units share one axis, so the scale is meaningless, and ten lines need a
+  legend lookup. Split into small multiples with a shared month axis.
+problems:
+  - "Different units on one axis."
+  - "Ten lines and a long legend."
+  - "No title or labels."

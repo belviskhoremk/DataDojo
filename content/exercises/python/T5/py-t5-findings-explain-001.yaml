@@ -1,0 +1,34 @@
+id: py-t5-findings-explain-001
+title: Rewrite a weak finding
+language: python
+type: explain
+module: T5
+skills:
+- comm.findings
+tracks:
+- B
+- C
+- D
+difficulty: 3
+estimated_minutes: 5
+prompt: Explain, then compare with the model answer.
+question: |
+  Rewrite this sentence from a report into a strong finding, and explain each change: "The correlation
+  between temperature and bike rentals was 0.63 (p < 0.001), which is significant."
+model_answer: |
+  "Rentals rise strongly with temperature: on days around 25 °C the network sees roughly twice as many
+  rentals as on days around 5 °C. Temperature alone explains about 40% of the day-to-day variation, so
+  weather forecasts should drive how many bikes are redistributed each morning." Changes: lead with the
+  practical meaning instead of the statistic; express the effect in units the reader uses (rentals,
+  degrees) rather than a correlation; drop "significant", which with hundreds of days says only that the
+  effect is not zero; translate r = 0.63 into variance explained (r² ≈ 0.40) if a summary of strength is
+  needed; and connect to a decision.
+key_points:
+- lead with the meaning, not the statistic
+- effect in natural units
+- significance is not importance
+- r squared as share of variance, if needed
+- link to a decision
+explanation: |
+  Readers act on effect sizes and implications; p-values and correlations belong in the supporting detail.
+  Check the numbers you quote against the data before publishing.

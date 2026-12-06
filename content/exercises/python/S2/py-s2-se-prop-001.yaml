@@ -1,0 +1,61 @@
+id: py-s2-se-prop-001
+title: How precise is the conversion rate?
+language: python
+type: write
+module: S2
+skills:
+- stats.se
+tracks:
+- A
+- B
+- D
+difficulty: 2
+estimated_minutes: 3
+interview: true
+packages:
+- pandas
+- numpy
+datasets:
+- ab-test-checkout
+prompt: |
+  For the control group, store the conversion rate in `p`, the number of sessions in `n` and the
+  standard error of the rate in `se`.
+setup: |
+  import numpy as np
+  import pandas as pd
+  sessions = pd.read_csv("/data/ab-test-checkout/sessions.csv")
+starter: |
+  control = sessions[sessions["variant"] == "control"]
+  p = None
+  n = None
+  se = None
+solution: |
+  control = sessions[sessions["variant"] == "control"]
+  p = control["converted"].mean()
+  n = len(control)
+  se = np.sqrt(p * (1 - p) / n)
+checks:
+- kind: compare_object
+  name: p
+  options:
+    tolerance: 1.0e-09
+- kind: compare_object
+  name: n
+  options:
+    check_types: false
+- kind: compare_object
+  name: se
+  hint: The standard error of a proportion is sqrt(p * (1 - p) / n).
+  options:
+    tolerance: 1.0e-09
+hints:
+- The mean of a 0/1 column is the proportion of ones.
+- SE = sqrt(p(1 - p) / n).
+explanation: |
+  The rate is 4.6% with a standard error of 0.19 points, so a rough 95% interval is 4.2% to 5.0%. With
+  rare events the standard error is small in absolute terms but large relative to p: detecting a
+  0.5 point lift needs many thousands of sessions per group.
+other_language:
+  r: |
+    control <- sessions[sessions$variant == "control", ]
+    p <- mean(control$converted); n <- nrow(control); se <- sqrt(p * (1 - p) / n)

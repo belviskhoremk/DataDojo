@@ -1,0 +1,53 @@
+id: py-import-api-002
+title: Follow the next page
+language: python
+type: write
+module: D1
+skills:
+- import.api
+- import.json
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 6
+packages:
+- pandas
+prompt: |
+  An API returns results in pages. `get_page(url)` (already defined, offline) returns a dict with `results`
+  (a list of records) and `next` (the next URL, or `None` on the last page). Starting from
+  `"/api/readings?page=1"`, collect every record from every page into one DataFrame `readings`.
+setup: |
+  _PAGES = {
+      "/api/readings?page=1": {"results": [{"station": "LU-ESCH", "no2": 21.5}, {"station": "LU-LUXV", "no2": 33.0}],
+                               "next": "/api/readings?page=2"},
+      "/api/readings?page=2": {"results": [{"station": "LU-VIAN", "no2": 9.1}, {"station": "TG-LOME", "no2": 41.7}],
+                               "next": "/api/readings?page=3"},
+      "/api/readings?page=3": {"results": [{"station": "TG-KARA", "no2": 18.2}], "next": None},
+  }
+  def get_page(url):
+      return _PAGES[url]
+starter: |
+  import pandas as pd
+  readings = pd.DataFrame(get_page("/api/readings?page=1")["results"])
+solution: |
+  import pandas as pd
+  records, url = [], "/api/readings?page=1"
+  while url is not None:
+      page = get_page(url)
+      records.extend(page["results"])
+      url = page["next"]
+  readings = pd.DataFrame(records)
+checks:
+- kind: compare_object
+  name: readings
+hints:
+- Loop while `url is not None`, extending a list of records, and build the DataFrame once at the end.
+explanation: |
+  Paginated APIs return a cursor or next link. Collect records in a list and build the frame once:
+  concatenating DataFrames inside the loop copies the data on every page. Against a real API, add a pause
+  between requests, keep the raw responses, and record the retrieval date.
+other_language:
+  r: |
+    records <- list(); url <- "/api/readings?page=1"
+    while (!is.null(url)) { page <- get_page(url); records <- c(records, page$results); url <- page$`next` }
+    readings <- dplyr::bind_rows(records)

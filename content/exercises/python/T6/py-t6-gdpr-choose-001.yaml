@@ -1,0 +1,32 @@
+id: py-t6-gdpr-choose-001
+title: Collect less
+language: python
+type: choose
+module: T6
+skills:
+- ethics.privacy
+tracks:
+- B
+- C
+- D
+difficulty: 2
+estimated_minutes: 2
+packages: []
+prompt: |
+  You build a bike-sharing demand model. The trip log contains user IDs, birth dates, home addresses, and
+  start and end stations with times. Which data do you request for the analysis?
+choices:
+- text: 'Only trip start and end stations with times (and perhaps an age band if needed), without user IDs, birth dates or
+    addresses: data minimisation.'
+  correct: true
+  why: Demand modelling does not need to know who rode; less personal data means less risk and fewer obligations.
+- text: Everything, in case it becomes useful later.
+  correct: false
+  why: Collecting for possible future use conflicts with the GDPR's purpose limitation and minimisation principles.
+- text: Everything, but stored on an encrypted laptop.
+  correct: false
+  why: Security does not replace minimisation.
+explanation: |
+  Under the GDPR, processing needs a lawful basis and a specific purpose, and data must be limited to what
+  that purpose needs. Trip traces can still re-identify people (home and work stations), so aggregate them
+  (counts per station and hour) when that answers the question.

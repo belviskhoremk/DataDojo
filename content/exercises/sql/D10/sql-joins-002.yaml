@@ -1,0 +1,45 @@
+id: sql-joins-002
+title: Anti join in SQL
+language: sql
+type: sql
+module: D10
+skills:
+- sql.joins
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 4
+packages:
+- duckdb
+- pandas
+- dplyr
+- readr
+schema_datasets:
+- flights-sample
+interview: true
+prompt: |
+  Which destinations in `flights` have no row in `airports` (`faa` code)? Return `dest` and `n` (flights),
+  most flights first.
+starter: |
+  SELECT dest, COUNT(*) AS n FROM flights GROUP BY dest ORDER BY n DESC
+solution_sql: |
+  SELECT f.dest, COUNT(*) AS n
+  FROM flights AS f
+  WHERE NOT EXISTS (SELECT 1 FROM airports AS a WHERE a.faa = f.dest)
+  GROUP BY f.dest
+  ORDER BY n DESC
+solution_r: |
+  library(dplyr)
+  flights <- readr::read_csv("/data/flights-sample/flights.csv", show_col_types = FALSE)
+  airports <- readr::read_csv("/data/flights-sample/airports.csv", show_col_types = FALSE)
+  result <- flights |>
+    anti_join(airports, by = join_by(dest == faa)) |>
+    count(dest, sort = TRUE)
+hints:
+- '`NOT EXISTS (subquery)` or `LEFT JOIN ... WHERE a.faa IS NULL`.'
+explanation: |
+  Both forms express an anti join. Avoid `NOT IN (subquery)` when the subquery can contain NULL: then
+  `NOT IN` returns no rows at all, a classic SQL trap.
+pitfalls:
+- '`x NOT IN (1, NULL)` is never true, because comparing with NULL is unknown.'

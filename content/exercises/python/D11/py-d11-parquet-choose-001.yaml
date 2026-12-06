@@ -1,0 +1,34 @@
+id: py-d11-parquet-choose-001
+title: Why Parquet for analysis?
+language: python
+type: choose
+module: D11
+skills:
+- scale.parquet
+tracks:
+- A
+- C
+difficulty: 2
+estimated_minutes: 2
+interview: true
+packages: []
+prompt: |
+  A 12 GB CSV of sensor readings (40 columns) is queried every day for averages of 3 columns over the last
+  month. Converting it once to Parquet, partitioned by month, speeds this up a lot. Which explanation is
+  correct?
+choices:
+- text: Parquet is columnar and compressed with stored types and min/max statistics, so a query reads only 3 columns and skips
+    row groups and partitions outside the month.
+  correct: true
+  why: Column pruning plus partition and row-group skipping means a small fraction of the bytes is read, and nothing is parsed
+    from text.
+- text: Parquet files are always smaller than 1 GB.
+  correct: false
+  why: Compression helps, but size is not the main reason, and files can be any size.
+- text: Parquet keeps the data in memory between queries.
+  correct: false
+  why: It is a file format; caching is up to the query engine.
+explanation: |
+  CSV is row-oriented text: every query parses every byte. Parquet is the standard analytics storage
+  format; with DuckDB, polars or arrow the same query can run in seconds on a laptop. Keep CSV for
+  exchange with humans and other tools.

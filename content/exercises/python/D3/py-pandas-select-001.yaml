@@ -1,0 +1,50 @@
+id: py-pandas-select-001
+title: Keep the measurement columns in pandas
+language: python
+type: write
+module: D3
+skills:
+- transform.select
+tracks:
+- A
+difficulty: 1
+estimated_minutes: 3
+packages:
+- pandas
+datasets:
+- penguins
+sources:
+  course:
+  - 'pandas fundamentals: Series, DataFrame, indexing'
+  pda:
+  - 5
+prompt: |
+  Create `measures` with `species` followed by every column whose name ends in `_mm`, then rename
+  `flipper_length_mm` to `flipper_mm`.
+setup: |
+  import pandas as pd
+  penguins = pd.read_csv("/data/penguins/penguins.csv")
+starter: |
+  measures = penguins
+solution: |
+  mm_cols = [c for c in penguins.columns if c.endswith("_mm")]
+  measures = penguins[["species", *mm_cols]].rename(columns={"flipper_length_mm": "flipper_mm"})
+checks:
+- kind: columns
+  name: measures
+  columns:
+  - species
+  - bill_length_mm
+  - bill_depth_mm
+  - flipper_mm
+- kind: compare_object
+  name: measures
+hints:
+- A list comprehension over `penguins.columns` finds the names; `df[list_of_names]` selects them.
+- '`.rename(columns={old: new})` returns a renamed copy.'
+explanation: |
+  Double brackets with a list return a DataFrame. `.rename()` takes a mapping and returns a new frame,
+  which fits method chaining. `df.filter(regex="_mm$")` is another way to select by pattern.
+other_language:
+  r: |
+    measures <- penguins |> select(species, ends_with("_mm")) |> rename(flipper_mm = flipper_length_mm)

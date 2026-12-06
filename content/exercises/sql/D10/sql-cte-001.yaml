@@ -1,0 +1,59 @@
+id: sql-cte-001
+title: Readable multi-step queries
+language: sql
+type: sql
+module: D10
+skills:
+- sql.cte
+- sql.groupby
+tracks:
+- A
+- B
+- D
+difficulty: 3
+estimated_minutes: 6
+packages:
+- duckdb
+- pandas
+- dplyr
+- readr
+schema_datasets:
+- online-retail-sample
+prompt: |
+  Using CTEs, compute for each `Country` the number of customers and their mean revenue per customer.
+  Revenue is `Quantity * Price`, summed over each customer's lines, ignoring rows with NULL `CustomerID`
+  and cancelled invoices (Invoice starting with `C`). Return `Country`, `customers` and `mean_revenue`
+  for countries with at least 5 customers, sorted by `mean_revenue` descending.
+starter: |
+  SELECT Country, COUNT(*) AS customers FROM transactions GROUP BY Country
+solution_sql: |
+  WITH lines AS (
+    SELECT CustomerID AS customer, Country, Quantity * Price AS revenue
+    FROM transactions
+    WHERE CustomerID IS NOT NULL AND NOT starts_with(CAST(Invoice AS VARCHAR), 'C')
+  ),
+  per_customer AS (
+    SELECT customer, Country, SUM(revenue) AS revenue
+    FROM lines
+    GROUP BY customer, Country
+  )
+  SELECT Country, COUNT(*) AS customers, AVG(revenue) AS mean_revenue
+  FROM per_customer
+  GROUP BY Country
+  HAVING COUNT(*) >= 5
+  ORDER BY mean_revenue DESC
+solution_r: |
+  library(dplyr)
+  tx <- readr::read_csv("/data/online-retail-sample/transactions.csv", col_types = readr::cols(Invoice = "c", StockCode = "c"))
+  result <- tx |>
+    filter(!is.na(CustomerID), !startsWith(Invoice, "C")) |>
+    summarise(revenue = sum(Quantity * Price), .by = c(CustomerID, Country)) |>
+    summarise(customers = n(), mean_revenue = mean(revenue), .by = Country) |>
+    filter(customers >= 5) |>
+    arrange(desc(mean_revenue))
+hints:
+- '`WITH a AS (...), b AS (...) SELECT ... FROM b` names each step.'
+explanation: |
+  CTEs make a query read top to bottom like a pipeline: clean lines, aggregate per customer, then per
+  country. Averaging per-customer revenue requires aggregating per customer first; averaging line revenue
+  directly would answer a different question.

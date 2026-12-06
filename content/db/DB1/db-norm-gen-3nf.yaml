@@ -1,0 +1,32 @@
+id: db-norm-gen-3nf
+title: Synthesize 3NF (generated)
+type: db
+sandbox: normalization
+module: DB1
+skills:
+- norm.3nf_synthesis
+- norm.armstrong
+difficulty: 4
+estimated_minutes: 10
+generator:
+  attributes:
+  - 5
+  - 6
+  fds:
+  - 4
+  - 5
+  max_lhs: 2
+  max_rhs: 2
+  ask:
+  - minimal_cover
+  - candidate_keys
+  - 3nf_synthesis
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Find a minimal cover and the candidate keys, then a 3NF decomposition by synthesis.
+explanation: |
+  Synthesis groups the minimal-cover FDs by left-hand side, makes one relation per group, adds a key relation if
+  no group contains a candidate key, and removes relations contained in others. The result is lossless and
+  preserves every dependency.

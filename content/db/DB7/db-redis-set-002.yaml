@@ -1,0 +1,23 @@
+id: db-redis-set-002
+title: Who did r01 favourite that r04 did not?
+type: db
+sandbox: redis
+module: DB7
+skills:
+- redis.structures
+difficulty: 2
+estimated_minutes: 3
+fixture: redis/rides.redis
+sources:
+  course:
+  - 'Chapter 3: Redis'
+prompt: |
+  Return the favourite drivers of r01 that are not favourites of r04.
+starter: |
+  SDIFF rider:r04:favorites rider:r01:favorites
+solution: |
+  SDIFF rider:r01:favorites rider:r04:favorites
+hints:
+- SDIFF keeps the members of the first set that are in none of the others. Order matters.
+explanation: |
+  Set difference is not symmetric: `SDIFF A B` is A minus B. It is the MINUS (or EXCEPT) of SQL, on one key.

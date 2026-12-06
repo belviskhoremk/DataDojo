@@ -1,0 +1,31 @@
+id: r-s4-r2-choose-001
+title: A better model?
+language: r
+type: choose
+module: S4
+skills:
+- model.diagnostics
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 2
+interview: true
+packages: []
+prompt: |
+  Adding a column of random noise to a regression raises R squared from 0.612 to 0.614. What should
+  you conclude?
+choices:
+- text: Nothing useful; R squared never decreases when a variable is added, so compare models with adjusted R squared, AIC
+    or out-of-sample error.
+  correct: true
+  why: In-sample fit always improves with more parameters, even pure noise.
+- text: The noise column carries a little real information.
+  correct: false
+  why: The increase is the expected effect of fitting one more parameter.
+- text: The model is now overfitted and must be discarded.
+  correct: false
+  why: One extra parameter barely matters with many observations; the point is that R squared cannot judge it.
+explanation: |
+  In-sample R squared measures fit to the data used for fitting. To decide whether a variable helps,
+  use a criterion that penalises complexity, or better, cross-validated prediction error.

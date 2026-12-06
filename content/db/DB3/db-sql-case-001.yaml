@@ -1,0 +1,29 @@
+id: db-sql-case-001
+title: Stock levels
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.filtering
+difficulty: 2
+estimated_minutes: 4
+fixture: sql/shop.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Return `product_id`, `name` and `stock_level`: `'out'` when stock is 0, `'low'` when it is below 10,
+  otherwise `'ok'`. Order by `product_id`.
+starter: ''
+solution_sql: |
+  SELECT product_id, name,
+         CASE WHEN stock = 0 THEN 'out'
+              WHEN stock < 10 THEN 'low'
+              ELSE 'ok' END AS stock_level
+  FROM product
+  ORDER BY product_id;
+hints:
+- CASE checks its WHEN branches in order and returns the first match.
+explanation: |
+  Because branches are tried in order, `stock < 10` is only reached when stock is not 0. Reversing the two
+  branches would label out-of-stock products as low.

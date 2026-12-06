@@ -1,0 +1,52 @@
+id: sql-t8-streak-001
+title: The longest wet spell
+language: sql
+type: sql
+module: T8
+skills:
+- interview.sql
+- sql.window
+- sql.cte
+tracks:
+- B
+difficulty: 5
+estimated_minutes: 10
+interview: true
+packages:
+- duckdb
+- pandas
+schema_datasets:
+- weather-lome-lux
+prompt: |
+  Find Luxembourg's longest run of consecutive days with precipitation above 0. Return `start_date`,
+  `end_date` and `days` for that run (if tied, the earliest).
+starter: |
+  SELECT date FROM daily
+  WHERE city = 'Luxembourg' AND precipitation_sum > 0
+solution_sql: |
+  WITH wet AS (
+    SELECT date, date - CAST(ROW_NUMBER() OVER (ORDER BY date) AS INTEGER) AS grp
+    FROM daily
+    WHERE city = 'Luxembourg' AND precipitation_sum > 0
+  )
+  SELECT MIN(date) AS start_date, MAX(date) AS end_date, COUNT(*) AS days
+  FROM wet
+  GROUP BY grp
+  ORDER BY days DESC, start_date
+  LIMIT 1
+solution_python: |
+  import pandas as pd
+  d = pd.read_csv("/data/weather-lome-lux/daily.csv", parse_dates=["date"])
+  wet = d[(d["city"] == "Luxembourg") & (d["precipitation_sum"] > 0)].sort_values("date")
+  grp = wet["date"] - pd.to_timedelta(range(len(wet)), unit="D")
+  runs = wet.groupby(grp.values)["date"].agg(start_date="min", end_date="max", days="size")
+  result = runs.sort_values(["days", "start_date"], ascending=[False, True]).head(1).reset_index(drop=True)
+  result["start_date"] = result["start_date"].dt.date
+  result["end_date"] = result["end_date"].dt.date
+hints:
+- Number the wet days in date order. Within a run of consecutive days, date minus that number is constant.
+- 'Group by that constant: each group is one run.'
+explanation: |
+  35 days, from 18 October to 21 November 2023. This is the "gaps and islands" pattern: subtracting a
+  row number from a sequence that increases by one turns every unbroken run into a constant key. The
+  same trick finds login streaks, consecutive months of growth or uninterrupted sensor readings.

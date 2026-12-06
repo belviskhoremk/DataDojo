@@ -1,0 +1,38 @@
+id: db-tx-limits-001
+title: When a single relational server struggles
+type: choose
+language: sql
+module: DB4
+skills:
+- tx.limits
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 4
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+  - 'Chapter 1: Intro to NoSQL'
+prompt: |
+  A social app stores user events in one PostgreSQL server: 200,000 writes per second at peak, a schema that
+  changes every few weeks, and reads that are almost always "the latest events of one user". Which statement
+  best describes the pressure on the relational design?
+choices:
+- text: Write throughput beyond one machine and frequent schema changes push towards horizontal partitioning (sharding) and
+    flexible schemas, at the cost of cross-shard joins and transactions.
+  correct: true
+  why: Scaling writes needs several machines; once data is partitioned, joins and ACID transactions across partitions become
+    expensive.
+- text: Adding indexes on every column will absorb the write load.
+  correct: false
+  why: Each index adds work to every write; indexes help reads.
+- text: Normalising further will reduce the write load.
+  correct: false
+  why: Normalisation reduces redundancy, not the number of incoming writes, and can add joins to reads.
+- text: Relational databases cannot store events.
+  correct: false
+  why: They can; the question is scale and access pattern, not capability.
+explanation: |
+  Vertical scaling (a bigger machine) has a ceiling and a steep price. Horizontal scaling spreads data over
+  machines, which is natural when access is by one key (here the user) and hard when queries join across
+  partitions. This trade-off motivates the NoSQL systems of the next chapters, and also distributed SQL systems.

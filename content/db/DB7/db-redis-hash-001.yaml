@@ -1,0 +1,30 @@
+id: db-redis-hash-001
+title: A driver goes offline
+type: db
+sandbox: redis
+module: DB7
+skills:
+- redis.structures
+difficulty: 1
+estimated_minutes: 3
+fixture: redis/rides.redis
+sources:
+  course:
+  - 'Chapter 3: Redis'
+  docs:
+  - https://redis.io/docs/latest/develop/data-types/hashes/
+prompt: |
+  Driver d03 (stored as the hash `driver:d03`) goes offline. Change only the `status` field to `offline`, and end
+  with `HGETALL driver:d03`.
+starter: |
+  SET driver:d03 offline
+  HGETALL driver:d03
+solution: |
+  HSET driver:d03 status offline
+  HGETALL driver:d03
+hints:
+- Hash commands start with H.
+explanation: |
+  A hash stores the fields of one object under one key, and `HSET` changes some fields without touching the
+  others. The starter's `SET` silently replaces the whole hash with a string, so the name, seats and rating are
+  gone and `HGETALL` then fails with WRONGTYPE.

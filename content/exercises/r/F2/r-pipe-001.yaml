@@ -1,0 +1,38 @@
+id: r-pipe-001
+title: Read a nested call as a pipe
+language: r
+type: write
+module: F2
+skills:
+- r.pipe
+tracks:
+- A
+difficulty: 1
+estimated_minutes: 3
+prompt: |
+  Rewrite this nested expression with the native pipe `|>` so it reads left to right, and store the
+  result in `result`:
+
+  ```r
+  result <- round(sqrt(sum(abs(x))), 2)
+  ```
+setup: |
+  x <- c(-3.5, 2.25, -8, 4.75)
+starter: |
+  result <- round(sqrt(sum(abs(x))), 2)
+solution: |
+  result <- x |> abs() |> sum() |> sqrt() |> round(2)
+checks:
+- kind: compare_object
+  name: result
+- kind: code_uses
+  pattern: \|>
+  message: Use the native pipe `|>`.
+hints:
+- '`f(x, y)` is the same as `x |> f(y)`. Start from the innermost argument.'
+explanation: |
+  The pipe passes the value on its left as the first argument of the call on its right. Nested calls
+  read inside out; pipes read in the order things happen.
+other_language:
+  python: |
+    result = round(np.sqrt(np.abs(x).sum()), 2)  # or method chaining on a Series

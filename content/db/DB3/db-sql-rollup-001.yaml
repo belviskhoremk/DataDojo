@@ -1,0 +1,30 @@
+id: db-sql-rollup-001
+title: Subtotals and a grand total
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.aggregation
+difficulty: 4
+estimated_minutes: 6
+beyond_course: true
+fixture: sql/shop.sql
+sources:
+  docs:
+  - https://www.postgresql.org/docs/current/queries-table-expressions.html#QUERIES-GROUPING-SETS
+prompt: |
+  Over non-cancelled orders, return `status`, `customer_id` and `units` (total quantity), with one row per
+  (status, customer), a subtotal row per status (customer_id NULL) and a grand total row (both NULL), in a
+  single query.
+starter: ''
+solution_sql: |
+  SELECT o.status, o.customer_id, SUM(ol.quantity) AS units
+  FROM orders o
+  JOIN order_line ol ON ol.order_id = o.order_id
+  WHERE o.status <> 'cancelled'
+  GROUP BY ROLLUP (o.status, o.customer_id);
+hints:
+- '`GROUP BY ROLLUP (a, b)` produces the groups (a, b), (a) and ().'
+explanation: |
+  ROLLUP is shorthand for GROUPING SETS ((a, b), (a), ()). The NULLs in subtotal rows are not missing data; the
+  GROUPING() function tells them apart from real NULLs. Without ROLLUP you would UNION ALL three GROUP BY queries.

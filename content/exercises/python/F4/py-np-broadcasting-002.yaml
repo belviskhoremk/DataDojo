@@ -1,0 +1,31 @@
+id: py-np-broadcasting-002
+title: Shapes that broadcast
+language: python
+type: choose
+module: F4
+skills:
+- np.broadcasting
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 3
+packages:
+- numpy
+prompt: '`a` has shape (4, 1) and `b` has shape (3,). What is the shape of `a + b`?'
+choices:
+- text: (4, 3)
+  correct: true
+  why: 'Aligning from the right: (4, 1) and (_, 3). The size-1 dimension stretches to 3 and the missing dimension of b stretches
+    to 4.'
+- text: (4, 1)
+  correct: false
+  why: Broadcasting never shrinks dimensions; the result takes the larger size in each position.
+- text: 'Error: shapes do not match'
+  correct: false
+  why: Dimensions are compatible when they are equal or one of them is 1; here every position satisfies that.
+- text: (3, 4)
+  correct: false
+  why: Shapes are aligned from the right, not transposed.
+explanation: |
+  This "outer" pattern (column vector plus row vector) builds a full grid, for example all pairwise
+  differences. It is powerful and also the source of silent bugs when you expected element-wise addition.

@@ -1,0 +1,64 @@
+module: V5
+cards:
+- id: card-v5-bins
+  front: Why try several bin widths in a histogram?
+  back: One width can hide bimodality or create false peaks. Compare a few widths, or add a density estimate, before
+    concluding on the shape.
+  skills:
+  - viz.eda_distributions
+  tracks:
+  - A
+  - B
+  - C
+- id: card-v5-density-groups
+  front: Histograms or densities to compare groups?
+  back: Overlaid densities or small-multiple histograms on a shared axis; stacked histograms make every group except
+    the bottom hard to read.
+  skills:
+  - viz.eda_distributions
+  tracks:
+  - A
+  - B
+  - C
+- id: card-v5-missing-plot
+  front: How do you visualise missing data?
+  back: Bars of missing share per column, and a pattern view (rows by columns) to see whether values are missing
+    together. Patterns hint at the cause.
+  skills:
+  - viz.eda_missing
+  tracks:
+  - A
+  - B
+  - C
+- id: card-v5-small-multiples
+  front: Why small multiples?
+  back: Many groups in one panel become spaghetti. One small panel per group, with shared scales, lets the eye compare
+    shapes.
+  code_r: facet_wrap(~ country)
+  code_python: plt.subplots(3, 3, sharex=True, sharey=True)
+  skills:
+  - viz.small_multiples
+  tracks:
+  - A
+  - B
+  - C
+- id: card-v5-free-scales
+  front: When are free scales in facets right?
+  back: When each panel's shape matters more than comparing levels across panels; say so in the caption, because
+    readers assume shared scales.
+  skills:
+  - viz.small_multiples
+  tracks:
+  - A
+  - B
+  - C
+- id: card-v5-hidden-groups
+  front: A bimodal distribution suggests what?
+  back: A mix of groups (species, sexes, product types). Colour or facet by candidate grouping variables to find
+    it.
+  skills:
+  - viz.eda_distributions
+  tracks:
+  - A
+  - B
+  - C

@@ -1,0 +1,57 @@
+id: py-v5-missing-bars-001
+title: How much is missing, column by column
+language: python
+type: write
+module: V5
+skills:
+- viz.eda_missing
+tracks:
+- A
+- B
+- C
+difficulty: 2
+estimated_minutes: 5
+packages:
+- pandas
+- matplotlib
+datasets:
+- flights-sample
+prompt: |
+  Store `missing_share`, the share of missing values in each column of `flights`, keeping only columns
+  with at least one missing value, sorted from most to least. Then draw `fig`: a horizontal bar chart of
+  it (largest at the top) with a title that states the finding.
+setup: |
+  import pandas as pd
+  import matplotlib.pyplot as plt
+  flights = pd.read_csv("/data/flights-sample/flights.csv")
+starter: |
+  missing_share = flights.isna().sum()
+  fig, ax = plt.subplots()
+solution: |
+  share = flights.isna().mean()
+  missing_share = share[share > 0].sort_values(ascending=False)
+  fig, ax = plt.subplots(figsize=(6, 3))
+  ax.barh(missing_share.index[::-1], missing_share.values[::-1], color="#4c72b0")
+  ax.set_xlabel("Share of flights with a missing value")
+  ax.set_title("Times and delays are missing for 2.5% to 2.9% of flights")
+checks:
+- kind: compare_object
+  name: missing_share
+  options:
+    tolerance: 1.0e-09
+    check_types: false
+- kind: plot
+  expect:
+    geoms:
+    - bar
+    labels:
+    - title
+hints:
+- '`df.isna().mean()` gives the share of missing values per column.'
+explanation: |
+  `arr_delay` and `air_time` are missing slightly more often than `dep_time`: about 2.9% against 2.5%.
+  The ranking already suggests the mechanism (cancelled flights have no times at all, diverted flights
+  have a departure but no arrival). A missing-value bar chart is the first EDA plot for any new table.
+other_language:
+  r: |
+    missing_share <- flights |> summarise(across(everything(), \(x) mean(is.na(x)))) |> tidyr::pivot_longer(everything()) |> filter(value > 0)

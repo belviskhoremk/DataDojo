@@ -1,0 +1,26 @@
+id: py-t8-merge-predict-001
+title: How many rows after the join?
+language: python
+type: predict
+module: T8
+skills:
+- interview.pandas
+- join.mutating
+tracks:
+- B
+difficulty: 2
+estimated_minutes: 2
+interview: true
+packages:
+- pandas
+prompt: What does this code print?
+code: |
+  import pandas as pd
+  a = pd.DataFrame({"k": [1, 1, 2], "x": [1, 2, 3]})
+  b = pd.DataFrame({"k": [1, 1, 1, 2], "y": [1, 2, 3, 4]})
+  print(len(a.merge(b, on="k")))
+answer: '7'
+explanation: |
+  Key 1 appears twice in `a` and three times in `b`, giving 2 * 3 = 6 rows; key 2 gives 1 more. A
+  many-to-many join multiplies rows silently. Pass `validate="one_to_many"` (or `many_to_one`) to make
+  pandas raise when your assumption about uniqueness is wrong; dplyr warns about many-to-many joins.

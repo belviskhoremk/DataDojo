@@ -1,0 +1,51 @@
+id: sql-d10-median-001
+title: Median and 90th percentile delays
+language: sql
+type: sql
+module: D10
+skills:
+- sql.groupby
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 4
+interview: true
+packages:
+- duckdb
+- pandas
+- dplyr
+- readr
+schema_datasets:
+- flights-sample
+prompt: |
+  For each origin, return the median departure delay (`median_delay`) and the interpolated 90th
+  percentile (`p90_delay`), sorted by origin.
+starter: |
+  SELECT origin, AVG(dep_delay) AS median_delay
+  FROM flights
+  GROUP BY origin
+solution_sql: |
+  SELECT
+    origin,
+    median(dep_delay) AS median_delay,
+    quantile_cont(dep_delay, 0.9) AS p90_delay
+  FROM flights
+  GROUP BY origin
+  ORDER BY origin
+solution_r: |
+  library(dplyr)
+  result <- readr::read_csv("/data/flights-sample/flights.csv", show_col_types = FALSE) |>
+    summarise(
+      median_delay = median(dep_delay, na.rm = TRUE),
+      p90_delay = quantile(dep_delay, 0.9, na.rm = TRUE),
+      .by = origin
+    ) |>
+    arrange(origin)
+hints:
+- DuckDB has `median(x)` and `quantile_cont(x, p)`.
+explanation: |
+  Medians are 1 to 3 minutes early, but one flight in ten leaves 44 to 58 minutes late: the tail is
+  what passengers remember. `quantile_cont` interpolates like R's and pandas' defaults;
+  `quantile_disc` returns an actual data value. PostgreSQL and Oracle write
+  `PERCENTILE_CONT(0.9) WITHIN GROUP (ORDER BY dep_delay)`.

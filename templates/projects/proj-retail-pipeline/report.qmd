@@ -1,0 +1,32 @@
+---
+title: "Online shop KPIs from a validated pipeline"
+format:
+  html:
+    embed-resources: true
+execute:
+  echo: false
+  warning: false
+jupyter: python3
+---
+
+```{python}
+import pandas as pd
+
+kpis = pd.read_csv("data/parquet/monthly_kpis.csv")
+```
+
+## Summary
+
+<!-- Lead with the finding for the owner. -->
+
+The pipeline produces `{python} len(kpis)` months of KPIs from the raw export.
+
+## Data quality
+
+<!-- Rows removed by each rule, with counts; what the validation checks. -->
+
+## Monthly KPIs
+
+<!-- One figure; title states the finding. -->
+
+## Performance

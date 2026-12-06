@@ -1,0 +1,176 @@
+id: lab-seasonal-backtest
+title: How many couriers next month?
+usecase: delivery-demand
+language: r
+tracks: [A, B, D]
+modules: [S7, S4, V6]
+skills: [ts.seasonality, ts.baseline, ts.evaluation, model.linear, time.components]
+estimated_minutes: 70
+datasets: [seasonal-demand]
+packages: [dplyr, readr, lubridate, ggplot2, tidyr]
+context: |
+  A delivery service schedules couriers several weeks ahead. The operations planner asks: "Can you forecast
+  daily orders for the last eight weeks of the year, and tell me how wrong the forecast is likely to be?"
+
+  The data are simulated with known patterns (a trend, a weekly and a yearly cycle, holidays and a short
+  outage), so you can check what your methods recover. You will describe the weekly pattern, hold out the
+  last eight weeks, compare a seasonal naive forecast with a regression on trend and calendar, and show the
+  result in one honest figure.
+steps:
+  - id: s1
+    title: Load and add calendar features
+    task: |
+      Read `/data/seasonal-demand/daily_orders.csv` into `orders`. Add `wday` (day of the week as a number,
+      Monday = 1, with `lubridate::wday(date, week_start = 1)`), `month` (1 to 12) and `t` (days since the
+      first date, starting at 0). Store the number of missing order counts in `n_na`.
+    hints:
+      - "`as.numeric(date - min(date))` gives the days since the start."
+    explanation: |
+      Four days in March 2024 are missing: the documented outage. Leaving them as NA (not zero) matters,
+      because a zero would look like a collapse in demand to every method that follows.
+    starter: |
+      library(dplyr)
+      library(ggplot2)
+      orders <- readr::read_csv("/data/seasonal-demand/daily_orders.csv", show_col_types = FALSE)
+      n_na <- NA
+    solution: |
+      library(dplyr)
+      library(ggplot2)
+      orders <- readr::read_csv("/data/seasonal-demand/daily_orders.csv", show_col_types = FALSE) |>
+        mutate(
+          wday = lubridate::wday(date, week_start = 1),
+          month = lubridate::month(date),
+          t = as.numeric(date - min(date))
+        )
+      n_na <- sum(is.na(orders$orders))
+    checks:
+      - kind: compare_object
+        name: n_na
+        options: { check_types: false }
+      - kind: columns
+        name: orders
+        columns: [date, orders, holiday, wday, month, t]
+  - id: s2
+    title: The weekly pattern
+    task: |
+      Build `weekly`: one row per `wday` (1 to 7, sorted) with `index`, the mean orders on that weekday
+      (non-holidays only, ignoring NA) divided by the mean over all non-holiday days.
+    hints:
+      - "Filter out holidays, then `summarise(m = mean(orders, na.rm = TRUE), .by = wday)` and divide by the overall mean."
+    explanation: |
+      Saturday is about 23% above an average day and Sunday about 27% below: a swing large enough that a
+      courier plan with the same staff every day would be wrong on most days. Expressing the pattern as an
+      index makes it easy to communicate and to reuse in a forecast.
+    solution: |
+      base <- orders |> filter(!holiday)
+      overall <- mean(base$orders, na.rm = TRUE)
+      weekly <- base |>
+        summarise(index = mean(orders, na.rm = TRUE) / overall, .by = wday) |>
+        arrange(wday)
+    checks:
+      - kind: compare_object
+        name: weekly
+        options: { tolerance: 1.0e-9, check_types: false }
+  - id: s3
+    title: Hold out eight weeks and a seasonal naive forecast
+    task: |
+      Split into `train` (dates before `2025-11-06`) and `test` (from `2025-11-06`, the last 56 days). Add to
+      `test` a column `snaive`: the forecast made at the end of training by repeating the last training week,
+      so each test day gets the orders of the same weekday in the final week of `train`.
+    hints:
+      - "Take the last 7 rows of `train`, keep `wday` and `orders` renamed to `snaive`, and join on `wday`."
+    explanation: |
+      A forecast for eight weeks ahead may only use data available at the start of the period. Using the
+      actual value from 7 days earlier inside the test period would be a one-week-ahead forecast and would
+      look much better than what the planner can really have.
+    solution: |
+      cutoff <- as.Date("2025-11-06")
+      train <- orders |> filter(date < cutoff)
+      test <- orders |> filter(date >= cutoff)
+      last_week <- train |> slice_tail(n = 7) |> select(wday, snaive = orders)
+      test <- test |> left_join(last_week, by = "wday")
+    checks:
+      - kind: compare_object
+        name: test
+        options: { check_types: false }
+  - id: s4
+    title: A regression on trend and calendar
+    task: |
+      Fit `fit <- lm(orders ~ t + factor(wday) + factor(month) + holiday, data = train)` and add its
+      predictions to `test` as `model`. Then build `errors`: one row per method (`"snaive"`, `"model"`) with
+      `mae` and `mape` (mean absolute percentage error, in percent) on the test period.
+    hints:
+      - "`predict(fit, newdata = test)`."
+      - "Reshape with `tidyr::pivot_longer(c(snaive, model), names_to = \"method\", values_to = \"forecast\")`, then summarise by method."
+    explanation: |
+      The regression wins clearly (a mean absolute percentage error of about 6.5% against about 16%): it knows the trend, the yearly cycle and that 25 and 26 December are
+      holidays, while the seasonal naive forecast repeats an early-November week and misses both the
+      seasonal slide and the holidays. This is the honest way to judge a model: against a simple baseline,
+      on data it has not seen, with an error metric the planner understands.
+    solution: |
+      fit <- lm(orders ~ t + factor(wday) + factor(month) + holiday, data = train)
+      test <- test |> mutate(model = predict(fit, newdata = test))
+      errors <- test |>
+        tidyr::pivot_longer(c(snaive, model), names_to = "method", values_to = "forecast") |>
+        summarise(mae = mean(abs(orders - forecast)),
+                  mape = 100 * mean(abs(orders - forecast) / orders), .by = method) |>
+        arrange(desc(method))
+    checks:
+      - kind: compare_object
+        name: errors
+        options: { tolerance: 1.0e-6, ignore_row_order: true, check_types: false }
+  - id: s5
+    title: One honest figure
+    task: |
+      Plot `p`: the actual test orders as points and both forecasts as lines (one colour each, with a legend
+      or direct labels), dates on the x axis, and a title that states which method is better and by how
+      much.
+    hints:
+      - "Pivot the two forecasts longer and map `colour = method` in `geom_line()`; add `geom_point(aes(y = orders))` for actuals."
+    explanation: |
+      Points for observations and lines for forecasts keep the two roles visible. The figure also shows where
+      both methods fail: the holiday days at the end of December. That is what the planner should hear
+      about: the error is not spread evenly, and special days need a manual check.
+    solution: |
+      long <- test |> tidyr::pivot_longer(c(snaive, model), names_to = "method", values_to = "forecast")
+      p <- ggplot(long, aes(date)) +
+        geom_point(aes(y = orders), data = test, colour = "grey40", size = 1) +
+        geom_line(aes(y = forecast, colour = method), linewidth = 0.9) +
+        scale_colour_manual(values = c(model = "#0072B2", snaive = "#E69F00"),
+                            labels = c(model = "Trend and calendar model", snaive = "Repeat last week")) +
+        labs(title = "The calendar model forecasts the last eight weeks far better than repeating a week",
+             x = NULL, y = "Orders per day", colour = NULL)
+      p
+    checks:
+      - kind: plot
+        object: p
+        expect:
+          geoms: [point, line]
+          labels: [title]
+  - id: q1
+    type: interpret
+    title: What the planner needs to hear
+    question: |
+      The regression's mean absolute percentage error over the test period is about 6.5%. Which message
+      to the planner is the most useful?
+    choices:
+      - text: "Expect the daily forecast to be off by about 6 to 7% on a typical day, more on holidays and unusual days; plan a small buffer of couriers, and check special days by hand."
+        correct: true
+        why: "It translates the error into planning terms and points to where it concentrates."
+      - text: "The model is about 93% accurate, so schedule exactly the forecast."
+        correct: false
+        why: "An average error hides days with larger errors, and planning exactly to the forecast leaves no buffer."
+      - text: "The forecast is unreliable because it is never exactly right."
+        correct: false
+        why: "Every forecast has error; the question is whether it is small and known enough to plan with."
+conclusion_prompt: |
+  Write 3 to 5 sentences for the operations planner: the weekly pattern, how the two forecasts compared on
+  the last eight weeks, how wrong the better one typically is, and how to use it for scheduling.
+model_conclusion: |
+  Orders follow a strong weekly rhythm, with Saturdays about a quarter above an average day and Sundays about
+  a quarter below, on top of a yearly cycle and steady growth. On the last eight weeks of the year, a
+  forecast built from trend, weekday, month and holidays was clearly more accurate than simply repeating the
+  last week, which missed the seasonal decline and the Christmas holidays (an error of about 16% a day
+  against 6.5%). The better forecast is typically off by 6 to 7% a day, with its largest errors around holidays. I recommend scheduling from
+  this forecast with a small buffer, reviewing holidays and special events by hand, and re-checking the
+  error each month as new data arrive.

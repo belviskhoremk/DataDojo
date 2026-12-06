@@ -1,0 +1,9 @@
+.Rproj.user/
+.Rhistory
+.RData
+renv/library/
+data/raw/
+outputs/
+*.html
+report_files/
+.quarto/

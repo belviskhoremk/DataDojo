@@ -1,0 +1,53 @@
+id: r-t4-new-returning-001
+title: New and returning customers
+language: r
+type: write
+module: T4
+skills:
+- biz.kpis
+- group.window
+tracks:
+- B
+- D
+difficulty: 3
+estimated_minutes: 6
+packages:
+- dplyr
+- readr
+datasets:
+- online-retail-sample
+prompt: |
+  Using `sales` (valid sale lines with a `month` column such as `"2010-11"`), build `mix`: one row per
+  month (sorted) with `new` (customers whose first purchase month is that month) and `returning` (other
+  customers who bought that month).
+setup: |
+  library(dplyr)
+  tx <- readr::read_csv("/data/online-retail-sample/transactions.csv",
+                        col_types = readr::cols(Invoice = "c", StockCode = "c"))
+  sales <- tx |>
+    filter(!startsWith(Invoice, "C"), Quantity > 0, Price > 0, !is.na(CustomerID)) |>
+    mutate(rev = Quantity * Price, month = format(InvoiceDate, "%Y-%m"))
+starter: |
+  mix <- sales |> distinct(month, CustomerID) |> count(month)
+solution: |
+  mix <- sales |>
+    distinct(CustomerID, month) |>
+    mutate(first = min(month), .by = CustomerID) |>
+    summarise(new = sum(month == first), returning = sum(month != first), .by = month) |>
+    arrange(month)
+checks:
+- kind: compare_object
+  name: mix
+  options:
+    check_types: false
+hints:
+- Reduce to one row per customer and month first with `distinct()`.
+- '`mutate(first = min(month), .by = CustomerID)`: month strings like "2010-11" sort correctly.'
+explanation: |
+  The first month counts every customer as new (60 of them), so the first rows of such a table say more
+  about when the data start than about acquisition; leave a warm-up period before reading trends. Later,
+  most buyers in a month are returning customers: this shop lives on repeat business, which is why
+  retention matters more to it than acquisition.
+other_language:
+  python: |
+    cm = sales[["CustomerID", "month"]].drop_duplicates(); cm["new"] = cm["month"] == cm.groupby("CustomerID")["month"].transform("min")

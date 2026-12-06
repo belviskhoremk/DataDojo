@@ -1,0 +1,44 @@
+id: r-s2-bootstrap-fix-001
+title: A bootstrap that never varies
+language: r
+type: fix
+module: S2
+skills:
+- stats.bootstrap
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 3
+interview: true
+packages:
+- readr
+datasets:
+- penguins
+prompt: |
+  This bootstrap of the mean Adelie body mass gives an interval of width 0. Fix it so `ci` holds a real
+  95% percentile interval (`set.seed(4)`, 2,000 resamples).
+setup: |
+  penguins <- readr::read_csv("/data/penguins/penguins.csv", show_col_types = FALSE)
+  mass <- na.omit(penguins$body_mass_g[penguins$species == "Adelie"])
+broken_code: |
+  set.seed(4)
+  boots <- replicate(2000, mean(sample(mass)))
+  ci <- as.numeric(quantile(boots, c(0.025, 0.975)))
+solution: |
+  set.seed(4)
+  boots <- replicate(2000, mean(sample(mass, replace = TRUE)))
+  ci <- as.numeric(quantile(boots, c(0.025, 0.975)))
+checks:
+- kind: custom
+  name: a real interval
+  code: |
+    ci <- user$ci
+    passed <- is.numeric(ci) && length(ci) == 2 && (ci[2] - ci[1]) > 100 && ci[1] > 3600 && ci[2] < 3800
+    message <- if (passed) "The resamples vary now." else "`sample(mass)` only shuffles the data, so every mean is identical. Resample with `replace = TRUE`."
+hints:
+- What does `sample(x)` return without other arguments?
+explanation: |
+  `sample(mass)` is a permutation: same values, new order, same mean every time. The bootstrap needs
+  resampling with replacement, so some birds appear twice and others not at all. (Permutations are the
+  right tool for a different job: permutation tests.)

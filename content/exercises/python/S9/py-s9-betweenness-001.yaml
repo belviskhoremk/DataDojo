@@ -1,0 +1,48 @@
+id: py-s9-betweenness-001
+title: The bridges of Les Misérables
+language: python
+type: write
+module: S9
+skills:
+- net.centrality
+- net.degree
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 5
+packages:
+- networkx
+prompt: |
+  The Les Misérables co-appearance network (characters linked when they appear in the same chapter) ships
+  with networkx. Store the five characters with the highest betweenness centrality in `top_between`
+  (a list, highest first) and the five with the highest degree in `top_degree`. Then store the characters
+  in the betweenness top five that are **not** in the degree top five in `brokers` (a sorted list).
+setup: |
+  import networkx as nx
+  G = nx.les_miserables_graph()
+starter: |
+  top_between = []
+  top_degree = []
+  brokers = []
+solution: |
+  bt = nx.betweenness_centrality(G)
+  dg = dict(G.degree())
+  top_between = sorted(bt, key=bt.get, reverse=True)[:5]
+  top_degree = sorted(dg, key=dg.get, reverse=True)[:5]
+  brokers = sorted(set(top_between) - set(top_degree))
+checks:
+- kind: compare_object
+  name: top_between
+- kind: compare_object
+  name: brokers
+hints:
+- '`nx.betweenness_centrality(G)` returns a dict; sort its keys by value.'
+explanation: |
+  Myriel and Fantine rank high on betweenness without being among the most connected: Myriel links the
+  bishop's small circle to Valjean's story, and Fantine links her friends to the main plot. Betweenness
+  counts how often a node sits on shortest paths between others, so it finds brokers whose removal would
+  split the network, which degree alone misses.
+other_language:
+  r: |
+    bt <- igraph::betweenness(g); names(sort(bt, decreasing = TRUE))[1:5]

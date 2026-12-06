@@ -1,0 +1,32 @@
+id: db-sql-staff-003
+title: Chain of command
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.views_ctes
+difficulty: 4
+estimated_minutes: 7
+fixture: sql/staff.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Walk upwards from Ivo Horvat: return `name` and `steps_up` for each of his managers, his direct manager at 1,
+  that manager's manager at 2, and so on to the top. Order by `steps_up`.
+starter: ''
+solution_sql: |
+  WITH RECURSIVE up AS (
+    SELECT m.emp_id, m.name, m.manager_id, 1 AS steps_up
+    FROM employee e JOIN employee m ON m.emp_id = e.manager_id
+    WHERE e.name = 'Ivo Horvat'
+    UNION ALL
+    SELECT m.emp_id, m.name, m.manager_id, u.steps_up + 1
+    FROM up u JOIN employee m ON m.emp_id = u.manager_id
+  )
+  SELECT name, steps_up FROM up ORDER BY steps_up;
+hints:
+- Same structure as walking down, but the join follows `manager_id` of the rows already found.
+explanation: |
+  The direction of a recursive query is set by the join in the recursive step. Walking up, each step finds the
+  manager of the previous row; it ends at the top, whose manager_id is NULL and joins nothing.

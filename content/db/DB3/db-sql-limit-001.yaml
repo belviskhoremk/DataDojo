@@ -1,0 +1,33 @@
+id: db-sql-limit-001
+title: Three best sellers
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.aggregation
+- sql.dialects
+difficulty: 2
+estimated_minutes: 4
+fixture: sql/shop.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Over non-cancelled orders, return the three products with the most units sold: `name` and `units`, highest
+  first (ties broken by name).
+starter: ''
+solution_sql: |
+  SELECT p.name, SUM(ol.quantity) AS units
+  FROM order_line ol
+  JOIN orders o ON o.order_id = ol.order_id
+  JOIN product p ON p.product_id = ol.product_id
+  WHERE o.status <> 'cancelled'
+  GROUP BY p.product_id, p.name
+  ORDER BY units DESC, p.name
+  LIMIT 3;
+hints:
+- Aggregate, order, then keep the first three rows.
+explanation: |
+  LIMIT applies after ORDER BY. Always give a complete ordering (here a tie-breaker on name) before limiting,
+  otherwise which rows make the cut can change between runs.
+dialect_note: Standard SQL and Oracle 12c+ write `FETCH FIRST 3 ROWS ONLY`; PostgreSQL accepts both.

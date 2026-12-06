@@ -1,0 +1,50 @@
+id: r-d7-hour-001
+title: Orders by hour of day
+language: r
+type: write
+module: D7
+skills:
+- time.components
+tracks:
+- B
+- D
+difficulty: 2
+estimated_minutes: 4
+packages:
+- dplyr
+- readr
+- lubridate
+datasets:
+- online-retail-sample
+prompt: |
+  Store `by_hour`: one row per hour of the day with columns `hour` (integer) and `invoices`, the number
+  of distinct invoices started in that hour, sorted by hour.
+setup: |
+  library(dplyr)
+  library(lubridate)
+  retail <- readr::read_csv("/data/online-retail-sample/transactions.csv", show_col_types = FALSE)
+starter: |
+  by_hour <- retail |> count(hour = hour(InvoiceDate), name = "invoices")
+solution: |
+  by_hour <- retail |>
+    distinct(Invoice, InvoiceDate) |>
+    count(hour = hour(InvoiceDate), name = "invoices") |>
+    mutate(hour = as.integer(hour)) |>
+    arrange(hour)
+checks:
+- kind: custom
+  name: invoices per hour
+  code: |
+    b <- user$by_hour
+    ok <- is.data.frame(b) && all(c("hour", "invoices") %in% names(b))
+    passed <- ok && isTRUE(all.equal(as.numeric(b$hour), as.numeric(sol$by_hour$hour))) && isTRUE(all.equal(as.numeric(b$invoices), as.numeric(sol$by_hour$invoices)))
+    message <- if (passed) "Counts match." else if (!ok) "`by_hour` needs columns hour and invoices." else "Count distinct invoices, not lines: `distinct(Invoice, InvoiceDate)` first."
+hints:
+- '`lubridate::hour()` extracts the hour from a date-time.'
+explanation: |
+  Trading runs from 7:00 to 20:00 and peaks at noon. Counting lines instead would make big wholesale
+  baskets look like busy hours. `readr` already parsed `InvoiceDate` as a date-time, so `hour()` works
+  directly; on a character column you would parse it first.
+other_language:
+  python: |
+    by_hour = retail.drop_duplicates("Invoice")["InvoiceDate"].dt.hour.value_counts().sort_index()

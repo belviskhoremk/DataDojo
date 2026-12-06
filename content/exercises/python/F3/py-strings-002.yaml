@@ -1,0 +1,36 @@
+id: py-strings-002
+title: Normalise station codes
+language: python
+type: fix
+module: F3
+skills:
+- py.strings
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+prompt: |
+  Station codes should be upper case with no surrounding spaces and with internal spaces replaced by
+  dashes ("lu 01 " becomes "LU-01"). The code raises no error but `clean` is unchanged. Fix it.
+setup: |
+  codes = [" lu 01", "LU 02 ", "lu 13", "Lu 07"]
+broken_code: |
+  clean = []
+  for c in codes:
+      c.strip()
+      c.upper()
+      c.replace(" ", "-")
+      clean.append(c)
+solution: |
+  clean = [c.strip().upper().replace(" ", "-") for c in codes]
+checks:
+- kind: compare_object
+  name: clean
+hints:
+- Strings are immutable. What do string methods return?
+explanation: |
+  String methods never change the string; they return a new one. The broken loop throws each result away.
+  Chain the methods and keep the final value.
+other_language:
+  r: |
+    clean <- stringr::str_replace_all(toupper(trimws(codes)), " ", "-")

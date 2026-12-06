@@ -1,0 +1,46 @@
+id: r-t5-finding-sentence-001
+title: A finding built from numbers
+language: r
+type: write
+module: T5
+skills:
+- comm.findings
+- comm.quarto
+tracks:
+- B
+- D
+difficulty: 2
+estimated_minutes: 4
+packages:
+- dplyr
+prompt: |
+  `kpis` holds monthly revenue. Build the string `finding` exactly in this form, computed from the data:
+  `"Revenue in November 2011 was £72,795, up 27% on November 2010."` Round revenue to whole pounds with a
+  thousands separator and the change to a whole percent.
+setup: |
+  library(dplyr)
+  kpis <- tibble(month = c("2010-11", "2011-10", "2011-11"), revenue = c(57217.2, 66611.0, 72795.1))
+starter: |
+  finding <- "Revenue in November 2011 was £72,795, up 27% on November 2010."
+solution: |
+  now <- kpis$revenue[kpis$month == "2011-11"]
+  before <- kpis$revenue[kpis$month == "2010-11"]
+  finding <- paste0(
+    "Revenue in November 2011 was £", format(round(now), big.mark = ","),
+    ", up ", round(100 * (now / before - 1)), "% on November 2010."
+  )
+checks:
+- kind: compare_object
+  name: finding
+- kind: code_avoids
+  pattern: 72,795
+  message: Compute the number from `kpis` instead of typing it.
+hints:
+- '`format(round(x), big.mark = ",")` adds the thousands separator.'
+explanation: |
+  A finding leads with the answer, gives the comparison that makes it meaningful (same month last year,
+  which removes seasonality), and uses numbers rounded to what the reader needs. Generating the sentence
+  from code means it stays right when the data change. In Quarto, put the expression inline.
+other_language:
+  python: |
+    finding = f"Revenue in November 2011 was £{now:,.0f}, up {now / before - 1:.0%} on November 2010."

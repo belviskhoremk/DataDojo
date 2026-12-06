@@ -1,0 +1,35 @@
+id: py-v6-export-explain-001
+title: A figure that survives the journey
+language: python
+type: explain
+module: V6
+skills:
+- viz.export
+- viz.annotation
+tracks:
+- A
+- B
+- D
+difficulty: 2
+estimated_minutes: 4
+prompt: Explain, then compare with the model answer.
+question: |
+  Your chart will appear in a slide deck, a PDF report and an accessible web page. What do you check
+  before exporting it for each?
+model_answer: |
+  Decide the final size first and set the figure size to it, so fonts come out at a readable size (about
+  the body text size in the report, larger on slides). Export slides as high-resolution PNG at the slide's
+  aspect ratio; the report as vector PDF (or 300 dpi PNG for dense plots); the web as SVG or PNG sized for
+  the layout, with alt text that states the finding and, for complex charts, a link to the data table.
+  Check colours in greyscale and for colour blindness, keep the title as the message, and make the export
+  a script step so the figure can be regenerated when the data change.
+key_points:
+- set the final size before plotting
+- readable font size at final size
+- vector for print, raster for dense plots
+- alt text that states the finding
+- colour-blind and greyscale check
+- export from code, reproducibly
+explanation: |
+  Most export problems are size problems: a chart drawn large and shrunk onto a slide has unreadable
+  text. Design at the final size and the rest follows.

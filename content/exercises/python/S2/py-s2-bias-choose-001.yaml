@@ -1,0 +1,31 @@
+id: py-s2-bias-choose-001
+title: A survey inside the app
+language: python
+type: choose
+module: S2
+skills:
+- stats.sampling
+tracks:
+- B
+- D
+difficulty: 2
+estimated_minutes: 2
+interview: true
+packages: []
+prompt: |
+  To estimate how satisfied all customers are, a team shows a survey to people who open the app this
+  week, and 8,000 respond. What is the main problem with the estimate?
+choices:
+- text: Selection bias; active app users and people who choose to answer are probably more satisfied than customers overall.
+  correct: true
+  why: The sample is drawn from, and self-selected within, a subgroup that differs from the population.
+- text: The sample is too small to say anything.
+  correct: false
+  why: 8,000 responses give a tiny standard error. A large biased sample is precisely wrong.
+- text: Nothing, as long as the responses are weighted equally.
+  correct: false
+  why: Equal weights do not fix who was asked and who answered.
+explanation: |
+  More data reduces variance, not bias. Fixes include sampling from the full customer list (including
+  churned customers), following up non-respondents, or weighting by known characteristics, and stating
+  clearly which population the result describes.

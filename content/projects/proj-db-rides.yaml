@@ -1,0 +1,49 @@
+id: proj-db-rides
+title: The data layer of a ride-hailing app (MongoDB and Redis)
+usecase: ride-hailing-data-layer
+language: python
+tracks: [A, D]
+modules: [DB6, DB7, DB12]
+skills: [mongo.aggregation, mongo.indexes, mongo.design, redis.structures, redis.patterns, nosql.polyglot]
+estimated_hours: 10
+requires: [python, uv, quarto, docker]
+summary: |
+  Run MongoDB and Redis with Docker Compose, load a simulated quarter of ride-hailing activity, write the
+  dashboard's aggregation pipelines, prove index choices with explain(), and implement geo search, a rate
+  limiter and a leaderboard in Redis.
+deliverables:
+  - "src/rides/queries.py implemented; all acceptance tests pass"
+  - "report.qmd with explain output before and after indexing"
+  - "An architecture note: which store holds what, and why"
+milestones:
+  - id: m1
+    title: Stores up and data loaded
+    description: Containers healthy, trips in MongoDB, driver positions in Redis.
+  - id: m2
+    title: Dashboard pipelines
+    description: Revenue per city, top-rated drivers, monthly trips.
+  - id: m3
+    title: Indexes
+    description: Compound and unique indexes, with explain output before and after.
+  - id: m4
+    title: Hot data in Redis
+    description: Geo search, rate limiter and leaderboard.
+  - id: m5
+    title: Architecture note
+    description: What goes where, and what happens on failures.
+rubric:
+  - criterion: Correctness
+    excellent: All tests pass; results reproducible from a clean checkout.
+    adequate: Tests pass with minor manual steps.
+  - criterion: Code quality
+    excellent: Short pipelines and atomic Redis operations, documented.
+    adequate: Works, with some client-side work that belongs in the database.
+  - criterion: Figures
+    excellent: One honest chart whose title states the finding.
+    adequate: A readable chart with a descriptive title.
+  - criterion: Reasoning
+    excellent: Index choice justified with explain output; failure cases discussed.
+    adequate: Choices stated without evidence.
+  - criterion: Written conclusion
+    excellent: A clear recommendation to the CTO.
+    adequate: A summary without a recommendation.

@@ -1,0 +1,62 @@
+id: r-ggplot-scales-001
+title: GDP on a log scale
+language: r
+type: write
+module: V1
+skills:
+- viz.scales
+- viz.labels
+tracks:
+- A
+- C
+difficulty: 2
+estimated_minutes: 5
+packages:
+- ggplot2
+- dplyr
+- readr
+- scales
+datasets:
+- wdi-west-africa
+prompt: |
+  Plot GDP per capita (`NY.GDP.PCAP.KD`) over time for every country in `wdi`, one line per `iso3`. GDP
+  per capita in Luxembourg is roughly 50 to 190 times that of the West African countries, so
+  use a log10 y scale. Add a title and a y label. Store the plot in `p`.
+setup: |
+  library(ggplot2)
+  library(dplyr)
+  wdi <- readr::read_csv("/data/wdi-west-africa/indicators_long.csv", show_col_types = FALSE)
+starter: |
+  gdp <- filter(wdi, indicator == "NY.GDP.PCAP.KD")
+  p <- ggplot(gdp, aes(year, value, colour = iso3)) + geom_line()
+  p
+solution: |
+  gdp <- filter(wdi, indicator == "NY.GDP.PCAP.KD")
+  p <- ggplot(gdp, aes(year, value, colour = iso3)) +
+    geom_line() +
+    scale_y_log10(labels = scales::label_dollar()) +
+    labs(title = "Luxembourg's GDP per capita is 50 to 190 times that of its West African peers",
+         y = "GDP per capita (constant 2015 US$, log scale)", x = NULL, colour = "Country")
+  p
+checks:
+- kind: plot
+  object: p
+  expect:
+    geoms:
+    - line
+    scales:
+      y: log10
+    labels:
+    - title
+    - y
+hints:
+- '`scale_y_log10()` transforms the axis; the labels still show original values.'
+explanation: |
+  On a linear axis, Luxembourg flattens every other country into a line near zero. A log axis shows
+  ratios: equal distances mean equal percentage differences, so growth rates become comparable. Say "log
+  scale" in the axis label, because readers assume linear.
+other_language:
+  python: |
+    ax.set_yscale("log")
+pitfalls:
+- Log scales cannot show zero or negative values.

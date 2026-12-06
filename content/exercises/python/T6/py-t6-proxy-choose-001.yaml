@@ -1,0 +1,31 @@
+id: py-t6-proxy-choose-001
+title: Removing the sensitive column
+language: python
+type: choose
+module: T6
+skills:
+- ethics.bias
+- ethics.fairness
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 2
+packages: []
+prompt: |
+  A credit model does not use ethnicity as a feature. An audit still finds very different approval rates
+  by ethnicity at equal repayment ability. How can that happen?
+choices:
+- text: Other features (postcode, shopping patterns, first names in email addresses) correlate with ethnicity and act as proxies,
+    so the model can learn the same pattern indirectly.
+  correct: true
+  why: Fairness through unawareness fails when proxies exist, which they almost always do.
+- text: It cannot happen; the audit must be wrong.
+  correct: false
+  why: Proxy discrimination is well documented.
+- text: The model is random.
+  correct: false
+  why: The difference is systematic, not random.
+explanation: |
+  To check fairness you usually need the sensitive attribute for auditing even if the model does not use
+  it. Measure outcomes and error rates by group, and inspect which features carry group information.

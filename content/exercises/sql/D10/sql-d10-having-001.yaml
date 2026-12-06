@@ -1,0 +1,47 @@
+id: sql-d10-having-001
+title: Busy and late carriers
+language: sql
+type: sql
+module: D10
+skills:
+- sql.groupby
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 4
+interview: true
+packages:
+- duckdb
+- pandas
+schema_datasets:
+- flights-sample
+prompt: |
+  Return the carriers with at least 1,000 flights and an average departure delay above 10 minutes:
+  `carrier`, `n` and `mean_dep_delay`, worst first.
+starter: |
+  SELECT carrier, COUNT(*) AS n, AVG(dep_delay) AS mean_dep_delay
+  FROM flights
+  WHERE COUNT(*) >= 1000
+  GROUP BY carrier
+solution_sql: |
+  SELECT carrier, COUNT(*) AS n, AVG(dep_delay) AS mean_dep_delay
+  FROM flights
+  GROUP BY carrier
+  HAVING COUNT(*) >= 1000 AND AVG(dep_delay) > 10
+  ORDER BY mean_dep_delay DESC
+solution_python: |
+  import pandas as pd
+  flights = pd.read_csv("/data/flights-sample/flights.csv")
+  result = (
+      flights.groupby("carrier", as_index=False)
+      .agg(n=("carrier", "size"), mean_dep_delay=("dep_delay", "mean"))
+      .query("n >= 1000 and mean_dep_delay > 10")
+      .sort_values("mean_dep_delay", ascending=False)
+  )
+hints:
+- WHERE filters rows before grouping; HAVING filters groups after.
+explanation: |
+  Six carriers, led by ExpressJet (EV) at nearly 20 minutes. The starter fails because aggregates are
+  not allowed in WHERE: rows are filtered before groups exist. The logical order is FROM, WHERE,
+  GROUP BY, HAVING, SELECT, ORDER BY.

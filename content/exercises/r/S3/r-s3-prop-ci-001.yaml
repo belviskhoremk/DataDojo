@@ -1,0 +1,53 @@
+id: r-s3-prop-ci-001
+title: The interval for the lift
+language: r
+type: write
+module: S3
+skills:
+- stats.ab
+- stats.ci
+tracks:
+- B
+- D
+difficulty: 2
+estimated_minutes: 4
+interview: true
+packages:
+- readr
+datasets:
+- ab-test-checkout
+prompt: |
+  Use `prop.test()` to compare conversion in treatment and control (treatment first). Store the 95%
+  interval for the difference in rates (treatment minus control) as a numeric vector in `ci_diff`, and
+  the p-value in `p_value`.
+setup: |
+  sessions <- readr::read_csv("/data/ab-test-checkout/sessions.csv", show_col_types = FALSE)
+starter: |
+  ci_diff <- NA
+  p_value <- NA
+solution: |
+  conv <- tapply(sessions$converted, sessions$variant, sum)
+  n <- table(sessions$variant)
+  test <- prop.test(conv[c("treatment", "control")], n[c("treatment", "control")])
+  ci_diff <- as.numeric(test$conf.int)
+  p_value <- test$p.value
+checks:
+- kind: compare_object
+  name: ci_diff
+  hint: Pass conversions and totals for treatment then control, and drop the attribute with `as.numeric()`.
+  options:
+    tolerance: 1.0e-06
+- kind: compare_object
+  name: p_value
+  options:
+    tolerance: 1.0e-06
+hints:
+- '`prop.test(x = successes, n = totals)` with vectors of length 2.'
+explanation: |
+  The difference is between -0.3 and +0.8 percentage points. That interval is the decision tool: if a
+  0.5 point lift would justify the redesign, the test can neither confirm nor exclude it, and running
+  longer (or accepting the uncertainty) is a business choice.
+other_language:
+  python: |
+    from statsmodels.stats.proportion import confint_proportions_2indep
+    lo, hi = confint_proportions_2indep(582, 12042, 547, 11958)

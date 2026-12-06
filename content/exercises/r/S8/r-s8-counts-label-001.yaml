@@ -1,0 +1,63 @@
+id: r-s8-counts-label-001
+title: Word rates in ham and spam
+language: r
+type: write
+module: S8
+skills:
+- text.counts
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 6
+packages:
+- dplyr
+- readr
+- stringr
+- tidyr
+datasets:
+- sms-spam
+prompt: |
+  From the tidy `words` table, compute for each word its rate per 1,000 tokens in spam (`spam_rate`) and
+  in ham (`ham_rate`). Keep words that appear at least 30 times in total, and store in `spammy` the 5 words
+  with the highest `spam_rate / (ham_rate + 0.1)`, as a tibble with columns `word`, `spam_rate`, `ham_rate`,
+  sorted by that ratio.
+setup: |
+  library(dplyr)
+  library(stringr)
+  library(tidyr)
+  sms <- readr::read_csv("/data/sms-spam/messages.csv", show_col_types = FALSE)
+  words <- sms |> mutate(word = str_extract_all(str_to_lower(text), "[a-z']+")) |>
+    select(id, label, word) |> unnest_longer(word)
+starter: |
+  spammy <- words |> count(word, sort = TRUE) |> slice_head(n = 5)
+solution: |
+  rates <- words |>
+    count(label, word) |>
+    mutate(rate = 1000 * n / sum(n), .by = label) |>
+    select(-n) |>
+    pivot_wider(names_from = label, values_from = rate, values_fill = 0) |>
+    rename(spam_rate = spam, ham_rate = ham)
+  totals <- count(words, word, name = "total")
+  spammy <- rates |>
+    inner_join(totals, by = "word") |>
+    filter(total >= 30) |>
+    arrange(desc(spam_rate / (ham_rate + 0.1))) |>
+    slice_head(n = 5) |>
+    select(word, spam_rate, ham_rate)
+checks:
+- kind: compare_object
+  name: spammy
+  options:
+    tolerance: 1.0e-09
+hints:
+- '`mutate(rate = 1000 * n / sum(n), .by = label)` turns counts into rates within each label.'
+- '`pivot_wider()` puts ham and spam rates side by side; `values_fill = 0` handles words missing from one label.'
+explanation: |
+  Rates make the two labels comparable: there are about four times more ham tokens than spam tokens. The
+  small constant 0.1 avoids dividing by zero for words never seen in ham, and the minimum count keeps
+  rare words (one spam message mentioning a brand) from dominating. Words such as `claim`, `prize` and
+  `www` are almost exclusive to spam.
+other_language:
+  python: |
+    rates = words.groupby(["label", "word"]).size().groupby(level=0, group_keys=False).apply(lambda s: 1000 * s / s.sum()).unstack(0, fill_value=0)

@@ -1,0 +1,50 @@
+id: r-f5-closures-001
+title: A function factory for scaling
+language: r
+type: write
+module: F5
+skills:
+- fn.closures
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 4
+packages: []
+prompt: |
+  Write `make_scaler(center, scale)` that returns a function of `x` computing `(x - center) / scale`. Then
+  create `scale_mass <- make_scaler(4200, 800)` (a centre and scale learned on training data) and store
+  `scale_mass(c(3400, 5000))` in `scaled`.
+starter: |
+  make_scaler <- function(center, scale) {
+    (x - center) / scale
+  }
+solution: |
+  make_scaler <- function(center, scale) {
+    force(center)
+    force(scale)
+    function(x) (x - center) / scale
+  }
+  scale_mass <- make_scaler(4200, 800)
+  scaled <- scale_mass(c(3400, 5000))
+checks:
+- kind: compare_object
+  name: scaled
+  options:
+    tolerance: 1.0e-09
+- kind: custom
+  name: returns a function
+  code: |
+    f <- user$make_scaler(10, 2)
+    passed <- is.function(f) && isTRUE(all.equal(f(c(10, 14)), c(0, 2)))
+    message <- if (passed) "make_scaler() returns a scaling function." else "`make_scaler(10, 2)` should return a function with `f(c(10, 14))` equal to c(0, 2)."
+hints:
+- The last expression of `make_scaler` should be `function(x) ...`.
+- '`force()` evaluates the arguments now, so later changes to the variables passed in cannot affect the scaler.'
+explanation: |
+  A function factory captures values in the returned function's environment. This is the idea behind
+  fitted preprocessing steps: the centre and scale are learned once (on training data) and applied
+  unchanged to new data. Without `force()`, R's lazy evaluation could pick up a changed variable later.
+other_language:
+  python: |
+    def make_scaler(center, scale):
+        return lambda x: (np.asarray(x) - center) / scale

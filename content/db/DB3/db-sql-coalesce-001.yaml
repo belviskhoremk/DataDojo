@@ -1,0 +1,33 @@
+id: db-sql-coalesce-001
+title: Supplier or unknown
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.multi_joins
+- rdb.null_logic
+difficulty: 2
+estimated_minutes: 4
+fixture: sql/shop.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Return every product with `product_id` and `supplier`, the supplier's name or `'unknown'` when there is none.
+  Order by `product_id`.
+starter: |
+  SELECT p.product_id, s.name AS supplier
+  FROM product p
+  JOIN supplier s ON s.supplier_id = p.supplier_id
+  ORDER BY p.product_id;
+solution_sql: |
+  SELECT p.product_id, COALESCE(s.name, 'unknown') AS supplier
+  FROM product p
+  LEFT JOIN supplier s ON s.supplier_id = p.supplier_id
+  ORDER BY p.product_id;
+hints:
+- The inner join drops products whose supplier_id is NULL.
+- COALESCE returns its first non-NULL argument.
+explanation: |
+  Two fixes are needed: an outer join to keep products without a supplier, and COALESCE to replace the NULL
+  that the outer join produces.

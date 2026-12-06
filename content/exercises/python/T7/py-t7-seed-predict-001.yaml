@@ -1,0 +1,31 @@
+id: py-t7-seed-predict-001
+title: Seeds and reproducibility
+language: python
+type: predict
+module: T7
+skills:
+- eng.reproducible
+- stats.simulation
+tracks:
+- A
+- C
+difficulty: 2
+estimated_minutes: 2
+packages:
+- numpy
+prompt: What does this code print?
+code: |
+  import numpy as np
+  a = np.random.default_rng(42).integers(0, 100, 3)
+  b = np.random.default_rng(42).integers(0, 100, 3)
+  rng = np.random.default_rng(42)
+  c = rng.integers(0, 100, 3)
+  d = rng.integers(0, 100, 3)
+  print((a == b).all(), (c == a).all(), (d == c).all())
+answer: True True False
+explanation: |
+  Two generators created with the same seed produce the same stream, so `a`, `b` and `c` are equal. But one
+  generator moves on: its second draw (`d`) differs from the first. Reproducibility therefore depends on
+  the seed and on the order of every random call; create one generator at the start and pass it around
+  (or set `random_state` in each scikit-learn object) so that adding a step elsewhere does not change
+  results silently.

@@ -1,0 +1,23 @@
+id: r-f2-types-predict-001
+title: The common type of a vector
+language: r
+type: predict
+module: F2
+skills:
+- r.types
+- r.vectors
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 2
+prompt: What does this code print?
+code: |
+  cat(typeof(c(1L, TRUE)), typeof(c(1L, 2.5)), typeof(c(1, "a")), sum(c(TRUE, TRUE, FALSE)))
+answer: integer double character 2
+explanation: |
+  A vector holds one type, so `c()` coerces to the most flexible type present: logical, then integer,
+  then double, then character. TRUE becomes 1L, 1L becomes 1.0, and 1 becomes "1". Summing logicals counts
+  the TRUEs, which is why `sum(x > 0)` counts positive values.
+other_language:
+  python: |
+    np.array([1, True]).dtype, np.array([1, 2.5]).dtype, np.array([1, "a"]).dtype

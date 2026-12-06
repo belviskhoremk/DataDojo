@@ -1,0 +1,45 @@
+id: py-s1-birthday-sim-001
+title: Shared birthdays by simulation
+language: python
+type: write
+module: S1
+skills:
+- stats.simulation
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 5
+interview: true
+packages:
+- numpy
+prompt: |
+  Estimate by simulation the probability that, in a group of 23 people, at least two share a birthday
+  (365 equally likely days, no leap years). Use `rng = np.random.default_rng(0)` and 20,000 simulated
+  groups. Store the estimate in `p_shared`.
+starter: |
+  import numpy as np
+  rng = np.random.default_rng(0)
+  p_shared = None
+solution: |
+  import numpy as np
+  rng = np.random.default_rng(0)
+  days = rng.integers(0, 365, size=(20_000, 23))
+  p_shared = np.mean([len(np.unique(group)) < 23 for group in days])
+checks:
+- kind: value_range
+  name: p_shared
+  min: 0.49
+  max: 0.525
+  hint: The exact answer is 0.507; 20,000 simulations land within about 0.01 of it.
+hints:
+- 'Draw all groups at once: `rng.integers(0, 365, size=(20_000, 23))` gives one row per group.'
+- A group has a shared birthday when it has fewer than 23 distinct values.
+explanation: |
+  The answer is just over one half, far higher than intuition suggests, because 23 people form 253
+  pairs. Simulation is the fallback whenever the exact formula is hard: write the process, repeat it many
+  times with a seed, average. The Monte Carlo error shrinks like 1 / sqrt(number of simulations).
+other_language:
+  r: |
+    set.seed(0)
+    p_shared <- mean(replicate(20000, any(duplicated(sample(365, 23, replace = TRUE)))))

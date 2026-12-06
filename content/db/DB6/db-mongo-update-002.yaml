@@ -1,0 +1,31 @@
+id: db-mongo-update-002
+title: A night surcharge
+type: db
+sandbox: mongo
+module: DB6
+skills:
+- mongo.crud
+difficulty: 2
+estimated_minutes: 4
+fixture: mongo/rides.json
+sources:
+  course:
+  - 'Chapter 2: MongoDB'
+  docs:
+  - https://www.mongodb.com/docs/manual/reference/operator/update/inc/
+prompt: |
+  Add a surcharge of 300 to the `fare` of every completed trip tagged "night". Cancelled trips keep their fare.
+starter: |
+  db.trips.updateOne({ tags: "night", status: "completed" }, { $inc: { fare: 300 } })
+solution: |
+  db.trips.updateMany({ tags: "night", status: "completed" }, { $inc: { fare: 300 } })
+checks:
+- kind: mongo_state
+  collection: trips
+hints:
+- '`updateOne` stops after the first matching document.'
+explanation: |
+  `updateMany` applies the update to every match; `updateOne` to the first only. `$inc` changes the value in
+  place, which is safe under concurrency: no read-modify-write round trip.
+other_language:
+  sql: UPDATE trips SET fare = fare + 300 WHERE status = 'completed' AND 'night' = ANY(tags);

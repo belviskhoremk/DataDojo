@@ -1,0 +1,32 @@
+id: r-import-parquet-002
+title: What the schema remembers
+language: r
+type: choose
+module: D1
+skills:
+- import.parquet
+- import.options
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 2
+sources:
+  course:
+  - Importing data
+prompt: |
+  You save a tibble with a factor column `season` (levels winter, spring, summer, autumn) and a date column
+  to both CSV and Parquet, then read each back with defaults. What do you get?
+choices:
+- text: From Parquet, a factor with its level order and a date; from CSV, text that readr parses into a character column and
+    a date.
+  correct: true
+  why: Parquet stores the schema, including factor levels as a dictionary type; CSV stores only text.
+- text: The same tibble from both, because readr guesses types well.
+  correct: false
+  why: readr can recognise dates, but it cannot know that text values were a factor or what the level order was.
+- text: From CSV, a factor; from Parquet, character strings.
+  correct: false
+  why: It is the other way round. CSV carries no type information at all.
+explanation: |
+  A file format either stores types or makes the reader guess. Level order matters for plots and models,
+  and it survives only in a typed format (Parquet, Feather, RDS) or in import code that re-declares it.

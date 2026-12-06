@@ -1,0 +1,40 @@
+id: r-join-semi-004
+title: Airports that are served
+language: r
+type: write
+module: D5
+skills:
+- join.filtering
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+packages:
+- dplyr
+- readr
+datasets:
+- flights-sample
+prompt: |
+  Keep only the rows of `airports` that appear as a destination in `flights`, without adding any columns
+  or duplicating rows. Store the result in `served`.
+setup: |
+  library(dplyr)
+  flights <- readr::read_csv("/data/flights-sample/flights.csv", show_col_types = FALSE)
+  airports <- readr::read_csv("/data/flights-sample/airports.csv", show_col_types = FALSE)
+starter: |
+  served <- airports |> inner_join(flights, join_by(faa == dest))
+solution: |
+  served <- airports |> semi_join(flights, join_by(faa == dest))
+checks:
+- kind: compare_object
+  name: served
+  options:
+    ignore_row_order: true
+hints:
+- An inner join returns one row per matching flight. Which join only filters?
+explanation: |
+  `semi_join` keeps rows of the left table that have a match, once each, with only the left columns. An
+  inner join with a busy destination returns thousands of copies of the same airport.
+other_language:
+  python: |
+    served = airports[airports["faa"].isin(flights["dest"])]

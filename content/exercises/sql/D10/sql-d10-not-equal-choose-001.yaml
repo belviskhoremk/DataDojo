@@ -1,0 +1,31 @@
+id: sql-d10-not-equal-choose-001
+title: Where did the NULL rows go?
+language: sql
+type: choose
+module: D10
+skills:
+- sql.select
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 2
+interview: true
+packages: []
+prompt: |
+  `customers` has 1,000 rows; `segment` is 'gold' for 120, 'silver' for 600, and NULL for 280. How many
+  rows does `SELECT * FROM customers WHERE segment <> 'gold'` return?
+choices:
+- text: '600'
+  correct: true
+  why: NULL <> 'gold' is NULL, not TRUE, so the 280 NULL rows are filtered out.
+- text: '880'
+  correct: false
+  why: That would treat NULL as "not gold", which SQL's three-valued logic does not.
+- text: 1,000
+  correct: false
+  why: WHERE removes the gold rows and the NULL rows.
+explanation: |
+  Any comparison with NULL yields NULL (unknown), and WHERE keeps only TRUE. To include missing
+  segments write `WHERE segment <> 'gold' OR segment IS NULL`, or
+  `WHERE segment IS DISTINCT FROM 'gold'`.

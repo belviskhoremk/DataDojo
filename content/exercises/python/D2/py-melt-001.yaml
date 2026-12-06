@@ -1,0 +1,50 @@
+id: py-melt-001
+title: Melt the wide table
+language: python
+type: write
+module: D2
+skills:
+- tidy.pivot_longer
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- pandas
+sources:
+  pda:
+  - 8
+prompt: |
+  Reshape `wide` (one column per year) into `long` with columns `country`, `year` (int) and `internet`,
+  dropping missing values and sorting by country then year with a fresh index.
+setup: |
+  import pandas as pd
+  wide = pd.DataFrame({
+      "country": ["Togo", "Benin", "Ghana"],
+      "2019": [19.3, 25.8, 58.0],
+      "2020": [24.0, 29.1, None],
+      "2021": [35.2, 34.0, 68.2],
+  })
+starter: |
+  long = wide
+solution: |
+  long = (
+      wide.melt(id_vars="country", var_name="year", value_name="internet")
+      .dropna(subset=["internet"])
+      .astype({"year": int})
+      .sort_values(["country", "year"])
+      .reset_index(drop=True)
+  )
+checks:
+- kind: compare_object
+  name: long
+  options:
+    check_types: true
+hints:
+- '`melt(id_vars=...)` keeps the id columns and stacks the rest.'
+explanation: |
+  `melt` is pandas' `pivot_longer`. Column names become the `var_name` column as strings, so convert
+  them to integers before treating them as years.
+other_language:
+  r: |
+    long <- wide |> pivot_longer(-country, names_to = "year", values_to = "internet", names_transform = as.integer, values_drop_na = TRUE)

@@ -1,0 +1,45 @@
+id: py-dicts-001
+title: Count words with a dictionary
+language: python
+type: write
+module: F3
+skills:
+- py.dicts
+- py.control
+tracks:
+- A
+- C
+difficulty: 2
+estimated_minutes: 5
+prompt: |
+  Build `counts`, a dictionary mapping each word of `text` (lowercased, split on whitespace) to the
+  number of times it appears. Then build `top`, the most frequent word.
+setup: |
+  text = "the river and the road and the river again"
+starter: |
+  counts = {}
+  top = None
+solution: |
+  counts = {}
+  for word in text.lower().split():
+      counts[word] = counts.get(word, 0) + 1
+  top = max(counts, key=counts.get)
+checks:
+- kind: compare_object
+  name: counts
+- kind: compare_object
+  name: top
+hints:
+- '`d.get(key, 0)` returns 0 when the key is not there yet.'
+- '`max(iterable, key=func)` returns the element with the largest `func(element)`.'
+explanation: |
+  `counts.get(word, 0) + 1` handles first and later occurrences with one line. `max(counts, key=counts.get)`
+  iterates over the keys and compares them by their counts. In real code, `collections.Counter(words)`
+  does the same and adds `.most_common()`.
+other_language:
+  r: |
+    words <- strsplit(tolower(text), "\\s+")[[1]]
+    counts <- table(words)
+    top <- names(which.max(counts))
+pitfalls:
+- '`counts[word] += 1` raises KeyError the first time a word appears.'

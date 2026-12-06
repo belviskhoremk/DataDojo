@@ -1,0 +1,25 @@
+id: db-relalg-minus-001
+title: No computer science
+type: db
+sandbox: relalg
+module: DB2
+skills:
+- relalg.set_ops
+- relalg.joins
+difficulty: 2
+estimated_minutes: 4
+fixture: relalg/campus.json
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Return the `sid` of students who are not enrolled in any CS course.
+starter: |
+  π[sid](Enrolled ⋈ σ[dept <> 'CS'](Course))
+solution: |
+  π[sid](Student) − π[sid](Enrolled ⋈ σ[dept = 'CS'](Course))
+hints:
+- '"Not in any" is a difference: all students minus those enrolled in some CS course.'
+explanation: |
+  The starter answers "enrolled in some non-CS course", which includes Adjo, who also takes CS courses.
+  Negation over a set of tuples is expressed with difference, not with a negated selection.

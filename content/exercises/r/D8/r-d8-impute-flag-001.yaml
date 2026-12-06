@@ -1,0 +1,46 @@
+id: r-d8-impute-flag-001
+title: Impute with a flag in R
+language: r
+type: write
+module: D8
+skills:
+- clean.impute
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 4
+packages:
+- dplyr
+- readr
+datasets:
+- heart-disease
+prompt: |
+  In the heart data, `ca` (number of major vessels) is missing for a few patients. Add `ca_missing`
+  (logical) and replace missing `ca` with the most common value (the mode) of `ca`. Modify `heart`.
+setup: |
+  library(dplyr)
+  heart <- readr::read_csv("/data/heart-disease/cleveland.csv", show_col_types = FALSE)
+starter: |
+  heart <- heart |> mutate(ca = coalesce(ca, mean(ca, na.rm = TRUE)))
+solution: |
+  mode_ca <- as.numeric(names(which.max(table(heart$ca))))
+  heart <- heart |> mutate(ca_missing = is.na(ca), ca = coalesce(ca, mode_ca))
+checks:
+- kind: custom
+  name: mode imputation with flag
+  code: |
+    h <- user$heart
+    ok <- "ca_missing" %in% names(h)
+    passed <- ok && !anyNA(h$ca) && identical(as.logical(h$ca_missing), as.logical(sol$heart$ca_missing)) && isTRUE(all.equal(as.numeric(h$ca), as.numeric(sol$heart$ca)))
+    message <- if (passed) "Flag and mode imputation are right." else if (!ok) "Add the `ca_missing` flag before filling." else "Fill with the most common value of `ca` (0), not the mean: `ca` counts vessels."
+hints:
+- '`table(x)` counts values; `names(which.max(...))` is the most common one.'
+explanation: |
+  `ca` is a count from 0 to 3, so its mean (about 0.67) is not a possible value. The mode, 0, is. Mode
+  imputation is crude: it pulls the imputed patients toward the majority, which is acceptable for 4 of 303
+  rows but would distort the distribution for many. The flag keeps that choice auditable.
+other_language:
+  python: |
+    heart["ca_missing"] = heart["ca"].isna()
+    heart["ca"] = heart["ca"].fillna(heart["ca"].mode()[0])

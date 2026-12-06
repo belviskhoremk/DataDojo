@@ -1,0 +1,32 @@
+id: db-arch-choose-001
+title: Pick the store for the workload
+type: choose
+language: sql
+module: DB12
+skills:
+- arch.choose
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 4
+sources:
+  course:
+  - 'Chapter 1: Intro to NoSQL'
+prompt: |
+  A city's bike-sharing service records a status message from each of 3,000 bikes every 10 seconds, kept for two
+  years, and analysts ask "trips per station per hour" and "battery history of bike 1234". Which primary store
+  fits the raw messages best?
+choices:
+- text: A wide-column store (or a time-series database) keyed by bike and time.
+  correct: true
+  why: High write rate, append-only data, reads by device and time range.
+- text: A graph database.
+  correct: false
+  why: There are no deep relationships to traverse.
+- text: Redis only.
+  correct: false
+  why: Two years of messages (about 19 billion) do not belong in memory.
+explanation: |
+  300 writes per second for two years is about 19 billion rows: fine for HBase, Cassandra or a time-series store.
+  The hourly aggregates for analysts are better served by a column store fed in batches.

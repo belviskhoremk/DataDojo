@@ -1,0 +1,28 @@
+id: r-t7-renv-choose-001
+title: What renv records
+language: r
+type: choose
+module: T7
+skills:
+- eng.reproducible
+- f1.environments
+tracks:
+- A
+- C
+difficulty: 2
+estimated_minutes: 2
+packages: []
+prompt: What does `renv::snapshot()` save, and what does a collaborator run to get the same packages?
+choices:
+- text: It writes `renv.lock` with the exact version and source of each package the project uses; the collaborator runs `renv::restore()`.
+  correct: true
+  why: The lock file is the recipe; restore installs exactly those versions into a project library.
+- text: It saves the data files; the collaborator runs `load()`.
+  correct: false
+  why: renv manages packages, not data.
+- text: It saves the R session's objects; the collaborator runs `source()`.
+  correct: false
+  why: Saving workspace objects is the opposite of reproducible code.
+explanation: |
+  renv gives each project its own library and a lock file, the R counterpart of `uv.lock` in Python. The R
+  version itself is recorded too, but not installed: use rig or a container for that.

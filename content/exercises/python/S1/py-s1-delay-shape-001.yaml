@@ -1,0 +1,57 @@
+id: py-s1-delay-shape-001
+title: Mean, median and the long tail
+language: python
+type: write
+module: S1
+skills:
+- stats.descriptive
+tracks:
+- A
+- B
+difficulty: 1
+estimated_minutes: 3
+packages:
+- pandas
+datasets:
+- flights-sample
+prompt: |
+  For arrival delays (`arr_delay`), store the mean in `mean_delay`, the median in `median_delay` and the
+  share of flights with a known delay that arrived late (delay above 0) in `share_late`.
+setup: |
+  import pandas as pd
+  flights = pd.read_csv("/data/flights-sample/flights.csv")
+starter: |
+  delay = flights["arr_delay"]
+  mean_delay = None
+  median_delay = None
+  share_late = None
+solution: |
+  delay = flights["arr_delay"].dropna()
+  mean_delay = delay.mean()
+  median_delay = delay.median()
+  share_late = (delay > 0).mean()
+checks:
+- kind: compare_object
+  name: mean_delay
+  options:
+    tolerance: 1.0e-06
+- kind: compare_object
+  name: median_delay
+- kind: compare_object
+  name: share_late
+  hint: '`share_late` should be computed on flights with a known delay. Missing delays count as not late if you skip `dropna()`,
+    which lowers the share.'
+  options:
+    tolerance: 1.0e-06
+hints:
+- '`(delay > 0).mean()` is the share of True values.'
+- 'Drop missing delays first: cancelled flights have no arrival delay.'
+explanation: |
+  The mean (about 7 minutes) sits far above the median (5 minutes early): a few very late flights pull
+  the mean up. For a right-skewed variable, report the median for the typical case and the mean when the
+  total matters (total minutes lost). A comparison of `x > 0` with NA gives False in pandas, so forgetting
+  `dropna()` silently counts cancelled flights as on time.
+other_language:
+  r: |
+    delay <- flights$arr_delay[!is.na(flights$arr_delay)]
+    mean_delay <- mean(delay); median_delay <- median(delay); share_late <- mean(delay > 0)

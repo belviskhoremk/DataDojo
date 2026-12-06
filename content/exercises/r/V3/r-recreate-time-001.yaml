@@ -1,0 +1,58 @@
+id: r-recreate-time-001
+title: Recreate the smoothed series
+language: r
+type: recreate_chart
+module: V3
+skills:
+- viz.choose_time
+- viz.ggplot_layers
+tracks:
+- A
+- D
+difficulty: 3
+estimated_minutes: 7
+packages:
+- ggplot2
+- dplyr
+- readr
+- slider
+datasets:
+- seasonal-demand
+prompt: |
+  Recreate the target: daily orders as a faint grey line, a 28-day trailing mean as a thicker line on
+  top, and a title. Store it in `p`.
+setup: |
+  library(ggplot2)
+  library(dplyr)
+  orders <- readr::read_csv("/data/seasonal-demand/daily_orders.csv", show_col_types = FALSE)
+starter: |
+  p <- ggplot(orders, aes(date, orders)) + geom_line()
+  p
+solution: |
+  smooth <- orders |> arrange(date) |>
+    mutate(ma28 = slider::slide_dbl(orders, \(x) mean(x, na.rm = TRUE), .before = 27, .complete = TRUE))
+  p <- ggplot(smooth, aes(date)) +
+    geom_line(aes(y = orders), colour = "grey75", linewidth = 0.3) +
+    geom_line(aes(y = ma28), colour = "#1f4e79", linewidth = 0.9) +
+    labs(title = "Orders grow steadily, with a peak every summer",
+         x = NULL, y = "Orders per day")
+  p
+checks:
+- kind: plot
+  object: p
+  expect:
+    geoms:
+    - line
+    labels:
+    - title
+- kind: custom
+  name: two line layers
+  code: |
+    n <- sum(vapply(user$p$layers, function(l) inherits(l$geom, "GeomLine"), logical(1)))
+    passed <- n >= 2
+    message <- if (passed) "Raw and smoothed lines are both drawn." else "Draw two line layers: the daily values and the 28-day mean."
+hints:
+- Each `geom_line()` can have its own `aes(y = ...)`.
+explanation: |
+  Layering raw data (faint) under a smooth (strong) shows both the signal and the noise. A 28-day window
+  spans four full weeks, so the weekly cycle cancels.

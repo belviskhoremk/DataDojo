@@ -1,0 +1,28 @@
+id: r-dplyr-filter-003
+title: NA in filter
+language: r
+type: choose
+module: D3
+skills:
+- transform.filter
+- r.na
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 2
+prompt: |
+  `penguins` has 344 rows; 11 have a missing `sex`. How many rows does
+  `filter(penguins, sex != "male")` return, given 168 are male?
+choices:
+- text: '165'
+  correct: true
+  why: 344 - 168 male - 11 NA = 165 female. Rows where the condition is NA are dropped, so the missing ones vanish too.
+- text: '176'
+  correct: false
+  why: That would keep the 11 NA rows. `NA != "male"` is NA, and filter keeps only TRUE.
+- text: '344'
+  correct: false
+  why: Filter removes rows where the condition is FALSE or NA.
+explanation: |
+  To keep the unknowns, say so: `filter(penguins, sex != "male" | is.na(sex))`. Silent dropping of NA
+  rows in filters is a frequent source of "where did those rows go?".

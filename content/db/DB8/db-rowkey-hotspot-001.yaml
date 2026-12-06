@@ -1,0 +1,36 @@
+id: db-rowkey-hotspot-001
+title: Time first sends every write to one server
+type: db
+sandbox: rowkey
+module: DB8
+skills:
+- hbase.rowkey
+- hbase.architecture
+difficulty: 3
+estimated_minutes: 5
+fixture: rowkey/air.json
+sources:
+  course:
+  - 'Chapter 4: Column-oriented, HBase'
+  docs:
+  - https://hbase.apache.org/book.html#rowkey.design
+prompt: |
+  The key `{ts}#{station}#{pollutant}#{day}` keeps the table in time order. New readings arrive for all stations
+  at once. Run it and look at the region bars. Fix the key so the newest writes are spread over at least 4 of the
+  5 regions and q1 is still one exact scan.
+starter: |
+  {ts}#{station}#{pollutant}#{day}
+solution: |
+  {station}#{pollutant}#{day}#{ts}
+checks:
+- kind: rowkey_spread
+  min_regions: 4
+- kind: rowkey_scans
+  queries:
+  - q1
+hints:
+- Regions hold contiguous key ranges. Where do the largest timestamps go?
+explanation: |
+  Each region is a contiguous key range served by one RegionServer. With a monotonically increasing key every
+  new row falls in the last region, so one server takes all the writes while the others idle: a hotspot. Leading
+  with a field of many values that are written at the same time spreads the load.

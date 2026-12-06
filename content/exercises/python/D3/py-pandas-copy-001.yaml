@@ -1,0 +1,45 @@
+id: py-pandas-copy-001
+title: The assignment that never lands
+language: python
+type: fix
+module: D3
+skills:
+- transform.filter
+- transform.mutate
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 5
+packages:
+- pandas
+- numpy
+datasets:
+- penguins
+prompt: |
+  Records with a flipper shorter than 175 mm are suspicious, so their `body_mass_g` should be set to
+  missing in `penguins` itself. The code runs (with a warning) but `penguins` does not change. Fix it.
+setup: |
+  import pandas as pd
+  import numpy as np
+  penguins = pd.read_csv("/data/penguins/penguins.csv")
+broken_code: |
+  penguins[penguins["flipper_length_mm"] < 175]["body_mass_g"] = np.nan
+solution: |
+  penguins.loc[penguins["flipper_length_mm"] < 175, "body_mass_g"] = np.nan
+checks:
+- kind: compare_object
+  name: penguins
+hints:
+- 'Two bracket operations in a row: the first returns a new filtered frame, the second assigns into that copy.'
+- '`.loc[rows, column] = value` does both selections in one operation on the original.'
+explanation: |
+  `penguins[mask]` creates a new frame; assigning a column on it changes the copy, which is then thrown
+  away. This is "chained assignment". With `.loc[mask, "col"] = value` the row and column selection happen
+  in one call on `penguins`, so the assignment lands. Since pandas 3 (copy-on-write), chained assignment
+  never modifies the original.
+other_language:
+  r: |
+    penguins <- penguins |> mutate(body_mass_g = if_else(flipper_length_mm < 175, NA, body_mass_g))
+pitfalls:
+- The warning is easy to ignore in a notebook, and the analysis then silently uses the uncleaned values.

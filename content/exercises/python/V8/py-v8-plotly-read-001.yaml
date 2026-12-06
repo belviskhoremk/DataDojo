@@ -1,0 +1,40 @@
+id: py-v8-plotly-read-001
+title: What does this plotly call show?
+language: python
+type: choose
+module: V8
+skills:
+- viz.plotly
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 3
+beyond_course: true
+packages: []
+prompt: |
+  On your own machine (plotly is not in the browser runtime), a colleague runs:
+
+  ```python
+  import plotly.express as px
+  fig = px.scatter(penguins, x="bill_length_mm", y="bill_depth_mm", color="species",
+                   hover_data=["island", "sex"], facet_col="year")
+  fig.write_html("penguins.html")
+  ```
+
+  What does the reader get?
+choices:
+- text: One panel per year with points coloured by species; hovering a point shows its bill length, depth, species, island
+    and sex; the HTML file works offline in a browser.
+  correct: true
+  why: plotly express maps columns to encodings, adds the hover fields and writes a self-contained HTML file by default.
+- text: A static PNG with three panels, one per species.
+  correct: false
+  why: '`facet_col="year"` makes one panel per year, and `write_html` writes interactive HTML.'
+- text: A chart that requires a running Python server to display.
+  correct: false
+  why: Plotly HTML runs in the browser with JavaScript; only Dash apps need a server.
+explanation: |
+  plotly express is the plotly equivalent of a ggplot call: one function, columns mapped to x, y, colour
+  and facets, plus interactive extras (hover, zoom, legend toggling). In R, `plotly::ggplotly(p)` converts
+  a ggplot into the same kind of HTML widget.

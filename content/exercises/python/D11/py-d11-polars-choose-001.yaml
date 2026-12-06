@@ -1,0 +1,32 @@
+id: py-d11-polars-choose-001
+title: Eager or lazy?
+language: python
+type: choose
+module: D11
+skills:
+- scale.polars
+tracks:
+- A
+- C
+difficulty: 2
+estimated_minutes: 2
+beyond_course: true
+packages: []
+prompt: |
+  Why is `pl.scan_csv(path).filter(...).select(["a", "b"]).collect()` often faster than
+  `pl.read_csv(path).filter(...).select(["a", "b"])`?
+choices:
+- text: 'The lazy query is optimised as a whole: polars pushes the filter and the column selection into the scan, so it reads
+    and keeps less data.'
+  correct: true
+  why: Predicate and projection pushdown are the main gains of lazy execution.
+- text: Lazy queries run on the GPU.
+  correct: false
+  why: Lazy evaluation is about planning, not hardware.
+- text: 'They are not faster: lazy only delays the same work.'
+  correct: false
+  why: Delaying allows the optimiser to remove work, such as reading unused columns.
+explanation: |
+  Eager code runs line by line, so `read_csv` loads every column before `select` throws most away. Lazy
+  code builds a plan; `explain()` shows it. DuckDB does the same for SQL, and dplyr with dbplyr or
+  arrow builds lazy queries from dplyr verbs.

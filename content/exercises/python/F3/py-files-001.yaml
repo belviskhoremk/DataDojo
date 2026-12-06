@@ -1,0 +1,38 @@
+id: py-files-001
+title: Write and read a small file
+language: python
+type: write
+module: F3
+skills:
+- py.files
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+prompt: |
+  Write the lines of `stations` to a file `/tmp/stations.txt`, one per line, using a `with` block and
+  UTF-8 encoding. Then read the file back into `loaded`, a list of strings without newline characters.
+setup: |
+  stations = ["Lomé", "Kara", "Sokodé", "Atakpamé"]
+starter: |
+  loaded = []
+solution: |
+  with open("/tmp/stations.txt", "w", encoding="utf-8") as f:
+      f.write("\n".join(stations) + "\n")
+  with open("/tmp/stations.txt", encoding="utf-8") as f:
+      loaded = f.read().splitlines()
+checks:
+- kind: compare_object
+  name: loaded
+- kind: code_uses
+  pattern: with\s+open
+  message: Use `with open(...)` so the file is closed even if an error happens.
+hints:
+- '`''\n''.join(lines)` builds the text; `str.splitlines()` splits it again without keeping newlines.'
+explanation: |
+  A `with` block closes the file when the block ends, even after an exception. Passing `encoding="utf-8"`
+  explicitly matters for names with accents: the platform default is not UTF-8 everywhere.
+other_language:
+  r: |
+    writeLines(stations, "/tmp/stations.txt", useBytes = FALSE)
+    loaded <- readLines("/tmp/stations.txt", encoding = "UTF-8")

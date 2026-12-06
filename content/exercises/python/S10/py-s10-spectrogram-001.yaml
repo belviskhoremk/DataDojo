@@ -1,0 +1,65 @@
+id: py-s10-spectrogram-001
+title: How the daily rhythm changes through the year
+language: python
+type: write
+module: S10
+skills:
+- sig.spectrogram
+- sig.fft
+tracks:
+- B
+- C
+difficulty: 4
+estimated_minutes: 8
+packages:
+- numpy
+- pandas
+- scipy
+datasets:
+- bike-sharing
+prompt: |
+  Compute a spectrogram of the demeaned hourly series `x` with `signal.spectrogram(x, fs=1.0,
+  nperseg=24 * 14, noverlap=0)` (two-week windows, no overlap). From it, store `daily_power`, a Series
+  with the power at the frequency closest to 1/24 cycles per hour for each window, indexed by the window's
+  start time (`index[int(t)]`, where `t` are the window centres minus half a window). Then store the
+  calendar months with the lowest and highest mean `daily_power` in `low_month` and `high_month`.
+setup: |
+  import numpy as np
+  import pandas as pd
+  from scipy import signal
+  hour = pd.read_csv("/data/bike-sharing/hour.csv", parse_dates=["dteday"])
+  ts = hour["dteday"] + pd.to_timedelta(hour["hr"], unit="h")
+  s = hour.set_index(ts)["cnt"].asfreq("h").interpolate()
+  x = s.to_numpy() - s.mean()
+starter: |
+  daily_power = None
+  low_month = high_month = None
+solution: |
+  f, t, Sxx = signal.spectrogram(x, fs=1.0, nperseg=24 * 14, noverlap=0)
+  k = np.argmin(np.abs(f - 1 / 24))
+  starts = (t - 24 * 14 / 2).astype(int)
+  daily_power = pd.Series(Sxx[k], index=s.index[starts])
+  by_month = daily_power.groupby(daily_power.index.month).mean()
+  low_month, high_month = int(by_month.idxmin()), int(by_month.idxmax())
+checks:
+- kind: custom
+  name: one value per window
+  code: |
+    d = getattr(user, "daily_power", None)
+    passed = d is not None and len(d) == len(sol.daily_power) and abs(d.to_numpy() - sol.daily_power.to_numpy()).max() < 1e-6 * sol.daily_power.max()
+    message = "Daily-cycle power per window matches." if passed else "Take row `k` of `Sxx`, where `k` is the frequency closest to 1/24, one value per two-week window."
+- kind: compare_object
+  name: low_month
+- kind: compare_object
+  name: high_month
+hints:
+- '`signal.spectrogram` returns frequencies `f`, window centre times `t` (in samples) and the power `Sxx[f, t]`.'
+- '`np.argmin(np.abs(f - 1 / 24))` finds the daily-cycle row.'
+explanation: |
+  A spectrogram is a series of FFTs on consecutive windows, showing how cycles change over time. The
+  24-hour rhythm is weakest in January (few riders, small swings) and strongest in September, when
+  commuting and leisure riding are both high. Note the trade-off: two-week windows give a frequency
+  resolution of 1/336 cycles per hour, fine enough to isolate the daily cycle, but only 52 time points.
+other_language:
+  r: |
+    # R: compute the FFT power at 1/24 per two-week block with a loop over blocks.

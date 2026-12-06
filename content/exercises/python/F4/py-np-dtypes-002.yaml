@@ -1,0 +1,30 @@
+id: py-np-dtypes-002
+title: Why the array became strings
+language: python
+type: explain
+module: F4
+skills:
+- np.dtypes
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- numpy
+prompt: Explain, then compare with the model answer.
+question: |
+  `np.array([1.5, 2, "missing", 4])` produces an array of dtype `<U32` and `a.mean()` fails. What happened,
+  and how should missing numeric values be represented in NumPy?
+model_answer: |
+  A NumPy array has one dtype for all elements. The string "missing" cannot be stored as a number, so NumPy
+  chose a string dtype and converted every number to text; arithmetic on strings fails. Represent missing
+  numbers with `np.nan` in a float array (`np.array([1.5, 2, np.nan, 4])`) and use NaN-aware functions such
+  as `np.nanmean`. In pandas, missing values are NaN or `pd.NA`.
+key_points:
+- one dtype per array
+- a string forces a string dtype
+- use np.nan in a float array
+- nan-aware functions like np.nanmean
+explanation: |
+  The same mechanism produces object or string columns in pandas when a CSV contains a text marker for
+  missing values: declare it with `na_values` when reading.

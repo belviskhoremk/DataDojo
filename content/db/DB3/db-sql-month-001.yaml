@@ -1,0 +1,31 @@
+id: db-sql-month-001
+title: Revenue per month
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.aggregation
+- sql.dialects
+difficulty: 2
+estimated_minutes: 5
+fixture: sql/shop.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Over non-cancelled orders, return `month` as text `'YYYY-MM'` and `revenue`, ordered by `month`.
+starter: ''
+solution_sql: |
+  SELECT TO_CHAR(o.ordered_on, 'YYYY-MM') AS month, SUM(ol.quantity * ol.unit_price) AS revenue
+  FROM orders o
+  JOIN order_line ol ON ol.order_id = o.order_id
+  WHERE o.status <> 'cancelled'
+  GROUP BY TO_CHAR(o.ordered_on, 'YYYY-MM')
+  ORDER BY month;
+hints:
+- '`TO_CHAR(date, ''YYYY-MM'')` formats a date; group by that expression.'
+explanation: |
+  Grouping by a formatted month is simple and readable. `DATE_TRUNC('month', ordered_on)` keeps a date type
+  instead, which sorts and plots better. Months without orders do not appear; a calendar table or
+  `generate_series` fills them in when a report needs every month.
+dialect_note: Oracle has the same TO_CHAR function; TRUNC(ordered_on, 'MM') plays the role of DATE_TRUNC.

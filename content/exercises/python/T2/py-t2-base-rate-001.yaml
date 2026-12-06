@@ -1,0 +1,41 @@
+id: py-t2-base-rate-001
+title: A positive test in a rare disease
+language: python
+type: write
+module: T2
+skills:
+- trap.base_rates
+- stats.distributions
+tracks:
+- B
+- C
+difficulty: 2
+estimated_minutes: 4
+interview: true
+packages: []
+prompt: |
+  A screening test has sensitivity 0.95 and specificity 0.97. For each prevalence in `prevalences`, compute
+  the probability that a person who tests positive has the disease (positive predictive value). Store the
+  results, in order, in the list `ppv`.
+setup: |
+  prevalences = [0.001, 0.01, 0.1, 0.3]
+  sens, spec = 0.95, 0.97
+starter: |
+  ppv = [sens for p in prevalences]
+solution: |
+  ppv = [sens * p / (sens * p + (1 - spec) * (1 - p)) for p in prevalences]
+checks:
+- kind: compare_object
+  name: ppv
+  options:
+    tolerance: 1.0e-09
+hints:
+- PPV = true positives / all positives = sens·p / (sens·p + (1 − spec)·(1 − p)).
+explanation: |
+  With a prevalence of 1 in 1,000, only about 3% of positives are real; at 30% prevalence, about 93% are.
+  The test did not change, the base rate did. Screening rare conditions therefore needs confirmatory
+  tests, and a model's precision measured on one population does not transfer to another with a
+  different base rate.
+other_language:
+  r: |
+    ppv <- sens * prevalences / (sens * prevalences + (1 - spec) * (1 - prevalences))

@@ -1,0 +1,33 @@
+id: db-arch-cloud-002
+title: Serverless pricing and access patterns
+type: choose
+language: sql
+module: DB12
+skills:
+- arch.cloud
+- arch.choose
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 4
+sources:
+  course:
+  - 'Chapter 1: Intro to NoSQL'
+beyond_course: true
+prompt: |
+  A key-value service bills per read and write unit. A dashboard reads 10,000 items one by one every minute to
+  compute a total. What is the best change?
+choices:
+- text: Maintain the total incrementally on each write (or precompute it periodically) and read one item.
+  correct: true
+  why: Paying per read makes scan-to-aggregate patterns expensive; precomputation is cheaper.
+- text: Increase provisioned capacity.
+  correct: false
+  why: That pays more for the same wasteful pattern.
+- text: Move the reads to a different region.
+  correct: false
+  why: Region does not change the number of reads billed.
+explanation: |
+  In usage-billed cloud databases, the access pattern is the cost model. Design tables and aggregates so the hot
+  path reads few items.

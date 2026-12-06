@@ -1,0 +1,26 @@
+id: py-pandas-loc-001
+title: loc versus iloc
+language: python
+type: predict
+module: D3
+skills:
+- transform.filter
+- transform.select
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 3
+packages:
+- pandas
+prompt: What does this code print?
+code: |
+  import pandas as pd
+  df = pd.DataFrame({"x": [10, 20, 30, 40]}, index=[3, 2, 1, 0])
+  print(df.loc[1:2, "x"].tolist(), df.iloc[1:2]["x"].tolist())
+answer: '[] [20]'
+explanation: |
+  `.loc` slices by label and includes both ends, following the order of the index: labels go 3, 2, 1, 0,
+  so a slice from 1 to 2 runs backwards and is empty. `.iloc` slices by position and excludes the end:
+  position 1 only, which holds 20.
+pitfalls:
+- After filtering or sorting, labels and positions no longer match; be explicit with `.loc` or `.iloc`.

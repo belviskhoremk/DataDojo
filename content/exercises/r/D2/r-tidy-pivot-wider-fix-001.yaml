@@ -1,0 +1,48 @@
+id: r-tidy-pivot-wider-fix-001
+title: List-columns instead of numbers
+language: r
+type: fix
+module: D2
+skills:
+- tidy.pivot_wider
+- group.summarise
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 5
+packages:
+- dplyr
+- tidyr
+- readr
+datasets:
+- penguins
+prompt: |
+  The goal is a table `result` with one row per island and one column per species holding the mean body
+  mass. The code produces list-columns and a warning. Fix it.
+setup: |
+  library(dplyr)
+  library(tidyr)
+  penguins <- readr::read_csv("/data/penguins/penguins.csv", show_col_types = FALSE)
+broken_code: |
+  result <- penguins |>
+    pivot_wider(id_cols = island, names_from = species, values_from = body_mass_g)
+solution: |
+  result <- penguins |>
+    summarise(mass = mean(body_mass_g, na.rm = TRUE), .by = c(island, species)) |>
+    pivot_wider(names_from = species, values_from = mass)
+checks:
+- kind: compare_object
+  name: result
+  options:
+    ignore_row_order: true
+    ignore_col_order: true
+    tolerance: 1.0e-06
+hints:
+- How many rows share the same island and species? `pivot_wider` needs one value per cell.
+explanation: |
+  `pivot_wider` reshapes, it does not aggregate. When several rows map to the same cell it keeps all of them
+  in a list. Summarise to one row per (island, species) first. Missing combinations (no Gentoo on Dream)
+  become `NA`, which is correct here: there is no mean to report.
+other_language:
+  python: |
+    result = penguins.pivot_table(index="island", columns="species", values="body_mass_g", aggfunc="mean").reset_index()

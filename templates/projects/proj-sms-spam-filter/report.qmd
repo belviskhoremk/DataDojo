@@ -1,0 +1,37 @@
+---
+title: "A spam filter that protects real messages"
+format:
+  html:
+    embed-resources: true
+execute:
+  echo: false
+  warning: false
+jupyter: python3
+---
+
+```{python}
+import json
+from pathlib import Path
+
+import pandas as pd
+
+metrics = json.loads(Path("outputs/metrics.json").read_text())
+features = pd.read_csv("outputs/top_features.csv")
+```
+
+## Recommendation
+
+<!-- Lead with the answer: should the operator launch the filter, at which threshold, with which safeguards? -->
+
+On `{python} metrics["n_test"]` test messages used once, the filter blocked `{python} metrics["false_blocks"]`
+real messages and caught `{python} f"{metrics['recall']:.0%}"` of spam.
+
+## Errors by threshold
+
+<!-- One figure: false blocks and missed spam against the threshold, on validation data. Title states the finding. -->
+
+## What the model looks at
+
+<!-- The most spam-like features, and how a spammer could get around them. -->
+
+## Limits and monitoring

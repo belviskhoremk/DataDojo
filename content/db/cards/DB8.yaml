@@ -1,0 +1,60 @@
+module: DB8
+cards:
+- id: card-db8-rowcol
+  front: 'Row store versus column store: which workload each favours.'
+  back: 'Row: OLTP, whole rows, point reads and writes. Column: OLAP, few columns over many rows, compression.'
+  skills:
+  - col.storage
+  interview: true
+- id: card-db8-rle
+  front: Which encoding suits a sorted, low-cardinality column?
+  back: 'Run-length encoding: (value, run length) pairs.'
+  skills:
+  - col.compression
+- id: card-db8-delta
+  front: Which encoding suits sorted timestamps?
+  back: Delta encoding, then bit packing of the small differences.
+  skills:
+  - col.compression
+- id: card-db8-cell
+  front: What identifies a cell in HBase?
+  back: Row key, column family, column qualifier and timestamp (version).
+  skills:
+  - hbase.model
+  interview: true
+- id: card-db8-family
+  front: Why are column families declared up front?
+  back: Each family is stored in its own files with its own settings (compression, versions, TTL); qualifiers are free.
+  skills:
+  - hbase.model
+- id: card-db8-lsm
+  front: Describe HBase's write path.
+  back: Append to the WAL, write to the MemStore, acknowledge; flush to immutable HFiles; compactions merge them.
+  skills:
+  - hbase.architecture
+  interview: true
+- id: card-db8-meta
+  front: How does an HBase client find a row's server?
+  back: ZooKeeper gives the location of hbase:meta, meta gives the region for the key range, the client caches it and talks
+    to the RegionServer directly.
+  skills:
+  - hbase.architecture
+- id: card-db8-hotspot
+  front: Why is a monotonically increasing row key a problem?
+  back: All new rows fall in the last region, so one RegionServer takes every write.
+  skills:
+  - hbase.rowkey
+  interview: true
+- id: card-db8-reverse
+  front: How do you make the newest rows come first under a prefix?
+  back: 'Store a reverse timestamp: MAX minus ts, padded to a fixed width.'
+  skills:
+  - hbase.rowkey
+  interview: true
+- id: card-db8-cassandra
+  front: HBase versus Cassandra in one line.
+  back: 'HBase: range-partitioned, one server per region, strongly consistent per row (CP). Cassandra: hash-partitioned leaderless
+    ring, tunable consistency (AP).'
+  skills:
+  - hbase.compare
+  interview: true

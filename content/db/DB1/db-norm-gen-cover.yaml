@@ -1,0 +1,22 @@
+id: db-norm-gen-cover
+title: Minimal cover (generated)
+type: db
+sandbox: normalization
+module: DB1
+skills:
+- norm.armstrong
+- norm.closure
+- norm.keys
+difficulty: 3
+estimated_minutes: 8
+generator:
+  preset: cover
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Find a minimal cover of the generated FDs, then the candidate keys and the highest normal form.
+explanation: |
+  A minimal cover is computed in three steps: split right-hand sides into single attributes; remove extraneous
+  left-hand attributes (A is extraneous in AB -> C if B+ already contains C); remove redundant FDs (an FD is
+  redundant if the others imply it). Several minimal covers can exist; any equivalent minimal set is accepted.

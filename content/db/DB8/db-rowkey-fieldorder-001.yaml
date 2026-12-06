@@ -1,0 +1,31 @@
+id: db-rowkey-fieldorder-001
+title: Both pollutants of a station-day
+type: db
+sandbox: rowkey
+module: DB8
+skills:
+- hbase.rowkey
+difficulty: 3
+estimated_minutes: 5
+fixture: rowkey/air.json
+sources:
+  course:
+  - 'Chapter 4: Column-oriented, HBase'
+prompt: |
+  A daily report reads every reading of one station on one day, for both pollutants (q3), and the NO2 view reads
+  one station, pollutant and day (q1). Order the key's fields so both are one exact scan.
+starter: |
+  {station}#{pollutant}#{day}#{ts}
+solution: |
+  {station}#{day}#{pollutant}#{ts}
+checks:
+- kind: rowkey_scans
+  queries:
+  - q1
+  - q3
+hints:
+- A scan covers a key prefix. Which fields does q3 fix?
+explanation: |
+  A query becomes a single scan when the fields it fixes form a prefix of the key. q3 fixes station and day,
+  so they must come first; q1 also fixes the pollutant, which can come next. Field order is the index design of
+  a wide-column store: there is one sort order per table.

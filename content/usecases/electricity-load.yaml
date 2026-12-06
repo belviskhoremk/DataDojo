@@ -1,0 +1,18 @@
+id: electricity-load
+title: Forecasting electricity consumption a day ahead
+story: |
+  An electricity supplier buys energy on the day-ahead market. Every evening it needs an hourly forecast of
+  its large clients' consumption for the next day; errors in either direction cost money.
+stakeholder: Head of the supplier's trading desk
+decision: How much energy to buy for each hour of tomorrow.
+questions:
+  - What daily and weekly cycles does consumption follow, and how do clients differ?
+  - Which information is available when the forecast must be made?
+  - Does a simple model beat "same hour last week" on days it has not seen?
+  - On which hours and days is the forecast least reliable?
+datasets: ["external:electricityloaddiagrams20112014"]
+license_notes: UCI Machine Learning Repository, CC BY 4.0 (Trindade, 2015). Not bundled (680 MB); the project pack downloads it.
+skills: [ts.resample, ts.baseline, ts.evaluation, ml.leakage]
+tracks: [A, B, D]
+labs: []
+projects: [proj-electricity-load-forecast]

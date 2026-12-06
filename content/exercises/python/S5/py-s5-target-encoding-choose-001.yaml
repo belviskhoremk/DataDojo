@@ -1,0 +1,33 @@
+id: py-s5-target-encoding-choose-001
+title: An encoding that knows the answer
+language: python
+type: choose
+module: S5
+skills:
+- ml.leakage
+tracks:
+- B
+- C
+- D
+difficulty: 3
+estimated_minutes: 2
+interview: true
+packages: []
+prompt: |
+  To handle a `city` column with 800 levels, an analyst replaces each city by its average churn rate
+  computed on the whole data set, then splits into train and test. The test AUC jumps from 0.71 to
+  0.83. What happened?
+choices:
+- text: Leakage; the encoding used the test rows' outcomes, so test cities carry information about their own labels.
+  correct: true
+  why: For a city with 3 customers, its "average churn" is mostly the test customers' own outcome.
+- text: Target encoding is simply better than one-hot encoding for many levels.
+  correct: false
+  why: It can be, but only when fitted on training data, ideally out-of-fold.
+- text: The model overfits the training data.
+  correct: false
+  why: Overfitting lowers test scores; here test scores are inflated.
+explanation: |
+  Fit any encoder that looks at the target on training folds only, and use out-of-fold encoding within
+  the training set (scikit-learn's `TargetEncoder` does this in `fit_transform`). A big jump in test
+  performance from a preprocessing change deserves suspicion, not celebration.

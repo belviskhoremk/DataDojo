@@ -1,0 +1,31 @@
+id: db-redis-zset-004
+title: Best sellers over two months
+type: db
+sandbox: redis
+module: DB7
+skills:
+- redis.structures
+- redis.patterns
+difficulty: 3
+estimated_minutes: 5
+fixture: redis/shop.redis
+sources:
+  course:
+  - 'Chapter 3: Redis'
+  docs:
+  - https://redis.io/docs/latest/commands/zunionstore/
+prompt: |
+  `bestsellers:2025-06` and `bestsellers:2025-07` score products by units sold. Store the summed scores of both
+  months in `bestsellers:summer`, then return its top 5 products with scores, best first.
+starter: |
+  ZINTERSTORE bestsellers:summer 2 bestsellers:2025-06 bestsellers:2025-07
+  ZRANGE bestsellers:summer 0 4 REV WITHSCORES
+solution: |
+  ZUNIONSTORE bestsellers:summer 2 bestsellers:2025-06 bestsellers:2025-07
+  ZRANGE bestsellers:summer 0 4 REV WITHSCORES
+hints:
+- A product sold in only one month should still count.
+explanation: |
+  `ZUNIONSTORE` keeps every member and sums scores by default (`AGGREGATE MIN|MAX` and `WEIGHTS` change that).
+  `ZINTERSTORE` keeps only products sold in both months, which drops product 111 and 109. Rolling leaderboards
+  (last 7 days) are built this way from daily sorted sets.

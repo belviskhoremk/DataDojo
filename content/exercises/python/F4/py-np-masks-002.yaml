@@ -1,0 +1,34 @@
+id: py-np-masks-002
+title: and versus &
+language: python
+type: fix
+module: F4
+skills:
+- np.boolean_masks
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+packages:
+- numpy
+prompt: |
+  The code should keep values of `x` strictly between 0 and 10 in `inside`. It raises an error. Fix it.
+setup: |
+  import numpy as np
+  x = np.array([-3, 0, 4, 9, 10, 15, 7])
+broken_code: |
+  inside = x[x > 0 and x < 10]
+solution: |
+  inside = x[(x > 0) & (x < 10)]
+checks:
+- kind: compare_object
+  name: inside
+hints:
+- '`and` asks a single True/False question about each side. What is the truth value of a whole array?'
+explanation: |
+  Python's `and` needs one boolean per side, and an array of many booleans is ambiguous, hence the
+  "truth value of an array is ambiguous" error. `&` works element by element. Because `&` binds more
+  tightly than `>`, each comparison needs parentheses.
+other_language:
+  r: |
+    inside <- x[x > 0 & x < 10]  # R: & is element-wise, && is the scalar version

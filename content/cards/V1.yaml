@@ -1,0 +1,117 @@
+module: V1
+cards:
+- id: card-v1-grammar
+  front: Name the three parts every ggplot needs.
+  back: Data, aesthetic mappings (aes) and at least one layer (geom).
+  code_r: ggplot(df, aes(x, y)) + geom_point()
+  skills:
+  - viz.ggplot_layers
+  tracks:
+  - A
+- id: card-v1-map-set
+  front: '`aes(colour = "blue")` versus `colour = "blue"`?'
+  back: Inside aes the value is mapped like data (a legend appears, default colour); outside aes it is a fixed setting.
+  code_r: geom_point(colour = "steelblue")
+  skills:
+  - viz.aesthetics
+  tracks:
+  - A
+- id: card-v1-geom-bar-col
+  front: '`geom_bar()` versus `geom_col()`?'
+  back: geom_bar counts rows for you; geom_col draws the values you give it.
+  skills:
+  - viz.ggplot_layers
+  tracks:
+  - A
+- id: card-v1-facets
+  front: When do small multiples beat one chart with colours?
+  back: 'When there are more than a few groups or lines overlap: one panel per group with shared scales.'
+  code_r: facet_wrap(~g, ncol = 1)
+  skills:
+  - viz.facets
+  tracks:
+  - A
+- id: card-v1-log
+  front: When should you use a log scale?
+  back: When values span orders of magnitude or when ratios matter. Say 'log scale' on the axis.
+  code_r: scale_y_log10()
+  code_python: ax.set_yscale("log")
+  skills:
+  - viz.scales
+  tracks:
+  - A
+  - B
+- id: card-v1-title
+  front: What makes a good chart title?
+  back: It states the finding ("Rentals fall by two thirds on rainy days"), not the variables ("Rentals by weather").
+  code_r: labs(title = "...")
+  code_python: ax.set_title("...")
+  skills:
+  - viz.labels
+  tracks:
+  - A
+  - B
+- id: card-v1-smooth-groups
+  front: Why does a colour mapping in `ggplot()` change the smooth line?
+  back: 'Mappings in `ggplot()` are inherited by every layer, so the colour variable also groups the smoother: one line per
+    group.'
+  code_r: ggplot(d, aes(x, y, colour = g)) + geom_point() + geom_smooth(method = "lm")
+  skills:
+  - viz.ggplot_layers
+  - viz.aesthetics
+  tracks:
+  - A
+- id: card-v1-redundant
+  front: What is redundant encoding, and why use it?
+  back: Mapping one variable to two aesthetics (colour and shape). The chart still works in greyscale and for colour-blind
+    readers.
+  code_r: aes(colour = species, shape = species)
+  code_python: sns.scatterplot(..., hue="species", style="species")
+  skills:
+  - viz.aesthetics
+  tracks:
+  - A
+- id: card-v1-viridis
+  front: Why prefer viridis over the default ggplot hues?
+  back: Viridis changes lightness as well as hue, so it stays readable for colour-vision deficiencies and in greyscale.
+  code_r: scale_fill_viridis_d(end = 0.9)
+  code_python: cmap="viridis"
+  skills:
+  - viz.scales
+  tracks:
+  - A
+- id: card-v1-facet-grid
+  front: '`facet_wrap` or `facet_grid`?'
+  back: '`facet_wrap` for one variable with many levels; `facet_grid` to cross two variables so rows and columns line up.'
+  code_r: facet_grid(rows = vars(sex), cols = vars(species))
+  code_python: sns.displot(d, x="v", row="sex", col="species")
+  skills:
+  - viz.facets
+  tracks:
+  - A
+- id: card-v1-theme-order
+  front: Why must `theme_minimal()` come before `theme(...)`?
+  back: A complete theme replaces all settings made before it. Put adjustments after it.
+  code_r: theme_minimal() + theme(legend.position = "bottom")
+  skills:
+  - viz.themes
+  tracks:
+  - A
+- id: card-v1-scale-labels
+  front: Where do you turn 0.4 into "40%" on an axis?
+  back: In the scale (`labels =`), not the theme or `labs()`.
+  code_r: scale_y_continuous(labels = scales::label_percent())
+  code_python: ax.yaxis.set_major_formatter(mtick.PercentFormatter(1.0))
+  skills:
+  - viz.scales
+  tracks:
+  - A
+- id: card-v1-pointrange
+  front: How do you show an estimate with its interval in ggplot?
+  back: '`geom_pointrange()` (or `geom_errorbar` plus `geom_point`) with `ymin` and `ymax`.'
+  code_r: ggplot(s, aes(g, m, ymin = lo, ymax = hi)) + geom_pointrange()
+  code_python: ax.errorbar(s.g, s.m, yerr=s.half_width, fmt="o")
+  skills:
+  - viz.ggplot_layers
+  tracks:
+  - A

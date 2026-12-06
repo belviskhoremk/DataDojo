@@ -1,0 +1,33 @@
+id: py-dicts-002
+title: Missing keys without crashing
+language: python
+type: fix
+module: F3
+skills:
+- py.dicts
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+prompt: |
+  The code looks up the capital of each country in `wanted` and should store `None` for countries
+  missing from `capitals`. It crashes. Fix it so that `result` is a list of capitals or `None`.
+setup: |
+  capitals = {"Togo": "Lomé", "Benin": "Porto-Novo", "Ghana": "Accra"}
+  wanted = ["Ghana", "Niger", "Togo"]
+broken_code: |
+  result = [capitals[c] for c in wanted]
+solution: |
+  result = [capitals.get(c) for c in wanted]
+checks:
+- kind: compare_object
+  name: result
+hints:
+- Indexing a dict with a missing key raises KeyError. One method returns a default instead.
+explanation: |
+  `d[key]` assumes the key exists; `d.get(key)` returns `None` (or a default you pass) when it does not.
+  Choose deliberately: if a missing key is a bug, the KeyError is useful; if it is normal, use `.get`.
+other_language:
+  r: |
+    capitals <- c(Togo = "Lomé", Benin = "Porto-Novo", Ghana = "Accra")
+    unname(capitals[wanted])  # NA for missing names

@@ -1,0 +1,50 @@
+id: r-ggplot-aes-001
+title: Mapping versus setting
+language: r
+type: fix
+module: V1
+skills:
+- viz.aesthetics
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+packages:
+- ggplot2
+- readr
+datasets:
+- penguins
+prompt: |
+  The analyst wanted all points in a fixed blue, but got a legend saying "blue" and the default red
+  colour. Fix `p` so the points are drawn in `"steelblue"` with no colour mapping.
+setup: |
+  library(ggplot2)
+  penguins <- readr::read_csv("/data/penguins/penguins.csv", show_col_types = FALSE)
+broken_code: |
+  p <- ggplot(penguins, aes(x = bill_length_mm, y = bill_depth_mm)) +
+    geom_point(aes(colour = "steelblue"))
+  p
+solution: |
+  p <- ggplot(penguins, aes(x = bill_length_mm, y = bill_depth_mm)) +
+    geom_point(colour = "steelblue")
+  p
+checks:
+- kind: plot
+  object: p
+  expect:
+    geoms:
+    - point
+- kind: custom
+  name: colour is set, not mapped
+  code: |
+    m <- user$p$layers[[1]]$mapping
+    passed <- is.null(m$colour) && identical(user$p$layers[[1]]$aes_params$colour, "steelblue")
+    message <- if (passed) "The colour is set as a fixed parameter." else "Move `colour = \"steelblue\"` outside `aes()`: inside, it is treated as data with one value."
+hints:
+- Inside `aes()` a value is treated like a variable. Outside, it is a fixed setting.
+explanation: |
+  `aes()` maps data to visual properties. A constant inside `aes()` becomes a one-level variable, so ggplot
+  gives it the first default colour and a legend. Fixed appearance belongs outside `aes()`.
+other_language:
+  python: |
+    ax.scatter(penguins["bill_length_mm"], penguins["bill_depth_mm"], color="steelblue")

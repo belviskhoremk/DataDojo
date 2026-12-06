@@ -1,0 +1,29 @@
+id: py-lists-002
+title: Two names, one list
+language: python
+type: predict
+module: F3
+skills:
+- py.lists
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 2
+prompt: What does this code print?
+code: |
+  a = [1, 2, 3]
+  b = a
+  b.append(4)
+  c = a[:]
+  c.append(5)
+  print(len(a), len(b), len(c))
+answer: 4 4 5
+explanation: |
+  `b = a` binds a second name to the same list, so appending through `b` changes `a`. `a[:]` makes a
+  shallow copy, a new list that can change independently. The same applies to pandas: `df2 = df` does
+  not copy; use `df.copy()`.
+other_language:
+  r: |
+    # R copies on modify, so b <- a; b <- c(b, 4) leaves a unchanged.
+pitfalls:
+- Functions that modify a list argument change the caller's list too.

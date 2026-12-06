@@ -1,0 +1,26 @@
+id: db-relalg-union-001
+title: Databases or quantum
+type: db
+sandbox: relalg
+module: DB2
+skills:
+- relalg.set_ops
+difficulty: 1
+estimated_minutes: 3
+fixture: relalg/campus.json
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Return the `sid` of students enrolled in DB or in QM, using a union.
+solution: |
+  π[sid](σ[cid = 'DB'](Enrolled)) ∪ π[sid](σ[cid = 'QM'](Enrolled))
+checks:
+- kind: code_uses
+  pattern: ∪|\bunion\b
+  message: Use the union operator.
+hints:
+- 'Both sides of ∪ must have the same attributes: project to sid first.'
+explanation: |
+  Union needs union-compatible operands: same arity and matching attributes. Here the same result can also be
+  written with one selection and ∨; union becomes necessary when the two sides come from different relations.

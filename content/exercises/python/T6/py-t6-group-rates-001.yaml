@@ -1,0 +1,63 @@
+id: py-t6-group-rates-001
+title: Error rates by group
+language: python
+type: write
+module: T6
+skills:
+- ethics.fairness
+- ml.metrics
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 6
+packages:
+- pandas
+- scikit-learn
+datasets:
+- heart-disease
+prompt: |
+  `test` holds the test-set rows with the true label `disease`, the model's prediction `pred` and `sex`.
+  Build `rates`: one row per sex (index `sex`) with `n`, `selection_rate` (share predicted positive), `tpr`
+  (true positive rate: share of true cases predicted positive) and `fpr` (false positive rate: share of
+  healthy patients predicted positive).
+setup: |
+  import pandas as pd
+  from sklearn.linear_model import LogisticRegression
+  from sklearn.model_selection import train_test_split
+  from sklearn.pipeline import make_pipeline
+  from sklearn.preprocessing import StandardScaler
+  heart = pd.read_csv("/data/heart-disease/cleveland.csv").dropna()
+  features = ["age", "trestbps", "chol", "thalach", "oldpeak", "cp", "exang", "ca", "thal"]
+  train, test = train_test_split(heart, test_size=0.4, stratify=heart["disease"], random_state=1)
+  model = make_pipeline(StandardScaler(), LogisticRegression()).fit(train[features], train["disease"])
+  test = test.assign(pred=model.predict(test[features]))
+starter: |
+  rates = test.groupby("sex").agg(n=("pred", "size"))
+solution: |
+  def group_rates(g):
+      return pd.Series({
+          "n": len(g),
+          "selection_rate": g["pred"].mean(),
+          "tpr": g.loc[g["disease"] == 1, "pred"].mean(),
+          "fpr": g.loc[g["disease"] == 0, "pred"].mean(),
+      })
+  rates = pd.DataFrame({s: group_rates(g) for s, g in test.groupby("sex")}).T.rename_axis("sex")
+checks:
+- kind: compare_object
+  name: rates
+  options:
+    tolerance: 1.0e-09
+    check_types: false
+    ignore_col_order: true
+hints:
+- TPR is the mean prediction among true positives; FPR the mean prediction among true negatives.
+explanation: |
+  The true and false positive rates are similar for women and men (TPR about 0.69 and 0.71), but women are
+  predicted positive far less often (about 27% against 39%), mostly because their base rate in the data is
+  lower. Which gap matters depends on the harm: equal opportunity compares TPRs (missed disease), demographic
+  parity compares selection rates. With 37 women in the test set, every rate here is very uncertain;
+  report intervals or counts.
+other_language:
+  r: |
+    test |> summarise(n = n(), selection_rate = mean(pred), tpr = mean(pred[disease == 1]), fpr = mean(pred[disease == 0]), .by = sex)

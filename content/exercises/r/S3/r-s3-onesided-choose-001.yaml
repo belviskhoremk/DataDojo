@@ -1,0 +1,33 @@
+id: r-s3-onesided-choose-001
+title: When is a one-sided test fair?
+language: r
+type: choose
+module: S3
+skills:
+- stats.tests
+- stats.pvalues
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 2
+interview: true
+packages: []
+prompt: |
+  A two-sided test of a new feature gives p = 0.08. The analyst switches to a one-sided test, gets
+  p = 0.04, and reports a significant improvement. What is wrong?
+choices:
+- text: The direction was chosen after seeing the data, which doubles the real false positive rate; the alternative must be
+    fixed before the test.
+  correct: true
+  why: Picking the side that fits the observed effect makes a 5% test into a 10% test.
+- text: Nothing; one-sided tests are always more appropriate for product changes.
+  correct: false
+  why: A one-sided test ignores harm, which is often exactly what you need to detect.
+- text: One-sided p-values must be multiplied by 4.
+  correct: false
+  why: A one-sided p is half the two-sided one when the effect goes in the predicted direction; nothing needs multiplying
+    by 4.
+explanation: |
+  One-sided tests are defensible only when the decision is identical for "no effect" and "harm" and the
+  direction is stated in advance. Otherwise use two-sided tests, and report the interval.

@@ -1,0 +1,33 @@
+id: py-pvalue-choose-001
+title: Reading a p-value
+language: python
+type: choose
+module: S3
+skills:
+- stats.pvalues
+tracks:
+- B
+- D
+difficulty: 2
+estimated_minutes: 2
+interview: true
+packages: []
+datasets: []
+prompt: |
+  A test of a new checkout page gives p = 0.03. Which statement is correct?
+choices:
+- text: If the new page had no effect, a difference at least this large would appear about 3% of the time.
+  correct: true
+  why: A p-value is computed assuming the null hypothesis is true.
+- text: There is a 3% probability that the new page has no effect.
+  correct: false
+  why: The p-value is not the probability of the hypothesis; that would need a prior (a Bayesian analysis).
+- text: There is a 97% probability that the new page is better.
+  correct: false
+  why: Same confusion, in the other direction.
+- text: The effect is large and important.
+  correct: false
+  why: With enough data, tiny effects get tiny p-values. Size needs an estimate and an interval.
+explanation: |
+  Report the effect size with a confidence interval, and use the p-value only for what it is: a measure of
+  surprise under the null hypothesis.

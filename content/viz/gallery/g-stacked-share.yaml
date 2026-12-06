@@ -1,0 +1,25 @@
+id: g-stacked-share
+title: One share line instead of stacked areas
+verdict: good
+question_type: composition
+chart_type: line
+language: r
+packages: [ggplot2, dplyr, readr]
+datasets: [bike-sharing]
+code: |
+  library(ggplot2)
+  library(dplyr)
+  day <- readr::read_csv("/data/bike-sharing/day.csv", show_col_types = FALSE)
+  m <- day |> summarise(casual = sum(casual), total = sum(cnt), .by = c(yr, mnth)) |>
+    mutate(month = as.Date(sprintf("%d-%02d-01", 2011 + yr, mnth)), share = casual / total)
+  ggplot(m, aes(month, share)) +
+    geom_line() +
+    geom_point() +
+    scale_y_continuous(labels = scales::label_percent(), limits = c(0, NA)) +
+    labs(title = "Casual riders are up to a quarter of rentals in summer, under a tenth in winter",
+         x = NULL, y = "Casual share of rentals") +
+    theme_minimal()
+alt: A line of the monthly share of casual riders, low in winter and higher in summer, over two years.
+explanation: |
+  With two parts of a whole, the share of one part says everything. Stacked areas would make the reader
+  estimate the share from the boundary between two shapes.

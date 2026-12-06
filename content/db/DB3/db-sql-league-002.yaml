@@ -1,0 +1,47 @@
+id: db-sql-league-002
+title: The league table
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.set_ops
+- sql.aggregation
+- sql.views_ctes
+difficulty: 5
+estimated_minutes: 12
+interview: true
+fixture: sql/league.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Build the standings from played matches (scores not NULL). A win is worth 3 points, a draw 1. Return `team`
+  (name), `played`, `points`, `gf` (goals for), `ga` (goals against) and `gd` (gf minus ga), ordered by
+  `points` descending, then `gd` descending, then `team`.
+starter: ''
+solution_sql: |
+  WITH side AS (
+    SELECT home_id AS team_id, home_goals AS gf, away_goals AS ga FROM match WHERE home_goals IS NOT NULL
+    UNION ALL
+    SELECT away_id, away_goals, home_goals FROM match WHERE home_goals IS NOT NULL
+  )
+  SELECT t.name AS team,
+         COUNT(*) AS played,
+         SUM(CASE WHEN s.gf > s.ga THEN 3 WHEN s.gf = s.ga THEN 1 ELSE 0 END) AS points,
+         SUM(s.gf) AS gf,
+         SUM(s.ga) AS ga,
+         SUM(s.gf) - SUM(s.ga) AS gd
+  FROM side s
+  JOIN team t ON t.team_id = s.team_id
+  GROUP BY t.team_id, t.name
+  ORDER BY points DESC, gd DESC, team;
+hints:
+- Each match concerns two teams. Turn it into two rows, one per team's point of view, with UNION ALL.
+- After that, it is one GROUP BY with conditional sums.
+explanation: |
+  The trick is reshaping: a match row has a home side and an away side. UNION ALL (not UNION, which would merge
+  identical rows such as two 0-0 sides) stacks both points of view so that every row is "a team, its goals,
+  the opponent's goals". Then points are a CASE inside SUM.
+pitfalls:
+- UNION instead of UNION ALL removes legitimate duplicate rows.
+- 'Forgetting the unplayed matches: their NULL scores fall into the ELSE branch and count as played losses.'

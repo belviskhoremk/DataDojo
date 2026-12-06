@@ -1,0 +1,55 @@
+id: r-s5-initial-split-001
+title: A stratified split with rsample
+language: r
+type: write
+module: S5
+skills:
+- ml.split
+tracks:
+- B
+- C
+difficulty: 1
+estimated_minutes: 3
+packages:
+- rsample
+- readr
+- dplyr
+datasets:
+- heart-disease
+prompt: |
+  After `set.seed(123)`, split `heart` with `rsample::initial_split()`: 75% for training, stratified on
+  `disease`. Store the split in `split`, and the two parts in `train` and `test`.
+setup: |
+  library(dplyr)
+  heart <- readr::read_csv("/data/heart-disease/cleveland.csv", show_col_types = FALSE) |>
+    mutate(disease = factor(disease, levels = c(0, 1)))
+starter: |
+  set.seed(123)
+  split <- NA
+  train <- NA
+  test <- NA
+solution: |
+  set.seed(123)
+  split <- rsample::initial_split(heart, prop = 0.75, strata = disease)
+  train <- rsample::training(split)
+  test <- rsample::testing(split)
+checks:
+- kind: compare_object
+  name: test
+  hint: Call `set.seed(123)` right before `initial_split()`, with `strata = disease`.
+  options:
+    ignore_row_order: true
+- kind: custom
+  name: sizes
+  code: |
+    passed <- is.data.frame(user$train) && nrow(user$train) + nrow(user$test) == nrow(user$heart)
+    message <- if (passed) "Every patient is in exactly one part." else "`train` and `test` together should contain every row of `heart`."
+hints:
+- '`training(split)` and `testing(split)` extract the parts.'
+explanation: |
+  227 training and 76 test patients. The split object remembers which rows went where, so code can be
+  rerun without drifting, and the same pattern feeds `vfold_cv()` for cross-validation on the training
+  part.
+other_language:
+  python: |
+    X_train, X_test, y_train, y_test = train_test_split(X, y, train_size=0.75, stratify=y, random_state=123)

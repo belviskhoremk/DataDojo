@@ -1,0 +1,25 @@
+id: g-seasonal-cycle
+title: Seasonal cycles compared on one scale
+verdict: good
+question_type: comparison
+chart_type: line
+language: python
+packages: [pandas, matplotlib]
+datasets: [weather-lome-lux]
+code: |
+  import pandas as pd
+  import matplotlib.pyplot as plt
+  w = pd.read_csv("/data/weather-lome-lux/daily.csv", parse_dates=["date"])
+  m = w.groupby(["city", w["date"].dt.month])["temperature_2m_mean"].mean().unstack(0)
+  fig, ax = plt.subplots(figsize=(6.5, 3.5))
+  for city in m.columns:
+      ax.plot(m.index, m[city], marker="o")
+      ax.annotate(city, (12, m[city].iloc[-1]), xytext=(5, 0), textcoords="offset points", va="center")
+  ax.set_xticks(range(1, 13), ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"])
+  ax.set_ylabel("Mean temperature (°C)")
+  ax.set_xlim(1, 13.5)
+  ax.set_title("Lomé stays near 27 °C all year; Luxembourg swings by about 17 degrees")
+alt: Two monthly temperature curves, Lomé flat near 27 degrees, Luxembourg rising from about 2 to 19 degrees.
+explanation: |
+  The same y scale for both cities makes the difference in seasonality the main message. Direct labels
+  replace the legend.

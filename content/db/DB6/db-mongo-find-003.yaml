@@ -1,0 +1,35 @@
+id: db-mongo-find-003
+title: Night or airport trips
+type: db
+sandbox: mongo
+module: DB6
+skills:
+- mongo.crud
+- mongo.model
+difficulty: 2
+estimated_minutes: 4
+fixture: mongo/rides.json
+sources:
+  course:
+  - 'Chapter 2: MongoDB'
+  docs:
+  - https://www.mongodb.com/docs/manual/reference/operator/query/in/
+prompt: |
+  Each trip has an array `tags`. Return the `_id` (and only the `_id`) of every trip tagged "night" or "airport".
+starter: |
+  db.trips.find({ tags: ["night", "airport"] }, { _id: 1 })
+solution: |
+  db.trips.find({ tags: { $in: ["night", "airport"] } }, { _id: 1 })
+checks:
+- kind: mongo_result
+hints:
+- Matching an array field against an array literal asks for exactly that array, in that order.
+- '`$in` matches when the field (or any element of an array field) equals one of the listed values.'
+explanation: |
+  For an array field, `{ tags: "night" }` matches documents whose array contains "night". `$in` extends that to
+  any of several values. `{ tags: ["night", "airport"] }` is an equality test on the whole array, which is
+  almost never what you want.
+other_language:
+  sql: |-
+    -- With a separate trip_tag(trip_id, tag) table:
+    SELECT DISTINCT trip_id FROM trip_tag WHERE tag IN ('night', 'airport');

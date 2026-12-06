@@ -1,0 +1,37 @@
+id: sql-t8-second-max-001
+title: The second largest value
+language: sql
+type: sql
+module: T8
+skills:
+- interview.sql
+- sql.select
+tracks:
+- B
+difficulty: 2
+estimated_minutes: 3
+interview: true
+packages:
+- duckdb
+- pandas
+schema_datasets:
+- flights-sample
+prompt: |
+  Return the second largest distinct number of `seats` among all planes, in a column `second_max`.
+  Ten minutes in an interview: aim for under three.
+starter: |
+  SELECT MAX(seats) AS second_max FROM planes
+solution_sql: |
+  SELECT MAX(seats) AS second_max
+  FROM planes
+  WHERE seats < (SELECT MAX(seats) FROM planes)
+solution_python: |
+  import pandas as pd
+  planes = pd.read_csv("/data/flights-sample/planes.csv")
+  result = pd.DataFrame({"second_max": [planes["seats"].drop_duplicates().nlargest(2).iloc[-1]]})
+hints:
+- The largest value below the maximum is the second largest distinct value.
+explanation: |
+  400 seats. The subquery version handles ties correctly (several planes share the maximum) and returns
+  NULL when there is no second value. `ORDER BY seats DESC LIMIT 1 OFFSET 1` is wrong when the maximum
+  is tied, unless you add DISTINCT. `DENSE_RANK()` generalises to "the n-th largest".

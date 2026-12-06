@@ -1,0 +1,60 @@
+id: sql-d10-last-purchase-001
+title: Each customer's last purchase
+language: sql
+type: sql
+module: D10
+skills:
+- sql.window
+- sql.cte
+tracks:
+- B
+- D
+difficulty: 3
+estimated_minutes: 5
+interview: true
+packages:
+- duckdb
+- pandas
+schema_datasets:
+- online-retail-sample
+prompt: |
+  For each known customer, return their latest purchase that is not a cancellation (cancelled invoices
+  start with `C`): `CustomerID`, `last_purchase` (the `InvoiceDate`) and `Invoice`. If several rows share
+  the latest date, keep the highest invoice number. Sort by CustomerID.
+starter: |
+  SELECT CustomerID, MAX(InvoiceDate) AS last_purchase
+  FROM transactions
+  GROUP BY CustomerID
+solution_sql: |
+  WITH ranked AS (
+    SELECT
+      CustomerID,
+      InvoiceDate,
+      Invoice,
+      ROW_NUMBER() OVER (PARTITION BY CustomerID ORDER BY InvoiceDate DESC, Invoice DESC) AS rn
+    FROM transactions
+    WHERE CustomerID IS NOT NULL
+      AND Invoice NOT LIKE 'C%'
+  )
+  SELECT CustomerID, InvoiceDate AS last_purchase, Invoice
+  FROM ranked
+  WHERE rn = 1
+  ORDER BY CustomerID
+solution_python: |
+  import pandas as pd
+  t = pd.read_csv("/data/online-retail-sample/transactions.csv", parse_dates=["InvoiceDate"], dtype={"Invoice": str})
+  t = t[t["CustomerID"].notna() & ~t["Invoice"].str.startswith("C")]
+  result = (
+      t.sort_values(["CustomerID", "InvoiceDate", "Invoice"], ascending=[True, False, False])
+      .drop_duplicates("CustomerID")
+      .rename(columns={"InvoiceDate": "last_purchase"})[["CustomerID", "last_purchase", "Invoice"]]
+      .assign(CustomerID=lambda d: d["CustomerID"].astype(int))
+  )
+hints:
+- Rank rows within each customer with `ROW_NUMBER() OVER (PARTITION BY ... ORDER BY ... DESC)`, then keep rank 1.
+- MAX(InvoiceDate) alone cannot return the matching invoice number.
+explanation: |
+  "Latest row per group" is one of the most common interview queries. GROUP BY with MAX gives the date
+  but not the other columns of that row; ROW_NUMBER in a CTE (or DuckDB's `QUALIFY rn = 1`) keeps the
+  whole row. The explicit tie-breaker makes the answer deterministic. Excluding cancellations matters:
+  a refund is not a purchase.

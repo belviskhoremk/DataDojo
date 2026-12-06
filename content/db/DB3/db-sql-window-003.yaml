@@ -1,0 +1,32 @@
+id: db-sql-window-003
+title: Each customer's first order
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.windows_db
+difficulty: 3
+estimated_minutes: 5
+interview: true
+fixture: sql/shop.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Return `customer_id`, `order_id` and `ordered_on` of the first order of every customer who ordered.
+starter: ''
+solution_sql: |
+  SELECT customer_id, order_id, ordered_on
+  FROM (
+    SELECT customer_id, order_id, ordered_on,
+           ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY ordered_on, order_id) AS rn
+    FROM orders
+  ) x
+  WHERE rn = 1;
+hints:
+- Number each customer's orders by date, keep number 1.
+- A window function cannot appear in WHERE; wrap it in a subquery.
+explanation: |
+  "Top 1 per group" is a frequent interview question. ROW_NUMBER in a subquery is the portable answer;
+  PostgreSQL also has `DISTINCT ON (customer_id) ... ORDER BY customer_id, ordered_on`. Adding order_id to the
+  window's ORDER BY makes the result deterministic if two orders share a date.

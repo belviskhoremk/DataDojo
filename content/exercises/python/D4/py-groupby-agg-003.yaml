@@ -1,0 +1,47 @@
+id: py-groupby-agg-003
+title: Fix the flattened columns
+language: python
+type: fix
+module: D4
+skills:
+- group.summarise
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- pandas
+datasets:
+- penguins
+prompt: |
+  The code should produce `stats` with columns `island`, `mean_bill` and `max_bill` (bill length), but
+  it yields a MultiIndex of columns and `island` as the index. Rewrite it with named aggregation.
+setup: |
+  import pandas as pd
+  penguins = pd.read_csv("/data/penguins/penguins.csv")
+broken_code: |
+  stats = penguins.groupby("island").agg({"bill_length_mm": ["mean", "max"]})
+solution: |
+  stats = penguins.groupby("island", as_index=False).agg(
+      mean_bill=("bill_length_mm", "mean"),
+      max_bill=("bill_length_mm", "max"),
+  )
+checks:
+- kind: columns
+  name: stats
+  columns:
+  - island
+  - mean_bill
+  - max_bill
+- kind: compare_object
+  name: stats
+  options:
+    tolerance: 1.0e-09
+hints:
+- 'Named aggregation: `.agg(new=("col", "func"))`.'
+explanation: |
+  A dict of lists creates two-level column names such as `("bill_length_mm", "mean")`, awkward to use
+  downstream. Named aggregation gives flat, meaningful names in one step.
+other_language:
+  r: |
+    stats <- penguins |> group_by(island) |> summarise(mean_bill = mean(bill_length_mm, na.rm = TRUE), max_bill = max(bill_length_mm, na.rm = TRUE))

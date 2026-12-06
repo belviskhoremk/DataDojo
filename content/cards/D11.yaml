@@ -1,0 +1,59 @@
+module: D11
+cards:
+- id: card-d11-memory
+  front: How do you shrink a large pandas DataFrame in memory?
+  back: Read only needed columns, use smaller numeric types, convert repeated strings to category, and check with
+    `memory_usage(deep=True)`.
+  code_python: df.memory_usage(deep=True).sum()
+  skills:
+  - scale.profiling
+  tracks:
+  - B
+  - D
+- id: card-d11-parquet
+  front: Why Parquet over CSV for analysis data?
+  back: 'Columnar, compressed and typed: smaller files, reading a few columns is fast, and types survive the round
+    trip. CSV is for exchange with people and simple tools.'
+  skills:
+  - scale.parquet
+  tracks:
+  - B
+  - D
+- id: card-d11-duckdb
+  front: When is DuckDB a good fit?
+  back: Analytical SQL on local files (CSV, Parquet) that are too big or slow for pandas or dplyr, without running
+    a database server. It reads files directly and returns data frames.
+  code_r: DBI::dbGetQuery(con, "SELECT carrier, avg(arr_delay) FROM 'f.parquet' GROUP BY 1")
+  code_python: duckdb.sql("SELECT ...").df()
+  skills:
+  - scale.duckdb
+  tracks:
+  - B
+  - D
+- id: card-d11-polars-lazy
+  front: What does a lazy query (polars, dbplyr, DuckDB) gain?
+  back: The engine sees the whole query before running it, so it can push filters and column selection into the
+    file scan and avoid materialising intermediate tables.
+  skills:
+  - scale.polars
+  tracks:
+  - B
+  - D
+- id: card-d11-chunks
+  front: How do you aggregate a file larger than memory with pandas?
+  back: Read it in chunks (`chunksize=`), aggregate each chunk to partial sums and counts, then combine the partials.
+    Means must be combined from sums and counts, not averaged.
+  skills:
+  - scale.chunking
+  tracks:
+  - B
+  - D
+- id: card-d11-profile-first
+  front: First step when code is slow?
+  back: Measure where time goes (timing, a profiler) before optimising. Usually one step (a Python loop, a repeated
+    read, a row-wise apply) dominates.
+  skills:
+  - scale.profiling
+  tracks:
+  - B
+  - D

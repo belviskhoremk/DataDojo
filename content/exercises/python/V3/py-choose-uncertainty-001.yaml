@@ -1,0 +1,28 @@
+id: py-choose-uncertainty-001
+title: Show the uncertainty
+language: python
+type: choose
+module: V3
+skills:
+- viz.choose_uncertainty
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 3
+prompt: |
+  An A/B test reports conversion of 3.1% (control) and 3.4% (variant) with 95% intervals that overlap.
+  A stakeholder wants one chart. Which is most honest?
+choices:
+- text: Point estimates with their 95% interval as error bars (or the difference with its interval).
+  correct: true
+  why: 'The interval is the result: it shows how compatible the data are with no effect.'
+- text: Two bars starting at 3.0% so the difference is visible.
+  correct: false
+  why: A truncated bar axis exaggerates the difference and hides uncertainty.
+- text: Two bars from zero without intervals.
+  correct: false
+  why: Honest about scale, but silent about uncertainty, which is the key question.
+explanation: |
+  Plotting the difference with its interval answers the decision question directly: is zero plausible, and
+  how large could the effect be? Bars must start at zero; dots with intervals do not need to.

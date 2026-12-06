@@ -1,0 +1,47 @@
+id: py-choose-ecdf-002
+title: Compare distributions without bins
+language: python
+type: write
+module: V3
+skills:
+- viz.choose_distribution
+- viz.seaborn
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 4
+packages:
+- pandas
+- matplotlib
+- seaborn
+datasets:
+- weather-lome-lux
+prompt: |
+  Draw the empirical cumulative distribution (ECDF) of daily mean temperature, one line per city
+  (`sns.ecdfplot` with `hue`). Store the Axes in `ax` and add an x label.
+setup: |
+  import pandas as pd
+  import matplotlib.pyplot as plt
+  import seaborn as sns
+  w = pd.read_csv("/data/weather-lome-lux/daily.csv")
+starter: |
+  ax = sns.histplot(data=w, x="temperature_2m_mean", hue="city")
+solution: |
+  ax = sns.ecdfplot(data=w, x="temperature_2m_mean", hue="city")
+  ax.set_xlabel("Daily mean temperature (°C)")
+checks:
+- kind: plot
+  expect:
+    geoms:
+    - line
+    labels:
+    - x
+hints:
+- '`sns.ecdfplot(data=..., x=..., hue=...)`'
+explanation: |
+  An ECDF shows, for every value, the share of days at or below it. There are no bins to choose, medians
+  and percentiles read straight off the y axis, and two groups compare cleanly: Lomé's curve is a near
+  vertical step (stable temperatures), Luxembourg's a long slope.
+other_language:
+  r: |
+    ggplot(w, aes(temperature_2m_mean, colour = city)) + stat_ecdf()

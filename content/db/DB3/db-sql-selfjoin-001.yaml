@@ -1,0 +1,26 @@
+id: db-sql-selfjoin-001
+title: Who referred whom
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.multi_joins
+difficulty: 3
+estimated_minutes: 4
+fixture: sql/shop.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  `customer.referred_by` points to another customer. For each referred customer, return `customer`
+  (their name) and `referrer` (the name of the customer who referred them).
+starter: ''
+solution_sql: |
+  SELECT c.name AS customer, r.name AS referrer
+  FROM customer c
+  JOIN customer r ON r.customer_id = c.referred_by;
+hints:
+- Use the customer table twice, with two aliases.
+explanation: |
+  A self-join treats one table as two roles. The aliases make the roles explicit: `c` is the new customer,
+  `r` the referrer. An inner join drops customers who were not referred, which is what the question asks.

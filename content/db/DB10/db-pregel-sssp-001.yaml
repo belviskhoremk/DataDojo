@@ -1,0 +1,49 @@
+id: db-pregel-sssp-001
+title: Road distances from Lome
+type: db
+sandbox: pregel
+language: python
+module: DB10
+skills:
+- pregel.algorithms
+difficulty: 3
+estimated_minutes: 7
+fixture: pregel/roads.json
+sources:
+  course:
+  - 'Chapter 5-2: Pregel'
+prompt: |
+  Compute the shortest road distance in km from Lome to every town. Edge weights are distances. The program
+  counts hops instead.
+starter_python: |
+  SOURCE = "Lome"
+
+  def compute(vertex, messages, superstep):
+      if superstep == 0:
+          vertex.value = inf
+      candidate = 0 if (superstep == 0 and vertex.id == SOURCE) else min(messages, default=inf)
+      if candidate < vertex.value:
+          vertex.value = candidate
+          for target, km in vertex.edges:
+              vertex.send_message(target, vertex.value + 1)
+      vertex.vote_to_halt()
+solution_python: |
+  SOURCE = "Lome"
+
+  def compute(vertex, messages, superstep):
+      if superstep == 0:
+          vertex.value = inf
+      candidate = 0 if (superstep == 0 and vertex.id == SOURCE) else min(messages, default=inf)
+      if candidate < vertex.value:
+          vertex.value = candidate
+          for target, km in vertex.edges:
+              vertex.send_message(target, vertex.value + km)
+      vertex.vote_to_halt()
+checks:
+- kind: pregel_result
+hints:
+- '`vertex.edges` holds (target, weight) pairs.'
+explanation: |
+  Single-source shortest paths is BFS with weights: messages carry `distance + weight`, and a vertex keeps the
+  minimum. Unlike BFS, a vertex can improve after its first update: Atakpame first hears 220 (via Kpalime, in
+  superstep 2), then 155 (via Notse, in superstep 3). The algorithm is a distributed Bellman-Ford.

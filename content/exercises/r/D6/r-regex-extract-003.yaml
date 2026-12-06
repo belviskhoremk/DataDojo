@@ -1,0 +1,48 @@
+id: r-regex-extract-003
+title: Pack sizes from descriptions
+language: r
+type: write
+module: D6
+skills:
+- string.regex_extract
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 5
+packages:
+- dplyr
+- stringr
+- readr
+datasets:
+- online-retail-sample
+prompt: |
+  Many descriptions say "SET OF 6 ..." or "SET OF 72 ...". Create `sets`: for each pack size (an integer
+  column `set_size`), the number of distinct descriptions `n` that mention it, from `count()`. Leave out
+  descriptions without a set size.
+setup: |
+  library(dplyr)
+  library(stringr)
+  t <- readr::read_csv("/data/online-retail-sample/transactions.csv", show_col_types = FALSE,
+                       col_types = readr::cols(StockCode = "c", Invoice = "c"))
+starter: |
+  sets <- t |> mutate(set_size = str_extract(Description, "\\d+")) |> count(set_size)
+solution: |
+  sets <- t |>
+    distinct(Description) |>
+    mutate(set_size = as.integer(str_match(Description, "SET OF (\\d+)")[, 2])) |>
+    filter(!is.na(set_size)) |>
+    count(set_size)
+checks:
+- kind: compare_object
+  name: sets
+hints:
+- '`str_match()` returns a matrix: column 1 is the whole match, column 2 the first group.'
+- Count distinct descriptions, not transaction lines.
+explanation: |
+  `str_extract` returns the whole match; `str_match` also returns capture groups, so the context ("SET OF")
+  can anchor the number without being part of it. A bare `\\d+` would also pick up "12 PENCILS" or a
+  product number inside the text.
+other_language:
+  python: |
+    d = t["Description"].drop_duplicates()
+    sets = d.str.extract(r"SET OF (\d+)", expand=False).dropna().astype(int).value_counts().sort_index()

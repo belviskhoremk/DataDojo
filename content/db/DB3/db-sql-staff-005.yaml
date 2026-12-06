@@ -1,0 +1,32 @@
+id: db-sql-staff-005
+title: Share of the department payroll
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.windows_db
+difficulty: 3
+estimated_minutes: 5
+fixture: sql/staff.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  For employees who belong to a department, return `name`, `dept_id`, `salary` and `share`, the percentage of
+  their department's total salary, rounded to 1 decimal. Order by `dept_id`, then `share` descending, then `name`.
+starter: ''
+solution_sql: |
+  SELECT name, dept_id, salary,
+         ROUND(100 * salary / SUM(salary) OVER (PARTITION BY dept_id), 1) AS share
+  FROM employee
+  WHERE dept_id IS NOT NULL
+  ORDER BY dept_id, share DESC, name;
+checks:
+- kind: sql_result
+  options:
+    tolerance: 0.051
+hints:
+- '`SUM(salary) OVER (PARTITION BY dept_id)` gives each row its department total.'
+explanation: |
+  The window keeps every employee row while giving it access to the group total, so no self-join or subquery
+  per department is needed.

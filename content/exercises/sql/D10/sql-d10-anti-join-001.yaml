@@ -1,0 +1,43 @@
+id: sql-d10-anti-join-001
+title: Destinations missing from the airport table
+language: sql
+type: sql
+module: D10
+skills:
+- sql.joins
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 4
+interview: true
+packages:
+- duckdb
+- pandas
+- dplyr
+- readr
+schema_datasets:
+- flights-sample
+prompt: |
+  Return the distinct destination codes (`dest`) that do not appear as `faa` in `airports`, sorted.
+starter: |
+  SELECT DISTINCT dest FROM flights
+solution_sql: |
+  SELECT DISTINCT f.dest
+  FROM flights f
+  WHERE NOT EXISTS (SELECT 1 FROM airports a WHERE a.faa = f.dest)
+  ORDER BY f.dest
+solution_r: |
+  library(dplyr)
+  flights <- readr::read_csv("/data/flights-sample/flights.csv", show_col_types = FALSE)
+  airports <- readr::read_csv("/data/flights-sample/airports.csv", show_col_types = FALSE)
+  result <- flights |>
+    distinct(dest) |>
+    anti_join(airports, by = c("dest" = "faa")) |>
+    arrange(dest)
+hints:
+- NOT EXISTS (correlated subquery) or LEFT JOIN ... WHERE a.faa IS NULL both express an anti-join.
+explanation: |
+  Four destinations in Puerto Rico and the Virgin Islands (BQN, PSE, SJU, STT): the airport table only
+  covers the US states. Prefer NOT EXISTS to `NOT IN (subquery)`: if the subquery returns a single NULL,
+  NOT IN returns no rows at all.

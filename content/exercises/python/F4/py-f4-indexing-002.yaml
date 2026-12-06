@@ -1,0 +1,46 @@
+id: py-f4-indexing-002
+title: The hottest day in each city
+language: python
+type: write
+module: F4
+skills:
+- np.indexing
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 5
+packages:
+- numpy
+prompt: |
+  `temps` holds daily maximum temperatures: one row per day, one column per city. Store in `hot_day` the
+  index of the hottest day for each city and in `hot_temp` that temperature, using `argmax` and integer
+  array indexing (no loop).
+setup: |
+  import numpy as np
+  temps = np.array([
+      [31.2, 18.0, 25.4],
+      [32.8, 16.5, 27.9],
+      [30.1, 21.3, 26.0],
+      [33.5, 19.9, 24.2],
+  ])
+starter: |
+  hot_day = None
+  hot_temp = None
+solution: |
+  hot_day = temps.argmax(axis=0)
+  hot_temp = temps[hot_day, np.arange(temps.shape[1])]
+checks:
+- kind: compare_object
+  name: hot_day
+- kind: compare_object
+  name: hot_temp
+- kind: code_avoids
+  pattern: \bfor\b
+  message: Use array indexing instead of a loop.
+hints:
+- '`argmax(axis=0)` gives one row index per column.'
+- 'Pair each row index with its column: `temps[rows, np.arange(n_cols)]`.'
+explanation: |
+  Two integer arrays used as indexes are paired element by element, so `temps[[3, 2, 1], [0, 1, 2]]` picks
+  three single cells. Here `temps.max(axis=0)` would give the same temperatures, but the index form is
+  what you need to fetch other information (dates, station names) for the same rows.

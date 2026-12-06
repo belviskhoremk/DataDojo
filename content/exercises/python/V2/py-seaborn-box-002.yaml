@@ -1,0 +1,48 @@
+id: py-seaborn-box-002
+title: Distributions side by side
+language: python
+type: write
+module: V2
+skills:
+- viz.seaborn
+- viz.choose_distribution
+tracks:
+- A
+difficulty: 1
+estimated_minutes: 3
+packages:
+- pandas
+- matplotlib
+- seaborn
+datasets:
+- penguins
+prompt: |
+  With seaborn, draw a box plot of body mass by species (species on the x axis). Store the Axes it returns
+  in `ax` and give it a title stating the finding.
+setup: |
+  import pandas as pd
+  import matplotlib.pyplot as plt
+  import seaborn as sns
+  penguins = pd.read_csv("/data/penguins/penguins.csv")
+starter: |
+  ax = sns.histplot(data=penguins, x="body_mass_g")
+solution: |
+  ax = sns.boxplot(data=penguins, x="species", y="body_mass_g")
+  ax.set_title("Gentoo penguins are about 1.3 kg heavier than the other two species")
+  ax.set_ylabel("Body mass (g)")
+checks:
+- kind: plot
+  expect:
+    geoms:
+    - box
+    labels:
+    - title
+hints:
+- '`sns.boxplot(data=..., x=..., y=...)` returns a matplotlib Axes.'
+explanation: |
+  Axes-level seaborn functions (`boxplot`, `scatterplot`, `histplot`) return a matplotlib Axes, so all
+  matplotlib methods work on it. Figure-level ones (`catplot`, `relplot`, `displot`) return a FacetGrid and
+  create their own figure.
+other_language:
+  r: |
+    ggplot(penguins, aes(species, body_mass_g)) + geom_boxplot()

@@ -1,0 +1,29 @@
+id: db-relalg-calculus-002
+title: Safe queries
+type: choose
+language: sql
+module: DB2
+skills:
+- relalg.calculus
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 3
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Why is the tuple calculus query { t | ¬ (t ∈ Student) } not allowed?
+choices:
+- text: 'It is unsafe: its answer is every possible tuple that is not a student, an infinite set.'
+  correct: true
+  why: Safe queries only return values from the database (the active domain); negation must be bounded by a positive condition.
+- text: Negation is not part of the calculus.
+  correct: false
+  why: ¬ is allowed; it must just be combined with a range for t.
+- text: Calculus cannot express difference.
+  correct: false
+  why: '{ t | t ∈ R ∧ ¬ (t ∈ S) } is a safe difference.'
+explanation: |
+  Codd's equivalence holds between relational algebra and the safe fragment of the calculus. SQL guarantees
+  safety by requiring every variable to range over a table in FROM.

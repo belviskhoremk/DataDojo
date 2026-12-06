@@ -1,0 +1,42 @@
+id: db-mr-wordcount-001
+title: Word count, done properly
+type: db
+sandbox: mapreduce
+language: python
+module: DB11
+skills:
+- mr.model
+difficulty: 2
+estimated_minutes: 6
+fixture: mapreduce/books.json
+sources:
+  course:
+  - 'Course description: HDFS, GFS, MapReduce, Hadoop'
+prompt: |
+  The input is the opening lines of four public domain novels. Each map input record is (line number, line).
+  Count how often each word appears, ignoring case and punctuation: a word is a run of the letters a to z and
+  apostrophes (use `re.findall(r"[a-z']+", line.lower())`). Output (word, count).
+starter_python: |
+  def mapper(key, line):
+      for word in line.split():
+          yield word, 1
+
+  def reducer(word, counts):
+      yield word, sum(counts)
+solution_python: |
+  import re
+
+  def mapper(key, line):
+      for word in re.findall(r"[a-z']+", line.lower()):
+          yield word, 1
+
+  def reducer(word, counts):
+      yield word, sum(counts)
+checks:
+- kind: mr_output
+hints:
+- Normalise each word in the mapper, before emitting it.
+explanation: |
+  The mapper turns each line into (word, 1) pairs; the framework groups pairs by key across all map tasks
+  (shuffle and sort); the reducer sees each word once with all its counts. `split()` keeps punctuation and case,
+  so "Alice," and "alice" become different keys. Cleaning belongs in the mapper, before data crosses the network.

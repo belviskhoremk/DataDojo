@@ -1,0 +1,67 @@
+id: py-v5-histogram-bins-001
+title: Bins that show the shape
+language: python
+type: write
+module: V5
+skills:
+- viz.eda_distributions
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 5
+packages:
+- pandas
+- numpy
+- matplotlib
+datasets:
+- flights-sample
+prompt: |
+  Draw `fig`: a histogram of arrival delays between -60 and 180 minutes, with 5-minute bins aligned on
+  multiples of 5 (pass explicit `bins=np.arange(-60, 185, 5)`), axis labels and a title that states what
+  the distribution looks like. Store the share of known delays outside that range in `share_outside`.
+setup: |
+  import numpy as np
+  import pandas as pd
+  import matplotlib.pyplot as plt
+  flights = pd.read_csv("/data/flights-sample/flights.csv")
+starter: |
+  fig, ax = plt.subplots()
+  ax.hist(flights["arr_delay"].dropna())
+  share_outside = None
+solution: |
+  d = flights["arr_delay"].dropna()
+  fig, ax = plt.subplots(figsize=(7, 4))
+  ax.hist(d, bins=np.arange(-60, 185, 5), color="#4c72b0")
+  ax.set_xlabel("Arrival delay (minutes)")
+  ax.set_ylabel("Flights")
+  ax.set_title("Most flights arrive early or on time; a long tail arrives hours late")
+  share_outside = ((d < -60) | (d > 180)).mean()
+checks:
+- kind: custom
+  name: 5-minute bins
+  code: |
+    import numpy as np
+    ax = user.fig.axes[0]
+    edges = sorted({round(p.get_x(), 6) for p in ax.patches})
+    passed = len(ax.patches) == 48 and edges[0] == -60 and all(np.isclose(np.diff(edges), 5))
+    message = "48 bins of 5 minutes from -60 to 180." if passed else f"Found {len(ax.patches)} bars; pass `bins=np.arange(-60, 185, 5)`."
+- kind: compare_object
+  name: share_outside
+  options:
+    tolerance: 1.0e-09
+- kind: plot
+  expect:
+    labels:
+    - title
+    - x
+    - y
+hints:
+- '`np.arange(-60, 185, 5)` gives the 49 bin edges.'
+explanation: |
+  The default 10 bins hide the shape: the peak just below zero and the long right tail. Bins of a natural
+  width (5 minutes) aligned on round numbers make the axis readable; always try a few widths. About 1% of
+  flights fall outside the range, so say so in the caption rather than silently cutting them.
+other_language:
+  r: |
+    ggplot(flights, aes(arr_delay)) + geom_histogram(binwidth = 5, boundary = 0) + coord_cartesian(xlim = c(-60, 180))

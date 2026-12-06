@@ -1,0 +1,60 @@
+id: py-groupby-agg-001
+title: Named aggregation in pandas
+language: python
+type: write
+module: D4
+skills:
+- group.summarise
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- pandas
+datasets:
+- penguins
+sources:
+  course:
+  - Grouping and aggregation in dplyr and pandas
+  pda:
+  - 10
+prompt: |
+  Create `by_species` with columns `species`, `mean_mass`, `sd_mass` and `n` (rows per species, including
+  missing mass) using `groupby` with named aggregation. `species` must be a column, not the index.
+setup: |
+  import pandas as pd
+  penguins = pd.read_csv("/data/penguins/penguins.csv")
+starter: |
+  by_species = penguins.groupby("species").mean()
+solution: |
+  by_species = penguins.groupby("species", as_index=False).agg(
+      mean_mass=("body_mass_g", "mean"),
+      sd_mass=("body_mass_g", "std"),
+      n=("body_mass_g", "size"),
+  )
+checks:
+- kind: columns
+  name: by_species
+  columns:
+  - species
+  - mean_mass
+  - sd_mass
+  - n
+- kind: compare_object
+  name: by_species
+  options:
+    tolerance: 1.0e-06
+    ignore_row_order: true
+hints:
+- 'Named aggregation: `.agg(new_name=("column", "function"))`.'
+- '`size` counts rows; `count` counts non-missing values.'
+explanation: |
+  Named aggregation gives readable output columns in one step and avoids a MultiIndex of columns.
+  `as_index=False` keeps the group key as a column. pandas' `mean` and `std` skip NaN by default, and
+  `std` uses n - 1 like R.
+other_language:
+  r: |
+    by_species <- penguins |> group_by(species) |>
+      summarise(mean_mass = mean(body_mass_g, na.rm = TRUE), sd_mass = sd(body_mass_g, na.rm = TRUE), n = n())
+pitfalls:
+- '`groupby().mean()` on the whole frame fails or silently drops text columns depending on the version.'

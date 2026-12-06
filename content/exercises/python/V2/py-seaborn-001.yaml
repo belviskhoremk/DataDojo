@@ -1,0 +1,49 @@
+id: py-seaborn-001
+title: Distributions with seaborn
+language: python
+type: write
+module: V2
+skills:
+- viz.seaborn
+- viz.choose_distribution
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- pandas
+- matplotlib
+- seaborn
+datasets:
+- penguins
+prompt: |
+  With seaborn, draw box plots of `body_mass_g` per `species` (`sns.boxplot` with `x="species"`), on an Axes
+  you create, and set a title that states the finding.
+setup: |
+  import pandas as pd
+  import matplotlib.pyplot as plt
+  import seaborn as sns
+  penguins = pd.read_csv("/data/penguins/penguins.csv")
+starter: |
+  sns.histplot(penguins["body_mass_g"])
+solution: |
+  fig, ax = plt.subplots(figsize=(6, 4))
+  sns.boxplot(data=penguins, x="species", y="body_mass_g", ax=ax)
+  ax.set_title("Gentoo penguins are about 1.3 kg heavier than the other two species")
+  ax.set_xlabel("")
+  ax.set_ylabel("Body mass (g)")
+checks:
+- kind: plot
+  expect:
+    geoms:
+    - box
+    labels:
+    - title
+hints:
+- Pass `ax=ax` so seaborn draws on your Axes.
+explanation: |
+  seaborn works on tidy data frames: name the columns, and it groups and draws. Box plots compare medians
+  and spreads across groups compactly; with only three groups you could also show the points themselves.
+other_language:
+  r: |
+    ggplot(penguins, aes(species, body_mass_g)) + geom_boxplot()

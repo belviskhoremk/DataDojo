@@ -1,0 +1,56 @@
+id: py-v5-sharey-001
+title: Small multiples in matplotlib
+language: python
+type: write
+module: V5
+skills:
+- viz.small_multiples
+- viz.mpl_subplots
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 5
+packages:
+- pandas
+- matplotlib
+datasets:
+- weather-lome-lux
+prompt: |
+  Draw `fig` with two side-by-side panels (`plt.subplots(1, 2, sharey=True)`): daily mean temperature
+  over time for Lomé (left) and Luxembourg (right), each panel titled with its city, and an overall
+  `fig.suptitle` that states the finding.
+setup: |
+  import pandas as pd
+  import matplotlib.pyplot as plt
+  daily = pd.read_csv("/data/weather-lome-lux/daily.csv", parse_dates=["date"])
+starter: |
+  fig, ax = plt.subplots()
+  for city, d in daily.groupby("city"):
+      ax.plot(d["date"], d["temperature_2m_mean"])
+solution: |
+  fig, axes = plt.subplots(1, 2, figsize=(10, 3.5), sharey=True)
+  for ax, (city, d) in zip(axes, daily.groupby("city")):
+      ax.plot(d["date"], d["temperature_2m_mean"], linewidth=0.5)
+      ax.set_title(city)
+  axes[0].set_ylabel("Daily mean temperature (°C)")
+  fig.suptitle("Luxembourg's daily temperatures span 36 °C; Lomé's stay within 7 °C")
+checks:
+- kind: custom
+  name: two panels sharing y
+  code: |
+    axs = user.fig.axes
+    shared = len(axs) == 2 and axs[0].get_shared_y_axes().joined(axs[0], axs[1])
+    titles = [a.get_title() for a in axs]
+    supt = user.fig._suptitle is not None and user.fig._suptitle.get_text().strip() != ""
+    passed = shared and titles == ["Lome", "Luxembourg"] and supt
+    message = "Two panels on a shared y axis." if passed else ("Create the panels with `plt.subplots(1, 2, sharey=True)`." if not shared else "Title each panel with its city and add `fig.suptitle(...)`.")
+hints:
+- '`zip(axes, daily.groupby("city"))` pairs each panel with one city''s data.'
+explanation: |
+  With a shared y axis the contrast is immediate: Luxembourg's line covers a wide band while Lomé's is a
+  thin ribbon. Without `sharey`, matplotlib would scale each panel to its own range and the two cities
+  would look equally variable.
+other_language:
+  r: |
+    ggplot(daily, aes(date, temperature_2m_mean)) + geom_line() + facet_wrap(~ city)

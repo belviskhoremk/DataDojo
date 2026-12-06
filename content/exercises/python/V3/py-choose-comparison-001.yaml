@@ -1,0 +1,30 @@
+id: py-choose-comparison-001
+title: Comparing many categories
+language: python
+type: choose
+module: V3
+skills:
+- viz.choose_comparison
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 2
+prompt: |
+  You need to compare the mean arrival delay of 16 airlines. Which design is clearest?
+choices:
+- text: Horizontal bars sorted by value, with airline names on the y axis.
+  correct: true
+  why: Long labels fit, and sorting turns the chart into a ranking.
+- text: Vertical bars in alphabetical order.
+  correct: false
+  why: Readers must hunt for the order and the labels collide or rotate.
+- text: A pie chart with 16 slices.
+  correct: false
+  why: Angles are hard to compare, and delays are not parts of a whole.
+- text: A 3D bar chart.
+  correct: false
+  why: Perspective distorts bar heights.
+explanation: |
+  Position on a common scale is the most accurate visual encoding. Horizontal sorted bars (or a dot plot)
+  use it fully. Delays can be negative, so the bars should start at zero and extend left when needed.

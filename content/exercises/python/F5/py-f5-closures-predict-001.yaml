@@ -1,0 +1,22 @@
+id: py-f5-closures-predict-001
+title: Late binding in a loop
+language: python
+type: predict
+module: F5
+skills:
+- fn.closures
+- fn.lambdas
+tracks:
+- A
+difficulty: 4
+estimated_minutes: 3
+prompt: What does this code print?
+code: |
+  fs = [lambda: i for i in range(3)]
+  gs = [lambda i=i: i for i in range(3)]
+  print([f() for f in fs], [g() for g in gs])
+answer: '[2, 2, 2] [0, 1, 2]'
+explanation: |
+  The lambdas in `fs` look `i` up when they are called, and by then the loop has finished with `i = 2`.
+  A default argument (`i=i`) is evaluated when the lambda is created, so each one keeps its own value. This
+  bites when building lists of callbacks or models in a loop.

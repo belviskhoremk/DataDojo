@@ -1,0 +1,29 @@
+id: db-nosql-base-001
+title: BASE
+type: choose
+language: sql
+module: DB5
+skills:
+- nosql.base
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+sources:
+  course:
+  - 'Chapter 1: Intro to NoSQL'
+prompt: |
+  What do the letters of BASE stand for, and what do they trade against ACID?
+choices:
+- text: Basically Available, Soft state, Eventually consistent; they give up immediate consistency for availability and scale.
+  correct: true
+  why: Replicas may disagree for a while but converge when writes stop.
+- text: Batch, Atomic, Serial, Exact; a stricter form of ACID.
+  correct: false
+  why: BASE is weaker than ACID, not stricter.
+- text: Basically Available, Strongly consistent, Eventually durable.
+  correct: false
+  why: BASE systems are not strongly consistent by default.
+explanation: |
+  BASE is a design philosophy, not a protocol. Its "eventually" has no fixed bound, and conflicting concurrent
+  writes need a resolution rule (last write wins, vector clocks, CRDTs).

@@ -1,0 +1,47 @@
+{
+ "description": "Links between pages of a small site: (source, target).",
+ "records": [
+  [
+   "home",
+   "shop"
+  ],
+  [
+   "home",
+   "blog"
+  ],
+  [
+   "home",
+   "help"
+  ],
+  [
+   "shop",
+   "cart"
+  ],
+  [
+   "shop",
+   "product-105"
+  ],
+  [
+   "blog",
+   "product-105"
+  ],
+  [
+   "blog",
+   "shop"
+  ],
+  [
+   "help",
+   "home"
+  ],
+  [
+   "product-105",
+   "cart"
+  ],
+  [
+   "cart",
+   "checkout"
+  ]
+ ],
+ "splits": 2,
+ "reducers": 2
+}

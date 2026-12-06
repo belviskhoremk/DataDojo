@@ -1,0 +1,24 @@
+id: db-dist-gen-hdfs
+title: HDFS blocks and replication (generated)
+type: db
+sandbox: distributed
+module: DB11
+skills:
+- dfs.hdfs
+difficulty: 2
+estimated_minutes: 6
+generator:
+  preset: hdfs
+sources:
+  course:
+  - 'Course description: HDFS, GFS, MapReduce, Hadoop'
+  docs:
+  - https://hadoop.apache.org/docs/stable/hadoop-project-dist/hadoop-hdfs/HdfsDesign.html
+prompt: |
+  HDFS splits files into fixed-size blocks and stores each block on several DataNodes. Answer for the file and
+  cluster described.
+explanation: |
+  The last block of a file only uses the space it needs, so raw storage is file size times replication, not
+  blocks times block size. The default placement puts the first replica on the writer's node, the second on a
+  node in another rack, the third on another node of that second rack: it survives a rack failure while writing
+  across racks only once.

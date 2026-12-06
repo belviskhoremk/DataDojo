@@ -1,0 +1,112 @@
+module: D2
+cards:
+- id: card-d2-tidy
+  front: State the three rules of tidy data.
+  back: Each variable is a column, each observation is a row, each value is a cell.
+  skills:
+  - tidy.principles
+  tracks:
+  - A
+- id: card-d2-longer
+  front: Which function turns column names like `2019`, `2020` into values of a `year` column?
+  back: '`pivot_longer()` in R, `melt()` in pandas. Convert the new column to integers afterwards.'
+  code_r: pivot_longer(df, -country, names_to = "year", names_transform = as.integer)
+  code_python: df.melt(id_vars="country", var_name="year")
+  skills:
+  - tidy.pivot_longer
+  tracks:
+  - A
+- id: card-d2-wider-dupes
+  front: '`pivot_wider()` warns about list-columns. What does it mean?'
+  back: Some id and name combinations occur more than once. Decide how to aggregate them (values_fn) or fix the duplicates.
+  code_r: pivot_wider(df, names_from = k, values_from = v, values_fn = mean)
+  code_python: df.pivot_table(index="id", columns="k", values="v", aggfunc="mean")
+  skills:
+  - tidy.pivot_wider
+  tracks:
+  - A
+- id: card-d2-pivot-vs-table
+  front: 'pandas: `pivot` or `pivot_table`?'
+  back: '`pivot` only reshapes and fails on duplicate pairs; `pivot_table` aggregates duplicates with `aggfunc`.'
+  skills:
+  - tidy.pivot_wider
+  tracks:
+  - A
+- id: card-d2-dot-value
+  front: What does `.value` mean in `names_to = c(".value", "year")`?
+  back: That part of each column name becomes an output column name (for example pop and gdp), the other part becomes values
+    (the year).
+  skills:
+  - tidy.pivot_longer
+  tracks:
+  - A
+  - B
+- id: card-d2-separate
+  front: How do you split `BIS-2008-017` into three columns?
+  back: Split on the delimiter, then convert the numeric pieces explicitly.
+  code_r: separate_wider_delim(df, id, "-", names = c("island", "year", "n"))
+  code_python: df["id"].str.split("-", expand=True)
+  skills:
+  - tidy.separate_unite
+  tracks:
+  - A
+- id: card-d2-melt
+  front: What does pandas `melt` take and return?
+  back: '`id_vars` stay; `value_vars` are stacked into two columns named by `var_name` and `value_name`. It is `pivot_longer`.'
+  code_r: pivot_longer(c(a, b), names_to = "measure", values_to = "value")
+  code_python: df.melt(id_vars=["id"], value_vars=["a", "b"], var_name="measure", value_name="value")
+  skills:
+  - tidy.pivot_longer
+  tracks:
+  - A
+- id: card-d2-pivot-list-cols
+  front: Why does `pivot_wider` return list-columns?
+  back: Several rows map to the same cell. Summarise to one row per id and key first; pivoting does not aggregate.
+  code_r: summarise(v = mean(v), .by = c(id, key)) |> pivot_wider(names_from = key, values_from = v)
+  skills:
+  - tidy.pivot_wider
+  tracks:
+  - A
+- id: card-d2-unstack
+  front: What do `stack` and `unstack` do?
+  back: '`unstack` moves an index level into the columns (wider); `stack` moves column labels into the index (longer).'
+  code_python: df.groupby(["a", "b"])["v"].mean().unstack("b")
+  skills:
+  - tidy.stack_unstack
+  tracks:
+  - A
+- id: card-d2-observational-unit
+  front: What is the third tidy-data rule, and why does it matter?
+  back: Each type of observational unit gets its own table (flights, planes). Facts are stored once, so they cannot contradict
+    each other.
+  skills:
+  - tidy.principles
+  tracks:
+  - A
+- id: card-d2-separate-checks
+  front: Why use `separate_wider_delim()` over the old `separate()`?
+  back: It fails when a value has too few or too many pieces (`too_few`, `too_many`), so malformed values are found, not padded
+    with NA.
+  code_r: separate_wider_delim(id, "-", names = c("site", "number"), cols_remove = FALSE)
+  code_python: df["id"].str.split("-", expand=True)
+  skills:
+  - tidy.separate_unite
+  tracks:
+  - A
+- id: card-d2-unite
+  front: How do you combine two columns into one key?
+  back: Paste them with a separator that cannot occur in the values.
+  code_r: unite(key, site, number, sep = "-", remove = FALSE)
+  code_python: df["key"] = df["site"] + "-" + df["number"].astype(str)
+  skills:
+  - tidy.separate_unite
+  tracks:
+  - A
+- id: card-d2-wide-for-people
+  front: When is a wide table the right output?
+  back: 'When people read it: a report table with years as columns. Keep data long for analysis and widen at the very end.'
+  skills:
+  - tidy.principles
+  - tidy.pivot_wider
+  tracks:
+  - A

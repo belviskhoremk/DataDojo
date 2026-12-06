@@ -1,0 +1,36 @@
+id: db-rowkey-unique-001
+title: Readings that overwrite each other
+type: db
+sandbox: rowkey
+module: DB8
+skills:
+- hbase.rowkey
+- hbase.model
+difficulty: 2
+estimated_minutes: 5
+fixture: rowkey/air.json
+sources:
+  course:
+  - 'Chapter 4: Column-oriented, HBase'
+  docs:
+  - https://hbase.apache.org/book.html#rowkey.design
+prompt: |
+  An engineer proposed the row key `{station}#{pollutant}#{day}` for the air quality table. It serves query q1
+  perfectly. Run it and read the first check, then fix the key so that q1 is still one exact scan and no reading
+  is lost.
+starter: |
+  {station}#{pollutant}#{day}
+solution: |
+  {station}#{pollutant}#{day}#{ts}
+checks:
+- kind: rowkey_scans
+  queries:
+  - q1
+hints:
+- Eight readings a day share each key. What distinguishes them?
+explanation: |
+  In HBase a put on an existing row key and column writes a new version of the same cell: with the default of
+  one version kept, the earlier readings vanish. The row key is the primary key, and it must be unique per
+  logical row. Appending the timestamp keeps the prefix for q1 and makes every key distinct.
+pitfalls:
+- A row key that is not unique loses data silently.

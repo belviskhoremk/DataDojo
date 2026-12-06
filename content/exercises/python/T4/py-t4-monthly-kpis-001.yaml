@@ -1,0 +1,54 @@
+id: py-t4-monthly-kpis-001
+title: Monthly KPIs of an online shop
+language: python
+type: write
+module: T4
+skills:
+- biz.kpis
+- group.summarise
+tracks:
+- B
+- D
+difficulty: 2
+estimated_minutes: 5
+packages:
+- pandas
+datasets:
+- online-retail-sample
+prompt: |
+  `sales` holds valid sale lines (no cancellations, positive quantity and price, known customer) with a
+  line revenue `rev` and a `month` string such as `"2010-11"`. Build `kpis` with one row per month (index
+  `month`, sorted) and columns `revenue` (sum of `rev`), `orders` (distinct invoices), `customers`
+  (distinct customers) and `aov` (average order value: revenue per order).
+setup: |
+  import pandas as pd
+  tx = pd.read_csv("/data/online-retail-sample/transactions.csv", dtype={"Invoice": str, "StockCode": str},
+                   parse_dates=["InvoiceDate"])
+  sales = (tx[~tx["Invoice"].str.startswith("C") & (tx["Quantity"] > 0) & (tx["Price"] > 0)]
+           .dropna(subset=["CustomerID"])
+           .assign(rev=lambda d: d["Quantity"] * d["Price"],
+                   month=lambda d: d["InvoiceDate"].dt.strftime("%Y-%m")))
+starter: |
+  kpis = sales.groupby("month").agg(revenue=("rev", "sum"))
+solution: |
+  kpis = (sales.groupby("month")
+          .agg(revenue=("rev", "sum"), orders=("Invoice", "nunique"), customers=("CustomerID", "nunique"))
+          .assign(aov=lambda d: d["revenue"] / d["orders"]))
+checks:
+- kind: compare_object
+  name: kpis
+  options:
+    tolerance: 1.0e-06
+    check_types: false
+hints:
+- 'Named aggregation: `agg(orders=("Invoice", "nunique"))` counts distinct invoices, not lines.'
+- AOV is revenue divided by orders, not the mean of `rev` (that would be revenue per line).
+explanation: |
+  November is the peak in both years (about £57,000 in 2010 and £73,000 in 2011), driven mostly by more
+  orders. The AOV swings a lot (from about £365 to £855) because a few wholesale orders dominate small
+  months. Every KPI needs a precise definition: here orders are distinct invoices of known customers
+  after removing cancellations, and a different choice (including guests, netting returns) gives other
+  numbers.
+other_language:
+  r: |
+    kpis <- sales |> summarise(revenue = sum(rev), orders = n_distinct(Invoice), customers = n_distinct(CustomerID), .by = month) |> mutate(aov = revenue / orders)

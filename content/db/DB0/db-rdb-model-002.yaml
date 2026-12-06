@@ -1,0 +1,30 @@
+id: db-rdb-model-002
+title: Data independence
+type: choose
+language: sql
+module: DB0
+skills:
+- rdb.model
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 2
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  The DBA adds an index and moves a table to faster disks. No application query changes. Which property of the
+  relational model makes this possible?
+choices:
+- text: 'Physical data independence: queries refer to the logical schema, not to storage.'
+  correct: true
+  why: Storage structures can change while the logical relations stay the same.
+- text: Logical data independence.
+  correct: false
+  why: That is about changing the logical schema (with views) without changing applications; storage did not change the schema.
+- text: Normalisation.
+  correct: false
+  why: Normalisation is about schema design, not about storage.
+explanation: |
+  The three-schema architecture separates external views, the logical (conceptual) schema and the physical
+  schema. Declarative queries plus an optimiser are what make physical independence work in practice.

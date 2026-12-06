@@ -1,0 +1,295 @@
+id: lab-ab-test-checkout
+title: Should we ship the one-page checkout?
+usecase: ab-test-checkout
+language: both
+tracks: [D, B]
+modules: [S2, S3, D4, V3, T4]
+skills: [stats.ab, stats.ci, stats.multiple, group.summarise]
+estimated_minutes: 75
+datasets: [ab-test-checkout]
+packages:
+  r: [readr, dplyr, ggplot2]
+  python: [pandas, numpy, scipy, matplotlib]
+context: |
+  The product manager ran a two-week A/B test: half of the users saw the current three-step checkout
+  (control), half a new one-page checkout (treatment). They need a recommendation: ship to everyone, do
+  not ship, or ship only for some users.
+
+  You will check that the experiment is healthy, estimate the effect on conversion with a confidence
+  interval, look at device segments with appropriate caution, and write a recommendation. The data are
+  simulated, so the true effects are known; they are revealed in the model conclusion.
+steps:
+  - id: s1
+    title: Load and count
+    task: |
+      Read `/data/ab-test-checkout/sessions.csv` into `sessions`. Create `counts`: one row per `variant`
+      with the number of users `n`, sorted by variant.
+    hints:
+      - "R: `count(sessions, variant)`; Python: `groupby(\"variant\", as_index=False).size()` then rename."
+    r:
+      starter: |
+        library(dplyr)
+        sessions <- NULL
+        counts <- NULL
+      solution: |
+        library(dplyr)
+        sessions <- readr::read_csv("/data/ab-test-checkout/sessions.csv", show_col_types = FALSE)
+        counts <- sessions |> count(variant) |> arrange(variant)
+      checks:
+        - kind: compare_object
+          name: counts
+    python:
+      starter: |
+        import numpy as np
+        import pandas as pd
+        from scipy import stats
+        sessions = None
+        counts = None
+      solution: |
+        import numpy as np
+        import pandas as pd
+        from scipy import stats
+        sessions = pd.read_csv("/data/ab-test-checkout/sessions.csv")
+        counts = (sessions.groupby("variant", as_index=False).size()
+                  .rename(columns={"size": "n"}).sort_values("variant").reset_index(drop=True))
+      checks:
+        - kind: compare_object
+          name: counts
+  - id: s2
+    title: Sample ratio mismatch check
+    task: |
+      The design assigned users 50/50. Test whether the observed split is compatible with that using a
+      chi-squared goodness-of-fit test, and store the p-value in `srm_p`.
+    hints:
+      - "R: `chisq.test(counts$n, p = c(0.5, 0.5))$p.value`."
+      - "Python: `stats.chisquare(counts[\"n\"]).pvalue` (equal expected counts by default)."
+    explanation: |
+      A sample ratio mismatch (a very small p-value here) signals a bug in assignment or logging, and makes
+      every later result suspect. Here the split is 11,958 versus 12,042, entirely compatible with 50/50.
+    r:
+      starter: |
+        srm_p <- NA
+      solution: |
+        srm_p <- chisq.test(counts$n, p = c(0.5, 0.5))$p.value
+      checks:
+        - kind: compare_object
+          name: srm_p
+          options: { tolerance: 1.0e-9 }
+    python:
+      starter: |
+        srm_p = None
+      solution: |
+        srm_p = float(stats.chisquare(counts["n"]).pvalue)
+      checks:
+        - kind: compare_object
+          name: srm_p
+          options: { tolerance: 1.0e-9 }
+  - id: s3
+    title: Conversion by variant
+    task: |
+      Create `conv`: one row per variant (sorted) with `n` (users), `conversions` (sum of `converted`) and
+      `rate` (conversions divided by n).
+    hints:
+      - "The mean of a 0/1 column is a rate."
+    r:
+      starter: |
+        conv <- NULL
+      solution: |
+        conv <- sessions |>
+          summarise(n = n(), conversions = sum(converted), rate = mean(converted), .by = variant) |>
+          arrange(variant)
+      checks:
+        - kind: compare_object
+          name: conv
+          options: { tolerance: 1.0e-9 }
+    python:
+      starter: |
+        conv = None
+      solution: |
+        conv = (sessions.groupby("variant", as_index=False)
+                .agg(n=("converted", "size"), conversions=("converted", "sum"), rate=("converted", "mean"))
+                .sort_values("variant").reset_index(drop=True))
+      checks:
+        - kind: compare_object
+          name: conv
+          options: { tolerance: 1.0e-9 }
+  - id: s4
+    title: The effect with a confidence interval
+    task: |
+      Compute the difference in conversion rate (treatment minus control) and its 95% confidence interval
+      with the normal approximation for two independent proportions:
+      `se = sqrt(p1 (1 - p1) / n1 + p0 (1 - p0) / n0)`, interval `diff ± 1.96 se`.
+      Store a numeric vector (R) or a list (Python) of three values in `diff_ci`: difference, lower, upper.
+    hints:
+      - "Take `p1`, `n1` from the treatment row of `conv` and `p0`, `n0` from the control row."
+    explanation: |
+      The difference is about +0.26 percentage points, with an interval from about -0.27 to +0.79 points.
+      The interval includes zero, so the overall data are compatible with no effect, and also with an effect
+      that would matter. Reporting the interval, not only "not significant", keeps both possibilities visible.
+    r:
+      starter: |
+        diff_ci <- c(0, 0, 0)
+      solution: |
+        p1 <- conv$rate[conv$variant == "treatment"]; n1 <- conv$n[conv$variant == "treatment"]
+        p0 <- conv$rate[conv$variant == "control"];   n0 <- conv$n[conv$variant == "control"]
+        d <- p1 - p0
+        se <- sqrt(p1 * (1 - p1) / n1 + p0 * (1 - p0) / n0)
+        diff_ci <- c(d, d - 1.96 * se, d + 1.96 * se)
+      checks:
+        - kind: compare_object
+          name: diff_ci
+          options: { tolerance: 1.0e-9, ignore_names: true }
+    python:
+      starter: |
+        diff_ci = [0, 0, 0]
+      solution: |
+        t = conv.set_index("variant")
+        p1, n1 = t.loc["treatment", "rate"], t.loc["treatment", "n"]
+        p0, n0 = t.loc["control", "rate"], t.loc["control", "n"]
+        d = p1 - p0
+        se = np.sqrt(p1 * (1 - p1) / n1 + p0 * (1 - p0) / n0)
+        diff_ci = [float(d), float(d - 1.96 * se), float(d + 1.96 * se)]
+      checks:
+        - kind: compare_object
+          name: diff_ci
+          options: { tolerance: 1.0e-9, ignore_names: true }
+  - id: s5
+    title: By device
+    task: |
+      Create `by_device`: one row per `device` with `rate_control`, `rate_treatment` and `diff`
+      (treatment minus control), sorted by device.
+    hints:
+      - "Summarise by device and variant, then pivot wider, or compute both rates in one summarise with conditions."
+    explanation: |
+      Desktop shows about +1.1 points, mobile about -0.3, tablet about +0.2. Three segments means three
+      chances to find something: a segment result is a hypothesis for a follow-up test unless it was planned
+      before the experiment.
+    r:
+      starter: |
+        by_device <- NULL
+      solution: |
+        by_device <- sessions |>
+          summarise(rate_control = mean(converted[variant == "control"]),
+                    rate_treatment = mean(converted[variant == "treatment"]),
+                    .by = device) |>
+          mutate(diff = rate_treatment - rate_control) |>
+          arrange(device)
+      checks:
+        - kind: compare_object
+          name: by_device
+          options: { tolerance: 1.0e-9 }
+    python:
+      starter: |
+        by_device = None
+      solution: |
+        by_device = (sessions.pivot_table(index="device", columns="variant", values="converted", aggfunc="mean")
+                     .rename(columns={"control": "rate_control", "treatment": "rate_treatment"})
+                     .reset_index())
+        by_device.columns.name = None
+        by_device["diff"] = by_device["rate_treatment"] - by_device["rate_control"]
+        by_device = by_device.sort_values("device").reset_index(drop=True)
+      checks:
+        - kind: compare_object
+          name: by_device
+          options: { tolerance: 1.0e-9 }
+  - id: s6
+    title: Show the uncertainty per device
+    task: |
+      Create `dev_ci`: one row per `device` (sorted) with `n` (users in both variants), `diff` (treatment
+      minus control conversion rate), and the 95% interval bounds `lo` and `hi` (same formula as step 4,
+      within each device). Then plot each device's `diff` as a point with a horizontal interval and a
+      vertical reference line at zero, with a title stating the finding. In R store the plot in `p`; in
+      Python draw on `fig, ax = plt.subplots()`.
+    hints:
+      - "Compute rates and counts per device and variant first, then the difference and its standard error."
+      - "R: `geom_pointrange(aes(xmin = lo, xmax = hi))` and `geom_vline(xintercept = 0)`."
+      - "Python: `ax.errorbar(x, y, xerr=[d - lo, hi - d], fmt=\"o\")` and `ax.axvline(0)`."
+    explanation: |
+      Only desktop's interval (about +0.1 to +2.2 points) excludes zero. Tablet's runs from about -2.2 to
+      +2.5 points: with 1,453 users it says almost nothing. Showing the intervals next to each other stops a
+      reader from comparing three point estimates as if they were equally precise. Even so, three
+      unplanned looks make one "significant" segment unsurprising, which is what the next question is about.
+    r:
+      starter: |
+        dev_ci <- NULL
+        p <- NULL
+      solution: |
+        dev_ci <- sessions |>
+          summarise(n_t = sum(variant == "treatment"), n_c = sum(variant == "control"),
+                    p_t = mean(converted[variant == "treatment"]),
+                    p_c = mean(converted[variant == "control"]), .by = device) |>
+          mutate(n = n_t + n_c, diff = p_t - p_c,
+                 se = sqrt(p_t * (1 - p_t) / n_t + p_c * (1 - p_c) / n_c),
+                 lo = diff - 1.96 * se, hi = diff + 1.96 * se) |>
+          select(device, n, diff, lo, hi) |>
+          arrange(device)
+        p <- ggplot2::ggplot(dev_ci, ggplot2::aes(diff, device, xmin = lo, xmax = hi)) +
+          ggplot2::geom_vline(xintercept = 0, colour = "grey60") +
+          ggplot2::geom_pointrange() +
+          ggplot2::scale_x_continuous(labels = scales::label_percent()) +
+          ggplot2::labs(title = "Only desktop's interval excludes zero; tablet's is too wide to tell",
+                        x = "Treatment minus control conversion (95% CI)", y = NULL)
+        p
+      checks:
+        - kind: compare_object
+          name: dev_ci
+          options: { tolerance: 1.0e-9 }
+        - kind: plot
+          object: p
+          expect:
+            geoms: [errorbar]
+            labels: [title]
+    python:
+      starter: |
+        dev_ci = None
+      solution: |
+        import matplotlib.pyplot as plt
+        from matplotlib.ticker import PercentFormatter
+        g = sessions.groupby(["device", "variant"])["converted"].agg(["mean", "size"]).unstack("variant")
+        pt, pc = g[("mean", "treatment")], g[("mean", "control")]
+        nt, nc = g[("size", "treatment")], g[("size", "control")]
+        se = np.sqrt(pt * (1 - pt) / nt + pc * (1 - pc) / nc)
+        dev_ci = (pd.DataFrame({"n": nt + nc, "diff": pt - pc})
+                  .assign(lo=lambda d: d["diff"] - 1.96 * se, hi=lambda d: d["diff"] + 1.96 * se)
+                  .rename_axis("device").reset_index().sort_values("device").reset_index(drop=True))
+        fig, ax = plt.subplots(figsize=(7, 3))
+        ax.axvline(0, color="0.6")
+        ax.errorbar(dev_ci["diff"], dev_ci["device"],
+                    xerr=[dev_ci["diff"] - dev_ci["lo"], dev_ci["hi"] - dev_ci["diff"]], fmt="o")
+        ax.xaxis.set_major_formatter(PercentFormatter(1))
+        ax.set_title("Only desktop's interval excludes zero; tablet's is too wide to tell")
+        ax.set_xlabel("Treatment minus control conversion (95% CI)")
+      checks:
+        - kind: compare_object
+          name: dev_ci
+          options: { tolerance: 1.0e-9 }
+        - kind: plot
+          expect:
+            geoms: [errorbar]
+            labels: [title]
+  - id: q1
+    type: interpret
+    title: How much to trust the segment result
+    question: |
+      Desktop shows a lift of about 1.1 points and mobile a small drop. The product manager asks whether to
+      ship the new checkout to desktop users only. What is the most defensible answer?
+    choices:
+      - text: "The desktop result is promising but was not the pre-planned question; confirm it with a follow-up test on desktop before relying on it."
+        correct: true
+        why: "Looking at several segments after the fact inflates false positives; a confirmation test is cheap compared to a wrong rollout."
+      - text: "Ship to desktop now: the lift is large."
+        correct: false
+        why: "Large-looking effects in post hoc subgroups are exactly what chance produces when you look at many."
+      - text: "Ignore segments: only the overall result matters."
+        correct: false
+        why: "Segments can matter a lot (here the true effect is desktop only); they need confirmation, not dismissal."
+conclusion_prompt: |
+  Write 3 to 5 sentences for the product manager: what the test shows overall, what the segment analysis
+  suggests, how certain you are, and what you recommend doing next.
+model_conclusion: |
+  The experiment ran cleanly: users were split 50/50 as planned. Overall, the one-page checkout raised
+  conversion by about 0.26 percentage points, but the 95% interval runs from about -0.3 to +0.8 points, so
+  the data cannot rule out no effect. Splitting by device suggests the new checkout helps desktop users
+  (about +1.1 points) and not mobile users, but this was not a planned comparison and could be chance. I
+  recommend a short confirmation test on desktop only, sized to detect a 1 point lift, before rolling out.
+  (The simulation's true effect is +1.2 points on desktop and none elsewhere, so this analysis recovers it.)

@@ -1,0 +1,56 @@
+id: r-s8-tokens-tidy-001
+title: One token per row
+language: r
+type: write
+module: S8
+skills:
+- text.tokenize
+- tidy.principles
+tracks:
+- A
+- C
+difficulty: 3
+estimated_minutes: 5
+packages:
+- dplyr
+- readr
+- stringr
+- tidyr
+datasets:
+- sms-spam
+prompt: |
+  Build `words`, a tidy table with one row per token: columns `id`, `label` and `word`, where the words
+  come from the lower-cased text with the pattern `[a-z']+`. Then store the number of distinct words in
+  the whole collection in `vocab_size`.
+setup: |
+  library(dplyr)
+  library(stringr)
+  library(tidyr)
+  sms <- readr::read_csv("/data/sms-spam/messages.csv", show_col_types = FALSE)
+starter: |
+  words <- sms |> mutate(word = str_split(text, " "))
+  vocab_size <- NA
+solution: |
+  words <- sms |>
+    mutate(word = str_extract_all(str_to_lower(text), "[a-z']+")) |>
+    select(id, label, word) |>
+    unnest_longer(word)
+  vocab_size <- n_distinct(words$word)
+checks:
+- kind: columns
+  name: words
+  columns:
+  - id
+  - label
+  - word
+- kind: compare_object
+  name: vocab_size
+hints:
+- '`str_extract_all()` returns a list column; `unnest_longer()` gives one row per element.'
+explanation: |
+  About 87,000 tokens and 7,956 distinct words. The tidy layout (one token per row) turns text questions
+  into ordinary dplyr: counts are `count(words, label, word)`, and joins with a stop-word table remove
+  common words. The tidytext package wraps the same steps (`unnest_tokens()`).
+other_language:
+  python: |
+    words = sms.assign(word=sms["text"].str.lower().str.findall(r"[a-z']+")).explode("word")[["id", "label", "word"]]

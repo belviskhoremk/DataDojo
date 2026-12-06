@@ -1,0 +1,47 @@
+id: sql-groupby-002
+title: Conditional aggregation
+language: sql
+type: sql
+module: D10
+skills:
+- sql.groupby
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 5
+packages:
+- duckdb
+- pandas
+schema_datasets:
+- flights-sample
+interview: true
+prompt: |
+  For each `origin`, return `flights`, `cancelled` (rows with NULL `dep_time`) and `pct_late`: the
+  percentage of flights that arrived (non-NULL `arr_delay`) more than 15 minutes late, rounded to 1 decimal.
+  Sort by origin.
+starter: |
+  SELECT origin, COUNT(*) AS flights FROM flights GROUP BY origin ORDER BY origin
+solution_sql: |
+  SELECT
+    origin,
+    COUNT(*) AS flights,
+    COUNT(*) FILTER (WHERE dep_time IS NULL) AS cancelled,
+    ROUND(100.0 * AVG(CASE WHEN arr_delay > 15 THEN 1 ELSE 0 END) FILTER (WHERE arr_delay IS NOT NULL), 1) AS pct_late
+  FROM flights
+  GROUP BY origin
+  ORDER BY origin
+solution_python: |
+  import pandas as pd
+  f = pd.read_csv("/data/flights-sample/flights.csv")
+  arrived = f.dropna(subset=["arr_delay"])
+  result = (f.groupby("origin").agg(flights=("origin", "size"), cancelled=("dep_time", lambda s: s.isna().sum()))
+            .join(arrived.groupby("origin")["arr_delay"].apply(lambda s: round(100 * (s > 15).mean(), 1)).rename("pct_late"))
+            .reset_index())
+hints:
+- '`COUNT(*) FILTER (WHERE ...)` counts rows matching a condition (or `SUM(CASE WHEN ... THEN 1 ELSE 0 END)`).'
+- Averaging a 0/1 indicator gives a share.
+explanation: |
+  Conditional aggregation computes several differently filtered summaries in one pass. `CASE WHEN` works in
+  every SQL dialect; `FILTER` is standard SQL supported by DuckDB and PostgreSQL. Write the denominator
+  explicitly: here only flights that arrived.

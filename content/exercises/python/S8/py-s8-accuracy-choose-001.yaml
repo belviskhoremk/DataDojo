@@ -1,0 +1,33 @@
+id: py-s8-accuracy-choose-001
+title: 97% accuracy
+language: python
+type: choose
+module: S8
+skills:
+- text.classify
+- ml.metrics
+tracks:
+- B
+- C
+difficulty: 2
+estimated_minutes: 2
+interview: true
+packages: []
+prompt: |
+  A colleague reports 97% accuracy for a new SMS spam filter on this collection (13% spam). What is the
+  most useful first response?
+choices:
+- text: Compare with always predicting ham (87% accuracy) and ask for precision and recall on spam, since accuracy hides how
+    many spam messages are missed.
+  correct: true
+  why: With imbalanced classes, accuracy is dominated by the majority class.
+- text: 97% is excellent; deploy it.
+  correct: false
+  why: Without the baseline and per-class metrics we do not know whether it catches spam well.
+- text: Ask them to balance the test set to 50/50 so accuracy becomes meaningful.
+  correct: false
+  why: The test set should reflect reality; use suitable metrics instead.
+explanation: |
+  Report the confusion matrix and the metric tied to the decision (missed spam versus lost real
+  messages). Precision at a fixed recall, or the precision-recall curve, says more than accuracy for rare
+  classes.

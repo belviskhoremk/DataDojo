@@ -1,0 +1,32 @@
+id: py-v8-streamlit-choose-001
+title: Streamlit reruns the script
+language: python
+type: choose
+module: V8
+skills:
+- viz.apps
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 2
+beyond_course: true
+packages: []
+prompt: |
+  In a Streamlit app, `df = pd.read_csv("big.csv")` sits at the top of the script, and every click on a
+  slider takes 8 seconds. Why, and what fixes it?
+choices:
+- text: Streamlit reruns the whole script on every interaction, so the CSV is read each time; wrap the loading in a function
+    decorated with `@st.cache_data`.
+  correct: true
+  why: The cache returns the stored DataFrame as long as the function's arguments are unchanged.
+- text: Sliders are slow in Streamlit; use a text box.
+  correct: false
+  why: The widget is not the problem; re-reading the file is.
+- text: Move the `read_csv` to the bottom of the script.
+  correct: false
+  why: It would still run on every rerun.
+explanation: |
+  Streamlit's model is simple: the script is a function of the widget values, rerun top to bottom. That
+  makes apps easy to write and caching essential. Shiny instead tracks dependencies between reactive
+  expressions and reruns only what changed.

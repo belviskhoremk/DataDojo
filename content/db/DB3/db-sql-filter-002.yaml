@@ -1,0 +1,30 @@
+id: db-sql-filter-002
+title: Who joined in the first quarter?
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.filtering
+difficulty: 1
+estimated_minutes: 3
+fixture: sql/shop.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Return `customer_id` and `name` of customers who signed up between 1 January and 31 March 2025, inclusive.
+starter: |
+  SELECT customer_id, name
+  FROM customer;
+solution_sql: |
+  SELECT customer_id, name
+  FROM customer
+  WHERE signed_up BETWEEN DATE '2025-01-01' AND DATE '2025-03-31';
+hints:
+- '`BETWEEN a AND b` includes both ends.'
+- Write date literals as `DATE 'YYYY-MM-DD'`.
+explanation: |
+  BETWEEN is inclusive on both sides. With a DATE column that is exactly what we want. With a TIMESTAMP
+  column, `BETWEEN ... AND DATE '2025-03-31'` would miss everything after midnight on 31 March; there the
+  safe pattern is `ts >= DATE '2025-01-01' AND ts < DATE '2025-04-01'`.
+dialect_note: Oracle accepts the same `DATE 'YYYY-MM-DD'` literal; older Oracle code often uses TO_DATE('2025-01-01', 'YYYY-MM-DD').

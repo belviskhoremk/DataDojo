@@ -1,0 +1,33 @@
+id: db-norm-fd-002
+title: Does the FD follow?
+type: choose
+language: sql
+module: DB1
+skills:
+- norm.fd
+- norm.closure
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  F = { AB -> C, C -> D, D -> A }. Which FD follows from F?
+choices:
+- text: BD -> C
+  correct: true
+  why: 'BD+ : D gives A, then AB gives C. So C is in BD+.'
+- text: C -> B
+  correct: false
+  why: C+ = {C, D, A}; B is not in it.
+- text: A -> C
+  correct: false
+  why: 'A+ = {A}: AB -> C needs B as well.'
+- text: D -> C
+  correct: false
+  why: D+ = {D, A}.
+explanation: |
+  Computing the closure of the left-hand side is the reliable test for implication. Here the cycle C -> D -> A
+  also means that BC, BD and AB are all candidate keys of R(A, B, C, D).

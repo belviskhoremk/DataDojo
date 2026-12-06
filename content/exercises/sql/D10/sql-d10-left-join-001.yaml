@@ -1,0 +1,54 @@
+id: sql-d10-left-join-001
+title: Which flights have no plane record?
+language: sql
+type: sql
+module: D10
+skills:
+- sql.joins
+- sql.groupby
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 5
+interview: true
+packages:
+- duckdb
+- pandas
+schema_datasets:
+- flights-sample
+prompt: |
+  For each carrier, return the number of flights `n` and the share of its flights whose `tailnum` has
+  no match in `planes` (`share_unknown`). Sort by share descending, then carrier.
+starter: |
+  SELECT f.carrier, COUNT(*) AS n
+  FROM flights f
+  JOIN planes p ON f.tailnum = p.tailnum
+  GROUP BY f.carrier
+solution_sql: |
+  SELECT
+    f.carrier,
+    COUNT(*) AS n,
+    AVG(CASE WHEN p.tailnum IS NULL THEN 1.0 ELSE 0.0 END) AS share_unknown
+  FROM flights f
+  LEFT JOIN planes p ON f.tailnum = p.tailnum
+  GROUP BY f.carrier
+  ORDER BY share_unknown DESC, f.carrier
+solution_python: |
+  import pandas as pd
+  flights = pd.read_csv("/data/flights-sample/flights.csv")
+  planes = pd.read_csv("/data/flights-sample/planes.csv")
+  m = flights.merge(planes[["tailnum"]].assign(known=1), on="tailnum", how="left")
+  result = (
+      m.assign(unknown=m["known"].isna().astype(float))
+      .groupby("carrier", as_index=False)
+      .agg(n=("carrier", "size"), share_unknown=("unknown", "mean"))
+      .sort_values(["share_unknown", "carrier"], ascending=[False, True])
+  )
+hints:
+- An inner JOIN drops the flights you want to count; use LEFT JOIN.
+- After a LEFT JOIN, unmatched rows have NULL in every column from the right table.
+explanation: |
+  96% of Envoy (MQ) flights and 68% of American (AA) flights have no plane record: those carriers
+  report fleet numbers rather than registrations. An inner join would silently drop most of their
+  flights from any plane-level analysis. Check match rates per group after every join.

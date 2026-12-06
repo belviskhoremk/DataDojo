@@ -1,0 +1,37 @@
+id: py-d11-profile-explain-001
+title: Making a slow script fast
+language: python
+type: explain
+module: D11
+skills:
+- scale.profiling
+tracks:
+- A
+- C
+difficulty: 3
+estimated_minutes: 5
+interview: true
+prompt: Explain, then compare with the model answer.
+question: |
+  A colleague's pandas script takes 40 minutes on 5 million rows and they want to rewrite it in another
+  library. What would you do first, and what are the usual culprits?
+model_answer: |
+  Measure before changing anything: time each step (with `time.perf_counter()` or `%%time`), then profile
+  the slowest one (`cProfile`, or a line profiler) and check memory (`memory_usage(deep=True)`, swapping).
+  Usually one step dominates. Common culprits: row-wise Python loops (`iterrows`, `apply` with a Python
+  function) instead of vectorised operations; growing a DataFrame in a loop with `concat`; reading the
+  whole CSV with every column as text; repeated work inside loops; string columns that could be
+  categoricals; merges on mismatched key types. Fix the biggest bottleneck, measure again and stop when it
+  is fast enough. Only then consider DuckDB or polars, for example when data no longer fit in memory or
+  the work is naturally SQL-shaped.
+key_points:
+- measure and profile before rewriting
+- one step usually dominates
+- replace row-wise loops with vectorised code
+- avoid growing frames in a loop
+- read only needed columns with types
+- re-measure after each change
+explanation: |
+  "Profile first" is the habit that matters: intuition about what is slow is wrong surprisingly often,
+  and a rewrite in a new library can leave the real bottleneck (for example a Python function called per
+  row) untouched.

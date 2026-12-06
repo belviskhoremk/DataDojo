@@ -1,0 +1,42 @@
+id: py-concat-001
+title: Stack monthly files
+language: python
+type: write
+module: D5
+skills:
+- join.concat
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- pandas
+prompt: |
+  Three monthly extracts arrive as separate frames. Combine them into `all_months` with a column
+  `source` holding the dict key ("jan", "feb", "mar"), followed by the original columns, and a fresh index.
+setup: |
+  import pandas as pd
+  parts = {
+      "jan": pd.DataFrame({"station": ["A", "B"], "rides": [120, 80]}),
+      "feb": pd.DataFrame({"station": ["A", "B", "C"], "rides": [110, 95, 30]}),
+      "mar": pd.DataFrame({"station": ["A", "C"], "rides": [150, 44]}),
+  }
+starter: |
+  all_months = parts["jan"]
+solution: |
+  all_months = (
+      pd.concat(parts, names=["source"])
+      .reset_index(level="source")
+      .reset_index(drop=True)
+  )
+checks:
+- kind: compare_object
+  name: all_months
+hints:
+- '`pd.concat(dict)` uses the dict keys as an outer index level; name it with `names=`.'
+explanation: |
+  Recording where each row came from costs one column and saves hours when a file turns out to be wrong.
+  `pd.concat` on a dict does it directly, like `bind_rows(..., .id = "source")` in R.
+other_language:
+  r: |
+    all_months <- bind_rows(parts, .id = "source")

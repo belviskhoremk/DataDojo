@@ -1,0 +1,48 @@
+id: r-join-keys-002
+title: Count the key
+language: r
+type: write
+module: D5
+skills:
+- join.keys
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- dplyr
+- readr
+datasets:
+- flights-sample
+prompt: |
+  Check whether `tailnum` identifies a plane in `planes`, and whether (`year`, `month`, `day`, `flight`,
+  `carrier`) identifies a flight in `flights`. Store in `plane_dups` and `flight_dups` the key combinations
+  that occur more than once, with their count `n` (use `count()` then `filter()`).
+setup: |
+  library(dplyr)
+  planes <- readr::read_csv("/data/flights-sample/planes.csv", show_col_types = FALSE)
+  flights <- readr::read_csv("/data/flights-sample/flights.csv", show_col_types = FALSE)
+starter: |
+  plane_dups <- planes |> count(tailnum)
+  flight_dups <- flights |> count(flight)
+solution: |
+  plane_dups <- planes |> count(tailnum) |> filter(n > 1)
+  flight_dups <- flights |> count(year, month, day, flight, carrier) |> filter(n > 1)
+checks:
+- kind: compare_object
+  name: plane_dups
+  options:
+    ignore_row_order: true
+- kind: compare_object
+  name: flight_dups
+  options:
+    ignore_row_order: true
+hints:
+- A key is valid when `count(key columns) |> filter(n > 1)` returns no rows.
+explanation: |
+  `tailnum` is a key of `planes`. Whether a flight number plus date is unique depends on the sample: an
+  airline can reuse a flight number for two legs on the same day, so a real flight key often needs the
+  origin too. Checking is cheap; finding the problem after a join is not.
+other_language:
+  python: |
+    flight_dups = flights.value_counts(["year", "month", "day", "flight", "carrier"]).loc[lambda s: s > 1]

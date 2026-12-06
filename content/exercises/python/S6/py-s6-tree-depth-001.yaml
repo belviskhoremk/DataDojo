@@ -1,0 +1,58 @@
+id: py-s6-tree-depth-001
+title: How deep should the tree grow?
+language: python
+type: write
+module: S6
+skills:
+- ml.trees
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 5
+interview: true
+packages:
+- pandas
+- scikit-learn
+datasets:
+- heart-disease
+prompt: |
+  Fit `DecisionTreeClassifier(max_depth=d, random_state=0)` for depths 1 to 10 on the training data.
+  Store the training accuracies in a list `train_acc`, the test accuracies in `test_acc`, and the depth
+  with the highest test accuracy (the smallest one in case of ties) in `best_depth`.
+setup: |
+  import pandas as pd
+  from sklearn.model_selection import train_test_split
+  from sklearn.tree import DecisionTreeClassifier
+  heart = pd.read_csv("/data/heart-disease/cleveland.csv").dropna()
+  X = heart.drop(columns=["num", "disease"])
+  y = heart["disease"]
+  X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, stratify=y, random_state=1)
+starter: |
+  train_acc, test_acc = [], []
+  best_depth = None
+solution: |
+  train_acc, test_acc = [], []
+  for d in range(1, 11):
+      tree = DecisionTreeClassifier(max_depth=d, random_state=0).fit(X_train, y_train)
+      train_acc.append(tree.score(X_train, y_train))
+      test_acc.append(tree.score(X_test, y_test))
+  best_depth = test_acc.index(max(test_acc)) + 1
+checks:
+- kind: compare_object
+  name: train_acc
+  options:
+    tolerance: 1.0e-09
+- kind: compare_object
+  name: test_acc
+  options:
+    tolerance: 1.0e-09
+- kind: compare_object
+  name: best_depth
+hints:
+- '`list.index(max(list))` returns the first position of the maximum.'
+explanation: |
+  Training accuracy climbs to 1.0 by depth 9, while test accuracy peaks at 0.74 at depth 3 and then
+  wanders around 0.68 to 0.70. A deep tree memorises its 207 training patients. Choosing depth with a
+  single test set is itself noisy (and uses the test set for tuning); in practice tune it with
+  cross-validation and keep the test set for the end.

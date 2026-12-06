@@ -1,0 +1,56 @@
+id: r-s3-peeking-sim-001
+title: The cost of peeking
+language: r
+type: write
+module: S3
+skills:
+- stats.ab
+- stats.multiple
+- stats.simulation
+tracks:
+- B
+- D
+difficulty: 4
+estimated_minutes: 8
+interview: true
+packages: []
+prompt: |
+  Simulate 2,000 A/A tests (no real difference, 5% conversion in both arms). Each test adds 1,000 users
+  per arm per day for 10 days, and the analyst runs a two-proportion z-test on the cumulative data
+  after every day, stopping as soon as |z| > 1.96. Use `set.seed(2)` and `rbinom(10, 1000, 0.05)` for
+  each arm's daily conversions. Store the share of A/A tests declared significant in `false_positive`.
+starter: |
+  set.seed(2)
+  false_positive <- NA
+solution: |
+  set.seed(2)
+  one_test <- function() {
+    a <- cumsum(rbinom(10, 1000, 0.05))
+    b <- cumsum(rbinom(10, 1000, 0.05))
+    n <- 1000 * (1:10)
+    pooled <- (a + b) / (2 * n)
+    z <- (a / n - b / n) / sqrt(pooled * (1 - pooled) * 2 / n)
+    any(abs(z) > qnorm(0.975))
+  }
+  false_positive <- mean(replicate(2000, one_test()))
+checks:
+- kind: value_range
+  name: false_positive
+  min: 0.15
+  max: 0.22
+  hint: With 10 looks the false positive rate is close to 19%, not 5%. Use cumulative counts and test after every day.
+hints:
+- '`cumsum()` turns daily conversions into cumulative ones.'
+- 'The pooled z statistic: (pa - pb) / sqrt(p(1 - p)(1/n + 1/n)).'
+- '`any(abs(z) > 1.96)` is TRUE if any look would have stopped the test.'
+explanation: |
+  About 19% of tests with no effect at all are declared winners. Each look is another chance for noise
+  to cross the threshold. Fix the sample size in advance, or use a sequential design whose boundaries
+  account for the looks (alpha spending, always-valid p-values).
+other_language:
+  python: |
+    rng = np.random.default_rng(2)
+    a = rng.binomial(1000, 0.05, (2000, 10)).cumsum(1); b = rng.binomial(1000, 0.05, (2000, 10)).cumsum(1)
+    n = 1000 * np.arange(1, 11); p = (a + b) / (2 * n)
+    z = (a / n - b / n) / np.sqrt(p * (1 - p) * 2 / n)
+    false_positive = np.mean((np.abs(z) > 1.96).any(axis=1))

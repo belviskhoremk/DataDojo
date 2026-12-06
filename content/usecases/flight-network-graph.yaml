@@ -1,0 +1,19 @@
+id: flight-network-graph
+title: A flight network as a graph
+story: |
+  A travel start-up wants to suggest routes with at most two connections between any two airports, and to find
+  airports whose closure would cut regions off. Airports and routes are naturally a graph. In the browser you
+  practise Cypher on a small club graph; the local Neo4j pack loads the full OpenFlights airports and routes.
+stakeholder: Product lead of a travel start-up
+decision: Whether a graph database serves route search better than SQL, and how to model airports, airlines and routes.
+questions:
+  - Should an airline be a property of a route or a node? What changes in the queries?
+  - Which airports can you reach from Lomé with at most one connection?
+  - What is the shortest path, in flights, from Luxembourg to Lomé?
+  - Which airports are hubs (highest degree), and why are they supernodes for queries?
+  - How would you compute PageRank of airports with Pregel or a graph library, and does it agree with degree?
+datasets: []
+license_notes: OpenFlights airports and routes are under the Open Database License (ODbL 1.0); they are not bundled. The local pack downloads them with its fetch script, with attribution to OpenFlights.org.
+skills: [graph.model, graph.modeling, graph.cypher_read, graph.cypher_write, graph.scaling, pregel.algorithms]
+tracks: [A]
+projects: [proj-db-flights, proj-air-route-network]

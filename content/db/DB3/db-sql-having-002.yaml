@@ -1,0 +1,27 @@
+id: db-sql-having-002
+title: Categories with choice
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.aggregation
+difficulty: 1
+estimated_minutes: 3
+fixture: sql/shop.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Return `category` (name) and `n_products` for categories with at least two products.
+starter: ''
+solution_sql: |
+  SELECT c.name AS category, COUNT(*) AS n_products
+  FROM category c
+  JOIN product p ON p.category_id = c.category_id
+  GROUP BY c.category_id, c.name
+  HAVING COUNT(*) >= 2;
+hints:
+- A condition on a count goes in HAVING.
+explanation: |
+  HAVING filters groups after aggregation. Note that the categories are counted only on their direct products:
+  Drivetrain has none of its own, its products sit in Chains and Cassettes.

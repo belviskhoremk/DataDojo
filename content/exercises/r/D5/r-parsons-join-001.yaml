@@ -1,0 +1,41 @@
+id: r-parsons-join-001
+title: Arrange a join and a count
+language: r
+type: parsons
+module: D5
+skills:
+- join.mutating
+- group.count
+tracks:
+- A
+difficulty: 1
+estimated_minutes: 3
+packages:
+- dplyr
+- readr
+datasets:
+- flights-sample
+prompt: |
+  Arrange the lines to build `result`: the number of flights from JFK per airline full name, most first.
+setup: |
+  library(dplyr)
+  flights <- readr::read_csv("/data/flights-sample/flights.csv", show_col_types = FALSE)
+  airlines <- readr::read_csv("/data/flights-sample/airlines.csv", show_col_types = FALSE)
+lines:
+- result <- flights |>
+- '  filter(origin == "JFK") |>'
+- '  left_join(airlines, join_by(carrier)) |>'
+- '  count(name, sort = TRUE)'
+distractors:
+- '  right_join(airlines, join_by(name)) |>'
+- '  count(carrier, name = "name") |>'
+checks:
+- kind: compare_object
+  name: result
+explanation: |
+  The two tables share `carrier`, not `name`. Filtering before the join is cheaper than after, and gives
+  the same result here. `count(..., sort = TRUE)` sorts by `n` descending.
+other_language:
+  python: |
+    result = (flights.query("origin == 'JFK'").merge(airlines, on="carrier", how="left")
+              ["name"].value_counts().reset_index())

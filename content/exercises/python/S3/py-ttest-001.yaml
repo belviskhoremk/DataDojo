@@ -1,0 +1,54 @@
+id: py-ttest-001
+title: Do male Chinstraps weigh more?
+language: python
+type: write
+module: S3
+skills:
+- stats.tests
+tracks:
+- B
+difficulty: 2
+estimated_minutes: 4
+packages:
+- pandas
+- scipy
+datasets:
+- penguins
+sources:
+  course:
+  - Hypothesis testing
+prompt: |
+  Run a Welch two-sample t test comparing body mass of male (first sample) and female (second sample)
+  Chinstrap penguins. Store the test statistic in `t_stat` and the two-sided p-value in `p_value`.
+setup: |
+  import pandas as pd
+  from scipy import stats
+  penguins = pd.read_csv("/data/penguins/penguins.csv")
+starter: |
+  chin = penguins[penguins["species"] == "Chinstrap"]
+  t_stat, p_value = None, None
+solution: |
+  chin = penguins[penguins["species"] == "Chinstrap"]
+  male = chin.loc[chin["sex"] == "male", "body_mass_g"].dropna()
+  female = chin.loc[chin["sex"] == "female", "body_mass_g"].dropna()
+  t_stat, p_value = stats.ttest_ind(male, female, equal_var=False)
+checks:
+- kind: compare_object
+  name: t_stat
+  options:
+    tolerance: 1.0e-06
+- kind: compare_object
+  name: p_value
+  options:
+    tolerance: 1.0e-09
+hints:
+- '`equal_var=False` gives Welch''s test, which does not assume equal variances.'
+explanation: |
+  Welch's test is the safer default: when variances are equal it loses almost nothing, when they differ it
+  keeps the error rate right. The sign of t follows the order of the samples, so male first gives a
+  positive t when males are heavier.
+other_language:
+  r: |
+    t.test(body_mass_g ~ sex, data = chinstrap)  # Welch by default; female - male order
+pitfalls:
+- R's `t.test()` is Welch by default; scipy's `ttest_ind` is not.

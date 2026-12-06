@@ -1,0 +1,17 @@
+id: sensor-timeseries-storage
+title: Storing sensor time series in a wide-column store
+story: |
+  An environmental agency collects air quality readings from stations in Luxembourg and Togo every few minutes.
+  Dashboards need the latest readings of a station, analysts need time windows, and the write load grows with every
+  new station. The row key design decides whether this works.
+stakeholder: Data engineer at an environmental agency
+decision: The row key, column families and retention of the readings table.
+questions:
+  - Which row key makes "latest 4 readings of a station" a scan that stops after 4 rows?
+  - Why does a time-first key overload one server, and what are the alternatives?
+  - Which queries cannot share one key, and what do you store twice?
+  - How much space does columnar compression save on the value column for one year of readings?
+datasets: [weather-lome-lux]
+license_notes: The readings in content/db/fixtures/rowkey/air.json are synthetic (CC0). Real air quality data for projects comes from the sources of use case 6, under their own licences.
+skills: [hbase.rowkey, hbase.model, hbase.architecture, col.storage, col.compression]
+tracks: [A]

@@ -1,0 +1,50 @@
+id: py-s8-dtm-001
+title: A document-term matrix
+language: python
+type: write
+module: S8
+skills:
+- text.counts
+tracks:
+- B
+- C
+difficulty: 2
+estimated_minutes: 4
+packages:
+- pandas
+- scikit-learn
+datasets:
+- sms-spam
+prompt: |
+  Build a document-term matrix of all messages with `CountVectorizer()` (default settings). Store the
+  sparse matrix in `X`, the vocabulary size in `n_terms`, and the share of non-zero cells in `density`.
+setup: |
+  import pandas as pd
+  from sklearn.feature_extraction.text import CountVectorizer
+  sms = pd.read_csv("/data/sms-spam/messages.csv")
+starter: |
+  X = None
+  n_terms = None
+  density = None
+solution: |
+  vec = CountVectorizer()
+  X = vec.fit_transform(sms["text"])
+  n_terms = len(vec.get_feature_names_out())
+  density = X.nnz / (X.shape[0] * X.shape[1])
+checks:
+- kind: compare_object
+  name: n_terms
+- kind: compare_object
+  name: density
+  options:
+    tolerance: 1.0e-12
+hints:
+- '`X.nnz` is the number of stored (non-zero) values of a sparse matrix.'
+explanation: |
+  Over 8,000 terms, and only about 0.16% of the cells are non-zero: each message uses a handful of words.
+  That is why text matrices are stored sparse; a dense 5,574 × 8,277 matrix of 8-byte numbers would take
+  about 370 MB. The default tokeniser keeps tokens of two or more letters or digits and lower-cases them,
+  so its vocabulary differs slightly from a hand-made regex.
+other_language:
+  r: |
+    dtm <- words |> count(id, word) |> tidyr::pivot_wider(names_from = word, values_from = n, values_fill = 0)

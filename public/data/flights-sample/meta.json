@@ -1,0 +1,260 @@
+{
+  "name": "flights-sample",
+  "retrieved": "2026-12-04",
+  "synthetic": false,
+  "bundled": true,
+  "full_local_only": false,
+  "title": "NYC flights 2013 (10% sample)",
+  "description": "Departures from New York airports (EWR, JFK, LGA) in 2013 with delays, carriers, destinations and distances, plus lookup tables for airlines, airports and planes, and hourly weather at JFK. A relational dataset for joins and keys.",
+  "source_url": "https://cran.r-project.org/package=nycflights13",
+  "license": "CC0 1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": "Wickham H (2021). nycflights13: Flights that Departed NYC in 2013. Original data: US Bureau of Transportation Statistics and NOAA (weather).",
+  "processing": [
+    "Read the .rda files from the nycflights13 1.0.2 source package.",
+    "flights: seeded 10% random sample (random_state 2013), time_hour column dropped (derivable from year, month, day, hour).",
+    "weather: JFK rows only, time_hour dropped.",
+    "airlines, airports and planes: unchanged."
+  ],
+  "files": [
+    {
+      "path": "flights.csv",
+      "rows": 33678,
+      "columns": [
+        {
+          "name": "year",
+          "type": "integer"
+        },
+        {
+          "name": "month",
+          "type": "integer"
+        },
+        {
+          "name": "day",
+          "type": "integer"
+        },
+        {
+          "name": "dep_time",
+          "type": "integer"
+        },
+        {
+          "name": "sched_dep_time",
+          "type": "integer"
+        },
+        {
+          "name": "dep_delay",
+          "type": "double"
+        },
+        {
+          "name": "arr_time",
+          "type": "integer"
+        },
+        {
+          "name": "sched_arr_time",
+          "type": "integer"
+        },
+        {
+          "name": "arr_delay",
+          "type": "double"
+        },
+        {
+          "name": "carrier",
+          "type": "character"
+        },
+        {
+          "name": "flight",
+          "type": "integer"
+        },
+        {
+          "name": "tailnum",
+          "type": "character"
+        },
+        {
+          "name": "origin",
+          "type": "character"
+        },
+        {
+          "name": "dest",
+          "type": "character"
+        },
+        {
+          "name": "air_time",
+          "type": "double"
+        },
+        {
+          "name": "distance",
+          "type": "double"
+        },
+        {
+          "name": "hour",
+          "type": "integer"
+        },
+        {
+          "name": "minute",
+          "type": "integer"
+        }
+      ],
+      "bytes": 2652209
+    },
+    {
+      "path": "airlines.csv",
+      "rows": 16,
+      "columns": [
+        {
+          "name": "carrier",
+          "type": "character"
+        },
+        {
+          "name": "name",
+          "type": "character"
+        }
+      ],
+      "bytes": 386
+    },
+    {
+      "path": "airports.csv",
+      "rows": 1458,
+      "columns": [
+        {
+          "name": "faa",
+          "type": "character"
+        },
+        {
+          "name": "name",
+          "type": "character"
+        },
+        {
+          "name": "lat",
+          "type": "double"
+        },
+        {
+          "name": "lon",
+          "type": "double"
+        },
+        {
+          "name": "alt",
+          "type": "double"
+        },
+        {
+          "name": "tz",
+          "type": "double"
+        },
+        {
+          "name": "dst",
+          "type": "character"
+        },
+        {
+          "name": "tzone",
+          "type": "character"
+        }
+      ],
+      "bytes": 110059
+    },
+    {
+      "path": "planes.csv",
+      "rows": 3322,
+      "columns": [
+        {
+          "name": "tailnum",
+          "type": "character"
+        },
+        {
+          "name": "year",
+          "type": "integer"
+        },
+        {
+          "name": "type",
+          "type": "character"
+        },
+        {
+          "name": "manufacturer",
+          "type": "character"
+        },
+        {
+          "name": "model",
+          "type": "character"
+        },
+        {
+          "name": "engines",
+          "type": "integer"
+        },
+        {
+          "name": "seats",
+          "type": "integer"
+        },
+        {
+          "name": "speed",
+          "type": "character"
+        },
+        {
+          "name": "engine",
+          "type": "character"
+        }
+      ],
+      "bytes": 240460
+    },
+    {
+      "path": "weather.csv",
+      "rows": 8706,
+      "columns": [
+        {
+          "name": "origin",
+          "type": "character"
+        },
+        {
+          "name": "year",
+          "type": "integer"
+        },
+        {
+          "name": "month",
+          "type": "integer"
+        },
+        {
+          "name": "day",
+          "type": "integer"
+        },
+        {
+          "name": "hour",
+          "type": "integer"
+        },
+        {
+          "name": "temp",
+          "type": "double"
+        },
+        {
+          "name": "dewp",
+          "type": "double"
+        },
+        {
+          "name": "humid",
+          "type": "double"
+        },
+        {
+          "name": "wind_dir",
+          "type": "double"
+        },
+        {
+          "name": "wind_speed",
+          "type": "double"
+        },
+        {
+          "name": "wind_gust",
+          "type": "double"
+        },
+        {
+          "name": "precip",
+          "type": "double"
+        },
+        {
+          "name": "pressure",
+          "type": "double"
+        },
+        {
+          "name": "visib",
+          "type": "double"
+        }
+      ],
+      "bytes": 623972
+    }
+  ]
+}

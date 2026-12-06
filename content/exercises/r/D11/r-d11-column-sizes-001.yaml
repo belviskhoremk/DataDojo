@@ -1,0 +1,46 @@
+id: r-d11-column-sizes-001
+title: Which columns take the memory?
+language: r
+type: write
+module: D11
+skills:
+- scale.profiling
+tracks:
+- A
+- C
+difficulty: 2
+estimated_minutes: 4
+packages:
+- readr
+datasets:
+- online-retail-sample
+prompt: |
+  Store `sizes`, a named numeric vector with the memory of each column of `retail` in bytes (from
+  `object.size()`), sorted from largest to smallest, and the name of the largest column in `biggest`.
+setup: |
+  retail <- readr::read_csv("/data/online-retail-sample/transactions.csv", show_col_types = FALSE)
+starter: |
+  sizes <- object.size(retail)
+  biggest <- NA
+solution: |
+  sizes <- sort(vapply(retail, function(col) as.numeric(object.size(col)), numeric(1)), decreasing = TRUE)
+  biggest <- names(sizes)[1]
+checks:
+- kind: custom
+  name: per-column sizes
+  code: |
+    s <- user$sizes
+    passed <- is.numeric(s) && length(s) == ncol(user$retail) && identical(names(s), names(sol$sizes)) && isTRUE(all.equal(unname(s), unname(sol$sizes)))
+    message <- if (passed) "Sizes per column, largest first." else "Apply `object.size()` to each column (`vapply(retail, ...)`) and sort decreasing."
+- kind: compare_object
+  name: biggest
+hints:
+- A data frame is a list of columns, so `vapply(retail, f, numeric(1))` applies `f` to each column.
+explanation: |
+  `Description` is the largest: many distinct strings, each stored in full. Columns with few distinct
+  values (`Country`) are cheap even as text, because R stores each distinct string once and the column
+  holds pointers. Measuring per column tells you where a change (dropping, recoding, reading fewer
+  columns) would pay off.
+other_language:
+  python: |
+    sizes = retail.memory_usage(deep=True, index=False).sort_values(ascending=False)

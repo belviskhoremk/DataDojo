@@ -1,0 +1,7 @@
+{
+ "description": "Eight sensors in a directed ring: each can only talk to the next one. Values are readings.",
+ "directed": true,
+ "vertices": ["s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7"],
+ "edges": [["s0", "s1"], ["s1", "s2"], ["s2", "s3"], ["s3", "s4"], ["s4", "s5"], ["s5", "s6"], ["s6", "s7"], ["s7", "s0"]],
+ "values": {"s0": 3, "s1": 6, "s2": 2, "s3": 1, "s4": 9, "s5": 4, "s6": 7, "s7": 5}
+}

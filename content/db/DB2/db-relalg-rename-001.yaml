@@ -1,0 +1,22 @@
+id: db-relalg-rename-001
+title: Rename a relation and its attributes
+type: db
+sandbox: relalg
+module: DB2
+skills:
+- relalg.basic
+difficulty: 1
+estimated_minutes: 2
+fixture: relalg/campus.json
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Return the Course relation renamed to `Module` with attributes `code`, `label`, `ects` and `owner`.
+solution: |
+  ρ[Module(code, label, ects, owner)](Course)
+hints:
+- '`ρ[NewName(a1, a2, ...)](R)` renames the relation and all attributes, by position.'
+explanation: |
+  Renaming changes no tuple, only names. It is what makes self-joins and set operations between differently
+  named schemas possible.

@@ -1,0 +1,31 @@
+id: py-v6-highlight-choose-001
+title: When highlighting misleads
+language: python
+type: choose
+module: V6
+skills:
+- viz.highlight
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 2
+packages: []
+prompt: |
+  A presentation shows 20 regions' growth rates, with the presenter's region highlighted in bright red and
+  the others in light grey. Its growth is 0.2 points above the median, well within the year-to-year
+  noise. What is the problem?
+choices:
+- text: The emphasis suggests a meaningful difference that the data do not support; the highlight should be paired with context
+    such as the spread or an interval.
+  correct: true
+  why: Highlighting directs attention; it should point at a real finding.
+- text: Red is the wrong colour; use green.
+  correct: false
+  why: The colour choice is not the issue; the claim behind the emphasis is.
+- text: Highlighting should never be used for a single category.
+  correct: false
+  why: It is a good technique when the highlighted difference is real.
+explanation: |
+  Emphasis is an argument. Use it for the finding you can defend, and show the uncertainty or the spread
+  so readers can judge whether the highlighted value really stands out.

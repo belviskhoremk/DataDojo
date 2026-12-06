@@ -1,0 +1,29 @@
+id: r-f1-projects-choose-001
+title: Paths that work on every machine
+language: r
+type: choose
+module: F1
+skills:
+- f1.projects
+tracks:
+- A
+difficulty: 1
+estimated_minutes: 2
+packages: []
+prompt: |
+  A script starts with `setwd("C:/Users/ama/Desktop/thesis")` and then reads `"data/raw/survey.csv"`.
+  Your teammate clones the project on a Mac. What is the most robust fix?
+choices:
+- text: Remove `setwd()`, open the project folder as the working directory (an RStudio project or the repository root), and
+    build paths relative to it, for example with `here::here("data", "raw", "survey.csv")`.
+  correct: true
+  why: Paths relative to the project root work wherever the project is cloned.
+- text: Ask the teammate to create the same folder `C:/Users/ama/Desktop/thesis`.
+  correct: false
+  why: It cannot exist on a Mac, and it ties the project to one person's disk.
+- text: Replace the path with the Mac path and keep both lines, commenting one out.
+  correct: false
+  why: Commented alternatives drift and break for the third person.
+explanation: |
+  An absolute path in `setwd()` encodes where one person keeps the project. A project is portable when
+  every path is relative to its root, so cloning it anywhere and running the script just works.

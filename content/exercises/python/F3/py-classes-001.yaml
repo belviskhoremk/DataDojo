@@ -1,0 +1,52 @@
+id: py-classes-001
+title: A dataclass for trips
+language: python
+type: write
+module: F3
+skills:
+- py.classes
+tracks:
+- A
+- D
+difficulty: 3
+estimated_minutes: 6
+prompt: |
+  Define a dataclass `Trip` with fields `km` (float) and `minutes` (float), and a method `speed()` that
+  returns km/h. Then create `trips` from `raw` (a list of `(km, minutes)` tuples) and `fastest`, the
+  speed of the fastest trip rounded to 2 decimals.
+setup: |
+  raw = [(3.0, 10.0), (12.5, 25.0), (7.2, 30.0)]
+starter: |
+  from dataclasses import dataclass
+
+  trips = []
+  fastest = 0
+solution: |
+  from dataclasses import dataclass
+
+  @dataclass
+  class Trip:
+      km: float
+      minutes: float
+
+      def speed(self) -> float:
+          return self.km / self.minutes * 60
+
+  trips = [Trip(km, m) for km, m in raw]
+  fastest = round(max(t.speed() for t in trips), 2)
+checks:
+- kind: exists
+  name: Trip
+- kind: compare_object
+  name: fastest
+- kind: custom
+  name: Trip behaves
+  code: |
+    t = user.Trip(km=6.0, minutes=30.0)
+    passed = abs(t.speed() - 12.0) < 1e-9 and t == user.Trip(6.0, 30.0)
+    message = "Trip(6, 30).speed() is 12 and equal trips compare equal." if passed else "Check the speed formula (km / minutes * 60) and that Trip is a dataclass."
+hints:
+- Decorate the class with `@dataclass` and list the fields with type annotations.
+explanation: |
+  `@dataclass` generates `__init__`, `__repr__` and `__eq__` from the annotated fields. Methods work as in
+  any class and receive the instance as `self`.

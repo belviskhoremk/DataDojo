@@ -1,0 +1,31 @@
+id: g-scatter-overplot
+title: Overplotted scatter of thousands of points
+verdict: bad
+question_type: relationship
+chart_type: scatter
+language: python
+packages: [pandas, matplotlib]
+datasets: [flights-sample]
+code: |
+  import pandas as pd
+  import matplotlib.pyplot as plt
+  flights = pd.read_csv("/data/flights-sample/flights.csv")
+  fig, ax = plt.subplots(figsize=(5, 5))
+  ax.scatter(flights["dep_delay"], flights["arr_delay"], s=30)
+alt: A dense blue blob of points near the origin with a long diagonal tail.
+explanation: |
+  Thirty thousand large opaque points hide where the data are. Most of the information is in the blob near
+  zero, which is a solid colour.
+problems:
+  - "Overplotting hides density."
+  - "No labels or title."
+fix_code: |
+  import pandas as pd
+  import matplotlib.pyplot as plt
+  flights = pd.read_csv("/data/flights-sample/flights.csv").dropna(subset=["dep_delay", "arr_delay"])
+  fig, ax = plt.subplots(figsize=(5.5, 5))
+  hb = ax.hexbin(flights["dep_delay"], flights["arr_delay"], gridsize=60, bins="log", extent=(-30, 200, -60, 200))
+  fig.colorbar(hb, ax=ax, label="Flights (log scale)")
+  ax.set_xlabel("Departure delay (min)")
+  ax.set_ylabel("Arrival delay (min)")
+  ax.set_title("Late departures arrive late: delays are rarely made up in the air")

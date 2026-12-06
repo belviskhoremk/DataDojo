@@ -1,0 +1,37 @@
+id: py-t8-metric-case-explain-001
+title: Measuring a new search ranking
+language: python
+type: explain
+module: T8
+skills:
+- interview.cases
+tracks:
+- B
+- D
+difficulty: 4
+estimated_minutes: 6
+interview: true
+packages: []
+prompt: Explain, then compare with the model answer.
+question: |
+  An online shop launches a new search ranking algorithm. How would you decide whether it is better?
+  Name a primary metric, guardrail metrics and how you would run the comparison.
+model_answer: |
+  Start from the goal: helping shoppers find and buy what they want. Primary metric: purchases (or
+  revenue) per search session, which reflects the decision better than clicks. Supporting metrics:
+  share of searches with a click in the top results, time to first click, share of searches that end in
+  a refinement or exit (signs of failure), "no results" rate. Guardrails: page latency, return rates,
+  revenue per visitor overall (so search does not just shift sales from browsing), and fairness to
+  sellers if relevant. Run a randomised A/B test by user (not by query, so a user has a consistent
+  experience), check sample ratio mismatch, run whole weeks to cover weekly cycles, and size it for the
+  smallest lift worth shipping. Segment results by new versus returning users and by query type, as
+  exploratory analysis.
+key_points:
+- start from the user and business goal
+- one primary metric close to the decision
+- guardrails for harm (latency, returns, cannibalisation)
+- randomise by user, run full weeks, power analysis
+- sanity checks such as sample ratio mismatch
+explanation: |
+  Interviewers want structure: goal, metric, guardrails, experiment design, risks. Clicks alone are a
+  trap, because a ranking can increase clicks by showing tempting but irrelevant items.

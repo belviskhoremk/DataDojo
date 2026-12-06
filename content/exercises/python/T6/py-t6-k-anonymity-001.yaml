@@ -1,0 +1,67 @@
+id: py-t6-k-anonymity-001
+title: How identifiable are these rows?
+language: python
+type: write
+module: T6
+skills:
+- ethics.privacy
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 6
+packages:
+- numpy
+- pandas
+prompt: |
+  `patients` has no names, but includes `age`, `zip` (5 digits, as text) and `sex`. Compute `k_raw`, the
+  size of the smallest group of rows sharing the same (age, zip, sex), and `unique_share`, the share of rows
+  that are alone in their group. Then generalise: `age_band` (10-year bands such as 30 for ages 30 to 39)
+  and `zip3` (first 3 digits), and compute `k_general` for (age_band, zip3, sex).
+setup: |
+  import numpy as np
+  import pandas as pd
+  rng = np.random.default_rng(17)
+  n = 600
+  patients = pd.DataFrame({
+      "age": rng.integers(20, 80, n),
+      "zip": rng.choice(["10115", "10117", "10119", "10178", "10243", "10245", "10247", "10249"], n),
+      "sex": rng.choice(["F", "M"], n),
+      "diagnosis": rng.choice(["asthma", "diabetes", "hypertension", "none"], n),
+  })
+starter: |
+  k_raw = patients.groupby(["age", "zip", "sex"]).size().max()
+  unique_share = 0
+  k_general = k_raw
+solution: |
+  sizes = patients.groupby(["age", "zip", "sex"])["diagnosis"].transform("size")
+  k_raw = sizes.min()
+  unique_share = (sizes == 1).mean()
+  general = patients.assign(age_band=patients["age"] // 10 * 10, zip3=patients["zip"].str[:3])
+  k_general = general.groupby(["age_band", "zip3", "sex"]).size().min()
+checks:
+- kind: compare_object
+  name: k_raw
+  options:
+    check_types: false
+- kind: compare_object
+  name: unique_share
+  options:
+    tolerance: 1.0e-09
+- kind: compare_object
+  name: k_general
+  options:
+    check_types: false
+hints:
+- '`groupby(...).transform("size")` gives each row the size of its group.'
+- '`age // 10 * 10` maps 34 to 30.'
+explanation: |
+  About half of the rows are unique on (age, zip, sex), so anyone who knows a neighbour's age, postcode and sex can find
+  their diagnosis, although the data have no names. Coarsening the quasi-identifiers raises k (every
+  combination now covers several people) at a cost in detail. Sweeney showed that about 87% of Americans
+  were unique on ZIP code, birth date and sex. k-anonymity is a minimum, not a guarantee: if everyone in a
+  group has the same diagnosis, k does not protect them (l-diversity), and differential privacy offers
+  formal guarantees for published statistics.
+other_language:
+  r: |
+    patients |> count(age, zip, sex) |> summarise(k = min(n))

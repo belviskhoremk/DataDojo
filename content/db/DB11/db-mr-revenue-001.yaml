@@ -1,0 +1,42 @@
+id: db-mr-revenue-001
+title: Revenue per country
+type: db
+sandbox: mapreduce
+language: python
+module: DB11
+skills:
+- mr.model
+- mr.combiners
+difficulty: 2
+estimated_minutes: 5
+fixture: mapreduce/sales.json
+sources:
+  course:
+  - 'Course description: HDFS, GFS, MapReduce, Hadoop'
+prompt: |
+  Each record is an order line {country, customer, product, qty, price}. Output (country, revenue), where revenue
+  is the sum of qty times price rounded to 2 decimals, and shuffle at most 20 records.
+starter_python: |
+  def mapper(key, line):
+      yield line["country"], round(line["qty"] * line["price"], 2)
+
+  def reducer(country, amounts):
+      yield country, round(sum(amounts), 2)
+solution_python: |
+  def mapper(key, line):
+      yield line["country"], round(line["qty"] * line["price"], 2)
+
+  def reducer(country, amounts):
+      yield country, round(sum(amounts), 2)
+
+  combiner = reducer
+checks:
+- kind: mr_output
+  options:
+    tolerance: 0.005
+- kind: mr_shuffle_max
+  value: 20
+explanation: |
+  With 4 map tasks and 5 countries, a combiner leaves at most one record per country per task: 20 instead of 80.
+  On a real cluster with millions of lines and a few hundred countries, that is the difference between shipping
+  the data and shipping a summary.

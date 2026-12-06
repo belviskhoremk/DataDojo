@@ -1,0 +1,30 @@
+id: db-mongo-agg-001
+title: Trips per city
+type: db
+sandbox: mongo
+module: DB6
+skills:
+- mongo.aggregation
+difficulty: 2
+estimated_minutes: 4
+fixture: mongo/rides.json
+sources:
+  course:
+  - 'Chapter 2: MongoDB'
+  docs:
+  - https://www.mongodb.com/docs/manual/reference/operator/aggregation/group/
+prompt: |
+  Count the trips (any status) per city. Each output document is `{ _id: <city>, trips: <count> }`.
+starter: |
+  db.trips.aggregate([{ $group: { _id: "city", trips: { $sum: 1 } } }])
+solution: |
+  db.trips.aggregate([{ $group: { _id: "$city", trips: { $sum: 1 } } }])
+checks:
+- kind: mongo_result
+hints:
+- Inside a pipeline, "$city" is the value of the field; "city" is just the string.
+explanation: |
+  `$group` creates one output document per distinct `_id` value. Field paths in expressions start with `$`.
+  Without it, every document gets the same constant `_id` "city", and you count the whole collection.
+other_language:
+  sql: SELECT city AS _id, COUNT(*) AS trips FROM trips GROUP BY city;

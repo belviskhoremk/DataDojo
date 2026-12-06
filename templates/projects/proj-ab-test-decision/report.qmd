@@ -1,0 +1,42 @@
+---
+title: "Free shipping banner: decision memo"
+author: "Your name"
+format:
+  html:
+    toc: false
+execute:
+  echo: false
+jupyter: python3
+---
+
+```{python}
+import json
+from pathlib import Path
+m = json.loads(Path("outputs/metrics.json").read_text())
+c, r = m["conversion"], m["revenue_per_user"]
+```
+
+## Recommendation
+
+<!-- One paragraph: the decision, its conditions, and the follow-up. -->
+
+## Analysis plan (written before looking at results)
+
+<!-- Primary metric, minimum effect of interest, power analysis. -->
+
+## Experiment health
+
+```{python}
+print(f"Users: {m['n_control']:,} control, {m['n_treatment']:,} treatment; SRM p-value {m['srm_p']:.2f}")
+```
+
+## Effects
+
+```{python}
+print(f"Conversion: {100*c['diff']:+.2f} points (95% CI {100*c['lo']:+.2f} to {100*c['hi']:+.2f})")
+print(f"Revenue per user: {r['diff']:+.2f} EUR (95% CI {r['lo']:+.2f} to {r['hi']:+.2f})")
+```
+
+## Over time and by segment (exploratory)
+
+## Risks and what would change my mind

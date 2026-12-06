@@ -1,0 +1,32 @@
+id: db-mongo-find-005
+title: Unrated completed trips
+type: db
+sandbox: mongo
+module: DB6
+skills:
+- mongo.crud
+- mongo.model
+difficulty: 2
+estimated_minutes: 3
+fixture: mongo/rides.json
+sources:
+  course:
+  - 'Chapter 2: MongoDB'
+  docs:
+  - https://www.mongodb.com/docs/manual/reference/operator/query/exists/
+prompt: |
+  Riders may skip the rating. Count the completed trips that have no `rating` field. End with a command that
+  returns the count as a number.
+starter: |
+  db.trips.countDocuments({ status: "completed", rating: 0 })
+solution: |
+  db.trips.countDocuments({ status: "completed", rating: { $exists: false } })
+checks:
+- kind: mongo_result
+hints:
+- A missing field is not the same as a field equal to 0.
+explanation: |
+  Documents in one collection need not share fields. `$exists: false` matches documents without the field.
+  `{ rating: null }` would also match missing fields, and fields explicitly set to null: know which one you mean.
+other_language:
+  sql: SELECT COUNT(*) FROM trips WHERE status = 'completed' AND rating IS NULL;

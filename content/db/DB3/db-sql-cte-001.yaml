@@ -1,0 +1,48 @@
+id: db-sql-cte-001
+title: Average order value per customer
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.views_ctes
+- sql.aggregation
+difficulty: 3
+estimated_minutes: 6
+fixture: sql/shop.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+  docs:
+  - https://www.postgresql.org/docs/current/queries-with.html
+prompt: |
+  Excluding cancelled orders, return `customer_id` and `avg_order`, the average value of their orders rounded
+  to 2 decimals. The value of an order is the sum of quantity times unit price of its lines.
+starter: |
+  -- This averages order lines, not orders
+  SELECT o.customer_id, ROUND(AVG(ol.quantity * ol.unit_price), 2) AS avg_order
+  FROM orders o JOIN order_line ol ON ol.order_id = o.order_id
+  WHERE o.status <> 'cancelled'
+  GROUP BY o.customer_id;
+solution_sql: |
+  WITH order_total AS (
+    SELECT o.order_id, o.customer_id, SUM(ol.quantity * ol.unit_price) AS total
+    FROM orders o
+    JOIN order_line ol ON ol.order_id = o.order_id
+    WHERE o.status <> 'cancelled'
+    GROUP BY o.order_id, o.customer_id
+  )
+  SELECT customer_id, ROUND(AVG(total), 2) AS avg_order
+  FROM order_total
+  GROUP BY customer_id;
+checks:
+- kind: sql_result
+  options:
+    tolerance: 0.006
+hints:
+- 'Aggregate twice: first lines into orders, then orders into customers.'
+- A WITH clause names the first step.
+explanation: |
+  An average of averages, or an average over the wrong grain, is a classic reporting bug. Lines are the wrong
+  grain here: an order with three lines would weigh three times. The CTE builds one row per order first.
+pitfalls:
+- Averaging at the line level instead of the order level.

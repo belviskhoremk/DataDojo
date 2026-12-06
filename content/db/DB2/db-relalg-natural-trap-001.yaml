@@ -1,0 +1,28 @@
+id: db-relalg-natural-trap-001
+title: The natural join trap
+type: db
+sandbox: relalg
+module: DB2
+skills:
+- relalg.joins
+- relalg.trees
+difficulty: 3
+estimated_minutes: 5
+fixture: relalg/campus.json
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Return `lname` and `title` for every teaching assignment. The starter misses one pair. Find out why.
+starter: |
+  π[lname, title](Teaches ⋈ Lecturer ⋈ Course)
+solution: |
+  π[lname, title](Teaches ⋈ Lecturer ⋈ π[cid, title](Course))
+hints:
+- Which attribute names do Lecturer and Course share?
+explanation: |
+  Lecturer and Course both have a `dept` attribute, so the natural join also requires the lecturer's department
+  to equal the course's. Mbaye (Maths) teaching Machine learning (CS) disappears. Project away the unwanted
+  shared attribute, or use an explicit theta join.
+pitfalls:
+- Natural joins on attributes that merely share a name.

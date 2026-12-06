@@ -1,0 +1,37 @@
+id: db-sql-league-008
+title: Home, draw or away
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.filtering
+- rdb.null_logic
+difficulty: 2
+estimated_minutes: 4
+fixture: sql/league.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Return `match_id` and `outcome` for every match: `'home'`, `'draw'`, `'away'`, or `'not played'` when the
+  score is missing. Order by `match_id`.
+starter: |
+  SELECT match_id,
+         CASE WHEN home_goals > away_goals THEN 'home'
+              WHEN home_goals = away_goals THEN 'draw'
+              ELSE 'away' END AS outcome
+  FROM match
+  ORDER BY match_id;
+solution_sql: |
+  SELECT match_id,
+         CASE WHEN home_goals IS NULL THEN 'not played'
+              WHEN home_goals > away_goals THEN 'home'
+              WHEN home_goals = away_goals THEN 'draw'
+              ELSE 'away' END AS outcome
+  FROM match
+  ORDER BY match_id;
+hints:
+- With NULL scores, every comparison is UNKNOWN, so CASE falls through to ELSE.
+explanation: |
+  CASE takes the first branch whose condition is TRUE. UNKNOWN is not TRUE, so unplayed matches reach ELSE and
+  the starter reports them as away wins. Testing for NULL first fixes it.

@@ -1,0 +1,32 @@
+id: r-vectorization-002
+title: Growing a vector in a loop
+language: r
+type: choose
+module: F4
+skills:
+- r.vectorization
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 2
+prompt: |
+  ```r
+  out <- c()
+  for (i in 1:100000) out <- c(out, i^2)
+  ```
+  Why is this slow, and what is the idiomatic fix?
+choices:
+- text: Each `c(out, ...)` copies the whole vector, so the total work grows with the square of n. Write `out <- (1:100000)^2`,
+    or preallocate with `numeric(n)` if a loop is needed.
+  correct: true
+  why: Copying 1, 2, 3, ... n elements adds up to about n²/2 copies. Vectorising removes the loop; preallocating removes the
+    copies.
+- text: '`for` loops in R are always slow; use `while` instead.'
+  correct: false
+  why: Loop syntax is not the problem. A loop that writes into a preallocated vector is fine.
+- text: '`^` is slow; use `i * i`.'
+  correct: false
+  why: The arithmetic is cheap; the repeated copying dominates.
+explanation: |
+  The cost is in memory copies, not in the loop itself. In Python the same pattern with `np.append` has
+  the same problem, while `list.append` is cheap (lists over-allocate).

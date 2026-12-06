@@ -1,0 +1,50 @@
+id: r-t1-overview-001
+title: A first look at a new table
+language: r
+type: write
+module: T1
+skills:
+- think.eda_checklist
+tracks:
+- A
+- B
+- C
+difficulty: 2
+estimated_minutes: 5
+packages:
+- dplyr
+- readr
+- tidyr
+datasets:
+- heart-disease
+prompt: |
+  Write `overview`: one row per column of `heart`, with columns `column`, `type` (first class),
+  `n_missing`, `n_distinct` (distinct non-missing values) and `example` (the first non-missing value, as
+  text).
+setup: |
+  library(dplyr)
+  heart <- readr::read_csv("/data/heart-disease/cleveland.csv", show_col_types = FALSE)
+starter: |
+  overview <- tibble(column = names(heart))
+solution: |
+  overview <- tibble(
+    column = names(heart),
+    type = vapply(heart, function(x) class(x)[1], character(1)),
+    n_missing = vapply(heart, function(x) sum(is.na(x)), integer(1)),
+    n_distinct = vapply(heart, function(x) n_distinct(x, na.rm = TRUE), integer(1)),
+    example = vapply(heart, function(x) as.character(x[!is.na(x)][1]), character(1))
+  )
+checks:
+- kind: compare_object
+  name: overview
+  options:
+    check_types: false
+hints:
+- '`vapply(heart, f, integer(1))` applies `f` to each column and returns one integer per column.'
+explanation: |
+  Such a table answers the first EDA questions in one view: what types were read, where values are
+  missing (`ca` and `thal`), and which numeric columns are really codes (`cp` has 4 distinct values, `sex`
+  2). Low distinct counts flag categorical variables stored as numbers, which must not be averaged.
+other_language:
+  python: |
+    overview = pd.DataFrame({"type": heart.dtypes.astype(str), "n_missing": heart.isna().sum(), "n_distinct": heart.nunique()})

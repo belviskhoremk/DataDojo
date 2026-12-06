@@ -1,0 +1,27 @@
+id: db-relalg-division-001
+title: Students who take every CS course
+type: db
+sandbox: relalg
+module: DB2
+skills: [relalg.division]
+tracks: [A]
+difficulty: 3
+estimated_minutes: 6
+fixture: relalg/campus.json
+sources:
+  course: ["Chapter 0: Intro to RDBMS"]
+prompt: |
+  Return the `sid` of every student enrolled in **all** courses of the CS department.
+solution: |
+  π[sid, cid](Enrolled) ÷ π[cid](σ[dept = 'CS'](Course))
+checks:
+  - kind: relalg_result
+hints:
+  - "The divisor is the set of CS course ids."
+  - "Project the dividend to exactly (sid, cid) first: the grade would break the division."
+explanation: |
+  R ÷ S keeps the values of R's other attributes that appear together with every tuple of S. The
+  dividend must contain only the attribute to return and the attributes of the divisor, otherwise each
+  (sid, grade) combination is tested separately and no student qualifies.
+pitfalls:
+  - "Dividing `Enrolled` directly, with its grade column."

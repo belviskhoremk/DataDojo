@@ -1,0 +1,34 @@
+id: py-d8-impute-variance-001
+title: What mean imputation does to the spread
+language: python
+type: predict
+module: D8
+skills:
+- clean.impute
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 3
+interview: true
+packages:
+- numpy
+- pandas
+prompt: |
+  About 40% of the values are removed at random and replaced by the mean of the rest. Which line does it
+  print: `smaller`, `about the same` or `larger`?
+code: |
+  import numpy as np
+  import pandas as pd
+  rng = np.random.default_rng(1)
+  x = pd.Series(rng.normal(50, 10, 10_000))
+  y = x.mask(rng.random(10_000) < 0.4)
+  filled = y.fillna(y.mean())
+  ratio = filled.std() / x.std()
+  print("smaller" if ratio < 0.9 else "larger" if ratio > 1.1 else "about the same")
+answer: smaller
+explanation: |
+  Every imputed value sits exactly at the mean, so 40% of the data contribute zero spread: the standard
+  deviation shrinks by a factor of about sqrt(0.6), to roughly 7.7 instead of 10. The mean stays right
+  (the values were removed at random), but standard errors, correlations and tests computed afterwards
+  are overconfident. Multiple imputation, or a model that handles missing values, keeps the uncertainty.

@@ -1,0 +1,33 @@
+id: db-sql-agg-001
+title: Value of each order
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.aggregation
+difficulty: 2
+estimated_minutes: 4
+fixture: sql/shop.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Return `order_id` and `total`, the sum of quantity times unit price over the order's lines, ordered by `order_id`.
+starter: |
+  SELECT order_id, quantity * unit_price AS total
+  FROM order_line
+  ORDER BY order_id;
+solution_sql: |
+  SELECT order_id, SUM(quantity * unit_price) AS total
+  FROM order_line
+  GROUP BY order_id
+  ORDER BY order_id;
+hints:
+- 'One output row per order: GROUP BY order_id.'
+explanation: |
+  GROUP BY collapses the lines of an order into one row; SUM aggregates the line values. Every column in the
+  SELECT list must either be grouped or aggregated.
+other_language:
+  python: |
+    result = (lines.assign(v=lines.quantity * lines.unit_price)
+                   .groupby("order_id", as_index=False).agg(total=("v", "sum")))

@@ -1,0 +1,63 @@
+module: T5
+cards:
+- id: card-t5-inline
+  front: How do you keep numbers in report text up to date?
+  back: 'Inline code in Quarto: `` `r nrow(df)` `` or `` `{python} len(df)` ``.'
+  skills:
+  - comm.quarto
+  tracks:
+  - A
+  - B
+  - C
+  - D
+- id: card-t5-echo
+  front: Hide code but show results in Quarto?
+  back: '`echo: false` (globally under `execute:`). `eval: false` would not run the code at all.'
+  skills:
+  - comm.quarto
+  tracks:
+  - A
+  - B
+  - C
+  - D
+- id: card-t5-params
+  front: One report per country with Quarto?
+  back: 'A parameterised report rendered once per value: `quarto render report.qmd -P country:Ghana`.'
+  skills:
+  - comm.quarto
+  tracks:
+  - A
+  - B
+  - C
+  - D
+- id: card-t5-finding
+  front: The parts of a finding?
+  back: The answer, its size in natural units, the comparison that makes it meaningful, uncertainty, and the recommended
+    action.
+  skills:
+  - comm.findings
+  tracks:
+  - A
+  - B
+  - C
+  - D
+- id: card-t5-significance
+  front: Why avoid "significant" in findings?
+  back: Readers hear "important"; it only means "unlikely to be exactly zero". Report effect sizes and intervals.
+  skills:
+  - comm.findings
+  tracks:
+  - A
+  - B
+  - C
+  - D
+- id: card-t5-summary
+  front: Structure of an executive summary?
+  back: Main point first, then evidence, the main risk or caveat, and a concrete action, in three to five sentences.
+  skills:
+  - comm.summaries
+  tracks:
+  - A
+  - B
+  - C
+  - D

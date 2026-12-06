@@ -1,0 +1,53 @@
+id: sql-d10-lag-001
+title: The sharpest daily drops in Lomé
+language: sql
+type: sql
+module: D10
+skills:
+- sql.window
+tracks:
+- A
+- B
+- C
+difficulty: 3
+estimated_minutes: 5
+interview: true
+packages:
+- duckdb
+- pandas
+schema_datasets:
+- weather-lome-lux
+prompt: |
+  For Lomé, compute each day's change in mean temperature from the previous day (`change`), and return
+  the five largest drops: `date`, `temp` (the day's `temperature_2m_mean`) and `change`, sorted by
+  change then date.
+starter: |
+  SELECT date, temperature_2m_mean AS temp
+  FROM daily
+  WHERE city = 'Lome'
+solution_sql: |
+  SELECT
+    date,
+    temperature_2m_mean AS temp,
+    temperature_2m_mean - LAG(temperature_2m_mean) OVER (ORDER BY date) AS change
+  FROM daily
+  WHERE city = 'Lome'
+  ORDER BY change ASC NULLS LAST, date
+  LIMIT 5
+solution_python: |
+  import pandas as pd
+  daily = pd.read_csv("/data/weather-lome-lux/daily.csv", parse_dates=["date"])
+  lome = daily[daily["city"] == "Lome"].sort_values("date")
+  result = (
+      lome.assign(temp=lome["temperature_2m_mean"], change=lome["temperature_2m_mean"].diff())
+      .dropna(subset=["change"])
+      .sort_values(["change", "date"])
+      .head(5)[["date", "temp", "change"]]
+  )
+hints:
+- '`LAG(x) OVER (ORDER BY date)` is yesterday''s value.'
+- Filter the city in WHERE, so the window only sees Lomé's rows; otherwise add PARTITION BY city.
+explanation: |
+  The largest drops are 2.4 degrees, in May and June: the first heavy rains of the wet season. The
+  first day has no previous value, so its change is NULL; `NULLS LAST` keeps it out of the top. Without
+  the WHERE (or PARTITION BY city), the first Luxembourg day would be compared with the last Lomé day.

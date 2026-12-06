@@ -1,0 +1,40 @@
+id: db-sql-upsert-001
+title: Insert or update
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.dml
+- sql.dialects
+difficulty: 3
+estimated_minutes: 5
+fixture: sql/workshops.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+  docs:
+  - https://www.postgresql.org/docs/current/sql-insert.html#SQL-ON-CONFLICT
+prompt: |
+  Record two ratings with **one statement each**, so that each works whether or not the attendance row exists:
+  member 2 rated workshop 12 with 4 (no row yet), and member 1 now rates workshop 10 with 3 (row exists).
+starter: |
+  INSERT INTO attendance VALUES (2, 12, 4);
+  INSERT INTO attendance VALUES (1, 10, 3);
+solution_sql: |
+  INSERT INTO attendance (member_id, workshop_id, rating) VALUES (2, 12, 4)
+  ON CONFLICT (member_id, workshop_id) DO UPDATE SET rating = EXCLUDED.rating;
+  INSERT INTO attendance (member_id, workshop_id, rating) VALUES (1, 10, 3)
+  ON CONFLICT (member_id, workshop_id) DO UPDATE SET rating = EXCLUDED.rating;
+checks:
+- kind: sql_result
+  query: SELECT member_id, workshop_id, rating FROM attendance ORDER BY member_id, workshop_id
+- kind: code_avoids
+  pattern: ^\s*UPDATE\b
+  message: Use one INSERT ... ON CONFLICT per rating instead of a separate UPDATE.
+hints:
+- '`INSERT ... ON CONFLICT (key columns) DO UPDATE SET col = EXCLUDED.col`'
+explanation: |
+  An upsert avoids the race between "check if it exists" and "insert": the database resolves the conflict on the
+  key atomically. `EXCLUDED` is the row that was proposed for insertion.
+dialect_note: Oracle (and standard SQL) use MERGE INTO ... USING ... WHEN MATCHED THEN UPDATE WHEN NOT MATCHED THEN INSERT.
+  PostgreSQL 15+ supports MERGE too.

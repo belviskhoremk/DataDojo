@@ -1,0 +1,34 @@
+id: r-string-squish-003
+title: Station names typed by hand
+language: r
+type: write
+module: D6
+skills:
+- string.clean
+tracks:
+- A
+difficulty: 1
+estimated_minutes: 3
+packages:
+- stringr
+prompt: |
+  Clean `names` into `clean`: remove spaces at both ends, collapse repeated inner spaces to one, and use
+  title case ("esch  sur  alzette " becomes "Esch Sur Alzette").
+setup: |
+  library(stringr)
+  names <- c("  esch  sur  alzette ", "LUXEMBOURG   ville", "vianden", " differdange")
+starter: |
+  clean <- str_trim(names)
+solution: |
+  clean <- names |> str_squish() |> str_to_title()
+checks:
+- kind: compare_object
+  name: clean
+hints:
+- '`str_squish()` trims and collapses inner whitespace in one step.'
+explanation: |
+  `str_squish()` is `str_trim()` plus collapsing runs of whitespace. Title case is a display choice; for
+  joining on names, compare a normalised key (lower case, squished, no accents) rather than the display form.
+other_language:
+  python: |
+    clean = pd.Series(names).str.split().str.join(" ").str.title()

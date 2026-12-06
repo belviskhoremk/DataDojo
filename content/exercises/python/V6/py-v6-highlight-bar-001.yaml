@@ -1,0 +1,68 @@
+id: py-v6-highlight-bar-001
+title: Highlight one bar
+language: python
+type: write
+module: V6
+skills:
+- viz.highlight
+- viz.choose_comparison
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 5
+packages:
+- pandas
+- matplotlib
+datasets:
+- flights-sample
+prompt: |
+  `delays` holds the mean arrival delay of the carriers with at least 1,000 flights, sorted. Draw `fig`:
+  horizontal bars in light grey, except ExpressJet (`EV`), which has the largest delay, in a strong
+  colour; label the axes and give a title that states the finding.
+setup: |
+  import pandas as pd
+  import matplotlib.pyplot as plt
+  flights = pd.read_csv("/data/flights-sample/flights.csv")
+  g = flights.groupby("carrier")["arr_delay"]
+  delays = g.mean()[g.size() >= 1000].sort_values()
+starter: |
+  fig, ax = plt.subplots()
+  ax.barh(delays.index, delays.values)
+solution: |
+  colours = ["#D55E00" if c == "EV" else "#c8c8c8" for c in delays.index]
+  fig, ax = plt.subplots(figsize=(6, 4))
+  ax.barh(delays.index, delays.values, color=colours)
+  ax.axvline(0, color="black", linewidth=0.8)
+  ax.spines[["top", "right"]].set_visible(False)
+  ax.set_xlabel("Mean arrival delay (minutes)")
+  ax.set_title("ExpressJet flights arrive 15 minutes late on average, the most of any large carrier")
+checks:
+- kind: custom
+  name: one highlighted bar
+  code: |
+    import matplotlib.colors as mcolors
+    ax = user.fig.axes[0]
+    cols = [mcolors.to_hex(p.get_facecolor()) for p in ax.patches]
+    labels = [t.get_text() for t in ax.get_yticklabels()]
+    distinct = {c for c in cols}
+    ev = cols[labels.index("EV")] if "EV" in labels and len(cols) == len(labels) else None
+    others = [c for c, l in zip(cols, labels) if l != "EV"]
+    passed = len(distinct) == 2 and ev is not None and len(set(others)) == 1 and ev not in others
+    message = "Only EV stands out." if passed else "Give every bar the same muted colour except EV (build a list of colours in the bar order)."
+- kind: plot
+  expect:
+    geoms:
+    - bar
+    labels:
+    - title
+    - x
+hints:
+- Build `colours` with a list comprehension over `delays.index`, then pass `color=colours`.
+explanation: |
+  Colour is a strong pre-attentive cue: used once, it points straight at the message. Used on every bar
+  (the default cycle in some tools), it carries no information and competes with the data. The title says
+  what the colour means, so no legend is needed.
+other_language:
+  r: |
+    ggplot(d, aes(mean_delay, reorder(carrier, mean_delay), fill = carrier == "EV")) + geom_col() + scale_fill_manual(values = c("grey80", "#D55E00"), guide = "none")

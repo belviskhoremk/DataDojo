@@ -1,0 +1,53 @@
+id: sql-t8-yoy-001
+title: Year-over-year growth by month
+language: sql
+type: sql
+module: T8
+skills:
+- interview.sql
+- sql.window
+tracks:
+- B
+- D
+difficulty: 3
+estimated_minutes: 6
+interview: true
+packages:
+- duckdb
+- pandas
+schema_datasets:
+- bike-sharing
+prompt: |
+  For each month (`mnth`), return 2012's rentals (`rentals_2012`) and the growth over the same month of
+  2011 as a fraction (`growth`, so 0.5 means +50%). Sort by month.
+starter: |
+  SELECT mnth, SUM(cnt) AS rentals
+  FROM day
+  GROUP BY mnth
+solution_sql: |
+  WITH monthly AS (
+    SELECT yr, mnth, SUM(cnt) AS rentals
+    FROM day
+    GROUP BY yr, mnth
+  ),
+  with_prev AS (
+    SELECT yr, mnth, rentals, LAG(rentals) OVER (PARTITION BY mnth ORDER BY yr) AS prev
+    FROM monthly
+  )
+  SELECT mnth, rentals AS rentals_2012, rentals / prev - 1 AS growth
+  FROM with_prev
+  WHERE yr = 1
+  ORDER BY mnth
+solution_python: |
+  import pandas as pd
+  day = pd.read_csv("/data/bike-sharing/day.csv")
+  m = day.pivot_table(index="mnth", columns="yr", values="cnt", aggfunc="sum")
+  result = pd.DataFrame({"mnth": m.index, "rentals_2012": m[1].to_numpy(), "growth": (m[1] / m[0] - 1).to_numpy()})
+hints:
+- '`LAG(rentals) OVER (PARTITION BY mnth ORDER BY yr)` is the same month one year earlier.'
+- Filter to 2012 after computing LAG, or 2011's rows are gone before LAG can see them.
+explanation: |
+  Growth falls from +153% in January to about +42% in December: the system was new in early 2011, so
+  early comparisons are flattered by a low base. Comparing with the same month last year removes
+  seasonality, which month-over-month changes do not. Note the order: filtering in the same SELECT as
+  LAG would remove the rows LAG needs.

@@ -1,0 +1,35 @@
+id: db-mongo-index-002
+title: One account per email
+type: db
+sandbox: mongo
+module: DB6
+skills:
+- mongo.indexes
+- mongo.design
+difficulty: 2
+estimated_minutes: 4
+fixture: mongo/rides.json
+sources:
+  course:
+  - 'Chapter 2: MongoDB'
+  docs:
+  - https://www.mongodb.com/docs/manual/core/index-unique/
+prompt: |
+  Make the database reject a second rider with an email that already exists.
+starter: |
+  db.riders.createIndex({ email: 1 })
+solution: |
+  db.riders.createIndex({ email: 1 }, { unique: true })
+checks:
+- kind: mongo_index
+  collection: riders
+  key:
+    email: 1
+  unique: true
+hints:
+- Indexes take an options document as second argument.
+explanation: |
+  A unique index is the only reliable way to enforce uniqueness: checking with `find` before `insert` races
+  with a concurrent insert. Try inserting a duplicate afterwards to see the E11000 error. Note that documents
+  without an email would all index as null, so only one of them could exist; a partial index
+  (`partialFilterExpression`) avoids that.

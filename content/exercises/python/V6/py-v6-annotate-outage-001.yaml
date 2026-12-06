@@ -1,0 +1,57 @@
+id: py-v6-annotate-outage-001
+title: Explain the gap
+language: python
+type: write
+module: V6
+skills:
+- viz.annotation
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 5
+packages:
+- pandas
+- matplotlib
+datasets:
+- seasonal-demand
+prompt: |
+  Plot daily orders from January to May 2024 as a line in `fig`. The line breaks for four days in March
+  (a system outage). Use `ax.annotate` with an arrow to label the gap as `"System outage, no data"`, and
+  give the chart a title that states the finding.
+setup: |
+  import pandas as pd
+  import matplotlib.pyplot as plt
+  daily = pd.read_csv("/data/seasonal-demand/daily_orders.csv", parse_dates=["date"]).set_index("date")
+  part = daily.loc["2024-01-01":"2024-05-31", "orders"].astype(float)
+starter: |
+  fig, ax = plt.subplots()
+  ax.plot(part.index, part.values)
+solution: |
+  fig, ax = plt.subplots(figsize=(8, 3.5))
+  ax.plot(part.index, part.values, linewidth=1)
+  gap = pd.Timestamp("2024-03-12")
+  ax.annotate("System outage, no data", xy=(gap, part.max() * 0.62), xytext=(pd.Timestamp("2024-04-01"), part.max() * 0.4),
+              arrowprops=dict(arrowstyle="->"))
+  ax.spines[["top", "right"]].set_visible(False)
+  ax.set_ylabel("Orders per day")
+  ax.set_title("Orders grow into spring; the March gap is an outage, not a drop in demand")
+checks:
+- kind: custom
+  name: annotation with arrow
+  code: |
+    import matplotlib.text as mtext
+    ax = user.fig.axes[0]
+    anns = [c for c in ax.get_children() if isinstance(c, mtext.Annotation)]
+    ok = any("outage" in a.get_text().lower() and a.arrow_patch is not None for a in anns)
+    passed = ok and ax.get_title().strip() != ""
+    message = "The gap is explained on the chart." if passed else "Add `ax.annotate(\"System outage, no data\", xy=..., xytext=..., arrowprops=dict(arrowstyle=\"->\"))` and a title."
+hints:
+- '`xy` is the point the arrow points at; `xytext` is where the text sits.'
+explanation: |
+  Readers who see a gap or a dip ask "what happened?". Answering on the chart prevents the wrong reading
+  (a collapse in demand). Leave the gap visible as a break in the line; interpolating across it would hide
+  that data are missing.
+other_language:
+  r: |
+    p + annotate("text", x = as.Date("2024-04-01"), y = 150, label = "System outage, no data")

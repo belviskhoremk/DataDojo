@@ -1,0 +1,33 @@
+id: db-sql-league-007
+title: Scored in several matches
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.aggregation
+difficulty: 2
+estimated_minutes: 4
+fixture: sql/league.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Return `player_id` and `matches` (the number of different matches in which they scored a regular goal) for
+  players who scored in at least two different matches.
+starter: |
+  SELECT player_id, COUNT(*) AS matches
+  FROM goal
+  WHERE NOT own_goal
+  GROUP BY player_id
+  HAVING COUNT(*) >= 2;
+solution_sql: |
+  SELECT player_id, COUNT(DISTINCT match_id) AS matches
+  FROM goal
+  WHERE NOT own_goal
+  GROUP BY player_id
+  HAVING COUNT(DISTINCT match_id) >= 2;
+hints:
+- A player who scored twice in one match has two goal rows for that match.
+explanation: |
+  COUNT(*) counts goals; COUNT(DISTINCT match_id) counts matches. Tim Schmitz scored twice in match 6, so the
+  two counts differ for him, and a player with a single brace would wrongly pass the starter's filter.

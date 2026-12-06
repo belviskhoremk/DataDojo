@@ -1,0 +1,28 @@
+id: r-f1-git-choose-001
+title: What does git diff --staged show?
+language: r
+type: choose
+module: F1
+skills:
+- f1.git
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 2
+packages: []
+prompt: |
+  You change line 10 of `clean.R`, run `git add clean.R`, then change line 20 of the same file. What does
+  `git diff --staged` show, and what would be committed by `git commit` now?
+choices:
+- text: Only the change to line 10; the commit would contain line 10's change, and line 20's change stays in the working tree.
+  correct: true
+  why: '`git add` stages a snapshot of the file at that moment.'
+- text: Both changes, because the whole file is staged.
+  correct: false
+  why: The staging area holds the file as it was when you ran `git add`.
+- text: Nothing, because the file changed after it was staged.
+  correct: false
+  why: The staged snapshot is still there; the later change is simply not part of it.
+explanation: |
+  `git diff` compares the working tree with the staging area; `git diff --staged` compares the staging
+  area with the last commit. Staging lets you commit one logical change at a time.

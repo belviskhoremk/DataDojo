@@ -1,0 +1,27 @@
+id: py-d7-offset-predict-001
+title: A day is not always 24 hours
+language: python
+type: predict
+module: D7
+skills:
+- time.arithmetic
+- time.zones
+tracks:
+- A
+difficulty: 4
+estimated_minutes: 3
+packages:
+- pandas
+- tzdata
+prompt: |
+  Daylight saving time in New York ended on 3 November 2013 at 02:00 (clocks went back one hour). What
+  does this code print?
+code: |
+  import pandas as pd
+  t = pd.Timestamp("2013-11-02 12:00", tz="America/New_York")
+  print((t + pd.Timedelta(days=1)).hour, (t + pd.DateOffset(days=1)).hour)
+answer: 11 12
+explanation: |
+  `Timedelta(days=1)` is exactly 24 hours of elapsed time; because that night has 25 hours, the clock shows
+  11:00. `DateOffset(days=1)` means "the same wall-clock time tomorrow", 12:00. For daily schedules use
+  calendar offsets; for durations (how long did this take) use timedeltas.

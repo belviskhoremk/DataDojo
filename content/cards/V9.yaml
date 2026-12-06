@@ -1,0 +1,51 @@
+module: V9
+cards:
+- id: card-v9-lonlat
+  front: Which coordinate comes first in sf and geopandas?
+  back: Longitude (x), then latitude (y), although people say "lat, long".
+  code_r: st_as_sf(df, coords = c("lon", "lat"), crs = 4326)
+  code_python: gpd.points_from_xy(df.lon, df.lat)
+  skills:
+  - viz.maps
+  tracks:
+  - A
+  - C
+  - D
+- id: card-v9-crs
+  front: Geographic versus projected CRS?
+  back: 'Geographic (EPSG 4326): degrees on a sphere, right for storage and great-circle distances. Projected: metres
+    on a plane, right for local areas and areas; each projection distorts something.'
+  skills:
+  - viz.maps
+  tracks:
+  - A
+  - C
+  - D
+- id: card-v9-equal-area
+  front: Which projection for a world thematic map?
+  back: An equal-area projection (Equal Earth, Mollweide). Mercator inflates high-latitude areas.
+  skills:
+  - viz.maps
+  tracks:
+  - A
+  - C
+  - D
+- id: card-v9-choropleth-rates
+  front: What should a choropleth show?
+  back: Rates or densities (per person, per km²), not raw counts, which mostly map population.
+  skills:
+  - viz.maps
+  tracks:
+  - A
+  - C
+  - D
+- id: card-v9-map-or-not
+  front: When is a map the wrong chart?
+  back: When geography is not part of the question. A sorted bar chart of regions often compares values better than
+    colours on a map.
+  skills:
+  - viz.maps
+  tracks:
+  - A
+  - C
+  - D

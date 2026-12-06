@@ -1,0 +1,31 @@
+id: r-tidy-principles-002
+title: Two kinds of thing in one table
+language: r
+type: choose
+module: D2
+skills:
+- tidy.principles
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 2
+sources:
+  r4ds:
+  - 5
+prompt: |
+  A flight table repeats, on every row, the aircraft's manufacturer, model and number of seats. What does
+  tidy-data thinking suggest?
+choices:
+- text: Keep aircraft facts in their own table keyed by `tailnum`, and join them when an analysis needs them.
+  correct: true
+  why: Flights and aircraft are different observational units; storing aircraft facts once avoids contradictions.
+- text: Delete the aircraft columns; they are not about flights.
+  correct: false
+  why: The information is useful; the issue is where it is stored, not whether to keep it.
+- text: Pivot the aircraft columns longer into `attribute` and `value`.
+  correct: false
+  why: That mixes types in one column and does not remove the repetition.
+explanation: |
+  The third tidy rule (one table per type of observational unit) is the same idea as normalization in
+  databases: store each fact once. Analysis then joins tables as needed, which is what `planes` and
+  `flights` look like in the flights data.

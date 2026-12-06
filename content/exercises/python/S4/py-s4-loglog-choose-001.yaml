@@ -1,0 +1,31 @@
+id: py-s4-loglog-choose-001
+title: Reading a log-log coefficient
+language: python
+type: choose
+module: S4
+skills:
+- model.interpret
+tracks:
+- B
+- D
+difficulty: 3
+estimated_minutes: 2
+interview: true
+packages: []
+prompt: |
+  A demand model is fitted as `log(units) ~ log(price) + ...`, and the coefficient of `log(price)` is
+  -1.8. What does it mean?
+choices:
+- text: A 1% price increase is associated with about a 1.8% drop in units sold, holding the other variables fixed.
+  correct: true
+  why: In a log-log model the coefficient is an elasticity.
+- text: Each extra euro reduces sales by 1.8 units.
+  correct: false
+  why: That is the reading for a model on the original scales.
+- text: Each extra euro reduces sales by 1.8%.
+  correct: false
+  why: That is the log-linear reading, `log(units) ~ price`.
+explanation: |
+  The rules: log outcome with linear x gives "percent per unit" (exactly 100 * (exp(b) - 1)); linear
+  outcome with log x gives "units per percent" (b / 100); log-log gives an elasticity. An elasticity
+  below -1 means revenue falls when price rises, though causal conclusions need more than a regression.

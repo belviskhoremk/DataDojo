@@ -1,0 +1,53 @@
+module: T4
+cards:
+- id: card-t4-aov
+  front: Average order value?
+  back: Revenue divided by number of orders (distinct invoices), not the mean revenue of order lines.
+  skills:
+  - biz.kpis
+  tracks:
+  - B
+  - D
+- id: card-t4-funnel
+  front: How do you read a funnel?
+  back: Users reaching each step, as a share of the previous step and of the top. Look for the steepest drop, and
+    segment by device or channel.
+  skills:
+  - biz.funnels
+  tracks:
+  - B
+  - D
+- id: card-t4-mix
+  front: Conversion fell but every segment is stable. Why?
+  back: 'A mix effect: more traffic from a low-converting segment lowers the average.'
+  skills:
+  - biz.funnels
+  tracks:
+  - B
+  - D
+- id: card-t4-cohort
+  front: What is a cohort table?
+  back: Rows are acquisition months, columns months since acquisition, values the share still active. Diagonals
+    are calendar months.
+  skills:
+  - biz.cohorts
+  tracks:
+  - B
+  - D
+- id: card-t4-rfm
+  front: RFM?
+  back: Recency (days since last purchase), frequency (orders), monetary (spend) per customer, often scored in quintiles.
+  skills:
+  - biz.rfm
+  tracks:
+  - B
+  - D
+- id: card-t4-ltv
+  front: Simple customer lifetime value?
+  back: Yearly margin per customer × (1 + d) / (1 + d − r), with r the retention rate and d the discount rate. Use
+    margin, not revenue.
+  skills:
+  - biz.unit_economics
+  tracks:
+  - B
+  - D

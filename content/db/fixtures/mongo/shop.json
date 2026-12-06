@@ -1,0 +1,514 @@
+{
+ "description": "The bike-parts shop of the SQL track, stored as documents: orders embed their lines and a customer snapshot.",
+ "collections": {
+  "orders": [
+   {
+    "_id": 1001,
+    "customer": {
+     "id": 1,
+     "name": "Anouk Muller",
+     "country": "Luxembourg"
+    },
+    "placed": {
+     "$date": "2025-01-10T00:00:00Z"
+    },
+    "status": "delivered",
+    "lines": [
+     {
+      "product_id": 101,
+      "name": "Chain 11-speed",
+      "qty": 2,
+      "unit_price": 32.5
+     },
+     {
+      "product_id": 105,
+      "name": "Disc pads (resin)",
+      "qty": 4,
+      "unit_price": 14.9
+     }
+    ],
+    "shipped": {
+     "$date": "2025-01-12T00:00:00Z"
+    }
+   },
+   {
+    "_id": 1002,
+    "customer": {
+     "id": 2,
+     "name": "Tomas Novak",
+     "country": "Czechia"
+    },
+    "placed": {
+     "$date": "2025-01-22T00:00:00Z"
+    },
+    "status": "delivered",
+    "lines": [
+     {
+      "product_id": 108,
+      "name": "Wheelset 29in",
+      "qty": 1,
+      "unit_price": 420.0
+     }
+    ],
+    "shipped": {
+     "$date": "2025-01-25T00:00:00Z"
+    }
+   },
+   {
+    "_id": 1003,
+    "customer": {
+     "id": 1,
+     "name": "Anouk Muller",
+     "country": "Luxembourg"
+    },
+    "placed": {
+     "$date": "2025-02-14T00:00:00Z"
+    },
+    "status": "delivered",
+    "lines": [
+     {
+      "product_id": 103,
+      "name": "Cassette 11-32",
+      "qty": 1,
+      "unit_price": 79.9
+     },
+     {
+      "product_id": 101,
+      "name": "Chain 11-speed",
+      "qty": 1,
+      "unit_price": 32.5
+     }
+    ],
+    "shipped": {
+     "$date": "2025-02-15T00:00:00Z"
+    }
+   },
+   {
+    "_id": 1004,
+    "customer": {
+     "id": 3,
+     "name": "Ines Duarte",
+     "country": "Portugal"
+    },
+    "placed": {
+     "$date": "2025-03-02T00:00:00Z"
+    },
+    "status": "cancelled",
+    "lines": [
+     {
+      "product_id": 106,
+      "name": "Hydraulic caliper",
+      "qty": 2,
+      "unit_price": 89.0
+     }
+    ]
+   },
+   {
+    "_id": 1005,
+    "customer": {
+     "id": 4,
+     "name": "Kwame Owusu",
+     "country": "Ghana"
+    },
+    "placed": {
+     "$date": "2025-03-20T00:00:00Z"
+    },
+    "status": "shipped",
+    "lines": [
+     {
+      "product_id": 109,
+      "name": "Inner tube 29in",
+      "qty": 6,
+      "unit_price": 6.9
+     },
+     {
+      "product_id": 105,
+      "name": "Disc pads (resin)",
+      "qty": 2,
+      "unit_price": 14.9
+     }
+    ],
+    "shipped": {
+     "$date": "2025-03-24T00:00:00Z"
+    }
+   },
+   {
+    "_id": 1006,
+    "customer": {
+     "id": 5,
+     "name": "Sofie Jensen",
+     "country": "Denmark"
+    },
+    "placed": {
+     "$date": "2025-04-07T00:00:00Z"
+    },
+    "status": "delivered",
+    "lines": [
+     {
+      "product_id": 104,
+      "name": "Cassette 10-51",
+      "qty": 1,
+      "unit_price": 129.0
+     },
+     {
+      "product_id": 102,
+      "name": "Chain 12-speed",
+      "qty": 1,
+      "unit_price": 45.0
+     },
+     {
+      "product_id": 110,
+      "name": "Chain checker",
+      "qty": 1,
+      "unit_price": 11.0
+     }
+    ],
+    "shipped": {
+     "$date": "2025-04-09T00:00:00Z"
+    }
+   },
+   {
+    "_id": 1007,
+    "customer": {
+     "id": 3,
+     "name": "Ines Duarte",
+     "country": "Portugal"
+    },
+    "placed": {
+     "$date": "2025-04-28T00:00:00Z"
+    },
+    "status": "delivered",
+    "lines": [
+     {
+      "product_id": 105,
+      "name": "Disc pads (resin)",
+      "qty": 8,
+      "unit_price": 13.5
+     }
+    ],
+    "shipped": {
+     "$date": "2025-05-02T00:00:00Z"
+    }
+   },
+   {
+    "_id": 1008,
+    "customer": {
+     "id": 1,
+     "name": "Anouk Muller",
+     "country": "Luxembourg"
+    },
+    "placed": {
+     "$date": "2025-05-30T00:00:00Z"
+    },
+    "status": "pending",
+    "lines": [
+     {
+      "product_id": 102,
+      "name": "Chain 12-speed",
+      "qty": 2,
+      "unit_price": 45.0
+     }
+    ]
+   },
+   {
+    "_id": 1009,
+    "customer": {
+     "id": 2,
+     "name": "Tomas Novak",
+     "country": "Czechia"
+    },
+    "placed": {
+     "$date": "2025-06-03T00:00:00Z"
+    },
+    "status": "shipped",
+    "lines": [
+     {
+      "product_id": 107,
+      "name": "Rim brake shoes",
+      "qty": 4,
+      "unit_price": 9.5
+     },
+     {
+      "product_id": 109,
+      "name": "Inner tube 29in",
+      "qty": 2,
+      "unit_price": 6.9
+     }
+    ],
+    "shipped": {
+     "$date": "2025-06-05T00:00:00Z"
+    }
+   },
+   {
+    "_id": 1010,
+    "customer": {
+     "id": 5,
+     "name": "Sofie Jensen",
+     "country": "Denmark"
+    },
+    "placed": {
+     "$date": "2025-06-21T00:00:00Z"
+    },
+    "status": "pending",
+    "lines": [
+     {
+      "product_id": 106,
+      "name": "Hydraulic caliper",
+      "qty": 1,
+      "unit_price": 89.0
+     },
+     {
+      "product_id": 105,
+      "name": "Disc pads (resin)",
+      "qty": 2,
+      "unit_price": 14.9
+     }
+    ]
+   }
+  ],
+  "products": [
+   {
+    "_id": 101,
+    "name": "Chain 11-speed",
+    "category": [
+     "Drivetrain",
+     "Chains"
+    ],
+    "price": 32.5,
+    "stock": 40,
+    "discontinued": false,
+    "tags": [
+     "11-speed",
+     "steel"
+    ],
+    "supplier": {
+     "name": "Velotech",
+     "country": "Germany"
+    }
+   },
+   {
+    "_id": 102,
+    "name": "Chain 12-speed",
+    "category": [
+     "Drivetrain",
+     "Chains"
+    ],
+    "price": 45.0,
+    "stock": 12,
+    "discontinued": false,
+    "tags": [
+     "12-speed",
+     "steel"
+    ],
+    "supplier": {
+     "name": "Velotech",
+     "country": "Germany"
+    }
+   },
+   {
+    "_id": 103,
+    "name": "Cassette 11-32",
+    "category": [
+     "Drivetrain",
+     "Cassettes"
+    ],
+    "price": 79.9,
+    "stock": 8,
+    "discontinued": false,
+    "tags": [
+     "11-speed"
+    ],
+    "supplier": {
+     "name": "Rapido",
+     "country": "Italy"
+    }
+   },
+   {
+    "_id": 104,
+    "name": "Cassette 10-51",
+    "category": [
+     "Drivetrain",
+     "Cassettes"
+    ],
+    "price": 129.0,
+    "stock": 0,
+    "discontinued": false,
+    "tags": [
+     "12-speed",
+     "wide range"
+    ],
+    "supplier": {
+     "name": "Rapido",
+     "country": "Italy"
+    }
+   },
+   {
+    "_id": 105,
+    "name": "Disc pads (resin)",
+    "category": [
+     "Brakes",
+     "Disc brakes"
+    ],
+    "price": 14.9,
+    "stock": 120,
+    "discontinued": false,
+    "tags": [
+     "resin",
+     "quiet"
+    ],
+    "supplier": {
+     "name": "NordCycle",
+     "country": "Denmark"
+    }
+   },
+   {
+    "_id": 106,
+    "name": "Hydraulic caliper",
+    "category": [
+     "Brakes",
+     "Disc brakes"
+    ],
+    "price": 89.0,
+    "stock": 6,
+    "discontinued": false,
+    "tags": [
+     "hydraulic"
+    ],
+    "supplier": {
+     "name": "NordCycle",
+     "country": "Denmark"
+    }
+   },
+   {
+    "_id": 107,
+    "name": "Rim brake shoes",
+    "category": [
+     "Brakes",
+     "Rim brakes"
+    ],
+    "price": 9.5,
+    "stock": 60,
+    "discontinued": true,
+    "tags": [],
+    "supplier": {
+     "name": "Rapido",
+     "country": "Italy"
+    }
+   },
+   {
+    "_id": 108,
+    "name": "Wheelset 29in",
+    "category": [
+     "Wheels"
+    ],
+    "price": 420.0,
+    "stock": 3,
+    "discontinued": false,
+    "tags": [
+     "29in",
+     "aluminium"
+    ],
+    "supplier": {
+     "name": "Velotech",
+     "country": "Germany"
+    }
+   },
+   {
+    "_id": 109,
+    "name": "Inner tube 29in",
+    "category": [
+     "Wheels"
+    ],
+    "price": 6.9,
+    "stock": 200,
+    "discontinued": false,
+    "tags": [
+     "29in"
+    ]
+   },
+   {
+    "_id": 110,
+    "name": "Chain checker",
+    "category": [
+     "Drivetrain",
+     "Chains"
+    ],
+    "price": 11.0,
+    "stock": 25,
+    "discontinued": false,
+    "tags": [
+     "tool"
+    ]
+   },
+   {
+    "_id": 111,
+    "name": "Front light 800 lm",
+    "category": [
+     "Lights"
+    ],
+    "price": 59.0,
+    "stock": 15,
+    "discontinued": false,
+    "tags": [
+     "usb",
+     "800 lm"
+    ],
+    "supplier": {
+     "name": "NordCycle",
+     "country": "Denmark"
+    }
+   }
+  ],
+  "reviews": [
+   {
+    "_id": 1,
+    "product_id": 105,
+    "customer_id": 1,
+    "stars": 5,
+    "text": "Quiet and they last."
+   },
+   {
+    "_id": 2,
+    "product_id": 105,
+    "customer_id": 4,
+    "stars": 4,
+    "text": "Good value."
+   },
+   {
+    "_id": 3,
+    "product_id": 108,
+    "customer_id": 2,
+    "stars": 5,
+    "text": "Stiff and light."
+   },
+   {
+    "_id": 4,
+    "product_id": 101,
+    "customer_id": 1,
+    "stars": 3,
+    "text": "Wore faster than expected."
+   },
+   {
+    "_id": 5,
+    "product_id": 104,
+    "customer_id": 5,
+    "stars": 4,
+    "text": "Huge range, slightly heavy."
+   },
+   {
+    "_id": 6,
+    "product_id": 105,
+    "customer_id": 3,
+    "stars": 2,
+    "text": "Squeal in the wet."
+   },
+   {
+    "_id": 7,
+    "product_id": 106,
+    "customer_id": 3,
+    "stars": 5,
+    "text": "Strong, easy to bleed."
+   }
+  ]
+ }
+}

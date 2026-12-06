@@ -1,0 +1,46 @@
+id: r-group-cumulative-001
+title: Running totals per year
+language: r
+type: write
+module: D4
+skills:
+- group.cumulative
+tracks:
+- A
+- D
+difficulty: 2
+estimated_minutes: 5
+packages:
+- dplyr
+- readr
+datasets:
+- bike-sharing
+prompt: |
+  From the daily bike data, create `running` with `yr`, `dteday`, `cnt`, `cum_cnt` (cumulative rentals
+  within each year, in date order) and `change` (difference from the previous day, within the year; the
+  first day of each year is NA).
+setup: |
+  library(dplyr)
+  day <- readr::read_csv("/data/bike-sharing/day.csv", show_col_types = FALSE)
+starter: |
+  running <- day |> mutate(cum_cnt = cumsum(cnt))
+solution: |
+  running <- day |>
+    arrange(dteday) |>
+    mutate(cum_cnt = cumsum(cnt), change = cnt - lag(cnt), .by = yr) |>
+    select(yr, dteday, cnt, cum_cnt, change)
+checks:
+- kind: compare_object
+  name: running
+hints:
+- 'Sort by date first: cumulative and lagged values depend on row order.'
+- '`lag(x)` is the previous value; the first value of each group has none.'
+explanation: |
+  Cumulative sums and lags are window functions: they depend on order and, when grouped, restart in each
+  group. Sorting explicitly protects you from data that arrives out of order.
+other_language:
+  python: |
+    day = day.sort_values("dteday")
+    running = day.assign(cum_cnt=day.groupby("yr")["cnt"].cumsum(), change=day.groupby("yr")["cnt"].diff())[["yr", "dteday", "cnt", "cum_cnt", "change"]]
+pitfalls:
+- Without grouping, the 2012 running total would continue from 2011.

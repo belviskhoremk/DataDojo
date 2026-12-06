@@ -1,0 +1,34 @@
+id: db-mongo-design-002
+title: Embed or reference?
+type: choose
+language: sql
+module: DB6
+skills:
+- mongo.design
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 4
+sources:
+  course:
+  - 'Chapter 2: MongoDB'
+  docs:
+  - https://www.mongodb.com/docs/manual/data-modeling/
+prompt: |
+  For the ride-hailing app: a driver document and the driver's trips (hundreds per month, kept for years).
+  Where should trips live?
+choices:
+- text: In their own collection, with a driver_id reference, because the list is unbounded and trips are often queried on
+    their own.
+  correct: true
+  why: Unbounded arrays grow documents without limit and make every driver read heavy.
+- text: Embedded in the driver document, because they belong to the driver.
+  correct: false
+  why: Ownership is not enough; the list grows forever (16 MB document limit) and trips are queried independently.
+- text: In a separate database, to avoid joins.
+  correct: false
+  why: A different database does not change the need to connect them; it only makes $lookup impossible.
+explanation: |
+  Embed when the child is read with the parent, owned by it and bounded in size (an order's lines, a driver's
+  vehicle). Reference when it is unbounded, shared, or queried on its own. Hybrids such as keeping the last 5
+  trips embedded (subset pattern) are common.

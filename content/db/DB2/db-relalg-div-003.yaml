@@ -1,0 +1,23 @@
+id: db-relalg-div-003
+title: Same taste as Ana
+type: db
+sandbox: relalg
+module: DB2
+skills:
+- relalg.division
+- relalg.basic
+difficulty: 3
+estimated_minutes: 5
+fixture: relalg/cinema.json
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Return the `person` of everyone other than Ana who likes every film that Ana likes.
+solution: |
+  σ[person <> 'Ana'](Likes ÷ π[fid](σ[person = 'Ana'](Likes)))
+hints:
+- The divisor is Ana's set of films.
+explanation: |
+  Division returns Ana herself too (she trivially likes all her films); the selection removes her. "Likes at
+  least the films Ana likes" is containment, which is what division tests.

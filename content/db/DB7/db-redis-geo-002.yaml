@@ -1,0 +1,23 @@
+id: db-redis-geo-002
+title: Distance between two drivers
+type: db
+sandbox: redis
+module: DB7
+skills:
+- redis.structures
+difficulty: 2
+estimated_minutes: 3
+fixture: redis/rides.redis
+sources:
+  course:
+  - 'Chapter 3: Redis'
+beyond_course: true
+prompt: |
+  Return the distance in metres between drivers d01 and d02.
+starter: |
+  GEOPOS drivers:lome d01 d02
+solution: |
+  GEODIST drivers:lome d01 d02 m
+explanation: |
+  `GEODIST` uses the haversine formula on a sphere, so it can be off by up to about 0.5% from the true distance
+  on the Earth's ellipsoid. For ride matching that is more than good enough.

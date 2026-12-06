@@ -1,0 +1,327 @@
+id: lab-flight-delays
+title: When should a traveller fly from New York?
+usecase: nyc-flight-delays
+language: both
+tracks: [A, B]
+modules: [D3, D4, D5, D8, V1, V3, T1]
+skills: [transform.filter, group.summarise, join.mutating, join.cardinality, join.keys, viz.choose_time]
+estimated_minutes: 75
+datasets: [flights-sample]
+packages:
+  r: [readr, dplyr, ggplot2]
+  python: [pandas, matplotlib]
+context: |
+  A company books business trips from New York and wants simple advice for travellers: which time of day
+  and which airline give the best chance of arriving on time, and how much does bad weather matter?
+
+  You have a 10% sample of 2013 departures from JFK, LaGuardia and Newark, plus hourly weather at JFK.
+  You will define "late" precisely, compare hours and carriers fairly, check the weather table before
+  trusting it, join it and write the advice.
+steps:
+  - id: s1
+    title: Load and define the outcome
+    task: |
+      Read `flights.csv` and `weather.csv` from `/data/flights-sample/` into `flights` and `weather`. Create
+      `arrived`: flights with a non-missing `arr_delay`, plus a logical column `late` (`arr_delay > 15`).
+      Store the share of late flights among them in `share_late`.
+    hints:
+      - "Cancelled and diverted flights have no arrival delay; decide explicitly what to do with them."
+      - "R: `filter(!is.na(arr_delay)) |> mutate(late = ...)`. Python: `dropna(subset=[...]).assign(late=...)`, then `reset_index(drop=True)`."
+    explanation: |
+      About 23% of flights that arrived were more than 15 minutes late. Cancelled flights are excluded here;
+      for a traveller they are worse than a delay, so they deserve their own number in the report.
+    r:
+      starter: |
+        library(dplyr)
+        library(ggplot2)
+        flights <- readr::read_csv("/data/flights-sample/flights.csv", show_col_types = FALSE)
+        weather <- readr::read_csv("/data/flights-sample/weather.csv", show_col_types = FALSE)
+        arrived <- flights
+        share_late <- NA
+      solution: |
+        library(dplyr)
+        library(ggplot2)
+        flights <- readr::read_csv("/data/flights-sample/flights.csv", show_col_types = FALSE)
+        weather <- readr::read_csv("/data/flights-sample/weather.csv", show_col_types = FALSE)
+        arrived <- flights |>
+          filter(!is.na(arr_delay)) |>
+          mutate(late = arr_delay > 15)
+        share_late <- mean(arrived$late)
+      checks:
+        - kind: compare_object
+          name: arrived
+        - kind: compare_object
+          name: share_late
+          options: { tolerance: 1.0e-9 }
+    python:
+      starter: |
+        import pandas as pd
+        import matplotlib.pyplot as plt
+        from matplotlib.ticker import PercentFormatter
+        flights = pd.read_csv("/data/flights-sample/flights.csv")
+        weather = pd.read_csv("/data/flights-sample/weather.csv")
+        arrived = flights
+        share_late = None
+      solution: |
+        import pandas as pd
+        import matplotlib.pyplot as plt
+        from matplotlib.ticker import PercentFormatter
+        flights = pd.read_csv("/data/flights-sample/flights.csv")
+        weather = pd.read_csv("/data/flights-sample/weather.csv")
+        arrived = (
+            flights.dropna(subset=["arr_delay"])
+            .assign(late=lambda d: d["arr_delay"] > 15)
+            .reset_index(drop=True)
+        )
+        share_late = arrived["late"].mean()
+      checks:
+        - kind: compare_object
+          name: arrived
+        - kind: compare_object
+          name: share_late
+          options: { tolerance: 1.0e-9 }
+  - id: s2
+    title: Delays through the day
+    task: |
+      Create `by_hour`: for each scheduled departure `hour`, the number of flights `n` and the share late
+      `share_late`, sorted by hour, with `hour` as a column.
+    hints:
+      - "R: `summarise(n = n(), share_late = mean(late), .by = hour)`. Python: named aggregation with `as_index=False`."
+    explanation: |
+      The share of late arrivals climbs from about 8% for 5 am departures to over 35% in the evening. Delays
+      propagate: a late inbound aircraft makes the next departure late, and the effect accumulates over
+      the day.
+    r:
+      starter: |
+        by_hour <- NULL
+      solution: |
+        by_hour <- arrived |>
+          summarise(n = n(), share_late = mean(late), .by = hour) |>
+          arrange(hour)
+      checks:
+        - kind: compare_object
+          name: by_hour
+          options: { tolerance: 1.0e-9 }
+    python:
+      starter: |
+        by_hour = None
+      solution: |
+        by_hour = (
+            arrived.groupby("hour", as_index=False)
+            .agg(n=("late", "size"), share_late=("late", "mean"))
+            .sort_values("hour")
+            .reset_index(drop=True)
+        )
+      checks:
+        - kind: compare_object
+          name: by_hour
+          options: { tolerance: 1.0e-9 }
+  - id: s3
+    title: Show it
+    task: |
+      Plot `share_late` by `hour` as a line with points (point size showing `n` is a bonus), the y axis in
+      percent, and a title that states the finding. In R store the plot in `p`; in Python draw on
+      `fig, ax = plt.subplots()`.
+    hints:
+      - "R: `geom_line() + geom_point()` with `scale_y_continuous(labels = scales::label_percent())`."
+      - "Python: `ax.plot(...)`, `ax.scatter(...)` and `ax.yaxis.set_major_formatter(PercentFormatter(1))`."
+    explanation: |
+      A line suits an ordered variable like the hour of the day, and starting the y axis at zero keeps the
+      morning advantage honest. Sizing points by the number of flights shows that the 5 am and 11 pm hours
+      rest on few flights.
+    r:
+      starter: |
+        p <- ggplot(by_hour, aes(hour, share_late)) + geom_col()
+        p
+      solution: |
+        p <- ggplot(by_hour, aes(hour, share_late)) +
+          geom_line() +
+          geom_point(aes(size = n), show.legend = FALSE) +
+          scale_y_continuous(labels = scales::label_percent(), limits = c(0, NA)) +
+          labs(title = "Morning flights are late far less often than evening flights",
+               x = "Scheduled departure hour", y = "Arrived more than 15 min late")
+        p
+      checks:
+        - kind: plot
+          object: p
+          expect:
+            geoms: [line, point]
+            aes: { x: hour, y: share_late }
+            labels: [title]
+    python:
+      starter: |
+        fig, ax = plt.subplots()
+        ax.bar(by_hour["hour"], by_hour["share_late"])
+      solution: |
+        fig, ax = plt.subplots(figsize=(8, 4))
+        ax.plot(by_hour["hour"], by_hour["share_late"], color="0.3")
+        ax.scatter(by_hour["hour"], by_hour["share_late"], s=by_hour["n"] / 15, zorder=3)
+        ax.yaxis.set_major_formatter(PercentFormatter(1))
+        ax.set_ylim(0, None)
+        ax.set_title("Morning flights are late far less often than evening flights")
+        ax.set_xlabel("Scheduled departure hour")
+        ax.set_ylabel("Arrived more than 15 min late")
+      checks:
+        - kind: plot
+          expect:
+            geoms: [line, point]
+            labels: [title, x, y]
+  - id: s4
+    title: Compare carriers fairly
+    task: |
+      Create `carriers`: for each carrier with at least 300 arrived flights, `n`, `share_late` and
+      `median_delay`, sorted by `share_late` (lowest first).
+    hints:
+      - "Filter on `n` after summarising."
+      - "Python: sort with `kind=\"stable\"` and reset the index."
+    explanation: |
+      Requiring a minimum number of flights avoids ranking carriers on a few dozen flights. The ranking
+      still mixes airline quality with route and time-of-day choices: an airline flying mostly evening
+      departures looks worse for reasons the traveller can partly avoid.
+    r:
+      starter: |
+        carriers <- NULL
+      solution: |
+        carriers <- arrived |>
+          summarise(n = n(), share_late = mean(late), median_delay = median(arr_delay), .by = carrier) |>
+          filter(n >= 300) |>
+          arrange(share_late)
+      checks:
+        - kind: compare_object
+          name: carriers
+          options: { tolerance: 1.0e-9 }
+    python:
+      starter: |
+        carriers = None
+      solution: |
+        carriers = (
+            arrived.groupby("carrier", as_index=False)
+            .agg(n=("late", "size"), share_late=("late", "mean"), median_delay=("arr_delay", "median"))
+            .query("n >= 300")
+            .sort_values("share_late", kind="stable")
+            .reset_index(drop=True)
+        )
+      checks:
+        - kind: compare_object
+          name: carriers
+          options: { tolerance: 1.0e-9 }
+  - id: s5
+    title: Check the weather key before joining
+    task: |
+      A join on `origin`, `year`, `month`, `day` and `hour` assumes that key identifies one weather row.
+      Check it. Store in `dupes` every weather row whose key appears more than once (all copies, in file
+      order). Then create `weather_clean`, keeping the first row for each key.
+    hints:
+      - "R: `filter(n() > 1, .by = c(...))` and `distinct(..., .keep_all = TRUE)`."
+      - "Python: `duplicated(subset=key, keep=False)` marks every copy; `drop_duplicates(subset=key)` keeps the first."
+    explanation: |
+      Two rows share JFK, 3 November 2013, 1 am, with different readings: that night the clocks went back,
+      so local 1 am happened twice. Local time is not a safe key; UTC is. Keeping the first reading is a
+      choice, so write it down. dplyr would only complain if a flight actually matched that hour, so a join
+      can look fine on one sample and fail on another. Checking the key directly is what makes it safe.
+    r:
+      starter: |
+        dupes <- NULL
+        weather_clean <- weather
+      solution: |
+        dupes <- weather |>
+          filter(n() > 1, .by = c(origin, year, month, day, hour))
+        weather_clean <- weather |>
+          distinct(origin, year, month, day, hour, .keep_all = TRUE)
+      checks:
+        - kind: compare_object
+          name: dupes
+        - kind: compare_object
+          name: weather_clean
+    python:
+      starter: |
+        dupes = None
+        weather_clean = weather
+      solution: |
+        key = ["origin", "year", "month", "day", "hour"]
+        dupes = weather[weather.duplicated(subset=key, keep=False)].reset_index(drop=True)
+        weather_clean = weather.drop_duplicates(subset=key).reset_index(drop=True)
+      checks:
+        - kind: compare_object
+          name: dupes
+        - kind: compare_object
+          name: weather_clean
+  - id: s6
+    title: Add the weather
+    task: |
+      Join `weather_clean` to arrived JFK flights by `origin`, `year`, `month`, `day` and `hour` (a left
+      join, declared many-to-one), and keep flights with a non-missing `precip`. Store it in `jfk`. Then
+      create `by_rain`: `n` and `share_late` for flights departing in an hour with rain (`precip > 0`)
+      versus without, in a logical column `rain`, sorted by `rain`.
+    hints:
+      - "R: `left_join(weather_clean, by = join_by(...), relationship = \"many-to-one\")`."
+      - "Python: `merge(weather_clean, on=[...], how=\"left\", validate=\"many_to_one\")`."
+    explanation: |
+      In hours with rain, about 49% of JFK flights arrive late, versus 21% in dry hours. Rain is rare (about
+      6% of flights here), so it explains only part of the delays overall, but it more than doubles a
+      traveller's risk.
+    r:
+      starter: |
+        jfk <- NULL
+        by_rain <- NULL
+      solution: |
+        jfk <- arrived |>
+          filter(origin == "JFK") |>
+          left_join(weather_clean, by = join_by(origin, year, month, day, hour), relationship = "many-to-one") |>
+          filter(!is.na(precip))
+        by_rain <- jfk |>
+          mutate(rain = precip > 0) |>
+          summarise(n = n(), share_late = mean(late), .by = rain) |>
+          arrange(rain)
+      checks:
+        - kind: compare_object
+          name: jfk
+        - kind: compare_object
+          name: by_rain
+          options: { tolerance: 1.0e-9 }
+    python:
+      starter: |
+        jfk = None
+        by_rain = None
+      solution: |
+        jfk = (
+            arrived.query("origin == 'JFK'")
+            .merge(weather_clean, on=["origin", "year", "month", "day", "hour"], how="left", validate="many_to_one")
+            .dropna(subset=["precip"])
+            .reset_index(drop=True)
+        )
+        by_rain = (
+            jfk.assign(rain=lambda d: d["precip"] > 0)
+            .groupby("rain", as_index=False)
+            .agg(n=("late", "size"), share_late=("late", "mean"))
+        )
+      checks:
+        - kind: compare_object
+          name: jfk
+        - kind: compare_object
+          name: by_rain
+          options: { tolerance: 1.0e-9 }
+  - id: q1
+    type: interpret
+    title: Is it the rain?
+    question: |
+      Flights in rainy hours are late more than twice as often. Which statement is the most careful?
+    choices:
+      - text: "Rain goes with much higher delay risk, but rainy hours also differ in other ways (season, thunderstorms elsewhere, traffic), so this is an association, not the effect of rain alone."
+        correct: true
+        why: "Observational comparisons mix the factor of interest with others that travel with it."
+      - text: "Rain causes delays to double at JFK."
+        correct: false
+        why: "Plausible mechanically, but the comparison does not isolate rain from correlated conditions."
+      - text: "Rain does not matter because it is rare."
+        correct: false
+        why: "Rare but large effects matter a lot for the travellers affected."
+conclusion_prompt: |
+  Write 3 to 5 sentences of travel advice for employees, based on your results, with one caveat.
+model_conclusion: |
+  Book early flights when possible: only about one in ten 5 am to 7 am departures arrive more than 15
+  minutes late, versus more than one in three in the evening, because delays build up during the day. The
+  differences between airlines are smaller than the time-of-day effect and partly reflect when and where
+  they fly, so prefer a morning flight over a particular airline. When rain is forecast at departure,
+  the chance of arriving late roughly doubles at JFK, so allow extra time for connections. These results
+  come from a 10% sample of 2013 flights; current schedules and airlines may differ.

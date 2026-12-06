@@ -1,0 +1,37 @@
+id: py-s3-novelty-interpret-001
+title: A lift that fades
+language: python
+type: interpret
+module: S3
+skills:
+- stats.ab
+- stats.pvalues
+tracks:
+- B
+- D
+difficulty: 3
+estimated_minutes: 3
+interview: true
+packages: []
+prompt: |
+  A redesigned home page was tested for three weeks. The overall result is a 4% lift in clicks,
+  p = 0.01. Here is the lift by week. What should you tell the team?
+output: |
+  week  users_per_arm  lift_in_clicks  ci_95
+  1     41,200         +9.8%           [+6.1%, +13.5%]
+  2     40,900         +3.1%           [-0.5%, +6.7%]
+  3     40,700         +0.4%           [-3.2%, +4.0%]
+choices:
+- text: The lift looks like a novelty effect; the long-run effect may be close to zero, so do not plan on +4%.
+  correct: true
+  why: Returning users click the new design out of curiosity at first; the steady-state effect is what matters for the decision.
+- text: Ship it; the overall p-value is significant and the lift is 4%.
+  correct: false
+  why: The average hides a trend; the latest weeks are consistent with no effect.
+- text: Week 1 is an outlier and should be removed.
+  correct: false
+  why: Week 1 is real data; the pattern over time is the finding, not a nuisance.
+explanation: |
+  Novelty (and its opposite, change aversion) makes early results unrepresentative. Look at effects by
+  time and by new versus returning users, run long enough to reach a steady state, and when possible
+  keep a long-term holdout group.

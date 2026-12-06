@@ -1,0 +1,32 @@
+id: py-t2-anscombe-choose-001
+title: The lesson of the quartet
+language: python
+type: choose
+module: T2
+skills:
+- trap.anscombe
+tracks:
+- A
+- B
+- C
+difficulty: 1
+estimated_minutes: 2
+interview: true
+packages: []
+prompt: |
+  Two variables have a correlation of 0.82 and a fitted slope of 0.5. What can you conclude without
+  plotting them?
+choices:
+- text: 'Very little about the shape: the relationship could be linear, curved, driven by one outlier or by a single extreme
+    point.'
+  correct: true
+  why: Anscombe's quartet shows identical correlations and slopes for very different patterns.
+- text: The relationship is linear, because the correlation is high.
+  correct: false
+  why: A strong curve or one influential point can also give a high correlation.
+- text: There are no outliers, because the correlation would be lower.
+  correct: false
+  why: An outlier can create a high correlation as easily as destroy one.
+explanation: |
+  Correlation and regression summaries assume a shape. Look at the scatter plot, check influential points
+  (leverage, Cook's distance) and residual plots before reporting them.

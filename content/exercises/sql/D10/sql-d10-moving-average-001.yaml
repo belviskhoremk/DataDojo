@@ -1,0 +1,42 @@
+id: sql-d10-moving-average-001
+title: A 7-day moving average
+language: sql
+type: sql
+module: D10
+skills:
+- sql.window
+tracks:
+- A
+- B
+- D
+difficulty: 3
+estimated_minutes: 4
+interview: true
+packages:
+- duckdb
+- pandas
+schema_datasets:
+- seasonal-demand
+prompt: |
+  Return `date`, `orders` and `ma7`, the average of the current day and the six previous days (fewer at
+  the start of the series), sorted by date.
+starter: |
+  SELECT date, orders, AVG(orders) OVER (ORDER BY date) AS ma7
+  FROM daily_orders
+solution_sql: |
+  SELECT
+    date,
+    orders,
+    AVG(orders) OVER (ORDER BY date ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS ma7
+  FROM daily_orders
+  ORDER BY date
+solution_python: |
+  import pandas as pd
+  d = pd.read_csv("/data/seasonal-demand/daily_orders.csv", parse_dates=["date"]).sort_values("date")
+  result = d.assign(ma7=d["orders"].rolling(7, min_periods=1).mean())[["date", "orders", "ma7"]]
+hints:
+- 'Specify the frame: `ROWS BETWEEN 6 PRECEDING AND CURRENT ROW`.'
+explanation: |
+  The starter computes a running mean since the first day, not a moving one. A 7-row frame assumes one
+  row per day: if days were missing, the window would silently span more than a week. For gappy data
+  use `RANGE BETWEEN INTERVAL 6 DAYS PRECEDING AND CURRENT ROW`.

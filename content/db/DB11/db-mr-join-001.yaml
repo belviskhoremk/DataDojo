@@ -1,0 +1,54 @@
+id: db-mr-join-001
+title: A reduce-side join
+type: db
+sandbox: mapreduce
+language: python
+module: DB11
+skills:
+- mr.model
+difficulty: 4
+estimated_minutes: 10
+fixture: mapreduce/join.json
+sources:
+  course:
+  - 'Course description: HDFS, GFS, MapReduce, Hadoop'
+prompt: |
+  Records are tagged by dataset: ("customers", {customer_id, name}) or ("orders", {order_id, customer_id, amount}).
+  Output (customer name, total amount ordered, rounded to 2 decimals) for every customer, with 0.0 for customers
+  without orders.
+starter_python: |
+  def mapper(table, rec):
+      yield rec["customer_id"], rec
+
+  def reducer(customer_id, recs):
+      for rec in recs:
+          yield rec.get("name"), rec.get("amount")
+solution_python: |
+  def mapper(table, rec):
+      if table == "customers":
+          yield rec["customer_id"], ("C", rec["name"])
+      else:
+          yield rec["customer_id"], ("O", rec["amount"])
+
+  def reducer(customer_id, tagged):
+      name = None
+      total = 0.0
+      for tag, value in tagged:
+          if tag == "C":
+              name = value
+          else:
+              total += value
+      if name is not None:
+          yield name, round(total, 2)
+checks:
+- kind: mr_output
+  options:
+    tolerance: 0.005
+hints:
+- Tag each value with where it came from.
+- In the reducer, find the name and sum the amounts separately.
+explanation: |
+  The join key becomes the map output key, and each value is tagged with its source, so the reducer can tell the
+  customer record from the orders. This is a reduce-side (repartition) join: it works for any sizes but shuffles
+  both datasets. When one side is small, a map-side (broadcast) join ships the small table to every mapper
+  instead and needs no shuffle for the join.

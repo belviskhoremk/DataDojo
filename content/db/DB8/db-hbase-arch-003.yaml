@@ -1,0 +1,29 @@
+id: db-hbase-arch-003
+title: When a region grows
+type: choose
+language: sql
+module: DB8
+skills:
+- hbase.architecture
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+sources:
+  course:
+  - 'Chapter 4: Column-oriented, HBase'
+prompt: |
+  A region grows past the configured size. What happens?
+choices:
+- text: It splits at a middle key into two regions, which the master can then move to different RegionServers.
+  correct: true
+  why: Splitting is automatic and keeps regions a manageable size for balancing and recovery.
+- text: Writes to the region are refused until an administrator adds a server.
+  correct: false
+  why: Splits happen online.
+- text: The oldest rows are deleted.
+  correct: false
+  why: Only TTL settings delete data.
+explanation: |
+  New tables start with one region, so every write goes to one server until the first split; production tables
+  are usually pre-split on known key boundaries.

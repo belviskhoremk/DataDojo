@@ -1,0 +1,49 @@
+id: f4-translate-001
+title: Translate a NumPy mask to R
+language: r
+type: translate
+module: F4
+skills:
+- np.boolean_masks
+- r.vectorization
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- numpy
+from: python
+to: r
+prompt: |
+  Translate the Python code to R. Your R code must create `share_above` and `top_values` with the same
+  values. The data are already defined in R as the vector `x`.
+source_setup: |
+  import numpy as np
+  x = np.array([3.2, 8.1, 5.5, 9.9, 1.4, 7.7, 6.0, 9.1])
+setup: |
+  x <- c(3.2, 8.1, 5.5, 9.9, 1.4, 7.7, 6.0, 9.1)
+source_code: |
+  import numpy as np
+  x = np.array([3.2, 8.1, 5.5, 9.9, 1.4, 7.7, 6.0, 9.1])
+  share_above = float((x > 6).mean())
+  top_values = np.sort(x[x > 6])[::-1]
+starter: |
+  share_above <- NA
+  top_values <- NA
+solution: |
+  share_above <- mean(x > 6)
+  top_values <- sort(x[x > 6], decreasing = TRUE)
+compare:
+- name: share_above
+  options:
+    tolerance: 1.0e-09
+- name: top_values
+hints:
+- '`mean()` of a logical vector is the share of TRUE, as in NumPy.'
+- '`sort(..., decreasing = TRUE)` replaces the `[::-1]` reversal.'
+explanation: |
+  Boolean masks work the same way in both languages: a comparison gives TRUE/FALSE per element, indexing
+  keeps the TRUE ones, and the mean is a proportion. Only the sorting syntax differs.
+other_language:
+  python: |
+    share_above = float((x > 6).mean()); top_values = np.sort(x[x > 6])[::-1]

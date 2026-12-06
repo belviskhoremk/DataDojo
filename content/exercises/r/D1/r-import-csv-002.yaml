@@ -1,0 +1,61 @@
+id: r-import-csv-002
+title: Declare the column types
+language: r
+type: write
+module: D1
+skills:
+- import.csv
+- import.options
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- readr
+datasets:
+- bike-sharing
+sources:
+  course:
+  - Importing data
+  r4ds:
+  - 7
+prompt: |
+  Read `/data/bike-sharing/day.csv` into `bikes`, keeping only `dteday`, `season`, `weathersit` and `cnt`.
+  Declare the types while reading: `dteday` a date, `season` and `weathersit` factors, `cnt` an integer.
+starter: |
+  library(readr)
+  bikes <- read_csv("/data/bike-sharing/day.csv", show_col_types = FALSE)
+solution: |
+  library(readr)
+  bikes <- read_csv(
+    "/data/bike-sharing/day.csv",
+    col_select = c(dteday, season, weathersit, cnt),
+    col_types = cols(
+      dteday = col_date(),
+      season = col_factor(),
+      weathersit = col_factor(),
+      cnt = col_integer()
+    )
+  )
+checks:
+- kind: columns
+  name: bikes
+  columns:
+  - dteday
+  - season
+  - weathersit
+  - cnt
+- kind: compare_object
+  name: bikes
+  options:
+    check_types: true
+hints:
+- '`col_select = c(...)` picks columns; `col_types = cols(name = col_date(), ...)` sets their types.'
+explanation: |
+  Season and weather situation are codes (1 to 4), not quantities: reading them as numbers invites
+  meaningless means. Declaring types in the import makes the script fail loudly if the file changes,
+  instead of silently guessing something else next month.
+other_language:
+  python: |
+    bikes = pd.read_csv("/data/bike-sharing/day.csv", usecols=["dteday", "season", "weathersit", "cnt"],
+                        parse_dates=["dteday"], dtype={"season": "category", "weathersit": "category"})

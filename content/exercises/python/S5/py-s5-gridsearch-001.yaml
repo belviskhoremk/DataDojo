@@ -1,0 +1,57 @@
+id: py-s5-gridsearch-001
+title: Tune the regularisation
+language: python
+type: write
+module: S5
+skills:
+- ml.cv
+- ml.pipelines
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 5
+interview: true
+packages:
+- pandas
+- scikit-learn
+datasets:
+- heart-disease
+prompt: |
+  Tune `C` of the logistic regression in the pipeline over `[0.01, 0.1, 1, 10]` with `GridSearchCV`
+  (cv `cv`, scoring ROC AUC). Store the fitted search in `search`, the best `C` in `best_C`, and the best
+  mean cross-validated AUC in `best_auc`.
+setup: |
+  import pandas as pd
+  from sklearn.model_selection import GridSearchCV, StratifiedKFold
+  from sklearn.pipeline import make_pipeline
+  from sklearn.preprocessing import StandardScaler
+  from sklearn.linear_model import LogisticRegression
+  heart = pd.read_csv("/data/heart-disease/cleveland.csv").dropna()
+  X = heart[["age", "trestbps", "chol", "thalach", "oldpeak"]]
+  y = heart["disease"]
+  cv = StratifiedKFold(5, shuffle=True, random_state=0)
+  pipe = make_pipeline(StandardScaler(), LogisticRegression())
+starter: |
+  search = None
+  best_C = None
+  best_auc = None
+solution: |
+  search = GridSearchCV(pipe, {"logisticregression__C": [0.01, 0.1, 1, 10]}, cv=cv, scoring="roc_auc").fit(X, y)
+  best_C = search.best_params_["logisticregression__C"]
+  best_auc = search.best_score_
+checks:
+- kind: compare_object
+  name: best_C
+  hint: Parameters of a pipeline step are named `<step>__<param>`; for `make_pipeline` the step name is the lowercase class
+    name.
+- kind: value_range
+  name: best_auc
+  min: 0.77
+  max: 0.81
+hints:
+- The grid key is `"logisticregression__C"`.
+explanation: |
+  C = 0.1 wins with an AUC of about 0.79. The best cross-validation score is slightly optimistic,
+  because it was selected as the maximum of four noisy estimates. For an honest estimate of the tuned
+  model, use nested cross-validation or a test set kept aside from the search.

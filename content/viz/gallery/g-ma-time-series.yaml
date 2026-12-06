@@ -1,0 +1,21 @@
+id: g-ma-time-series
+title: Raw series faded under a moving average
+verdict: good
+question_type: change_over_time
+chart_type: line
+language: python
+packages: [pandas, matplotlib]
+datasets: [seasonal-demand]
+code: |
+  import pandas as pd
+  import matplotlib.pyplot as plt
+  o = pd.read_csv("/data/seasonal-demand/daily_orders.csv", parse_dates=["date"]).sort_values("date")
+  o["ma28"] = o["orders"].rolling(28, min_periods=20).mean()
+  fig, ax = plt.subplots(figsize=(8, 3.2))
+  ax.plot(o["date"], o["orders"], color="0.8", linewidth=0.5)
+  ax.plot(o["date"], o["ma28"], color="#1f4e79", linewidth=1.5)
+  ax.set_ylabel("Orders per day")
+  ax.set_title("Orders grow steadily, with a peak every summer")
+alt: A faint grey daily series with a thicker blue smoothed line rising over four years with yearly waves.
+explanation: |
+  The smooth shows trend and season; the faded raw data keep outages and spikes visible.

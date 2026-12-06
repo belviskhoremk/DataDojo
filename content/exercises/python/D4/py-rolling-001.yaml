@@ -1,0 +1,49 @@
+id: py-rolling-001
+title: Rolling mean in pandas
+language: python
+type: write
+module: D4
+skills:
+- group.rolling
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 4
+packages:
+- pandas
+datasets:
+- weather-lome-lux
+prompt: |
+  For Luxembourg only, compute `ma30`: the 30-day trailing mean of `temperature_2m_mean`, requiring all
+  30 values. Keep `date`, `temperature_2m_mean` and `ma30` in `lux`, sorted by date, index reset. Then
+  `warmest_day`: the date (string) where `ma30` is highest.
+setup: |
+  import pandas as pd
+  weather = pd.read_csv("/data/weather-lome-lux/daily.csv")
+starter: |
+  lux = weather
+  warmest_day = None
+solution: |
+  lux = (weather[weather["city"] == "Luxembourg"]
+         .sort_values("date")
+         [["date", "temperature_2m_mean"]]
+         .reset_index(drop=True))
+  lux["ma30"] = lux["temperature_2m_mean"].rolling(30, min_periods=30).mean()
+  warmest_day = lux.loc[lux["ma30"].idxmax(), "date"]
+checks:
+- kind: compare_object
+  name: lux
+  options:
+    tolerance: 1.0e-09
+- kind: compare_object
+  name: warmest_day
+hints:
+- '`.rolling(30, min_periods=30).mean()` on the sorted Series.'
+explanation: |
+  A rolling window is order-based, so sort by date first. `min_periods` controls the warm-up: with 30,
+  the first 29 values are NaN instead of being averages of fewer days.
+other_language:
+  r: |
+    lux <- weather |> filter(city == "Luxembourg") |> arrange(date) |>
+      mutate(ma30 = slider::slide_dbl(temperature_2m_mean, mean, .before = 29, .complete = TRUE))

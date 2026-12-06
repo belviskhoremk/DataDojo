@@ -1,0 +1,38 @@
+id: db-sql-staff-002
+title: Everyone in a reporting line
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.views_ctes
+difficulty: 4
+estimated_minutes: 8
+interview: true
+fixture: sql/staff.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+  docs:
+  - https://www.postgresql.org/docs/current/queries-with.html#QUERIES-WITH-RECURSIVE
+prompt: |
+  Return `name` and `level` of every person who reports to Victor Petit, directly (level 1) or indirectly
+  (level 2, 3, ...). Order by `level`, then `name`.
+starter: ''
+solution_sql: |
+  WITH RECURSIVE reports AS (
+    SELECT emp_id, name, 1 AS level
+    FROM employee
+    WHERE manager_id = (SELECT emp_id FROM employee WHERE name = 'Victor Petit')
+    UNION ALL
+    SELECT e.emp_id, e.name, r.level + 1
+    FROM employee e
+    JOIN reports r ON e.manager_id = r.emp_id
+  )
+  SELECT name, level FROM reports ORDER BY level, name;
+hints:
+- 'WITH RECURSIVE: an anchor query (direct reports) UNION ALL a recursive step (reports of what we found).'
+- 'Stop condition: the recursive step returns no new rows.'
+explanation: |
+  A fixed number of self-joins only reaches a fixed depth. A recursive CTE repeats the join until no new rows
+  appear, so it handles any depth. With cyclic data you would also need a guard (a depth limit or a visited path).
+dialect_note: Oracle also supports recursive WITH, and has its own older CONNECT BY PRIOR syntax for hierarchies.

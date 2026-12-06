@@ -1,0 +1,30 @@
+id: db-tx-oltp-001
+title: OLTP or OLAP?
+type: choose
+language: sql
+module: DB4
+skills:
+- tx.oltp_olap
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Which workload is typically OLAP rather than OLTP?
+choices:
+- text: Monthly revenue by region and product category over the last five years.
+  correct: true
+  why: 'Few large read-only queries scanning and aggregating much history: analytical processing.'
+- text: Placing an order and decrementing stock.
+  correct: false
+  why: 'Short transactions touching a few rows by key: transactional processing.'
+- text: Looking up a customer by email at login.
+  correct: false
+  why: A point lookup through an index, typical of OLTP.
+explanation: |
+  OLTP systems are normalised and row-oriented, optimised for many small concurrent transactions. OLAP systems
+  (data warehouses) favour denormalised star schemas and column-oriented storage, optimised for scans and
+  aggregations. Running heavy analytics on the OLTP database competes with its users.

@@ -1,0 +1,32 @@
+id: db-redis-str-004
+title: Only if nobody holds the lock
+type: db
+sandbox: redis
+module: DB7
+skills:
+- redis.strings
+- redis.patterns
+difficulty: 3
+estimated_minutes: 5
+fixture: redis/rides.redis
+sources:
+  course:
+  - 'Chapter 3: Redis'
+  docs:
+  - https://redis.io/docs/latest/commands/set/
+prompt: |
+  Two dispatchers try to assign ride 9001 at the same moment. Each runs one command that takes the lock
+  `lock:ride:9001` with its own name as value, only if the key does not exist, with an expiry of 30 seconds.
+  Run dispatcher A's command (value `dispA`) and then dispatcher B's (value `dispB`). B's reply is the last one.
+starter: |
+  SET lock:ride:9001 dispA EX 30
+  SET lock:ride:9001 dispB EX 30
+solution: |
+  SET lock:ride:9001 dispA NX EX 30
+  SET lock:ride:9001 dispB NX EX 30
+hints:
+- One SET option makes the command do nothing if the key exists.
+explanation: |
+  `SET ... NX` succeeds (OK) for the first caller and replies nil to the second: a lock. The expiry protects
+  against a holder that crashes. Releasing safely needs "delete only if the value is still mine", which takes a
+  small Lua script in real Redis (not available in this sandbox).

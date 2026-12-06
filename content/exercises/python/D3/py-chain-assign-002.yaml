@@ -1,0 +1,55 @@
+id: py-chain-assign-002
+title: Derived columns in one chain
+language: python
+type: write
+module: D3
+skills:
+- transform.chaining
+- transform.mutate
+- transform.filter
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 5
+packages:
+- pandas
+datasets:
+- bike-sharing
+prompt: |
+  In one method chain, starting from `bikes`: add `temp_c` (`temp` is normalised; multiply by 41 to get
+  °C) and `casual_share` (`casual / cnt`), keep days where the casual share is above 0.3, and keep the
+  columns `dteday`, `temp_c`, `casual_share`. Store the result in `busy_casual` with a fresh index.
+setup: |
+  import pandas as pd
+  bikes = pd.read_csv("/data/bike-sharing/day.csv")
+starter: |
+  bikes["temp_c"] = bikes["temp"] * 41
+  busy_casual = bikes
+solution: |
+  busy_casual = (
+      bikes.assign(
+          temp_c=lambda d: d["temp"] * 41,
+          casual_share=lambda d: d["casual"] / d["cnt"],
+      )
+      .query("casual_share > 0.3")
+      [["dteday", "temp_c", "casual_share"]]
+      .reset_index(drop=True)
+  )
+checks:
+- kind: compare_object
+  name: busy_casual
+  options:
+    tolerance: 1.0e-09
+- kind: code_avoids
+  pattern: bikes\[\"temp_c\"\]\s*=
+  message: Build the columns inside the chain with `.assign()` instead of assigning to `bikes`.
+hints:
+- '`assign(col=lambda d: ...)` lets later steps see the columns created earlier in the chain.'
+explanation: |
+  `assign` with lambdas refers to the frame at that point of the chain, so `query` can use
+  `casual_share`. The chain leaves `bikes` unchanged, which avoids surprises when a cell is re-run in a
+  notebook.
+other_language:
+  r: |
+    busy_casual <- bikes |> mutate(temp_c = temp * 41, casual_share = casual / cnt) |>
+      filter(casual_share > 0.3) |> select(dteday, temp_c, casual_share)

@@ -1,0 +1,47 @@
+id: r-ggplot-theme-legend-002
+title: Legend at the bottom, less ink
+language: r
+type: write
+module: V1
+skills:
+- viz.themes
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+packages:
+- ggplot2
+- readr
+datasets:
+- penguins
+prompt: |
+  Create `p`: a scatter plot of flipper length against body mass coloured by species, using
+  `theme_minimal()` with the legend placed at the bottom (`theme(legend.position = "bottom")`).
+setup: |
+  library(ggplot2)
+  penguins <- readr::read_csv("/data/penguins/penguins.csv", show_col_types = FALSE)
+starter: |
+  p <- ggplot(penguins, aes(flipper_length_mm, body_mass_g, colour = species)) + geom_point()
+  p
+solution: |
+  p <- ggplot(penguins, aes(flipper_length_mm, body_mass_g, colour = species)) +
+    geom_point() +
+    theme_minimal() +
+    theme(legend.position = "bottom")
+  p
+checks:
+- kind: custom
+  name: legend at the bottom
+  code: |
+    pos <- user$p$theme$legend.position
+    passed <- identical(pos, "bottom")
+    message <- if (passed) "The legend sits at the bottom." else "Move the legend with `theme(legend.position = \"bottom\")`, after `theme_minimal()`."
+hints:
+- 'Order matters: a complete theme like `theme_minimal()` resets settings made before it.'
+explanation: |
+  `theme_minimal()` is a complete theme and replaces everything before it, so apply it first and adjust
+  with `theme()` after. A bottom legend frees horizontal space for the data, which matters for wide time
+  series and on slides.
+other_language:
+  python: |
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.15), ncol=3, frameon=False)

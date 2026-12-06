@@ -1,0 +1,30 @@
+id: py-import-excel-001
+title: Every sheet at once
+language: python
+type: choose
+module: D1
+skills:
+- import.excel
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 2
+sources:
+  course:
+  - Importing data
+prompt: |
+  A workbook has one sheet per year, "2019" to "2024", with the same columns. What does
+  `pd.read_excel(path, sheet_name=None)` return, and how do you stack the years with a `year` column?
+choices:
+- text: A dict from sheet name to DataFrame; `pd.concat(sheets, names=["year", "row"]).reset_index(level="year")`
+  correct: true
+  why: '`pd.concat` on a dict uses the keys as the outer index level, which becomes the `year` column.'
+- text: A single DataFrame with all sheets already stacked.
+  correct: false
+  why: pandas does not assume the sheets share columns; you combine them explicitly.
+- text: Only the first sheet, because `None` means the default.
+  correct: false
+  why: The default is `sheet_name=0` (first sheet). `None` explicitly asks for all of them.
+explanation: |
+  `sheet_name=None` gives a dict, and `pd.concat` on a dict keeps track of where each row came from. In R:
+  `excel_sheets(path) |> set_names() |> map(\(s) read_excel(path, sheet = s)) |> list_rbind(names_to = "year")`.

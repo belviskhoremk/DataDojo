@@ -1,0 +1,35 @@
+id: db-relalg-calculus-001
+title: From calculus to algebra
+type: choose
+language: sql
+module: DB2
+skills:
+- relalg.calculus
+- relalg.division
+tracks:
+- A
+difficulty: 4
+estimated_minutes: 5
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Tuple relational calculus over `Shows(cid, fid, day)` and `Film(fid, title, year, genre)`:
+
+  { c.cid | c ∈ Shows ∧ ∀ f ∈ Film ( f.genre = 'drama' ⇒ ∃ s ∈ Shows ( s.cid = c.cid ∧ s.fid = f.fid ) ) }
+
+  Which algebra expression is equivalent?
+choices:
+- text: π[cid, fid](Shows) ÷ π[fid](σ[genre = 'drama'](Film))
+  correct: true
+  why: A universal quantifier over dramas, with an existence test per drama, is division.
+- text: π[cid](Shows ⋈ σ[genre = 'drama'](Film))
+  correct: false
+  why: 'That is ∃: cinemas showing at least one drama.'
+- text: π[cid](Shows) − π[cid](σ[genre = 'drama'](Film))
+  correct: false
+  why: Film has no cid; the operands are not union compatible.
+explanation: |
+  Calculus says what to return (declarative), algebra says how to compute it (procedural). Codd's theorem shows
+  they have the same expressive power for safe queries. ∀ becomes division, or ¬∃¬, which in SQL is the double
+  NOT EXISTS.

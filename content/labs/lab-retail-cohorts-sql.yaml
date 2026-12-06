@@ -1,0 +1,272 @@
+id: lab-retail-cohorts-sql
+title: Do the shop's new customers come back?
+usecase: online-retail
+language: python
+tracks: [B, D]
+modules: [D10, S1, V6]
+skills: [sql.select, sql.groupby, sql.cte, sql.window, sql.joins, tidy.pivot_wider, viz.choose_time]
+estimated_minutes: 75
+datasets: [online-retail-sample]
+packages: [pandas, duckdb, matplotlib]
+context: |
+  The owner of a small online gift shop is deciding whether to spend next year's marketing budget on
+  winning new customers or on keeping the ones they have. Their question: "Of the people who buy from us
+  for the first time, how many come back, and when?"
+
+  You will answer it with a cohort retention analysis written in SQL (DuckDB, running inside Python) on a
+  sample of the shop's transactions from December 2009 to December 2011: clean the data, assign each
+  customer to the month of their first purchase, follow each cohort month by month, then turn the result
+  into a retention table and one chart. Pay attention to what the data cannot tell you.
+steps:
+  - id: s1
+    title: Load and inspect
+    task: |
+      `con` is a DuckDB connection. Create (or replace) a view `tx` over
+      `/data/online-retail-sample/transactions.csv`, reading `Invoice` and `StockCode` as text.
+      Then store in `overview` a one-row DataFrame with columns:
+
+      - `n_rows`: all rows,
+      - `missing_customer`: rows with no `CustomerID`,
+      - `cancelled_invoices`: distinct invoices starting with `C`,
+      - `nonpositive_qty`: rows with `Quantity <= 0`.
+    hints:
+      - "`read_csv_auto(path, types={'Invoice': 'VARCHAR', 'StockCode': 'VARCHAR'})` keeps invoice numbers as text."
+      - "`COUNT(*) FILTER (WHERE ...)` counts the rows meeting a condition."
+      - "`con.sql(query).df()` returns a pandas DataFrame."
+    explanation: |
+      Invoice numbers look numeric but cancellations start with `C`, so they must be text. Rows without a
+      customer cannot be followed over time; negative quantities are returns. All three are normal in
+      transaction data and each needs a decision before counting anything.
+    starter: |
+      import duckdb
+      import pandas as pd
+      con = duckdb.connect()
+      overview = None
+    solution: |
+      import duckdb
+      import pandas as pd
+      con = duckdb.connect()
+      con.sql("""
+          CREATE OR REPLACE VIEW tx AS
+          SELECT * FROM read_csv_auto('/data/online-retail-sample/transactions.csv',
+                                      types = {'Invoice': 'VARCHAR', 'StockCode': 'VARCHAR'})
+      """)
+      overview = con.sql("""
+          SELECT
+            COUNT(*) AS n_rows,
+            COUNT(*) FILTER (WHERE CustomerID IS NULL) AS missing_customer,
+            COUNT(DISTINCT Invoice) FILTER (WHERE Invoice LIKE 'C%') AS cancelled_invoices,
+            COUNT(*) FILTER (WHERE Quantity <= 0) AS nonpositive_qty
+          FROM tx
+      """).df()
+    checks:
+      - kind: columns
+        name: overview
+        columns: [n_rows, missing_customer, cancelled_invoices, nonpositive_qty]
+      - kind: compare_object
+        name: overview
+  - id: s2
+    title: Keep real purchases by known customers
+    task: |
+      Create (or replace) a view `sales` with the rows of `tx` that have a `CustomerID`, are not
+      cancellations, and have positive `Quantity` and `Price`. Store the number of rows in `n_sales`, the
+      number of distinct customers in `n_customers` and total revenue (`Quantity * Price`) in `revenue`.
+    hints:
+      - "`Invoice NOT LIKE 'C%'` removes cancellations."
+      - "`con.sql(...).fetchone()` returns the first row as a tuple."
+    explanation: |
+      Retention is about people, so rows without a customer go. Cancellations and returns are not
+      purchases: a customer whose only activity in a month is a refund has not "come back". Price 0 rows
+      are adjustments and samples.
+    starter: |
+      n_sales = n_customers = revenue = None
+    solution: |
+      con.sql("""
+          CREATE OR REPLACE VIEW sales AS
+          SELECT * FROM tx
+          WHERE CustomerID IS NOT NULL
+            AND Invoice NOT LIKE 'C%'
+            AND Quantity > 0
+            AND Price > 0
+      """)
+      n_sales, n_customers, revenue = con.sql("""
+          SELECT COUNT(*), COUNT(DISTINCT CustomerID), SUM(Quantity * Price) FROM sales
+      """).fetchone()
+    checks:
+      - kind: compare_object
+        name: n_sales
+      - kind: compare_object
+        name: n_customers
+      - kind: compare_object
+        name: revenue
+        options: { tolerance: 1.0e-6 }
+  - id: s3
+    title: Cohorts in SQL
+    task: |
+      Write one query, with CTEs, that returns `cohort_counts` with columns:
+
+      - `cohort`: the first day of the month of the customer's first purchase,
+      - `month_number`: months since the cohort month (0 for the first month),
+      - `customers`: the number of customers of that cohort who bought in that month.
+
+      Count each customer at most once per month. Sort by cohort and month number.
+    hints:
+      - "First CTE: distinct (CustomerID, month) pairs with `date_trunc('month', InvoiceDate)`."
+      - "Second CTE: each customer's first month with MIN. Join them and use `date_diff('month', cohort, month)`."
+    explanation: |
+      Two CTEs keep the logic readable: activity months per customer, and each customer's cohort. The
+      join labels every activity month with its cohort. `DISTINCT` matters: a customer placing three
+      orders in March counts once in March.
+    starter: |
+      cohort_counts = con.sql("""
+          SELECT date_trunc('month', InvoiceDate) AS cohort, COUNT(DISTINCT CustomerID) AS customers
+          FROM sales GROUP BY 1
+      """).df()
+    solution: |
+      cohort_counts = con.sql("""
+          WITH activity AS (
+            SELECT DISTINCT CustomerID, date_trunc('month', InvoiceDate) AS month
+            FROM sales
+          ),
+          firsts AS (
+            SELECT CustomerID, MIN(month) AS cohort
+            FROM activity
+            GROUP BY CustomerID
+          )
+          SELECT f.cohort, date_diff('month', f.cohort, a.month) AS month_number, COUNT(*) AS customers
+          FROM activity a
+          JOIN firsts f USING (CustomerID)
+          GROUP BY f.cohort, month_number
+          ORDER BY f.cohort, month_number
+      """).df()
+    checks:
+      - kind: columns
+        name: cohort_counts
+        columns: [cohort, month_number, customers]
+      - kind: compare_object
+        name: cohort_counts
+        options: { ignore_row_order: true, ignore_index: true }
+  - id: s4
+    title: From counts to a retention table
+    task: |
+      In pandas, turn `cohort_counts` into `retention`: one row per cohort (the index), one column per
+      month number, holding the share of the cohort's customers active that month. A missing cell means
+      two different things: if the month falls on or before December 2011, nobody came back (fill it
+      with 0); if it falls after, the month was never observed (leave NaN).
+
+      Then store in `m1_retention` the share of all customers, across cohorts that could be observed one
+      month later (cohorts up to November 2011), who bought again in their second month.
+    hints:
+      - "`pivot(index=\"cohort\", columns=\"month_number\", values=\"customers\")`, then divide each row by its month 0 value."
+      - "A cell is observable when cohort month + month_number <= December 2011: compare `cohort.dt.to_period(\"M\") + k` with `pd.Period(\"2011-12\", \"M\")`."
+    explanation: |
+      The pivot leaves NaN wherever no row existed, and that hides two cases. Treating unobserved months as
+      zero would make recent cohorts look terrible; treating "nobody came back" as missing would drop
+      exactly the bad months from an average and flatter retention. About 22% of new customers buy again
+      in their second month. December 2011 is only partly observed (the data end on 9 December), so its
+      column is an undercount.
+    starter: |
+      retention = cohort_counts.pivot(index="cohort", columns="month_number", values="customers")
+      m1_retention = None
+    solution: |
+      counts = cohort_counts.pivot(index="cohort", columns="month_number", values="customers")
+      sizes = counts[0]
+      retention = counts.div(sizes, axis=0)
+      last = pd.Period("2011-12", "M")
+      cohort_period = pd.Series(retention.index, index=retention.index).dt.to_period("M")
+      for k in retention.columns:
+          observable = (cohort_period + int(k)) <= last
+          retention.loc[observable, k] = retention.loc[observable, k].fillna(0.0)
+      eligible = cohort_period <= pd.Period("2011-11", "M")
+      m1_retention = float(counts.loc[eligible, 1].fillna(0).sum() / sizes[eligible].sum())
+    checks:
+      - kind: compare_object
+        name: retention
+        options: { tolerance: 1.0e-9 }
+        hint: "Fill 0 only in observable cells (cohort month plus month number up to December 2011); leave later cells NaN."
+      - kind: compare_object
+        name: m1_retention
+        options: { tolerance: 1.0e-9 }
+        hint: "Divide returning customers by the size of every cohort up to November 2011, including cohorts where nobody came back."
+  - id: q1
+    type: interpret
+    title: The loyal December 2009 cohort
+    question: |
+      The December 2009 cohort (60 customers) keeps 30 to 40% of its customers active almost every month,
+      far above every later cohort. Which explanation fits best?
+    choices:
+      - text: "The data start in December 2009, so long-standing customers who bought before then all appear to be new that month. This cohort mixes truly new customers with the shop's established regulars."
+        correct: true
+        why: "Left-censoring: a first purchase in the data is not a first purchase in reality for customers older than the data."
+      - text: "The shop ran an excellent Christmas campaign in 2009 that attracted unusually loyal customers."
+        correct: false
+        why: "Possible in principle, but the cohort is three times larger than the next ones and averages 17 invoices per customer against 4 for later cohorts, which points to regulars, not a campaign."
+      - text: "Small cohorts are noisy, so the difference is chance."
+        correct: false
+        why: "Sixty customers retained at 30 to 40% month after month is far outside the noise of cohorts retaining 10 to 20%."
+  - id: s5
+    title: One chart for the owner
+    task: |
+      Compute `curve`, the average retention for month numbers 1 to 12, weighting each cohort by its size
+      and using only observable cells, and excluding the December 2009 cohort. Plot it as a line with
+      markers (month number on x, retention on y) and give the chart a title that states the finding.
+    hints:
+      - "Weighted average = sum of returning customers / sum of sizes of the cohorts observable at that month."
+      - "`ax.plot(curve.index, curve.values, marker=\"o\")`, then `ax.set_title(...)`."
+    explanation: |
+      Without the censored cohort, roughly one customer in five or six is back in any given month, and the
+      curve is fairly flat after the first month: customers who return tend to keep returning. With about
+      15 customers per cohort the month-to-month wiggles are noise; say so to the owner.
+    starter: |
+      import matplotlib.pyplot as plt
+      curve = None
+      fig, ax = plt.subplots()
+    solution: |
+      import matplotlib.pyplot as plt
+      later = retention.index > pd.Timestamp("2009-12-01")
+      cnt = retention.loc[later].mul(sizes[later], axis=0)
+      months = list(range(1, 13))
+      curve = pd.Series(
+          [cnt[k].sum() / sizes[later][cnt[k].notna()].sum() for k in months],
+          index=months,
+      )
+      fig, ax = plt.subplots(figsize=(7, 4))
+      ax.plot(curve.index, curve.values, marker="o")
+      ax.set_ylim(0, 0.5)
+      ax.set_xlabel("Months after first purchase")
+      ax.set_ylabel("Share of cohort buying")
+      ax.set_title("About one new customer in five is back in any later month")
+    checks:
+      - kind: compare_object
+        name: curve
+        options: { tolerance: 1.0e-9 }
+      - kind: plot
+        expect:
+          geoms: [line]
+          labels: [title]
+  - id: q2
+    type: choose
+    title: What should the owner do with this?
+    question: |
+      Which recommendation follows from the analysis?
+    choices:
+      - text: "Most first-time buyers never come back, but those who do keep buying; test a second-purchase offer in the first month on a random half of new customers and compare cohorts."
+        correct: true
+        why: "It acts on the biggest drop (month 0 to month 1) and proposes a test, because the cohorts alone cannot say what causes returns."
+      - text: "Retention is 35%, which is excellent; no action is needed."
+        correct: false
+        why: "That figure comes from the censored December 2009 cohort."
+      - text: "Stop acquiring new customers, since they rarely return."
+        correct: false
+        why: "Returning customers all started as new customers; the data say retention matters, not that acquisition is useless."
+conclusion_prompt: |
+  Write 3 to 5 sentences for the shop owner: how many new customers come back, when, how sure you are,
+  and what you would try next.
+model_conclusion: |
+  About 22% of first-time customers buy again in the month after their first order, and in any later
+  month roughly one in five of a cohort is active, a fairly flat curve: customers who come back tend to
+  stay. The biggest loss is right after the first purchase, so that is where an offer or a follow-up
+  email has the most room to help; test it on a random half of new customers before rolling it out. The
+  sample has only 398 customers, about 15 per monthly cohort, so differences between individual cohorts
+  are mostly noise. The first cohort (December 2009) looks far more loyal only because it contains
+  regulars who bought before the data begin, so I left it out of the averages.

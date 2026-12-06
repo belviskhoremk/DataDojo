@@ -1,0 +1,33 @@
+id: r-df-indexing-002
+title: Column extraction keeps or drops the frame
+language: r
+type: choose
+module: F2
+skills:
+- r.df_indexing
+- r.dataframes
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 2
+prompt: '`df` is a tibble with columns `a` and `b`. Which expression returns a plain vector rather than a tibble?'
+choices:
+- text: '`df["a"]`'
+  correct: false
+  why: Single brackets with one name return a tibble with one column.
+- text: '`df[, "a"]`'
+  correct: false
+  why: For a tibble this still returns a one-column tibble (a base data.frame would drop to a vector, which is a classic inconsistency).
+- text: '`df[["a"]]`'
+  correct: true
+  why: Double brackets extract the column itself, like `df$a`.
+- text: '`dplyr::select(df, a)`'
+  correct: false
+  why: '`select()` always returns a data frame. Use `dplyr::pull(df, a)` for a vector.'
+explanation: |
+  A data frame is a list of columns, so the list rules apply: `[` returns a smaller data frame and
+  `[[` or `$` returns one column as a vector.
+other_language:
+  python: |
+    df[["a"]]  # DataFrame
+    df["a"]    # Series (note: the bracket meanings are reversed compared with R)

@@ -1,0 +1,31 @@
+---
+title: "Development in West Africa since 2000"
+subtitle: "A data briefing"
+author: "Your name"
+format:
+  html:
+    toc: false
+execute:
+  echo: false
+  warning: false
+---
+
+```{r}
+suppressPackageStartupMessages({library(dplyr); library(ggplot2)})
+for (f in list.files("R", pattern = "\\.R$", full.names = TRUE)) source(f)
+wdi <- read_wdi("data/raw/wdi_long.csv")
+```
+
+## Key messages
+
+<!-- Three bullet points a donor remembers. -->
+
+## Electricity and internet
+
+## Child mortality
+
+## Income: why a log scale
+
+## Data and caveats
+
+Source: The World Bank, World Development Indicators (CC BY 4.0).

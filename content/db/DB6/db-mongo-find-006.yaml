@@ -1,0 +1,30 @@
+id: db-mongo-find-006
+title: The three most expensive trips in Lomé
+type: db
+sandbox: mongo
+module: DB6
+skills:
+- mongo.crud
+difficulty: 2
+estimated_minutes: 4
+fixture: mongo/rides.json
+sources:
+  course:
+  - 'Chapter 2: MongoDB'
+  docs:
+  - https://www.mongodb.com/docs/manual/reference/method/cursor.sort/
+prompt: |
+  Return the three trips in Lomé with the highest fare, highest first. Return `_id` and `fare` only.
+starter: |
+  db.trips.find({ city: "Lomé" }, { fare: 1 }).limit(3)
+solution: |
+  db.trips.find({ city: "Lomé" }, { fare: 1 }).sort({ fare: -1 }).limit(3)
+checks:
+- kind: mongo_result
+hints:
+- '`limit` without `sort` keeps whichever documents come first, which is not a ranking.'
+explanation: |
+  The cursor applies `sort` before `limit`, whatever order you chain them in. Without a sort, "the first three"
+  is the storage order, which no query should rely on.
+other_language:
+  sql: SELECT _id, fare FROM trips WHERE city = 'Lomé' ORDER BY fare DESC LIMIT 3;

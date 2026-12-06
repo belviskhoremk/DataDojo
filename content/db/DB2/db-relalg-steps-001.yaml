@@ -1,0 +1,29 @@
+id: db-relalg-steps-001
+title: Step by step
+type: db
+sandbox: relalg
+module: DB2
+skills:
+- relalg.trees
+- relalg.joins
+difficulty: 2
+estimated_minutes: 5
+fixture: relalg/campus.json
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Using named intermediate results (`T := expr;`), return the `title` of CS courses taken by first-year students.
+solution: |
+  FirstYear := π[sid](σ[year = 1](Student));
+  CS := σ[dept = 'CS'](Course);
+  π[title](FirstYear ⋈ Enrolled ⋈ CS)
+checks:
+- kind: code_uses
+  pattern: :=|←
+  message: Name at least one intermediate result with :=.
+hints:
+- Each assignment ends with a semicolon; the last line is the result.
+explanation: |
+  Assignments make long expressions readable and let you inspect each step (open the query tree). They do not
+  change the meaning: substituting each name by its expression gives the single-expression form.

@@ -1,0 +1,6 @@
+{
+ "description": "Links between six pages of a small web shop (directed). Every page links somewhere.",
+ "directed": true,
+ "vertices": ["home", "shop", "blog", "help", "cart", "checkout"],
+ "edges": [["home", "shop"], ["home", "blog"], ["home", "help"], ["shop", "cart"], ["shop", "home"], ["blog", "shop"], ["blog", "home"], ["help", "home"], ["cart", "checkout"], ["checkout", "home"]]
+}

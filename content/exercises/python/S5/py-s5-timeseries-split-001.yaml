@@ -1,0 +1,46 @@
+id: py-s5-timeseries-split-001
+title: Never train on the future
+language: python
+type: write
+module: S5
+skills:
+- ml.cv
+- ml.leakage
+tracks:
+- B
+- D
+difficulty: 2
+estimated_minutes: 4
+interview: true
+packages:
+- pandas
+- scikit-learn
+datasets:
+- bike-sharing
+prompt: |
+  The bike data are daily and in date order. Create `tscv = TimeSeriesSplit(n_splits=5)` and store, for
+  each fold, the tuple `(len(train_idx), len(test_idx), train_idx.max() < test_idx.min())` in a list
+  `folds`.
+setup: |
+  import pandas as pd
+  from sklearn.model_selection import TimeSeriesSplit
+  bike = pd.read_csv("/data/bike-sharing/day.csv")
+starter: |
+  tscv = None
+  folds = []
+solution: |
+  tscv = TimeSeriesSplit(n_splits=5)
+  folds = [(len(tr), len(te), bool(tr.max() < te.min())) for tr, te in tscv.split(bike)]
+checks:
+- kind: compare_object
+  name: folds
+hints:
+- '`for train_idx, test_idx in tscv.split(bike):` yields index arrays.'
+explanation: |
+  Each fold trains on everything before a cut-off and tests on the next 121 days, and the training
+  window grows. Shuffled K-fold on time series lets the model learn from days after the ones it is
+  tested on, so scores come out optimistic. Features need the same discipline: lags and rolling means
+  only from the past.
+other_language:
+  r: |
+    folds <- rsample::rolling_origin(bike, initial = 126, assess = 121, skip = 120, cumulative = TRUE)

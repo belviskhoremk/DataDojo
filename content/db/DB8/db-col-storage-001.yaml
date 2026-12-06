@@ -1,0 +1,30 @@
+id: db-col-storage-001
+title: Which query wins with columnar storage?
+type: choose
+language: sql
+module: DB8
+skills:
+- col.storage
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+sources:
+  course:
+  - 'Chapter 4: Column-oriented, HBase'
+prompt: |
+  A table of 500 million trips has 40 columns. Which query benefits most from column-oriented storage
+  compared with row-oriented storage?
+choices:
+- text: The average fare per city over all trips.
+  correct: true
+  why: It reads 2 of 40 columns over every row; a column store reads only those two columns, compressed.
+- text: Fetch every column of trip 81234567 by its primary key.
+  correct: false
+  why: A point lookup of a whole row is the row store's strength; a column store must touch 40 column files.
+- text: Insert one new trip.
+  correct: false
+  why: Single-row inserts are slower in column stores, which write to every column.
+explanation: |
+  Analytical queries (few columns, many rows) favour columns: less I/O, better compression, vectorised
+  execution. Transactional workloads (whole rows, few of them) favour rows. That is the OLAP versus OLTP split.

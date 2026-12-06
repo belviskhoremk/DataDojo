@@ -1,0 +1,30 @@
+id: db-sql-like-001
+title: Everything about chains
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.filtering
+- sql.dialects
+difficulty: 1
+estimated_minutes: 3
+fixture: sql/shop.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Return `product_id` and `name` of products whose name contains the word "chain", in any letter case.
+starter: |
+  SELECT product_id, name
+  FROM product
+  WHERE name LIKE '%chain%';
+solution_sql: |
+  SELECT product_id, name
+  FROM product
+  WHERE LOWER(name) LIKE '%chain%';
+hints:
+- LIKE is case sensitive. Compare a lower-cased version of the name.
+explanation: |
+  `%` matches any sequence of characters, `_` exactly one. LIKE compares case-sensitively in PostgreSQL, so
+  normalise the case first. PostgreSQL also offers ILIKE, which is not standard.
+dialect_note: Oracle has no ILIKE; use LOWER(name) LIKE '%chain%' or REGEXP_LIKE(name, 'chain', 'i').

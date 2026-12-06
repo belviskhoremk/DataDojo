@@ -1,0 +1,59 @@
+module: DB10
+cards:
+- id: card-db10-bsp
+  front: What are the three phases of a BSP superstep?
+  back: Local computation, communication (send messages), barrier synchronisation. Messages are delivered in the next superstep.
+  skills:
+  - pregel.bsp
+  interview: true
+- id: card-db10-think
+  front: What does "think like a vertex" mean?
+  back: Write one compute function run by every active vertex, reading its value and incoming messages and sending messages
+    along edges.
+  skills:
+  - pregel.bsp
+- id: card-db10-halt
+  front: When does a Pregel job end?
+  back: When every vertex has voted to halt and no message is in flight.
+  skills:
+  - pregel.halting
+  interview: true
+- id: card-db10-wake
+  front: What happens to a halted vertex that receives a message?
+  back: It becomes active again in the next superstep.
+  skills:
+  - pregel.halting
+- id: card-db10-sendchange
+  front: Why send only when the value changes?
+  back: Otherwise vertices keep waking each other and the job never converges; it also cuts messages.
+  skills:
+  - pregel.halting
+  interview: true
+- id: card-db10-sssp
+  front: Pregel single-source shortest paths in one sentence.
+  back: Each vertex keeps the minimum distance heard and, when it improves, sends distance plus edge weight to its neighbours.
+  skills:
+  - pregel.algorithms
+  interview: true
+- id: card-db10-cc
+  front: How do you find connected components in Pregel?
+  back: Label each vertex with its id; adopt the smallest label heard and forward it when it drops.
+  skills:
+  - pregel.algorithms
+- id: card-db10-pagerank
+  front: PageRank update in Pregel.
+  back: rank = (1 - d)/N + d * sum(incoming); then send rank / out_degree to each neighbour.
+  skills:
+  - pregel.algorithms
+  interview: true
+- id: card-db10-combiner
+  front: When is a Pregel combiner valid?
+  back: When compute only needs the combined value and the operation is commutative and associative (min, sum, or).
+  skills:
+  - pregel.combiners
+  interview: true
+- id: card-db10-aggregator
+  front: What is a Pregel aggregator?
+  back: A global reduction of values from all vertices (sum, min, max...) visible to every vertex in the next superstep.
+  skills:
+  - pregel.combiners

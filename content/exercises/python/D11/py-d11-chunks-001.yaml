@@ -1,0 +1,50 @@
+id: py-d11-chunks-001
+title: Revenue per country, chunk by chunk
+language: python
+type: write
+module: D11
+skills:
+- scale.chunking
+- group.summarise
+tracks:
+- A
+- C
+difficulty: 3
+estimated_minutes: 6
+packages:
+- pandas
+datasets:
+- online-retail-sample
+prompt: |
+  Pretend the shop file does not fit in memory. Read it in chunks of 10,000 rows with
+  `pd.read_csv(..., chunksize=10_000)`, compute revenue (`Quantity * Price`) per `Country` in each chunk,
+  and combine the chunk results into `revenue`, a Series indexed by country with the total revenue,
+  sorted from highest to lowest.
+setup: |
+  import pandas as pd
+starter: |
+  revenue = None
+solution: |
+  parts = []
+  for chunk in pd.read_csv("/data/online-retail-sample/transactions.csv", chunksize=10_000):
+      chunk_rev = (chunk["Quantity"] * chunk["Price"]).groupby(chunk["Country"]).sum()
+      parts.append(chunk_rev)
+  revenue = pd.concat(parts).groupby(level=0).sum().sort_values(ascending=False)
+checks:
+- kind: compare_object
+  name: revenue
+  options:
+    tolerance: 1.0e-06
+    check_types: false
+- kind: code_uses
+  pattern: chunksize
+  message: Read the file with `chunksize=10_000` and combine partial results.
+hints:
+- Collect each chunk's per-country sums in a list, then `pd.concat(...).groupby(level=0).sum()`.
+explanation: |
+  Sums and counts combine across chunks: the total is the sum of partial totals. A mean must be built
+  from a summed numerator and a summed count, not by averaging chunk means. Medians and distinct counts do
+  not combine at all from partial results. The United Kingdom accounts for most of the revenue.
+other_language:
+  r: |
+    readr::read_csv_chunked(path, readr::DataFrameCallback$new(function(x, pos) summarise(x, revenue = sum(Quantity * Price), .by = Country)), chunk_size = 10000)

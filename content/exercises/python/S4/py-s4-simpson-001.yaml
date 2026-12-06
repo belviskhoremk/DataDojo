@@ -1,0 +1,52 @@
+id: py-s4-simpson-001
+title: A slope that changes sign
+language: python
+type: write
+module: S4
+skills:
+- model.linear
+- model.interpret
+tracks:
+- A
+- B
+- C
+difficulty: 3
+estimated_minutes: 5
+interview: true
+packages:
+- pandas
+- statsmodels
+datasets:
+- penguins
+prompt: |
+  Store the slope of `bill_depth_mm` on `bill_length_mm` across all penguins in `slope_all`, and the
+  slope after adjusting for species (`+ C(species)`) in `slope_within`.
+setup: |
+  import pandas as pd
+  import statsmodels.formula.api as smf
+  penguins = pd.read_csv("/data/penguins/penguins.csv")
+starter: |
+  slope_all = None
+  slope_within = None
+solution: |
+  slope_all = smf.ols("bill_depth_mm ~ bill_length_mm", data=penguins).fit().params["bill_length_mm"]
+  slope_within = smf.ols("bill_depth_mm ~ bill_length_mm + C(species)", data=penguins).fit().params["bill_length_mm"]
+checks:
+- kind: compare_object
+  name: slope_all
+  options:
+    tolerance: 1.0e-06
+- kind: compare_object
+  name: slope_within
+  options:
+    tolerance: 1.0e-06
+hints:
+- Fit two models and read the same coefficient from each.
+explanation: |
+  Overall, longer bills are shallower (slope -0.09); within each species they are deeper (+0.20). This
+  is Simpson's paradox: Gentoos have long but shallow bills, so pooling species creates a negative
+  trend that holds inside no species. Ask which comparison answers your question, and draw the groups.
+other_language:
+  r: |
+    slope_all <- coef(lm(bill_depth_mm ~ bill_length_mm, penguins))[["bill_length_mm"]]
+    slope_within <- coef(lm(bill_depth_mm ~ bill_length_mm + species, penguins))[["bill_length_mm"]]

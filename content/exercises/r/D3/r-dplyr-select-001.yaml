@@ -1,0 +1,52 @@
+id: r-dplyr-select-001
+title: Keep the measurement columns
+language: r
+type: write
+module: D3
+skills:
+- transform.select
+tracks:
+- A
+difficulty: 1
+estimated_minutes: 3
+packages:
+- dplyr
+- readr
+datasets:
+- penguins
+sources:
+  course:
+  - 'Data wrangling with dplyr: selection and transformation'
+  r4ds:
+  - 3
+prompt: |
+  Create `measures` with `species`, then every column whose name ends in `_mm`, in their original order.
+  Use a selection helper rather than typing the three names.
+setup: |
+  library(dplyr)
+  penguins <- readr::read_csv("/data/penguins/penguins.csv", show_col_types = FALSE)
+starter: |
+  measures <- penguins
+solution: |
+  measures <- penguins |> select(species, ends_with("_mm"))
+checks:
+- kind: columns
+  name: measures
+  columns:
+  - species
+  - bill_length_mm
+  - bill_depth_mm
+  - flipper_length_mm
+- kind: compare_object
+  name: measures
+- kind: code_uses
+  pattern: ends_with|matches|contains
+  message: Use a tidyselect helper such as `ends_with("_mm")`.
+hints:
+- Helpers include `starts_with()`, `ends_with()`, `contains()` and `where()`.
+explanation: |
+  Selection helpers describe columns by pattern or type, so the code keeps working when a new `_mm`
+  column appears and documents why those columns were chosen.
+other_language:
+  python: |
+    measures = penguins[["species"] + [c for c in penguins.columns if c.endswith("_mm")]]

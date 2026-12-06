@@ -1,0 +1,29 @@
+id: db-relalg-max-001
+title: The best grade without aggregation
+type: db
+sandbox: relalg
+module: DB2
+skills:
+- relalg.set_ops
+- relalg.joins
+difficulty: 4
+estimated_minutes: 8
+interview: true
+fixture: relalg/campus.json
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Basic relational algebra has no MAX. Return the `sid` and `grade` of the enrolment(s) with the highest grade.
+solution: |
+  A := ρ[A(s1, c1, g1)](Enrolled);
+  B := ρ[B(s2, c2, g2)](Enrolled);
+  Beaten := ρ[Beaten(sid, cid, grade)](π[s1, c1, g1](A ⋈[g1 < g2] B));
+  π[sid, grade](Enrolled − Beaten)
+hints:
+- A grade is the maximum if no other grade is larger.
+- Find the enrolments beaten by some other enrolment, then subtract them.
+explanation: |
+  "Maximum" is rewritten as "not smaller than any": a self theta join finds every enrolment that is beaten, and
+  difference removes them. Extended algebras add an aggregation operator γ, and SQL has MAX, but this trick is
+  how such questions are answered in pure algebra.

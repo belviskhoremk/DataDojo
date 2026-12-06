@@ -1,0 +1,64 @@
+module: T1
+cards:
+- id: card-t1-decision
+  front: The most useful framing question?
+  back: '"What would you do differently if the answer were A rather than B?" It sets the needed precision, deadline
+    and format.'
+  skills:
+  - think.framing
+  tracks:
+  - A
+  - B
+  - C
+  - D
+- id: card-t1-restate
+  front: What does a well-framed question contain?
+  back: A population, a metric, a comparison (against what?), a time window and the decision it informs.
+  skills:
+  - think.framing
+  tracks:
+  - A
+  - B
+  - C
+  - D
+- id: card-t1-goodhart
+  front: Goodhart's law?
+  back: When a measure becomes a target, it ceases to be a good measure. Pair target metrics with guardrail metrics.
+  skills:
+  - think.metrics
+  tracks:
+  - A
+  - B
+  - C
+  - D
+- id: card-t1-denominator
+  front: Two teams report different on-time rates from the same data. First suspect?
+  back: Different denominators or treatment of missing outcomes (cancelled flights counted or not).
+  skills:
+  - think.metrics
+  tracks:
+  - A
+  - B
+  - C
+  - D
+- id: card-t1-eda-order
+  front: First checks on a new dataset?
+  back: What one row is and whether the key is unique; types; missing and impossible values; distributions and category
+    counts; totals reconciled with a known figure.
+  skills:
+  - think.eda_checklist
+  tracks:
+  - A
+  - B
+  - C
+  - D
+- id: card-t1-describe
+  front: What does `df.describe()` hide?
+  back: Non-numeric columns (including numbers read as text) and missing values (count is non-missing only).
+  skills:
+  - think.eda_checklist
+  tracks:
+  - A
+  - B
+  - C
+  - D

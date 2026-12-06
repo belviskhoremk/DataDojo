@@ -1,0 +1,258 @@
+id: lab-bike-weather
+title: How much does the weather drive bike rentals?
+usecase: bike-sharing-weather
+language: both
+tracks: [B, D]
+modules: [D3, D4, V1, V3, S4]
+skills: [transform.mutate, group.summarise, viz.choose_relationship, model.linear, model.interpret]
+estimated_minutes: 60
+datasets: [bike-sharing]
+packages:
+  r: [readr, dplyr, ggplot2]
+  python: [pandas, numpy, matplotlib]
+context: |
+  The operations manager of a bike-sharing system plans how many bikes to put on the street each day. They
+  ask: how much of the day-to-day variation comes from temperature and weather, how different are casual
+  and registered riders, and could a simple model give a useful number for tomorrow?
+
+  You will decode the data, compare user groups, fit a simple linear model of rentals on temperature, and
+  see why a model fitted across two years needs care when the system itself is growing.
+steps:
+  - id: s1
+    title: Load and decode
+    task: |
+      Read `/data/bike-sharing/day.csv` into `day`. Create `bikes` with all columns of `day` plus:
+
+      - `temp_c`: temperature in °C (`temp` is normalised: multiply by 41),
+      - `season_name`: "winter", "spring", "summer", "autumn" for `season` 1 to 4,
+      - `year`: 2011 for `yr == 0`, 2012 for `yr == 1`.
+    hints:
+      - "A lookup vector or dict indexed by the code is a clean way to decode."
+    explanation: |
+      Codes and normalised values are convenient for storage, but every chart and table for a reader needs
+      units and names. Decode once, near the start.
+    r:
+      starter: |
+        library(dplyr)
+        library(ggplot2)
+        day <- NULL
+        bikes <- NULL
+      solution: |
+        library(dplyr)
+        library(ggplot2)
+        day <- readr::read_csv("/data/bike-sharing/day.csv", show_col_types = FALSE)
+        bikes <- day |>
+          mutate(temp_c = temp * 41,
+                 season_name = c("winter", "spring", "summer", "autumn")[season],
+                 year = 2011 + yr)
+      checks:
+        - kind: columns
+          name: bikes
+          columns: [temp_c, season_name, year]
+          mode: at_least
+        - kind: compare_object
+          name: bikes
+          options: { tolerance: 1.0e-9 }
+    python:
+      starter: |
+        import numpy as np
+        import pandas as pd
+        import matplotlib.pyplot as plt
+        day = None
+        bikes = None
+      solution: |
+        import numpy as np
+        import pandas as pd
+        import matplotlib.pyplot as plt
+        day = pd.read_csv("/data/bike-sharing/day.csv")
+        bikes = day.assign(
+            temp_c=day["temp"] * 41,
+            season_name=day["season"].map({1: "winter", 2: "spring", 3: "summer", 4: "autumn"}),
+            year=2011 + day["yr"],
+        )
+      checks:
+        - kind: columns
+          name: bikes
+          columns: [temp_c, season_name, year]
+          mode: at_least
+        - kind: compare_object
+          name: bikes
+          options: { tolerance: 1.0e-9 }
+  - id: s2
+    title: Casual versus registered
+    task: |
+      Create `by_daytype`: mean `casual` and mean `registered` rentals for working days and other days
+      (`workingday` 1 or 0), one row per value of `workingday`, sorted by it.
+    hints:
+      - "Summarise two columns by one group."
+    explanation: |
+      Registered users ride more on working days (commuting), casual users on weekends and holidays (leisure).
+      Any model of total rentals mixes these two behaviours.
+    r:
+      starter: |
+        by_daytype <- NULL
+      solution: |
+        by_daytype <- bikes |>
+          summarise(casual = mean(casual), registered = mean(registered), .by = workingday) |>
+          arrange(workingday)
+      checks:
+        - kind: compare_object
+          name: by_daytype
+          options: { tolerance: 1.0e-9 }
+    python:
+      starter: |
+        by_daytype = None
+      solution: |
+        by_daytype = (bikes.groupby("workingday", as_index=False)[["casual", "registered"]].mean()
+                      .sort_values("workingday").reset_index(drop=True))
+      checks:
+        - kind: compare_object
+          name: by_daytype
+          options: { tolerance: 1.0e-9 }
+  - id: s3
+    title: Look before you model
+    task: |
+      Plot daily rentals `cnt` (y) against `temp_c` (x) as points coloured by `year`, with a title that
+      states what you see. In R, store the plot in `p` (convert year to a factor for discrete colours).
+    hints:
+      - "R: `aes(temp_c, cnt, colour = factor(year))`."
+      - "Python: loop over years and call `ax.scatter` once per year with a label."
+    r:
+      starter: |
+        p <- ggplot(bikes, aes(temp_c, cnt)) + geom_point()
+        p
+      solution: |
+        p <- ggplot(bikes, aes(temp_c, cnt, colour = factor(year))) +
+          geom_point(alpha = 0.6) +
+          labs(title = "Warmer days bring more riders, and 2012 is higher at every temperature",
+               x = "Temperature (°C)", y = "Rentals per day", colour = "Year")
+        p
+      checks:
+        - kind: plot
+          object: p
+          expect:
+            geoms: [point]
+            aes: { x: temp_c, y: cnt }
+            labels: [title]
+    python:
+      starter: |
+        fig, ax = plt.subplots()
+      solution: |
+        fig, ax = plt.subplots(figsize=(6.5, 4))
+        for year, g in bikes.groupby("year"):
+            ax.scatter(g["temp_c"], g["cnt"], s=10, alpha=0.6, label=str(year))
+        ax.legend(title="Year")
+        ax.set_xlabel("Temperature (°C)")
+        ax.set_ylabel("Rentals per day")
+        ax.set_title("Warmer days bring more riders, and 2012 is higher at every temperature")
+      checks:
+        - kind: plot
+          expect:
+            geoms: [point]
+            labels: [title]
+  - id: s4
+    title: A simple linear model
+    task: |
+      Fit a linear regression of `cnt` on `temp_c` over all days. Store the slope (extra rentals per
+      additional °C) in `slope` and the R squared in `r2`.
+    hints:
+      - "R: `fit <- lm(cnt ~ temp_c, data = bikes)`; `coef(fit)[[\"temp_c\"]]`, `summary(fit)$r.squared`."
+      - "Python: `np.polyfit(x, y, 1)` returns slope then intercept; R squared is the squared correlation for one predictor."
+    explanation: |
+      Each extra degree goes with about 162 more rentals per day, and temperature alone explains about 39%
+      of the variation. The relationship is not linear at the top: on the hottest days rentals level off or
+      drop.
+    r:
+      starter: |
+        slope <- NA
+        r2 <- NA
+      solution: |
+        fit <- lm(cnt ~ temp_c, data = bikes)
+        slope <- coef(fit)[["temp_c"]]
+        r2 <- summary(fit)$r.squared
+      checks:
+        - kind: value_range
+          name: slope
+          min: 161.5
+          max: 162.5
+        - kind: value_range
+          name: r2
+          min: 0.39
+          max: 0.40
+    python:
+      starter: |
+        slope = None
+        r2 = None
+      solution: |
+        slope, intercept = np.polyfit(bikes["temp_c"], bikes["cnt"], 1)
+        r2 = float(np.corrcoef(bikes["temp_c"], bikes["cnt"])[0, 1] ** 2)
+      checks:
+        - kind: value_range
+          name: slope
+          min: 161.5
+          max: 162.5
+        - kind: value_range
+          name: r2
+          min: 0.39
+          max: 0.40
+  - id: s5
+    title: Growth hides inside the model
+    task: |
+      Fit the same model separately for each year. Store `slopes`: one row per `year` with columns `year`
+      and `slope`, sorted by year.
+    hints:
+      - "R: `summarise(slope = coef(lm(cnt ~ temp_c))[[2]], .by = year)`."
+      - "Python: loop over `groupby(\"year\")` and call `np.polyfit` for each group."
+    explanation: |
+      The slope is about 137 in 2011 and 177 in 2012: the system grew, so each degree is worth more riders in
+      the second year. A single model over both years mixes growth with weather. For a forecast, model the
+      trend explicitly or use recent data.
+    r:
+      starter: |
+        slopes <- NULL
+      solution: |
+        slopes <- bikes |>
+          summarise(slope = coef(lm(cnt ~ temp_c))[[2]], .by = year) |>
+          arrange(year)
+      checks:
+        - kind: compare_object
+          name: slopes
+          options: { tolerance: 1.0e-6 }
+    python:
+      starter: |
+        slopes = None
+      solution: |
+        slopes = pd.DataFrame(
+            [{"year": y, "slope": np.polyfit(g["temp_c"], g["cnt"], 1)[0]} for y, g in bikes.groupby("year")]
+        )
+      checks:
+        - kind: compare_object
+          name: slopes
+          options: { tolerance: 1.0e-6 }
+  - id: q1
+    type: interpret
+    title: What can the manager do with this?
+    question: |
+      The model over both years gives about 162 extra rentals per °C with R squared 0.39. Which statement
+      is the most useful and honest for the operations manager?
+    choices:
+      - text: "Temperature is a strong driver, but it explains less than half of the day-to-day variation, and the effect grew with the system. Use it as one input, alongside recent levels and the weather forecast."
+        correct: true
+        why: "It states the effect, its limits and the growth issue in operational terms."
+      - text: "Each degree causes exactly 162 more rentals, so plan bikes with this formula."
+        correct: false
+        why: "The coefficient is an association over two very different years, with a lot of unexplained variation."
+      - text: "An R squared of 0.39 means the model is useless."
+        correct: false
+        why: "Explaining 39% of daily variation with one weather variable is useful; it is just not enough alone."
+conclusion_prompt: |
+  Write 3 to 5 sentences for the operations manager: how weather and day type drive rentals, what the
+  simple model can and cannot do, and what you would build next.
+model_conclusion: |
+  Temperature is the strongest single driver of daily rentals: each additional degree goes with about 160
+  more rentals, and temperature alone explains about 40% of the day-to-day variation. Registered riders
+  dominate on working days and casual riders on weekends, so the two groups respond differently and are
+  worth modelling separately. The system grew strongly from 2011 to 2012, so a model fitted across both
+  years understates current demand. Next, I would build a model on recent data with the trend, weekday and
+  weather situation, check it on held-out weeks, and give the night shift a range rather than a single
+  number.

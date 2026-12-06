@@ -1,0 +1,25 @@
+id: r-dist-normal-001
+title: The middle of a normal distribution
+language: r
+type: predict
+module: S1
+skills:
+- stats.distributions
+tracks:
+- A
+- B
+difficulty: 1
+estimated_minutes: 2
+interview: true
+packages: []
+datasets: []
+prompt: What does this print?
+code: |
+  round(pnorm(1.96) - pnorm(-1.96), 2)
+answer: '0.95'
+accept:
+- '[1] 0.95'
+explanation: |
+  `pnorm(q)` is the probability below q for a standard normal. The area between -1.96 and 1.96 is 95%,
+  which is where the 1.96 in a 95% confidence interval comes from. `qnorm(0.975)` goes the other way and
+  returns 1.96.

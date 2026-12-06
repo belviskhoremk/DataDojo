@@ -1,0 +1,27 @@
+id: db-sql-staff-001
+title: Paid more than the boss
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.multi_joins
+difficulty: 2
+estimated_minutes: 4
+interview: true
+fixture: sql/staff.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Return `employee`, `salary`, `manager` and `manager_salary` for employees who earn more than their direct manager.
+starter: ''
+solution_sql: |
+  SELECT e.name AS employee, e.salary, m.name AS manager, m.salary AS manager_salary
+  FROM employee e
+  JOIN employee m ON m.emp_id = e.manager_id
+  WHERE e.salary > m.salary;
+hints:
+- 'Join employee to itself: one alias for the employee, one for the manager.'
+explanation: |
+  A self-join on `manager_id = emp_id` puts each employee next to their manager. The comparison is then an
+  ordinary WHERE condition. The top manager has no manager and disappears from the inner join, which is fine.

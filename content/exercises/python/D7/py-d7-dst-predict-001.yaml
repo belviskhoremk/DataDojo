@@ -1,0 +1,28 @@
+id: py-d7-dst-predict-001
+title: An hour that does not exist
+language: python
+type: predict
+module: D7
+skills:
+- time.zones
+- time.arithmetic
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 3
+interview: true
+packages:
+- pandas
+- tzdata
+prompt: |
+  On 10 March 2013, New York clocks jumped from 02:00 to 03:00. What does this code print?
+code: |
+  import pandas as pd
+  t = pd.Timestamp("2013-03-10 01:30", tz="America/New_York")
+  print(t + pd.Timedelta(hours=1))
+answer: '2013-03-10 03:30:00-04:00'
+explanation: |
+  Adding one hour of elapsed time to 01:30 EST lands at 02:30 EST, a local time that does not exist that
+  night, so it is shown as 03:30 EDT (UTC-4). The instant is right; the wall clock skips. Durations
+  (`Timedelta`) count elapsed time; calendar offsets (`DateOffset`) move the wall clock. Mixing them up
+  creates off-by-one-hour bugs twice a year.

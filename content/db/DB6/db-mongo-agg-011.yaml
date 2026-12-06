@@ -1,0 +1,40 @@
+id: db-mongo-agg-011
+title: Best sellers, excluding cancelled orders
+type: db
+sandbox: mongo
+module: DB6
+skills:
+- mongo.aggregation
+- mongo.model
+difficulty: 4
+estimated_minutes: 8
+fixture: mongo/shop.json
+sources:
+  course:
+  - 'Chapter 2: MongoDB'
+prompt: |
+  Over orders that are not cancelled, return per product `{ _id: <product_id>, name: <name>, units: <total qty>,
+  revenue: <total qty times unit_price> }`, sorted by revenue from highest to lowest.
+starter: |
+  db.orders.aggregate([
+    { $unwind: "$lines" },
+    { $group: { _id: "$lines.product_id", name: { $first: "$lines.name" }, units: { $sum: "$lines.qty" }, revenue: { $sum: { $multiply: ["$lines.qty", "$lines.unit_price"] } } } },
+    { $sort: { revenue: -1 } }
+  ])
+solution: |
+  db.orders.aggregate([
+    { $match: { status: { $ne: "cancelled" } } },
+    { $unwind: "$lines" },
+    { $group: { _id: "$lines.product_id", name: { $first: "$lines.name" }, units: { $sum: "$lines.qty" }, revenue: { $sum: { $multiply: ["$lines.qty", "$lines.unit_price"] } } } },
+    { $sort: { revenue: -1 } }
+  ])
+checks:
+- kind: mongo_result
+  options:
+    tolerance: 1.0e-06
+hints:
+- The status belongs to the order, so filter orders before unwinding their lines.
+explanation: |
+  Line names were copied into each order when it was placed (a snapshot), so no lookup is needed; `$first`
+  takes one of the identical copies. Unit prices may differ between orders for the same product (discounts),
+  which is exactly why the line keeps its own price.

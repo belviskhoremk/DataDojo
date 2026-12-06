@@ -1,0 +1,19 @@
+id: py-comprehensions-002
+title: Nested comprehension order
+language: python
+type: predict
+module: F3
+skills:
+- py.comprehensions
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 3
+prompt: What does this code print?
+code: |
+  pairs = [(a, b) for a in range(3) for b in range(a)]
+  print(pairs)
+answer: '[(1, 0), (2, 0), (2, 1)]'
+explanation: |
+  The `for` clauses run in the order they are written, like nested loops: the outer loop over `a`
+  first, then the inner loop over `b`, which can use `a`. When `a` is 0, `range(0)` is empty.

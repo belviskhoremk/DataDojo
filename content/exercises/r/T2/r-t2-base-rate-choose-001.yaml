@@ -1,0 +1,31 @@
+id: r-t2-base-rate-choose-001
+title: The 99% accurate test
+language: r
+type: choose
+module: T2
+skills:
+- trap.base_rates
+tracks:
+- B
+- C
+difficulty: 2
+estimated_minutes: 2
+interview: true
+packages: []
+prompt: |
+  A news story says a test for a condition affecting 1 in 500 people is "99% accurate" (99% sensitivity and
+  99% specificity), so "a positive result means you almost certainly have it". What is wrong?
+choices:
+- text: With a 0.2% base rate, false positives from the 99.8% healthy people outnumber the true positives about 5 to 1, so
+    most positives are false.
+  correct: true
+  why: PPV is about 0.99 × 0.002 / (0.99 × 0.002 + 0.01 × 0.998) ≈ 17%.
+- text: Nothing, a 99% accurate test is right 99% of the time.
+  correct: false
+  why: Accuracy over all people is not the probability of disease given a positive result.
+- text: The test must be less accurate than claimed.
+  correct: false
+  why: The claim can be true; the misreading is about the base rate.
+explanation: |
+  The base-rate fallacy confuses P(positive | disease) with P(disease | positive). Bayes' rule links them
+  through the prevalence.

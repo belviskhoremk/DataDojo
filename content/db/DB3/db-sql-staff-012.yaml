@@ -1,0 +1,33 @@
+id: db-sql-staff-012
+title: Hours per department
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.aggregation
+- sql.multi_joins
+difficulty: 3
+estimated_minutes: 5
+fixture: sql/staff.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  For every department, return `department` and `hours`, the total hours assigned to the department's projects
+  (0 when there are none). Order by `hours` descending, then `department`.
+starter: ''
+solution_sql: |
+  SELECT d.name AS department, COALESCE(SUM(a.hours), 0) AS hours
+  FROM department d
+  LEFT JOIN project p ON p.dept_id = d.dept_id
+  LEFT JOIN assignment a ON a.project_id = p.project_id
+  GROUP BY d.dept_id, d.name
+  ORDER BY hours DESC, department;
+hints:
+- Two left joins in a chain keep departments without projects.
+- SUM over no rows is NULL.
+explanation: |
+  The second join must also be a LEFT JOIN: an inner join after a left join removes the rows the first one
+  preserved. COALESCE turns the NULL sum of an empty department into 0.
+pitfalls:
+- '`LEFT JOIN project ... JOIN assignment ...` silently drops Legal again.'

@@ -1,0 +1,30 @@
+id: py-s10-filtfilt-choose-001
+title: A filter for a live dashboard
+language: python
+type: choose
+module: S10
+skills:
+- sig.filter
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 2
+packages: []
+prompt: |
+  You smooth a live sensor feed for an alarm that must react within minutes. Which approach fits?
+choices:
+- text: A causal filter (for example an exponential moving average or `lfilter`) that uses only past samples, accepting some
+    delay.
+  correct: true
+  why: Real-time use cannot wait for future samples; you trade smoothness against delay.
+- text: '`filtfilt`, because it has no phase delay.'
+  correct: false
+  why: Zero phase comes from running backwards over future samples, which do not exist yet in a live feed.
+- text: A centred 60-minute moving average.
+  correct: false
+  why: Centring needs 30 minutes of future data, so the alarm would be at least 30 minutes late.
+explanation: |
+  Offline analysis can use zero-phase (two-pass or centred) filters; online systems need causal filters
+  and must live with lag. The smoother the output, the longer the lag, so tune the filter to the reaction
+  time you need.

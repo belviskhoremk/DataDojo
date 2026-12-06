@@ -1,0 +1,52 @@
+id: r-tidy-separate-003
+title: Split the ID, keep the ID
+language: r
+type: write
+module: D2
+skills:
+- tidy.separate_unite
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- dplyr
+- tidyr
+- readr
+datasets:
+- messy-gauntlet
+prompt: |
+  Split `sample_id` (like `PAL-0285`) into `site` and `number` with `separate_wider_delim()`, keeping
+  `sample_id` itself, and make `number` an integer. Store the result in `log2`.
+setup: |
+  library(dplyr)
+  library(tidyr)
+  log <- readr::read_csv("/data/messy-gauntlet/penguin_field_log.csv", show_col_types = FALSE)
+starter: |
+  log2 <- log |> separate_wider_delim(sample_id, "-", names = c("site", "number"))
+solution: |
+  log2 <- log |>
+    separate_wider_delim(sample_id, "-", names = c("site", "number"), cols_remove = FALSE) |>
+    mutate(number = as.integer(number))
+checks:
+- kind: columns
+  name: log2
+  columns:
+  - sample_id
+  - site
+  - number
+  mode: at_least
+- kind: compare_object
+  name: log2
+  options:
+    ignore_col_order: true
+    check_types: true
+hints:
+- '`cols_remove = FALSE` keeps the original column.'
+explanation: |
+  The `separate_wider_*` family replaced `separate()` and fails loudly when a value has too few or too many
+  pieces (see `too_few` and `too_many`), which is how you find the one malformed ID in a thousand.
+other_language:
+  python: |
+    parts = log["sample_id"].str.split("-", expand=True)
+    log2 = log.assign(site=parts[0], number=parts[1].astype(int))

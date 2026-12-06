@@ -1,0 +1,35 @@
+id: py-control-001
+title: Loop with enumerate and zip
+language: python
+type: parsons
+module: F3
+skills:
+- py.control
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+prompt: |
+  Arrange the lines to build `flagged`, the list of station names whose reading is above the station's
+  limit, in station order.
+setup: |
+  names = ["Findel", "Kirchberg", "Esch"]
+  readings = [41, 18, 55]
+  limits = [40, 40, 50]
+lines:
+- flagged = []
+- 'for name, value, limit in zip(names, readings, limits):'
+- '    if value > limit:'
+- '        flagged.append(name)'
+distractors:
+- 'for i in range(names):'
+- '        flagged = name'
+checks:
+- kind: compare_object
+  name: flagged
+explanation: |
+  `zip()` walks several sequences in parallel and stops at the shortest. It avoids index variables such as
+  `readings[i]`, which are easy to mix up. `range(names)` fails because `range` needs an integer.
+other_language:
+  r: |
+    flagged <- names[readings > limits]

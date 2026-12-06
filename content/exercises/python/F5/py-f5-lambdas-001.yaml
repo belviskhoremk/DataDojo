@@ -1,0 +1,35 @@
+id: py-f5-lambdas-001
+title: Rank with a key function
+language: python
+type: write
+module: F5
+skills:
+- fn.lambdas
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+packages: []
+prompt: |
+  `sales` is a list of `(product, revenue, units)` tuples. Using `sorted()` with a lambda as `key`, store
+  in `ranked` the product names ordered by revenue, highest first, breaking ties by product name
+  (alphabetically).
+setup: |
+  sales = [("mug", 420.0, 60), ("bag", 890.5, 45), ("card", 420.0, 210), ("lamp", 1310.0, 31)]
+starter: |
+  ranked = sorted(sales)
+solution: |
+  ranked = [p for p, _, _ in sorted(sales, key=lambda t: (-t[1], t[0]))]
+checks:
+- kind: compare_object
+  name: ranked
+hints:
+- '`key=lambda t: ...` computes what to sort by for each tuple.'
+- 'Return a tuple `(-revenue, name)`: negating the revenue sorts it descending while names stay ascending.'
+explanation: |
+  A key function maps each element to a sortable value; tuples compare element by element, which gives
+  tie-breaking for free. `reverse=True` would also reverse the alphabetical tie-break, which is why the
+  revenue is negated instead.
+other_language:
+  r: |
+    ranked <- df$product[order(-df$revenue, df$product)]

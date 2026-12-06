@@ -1,0 +1,56 @@
+id: py-t8-purchase-gap-001
+title: Days between orders
+language: python
+type: write
+module: T8
+skills:
+- interview.pandas
+- time.arithmetic
+tracks:
+- B
+- D
+difficulty: 3
+estimated_minutes: 6
+interview: true
+packages:
+- pandas
+datasets:
+- online-retail-sample
+prompt: |
+  For known customers and non-cancelled invoices, take one timestamp per invoice (its earliest
+  `InvoiceDate`), sort each customer's invoices in time, and compute the gap in days to the customer's
+  previous invoice. Store the gaps (a Series, NaN for first invoices dropped) in `gaps` and their median
+  in `median_gap`.
+setup: |
+  import pandas as pd
+  tx = pd.read_csv("/data/online-retail-sample/transactions.csv", parse_dates=["InvoiceDate"], dtype={"Invoice": str})
+starter: |
+  gaps = tx["InvoiceDate"].diff()
+  median_gap = None
+solution: |
+  inv = (
+      tx[tx["CustomerID"].notna() & ~tx["Invoice"].str.startswith("C")]
+      .groupby(["CustomerID", "Invoice"], as_index=False)["InvoiceDate"].min()
+      .sort_values(["CustomerID", "InvoiceDate"])
+  )
+  gaps = (inv.groupby("CustomerID")["InvoiceDate"].diff().dt.total_seconds() / 86400).dropna()
+  median_gap = gaps.median()
+checks:
+- kind: value_range
+  name: median_gap
+  min: 21.5
+  max: 22.5
+  hint: Diff within each customer (`groupby(...).diff()`), after collapsing line items to one row per invoice.
+- kind: custom
+  name: one gap per repeat invoice
+  code: |
+    g = getattr(user, "gaps", None)
+    passed = g is not None and len(g) == 1961
+    message = "1,961 gaps." if passed else f"Expected 1,961 gaps (one per invoice after a customer's first); got {0 if g is None else len(g)}. Collapse line items to invoices and drop the NaN of each first invoice."
+hints:
+- Collapse to one row per invoice first, or gaps of 0 between line items of the same invoice swamp the median.
+- '`groupby("CustomerID")["InvoiceDate"].diff()` restarts at each customer.'
+explanation: |
+  The median customer reorders after about 22 days. Two traps: a plain `.diff()` crosses from one
+  customer to the next, and line items of one invoice produce zero gaps. Interviewers like this task
+  because both bugs give plausible-looking numbers.

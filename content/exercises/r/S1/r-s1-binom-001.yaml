@@ -1,0 +1,37 @@
+id: r-s1-binom-001
+title: At least three sign-ups
+language: r
+type: write
+module: S1
+skills:
+- stats.distributions
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 3
+interview: true
+packages: []
+prompt: |
+  A webinar invite converts each of 20 recipients independently with probability 0.1. Store the
+  probability of at least 3 sign-ups in `p_at_least3`.
+starter: |
+  p_at_least3 <- NA
+solution: |
+  p_at_least3 <- 1 - pbinom(2, size = 20, prob = 0.1)
+checks:
+- kind: compare_object
+  name: p_at_least3
+  hint: P(X >= 3) = 1 - P(X <= 2). Using `pbinom(3, ...)` would also remove the case of exactly 3.
+  options:
+    tolerance: 1.0e-09
+hints:
+- '`pbinom(k, size, prob)` is P(X <= k).'
+- At least 3 is the complement of at most 2.
+explanation: |
+  About 32%. For discrete variables, "at least 3" and "more than 3" differ, so write the event as a
+  complement explicitly. `pbinom(2, 20, 0.1, lower.tail = FALSE)` gives the same number.
+other_language:
+  python: |
+    from scipy import stats
+    p_at_least3 = stats.binom.sf(2, 20, 0.1)

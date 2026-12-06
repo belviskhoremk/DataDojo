@@ -1,0 +1,29 @@
+id: r-join-relationship-003
+title: An unexpected many-to-many
+language: r
+type: choose
+module: D5
+skills:
+- join.cardinality
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 2
+prompt: |
+  `left_join(orders, prices, join_by(product_id))` warns "Detected an unexpected many-to-many relationship".
+  `prices` was meant to hold one price per product. What should you do?
+choices:
+- text: Inspect `prices |> count(product_id) |> filter(n > 1)`, fix the duplicates (for example several dated prices), then
+    join with `relationship = "many-to-one"`.
+  correct: true
+  why: The warning says the key is not unique on the right; declaring the expected relationship makes the join fail if that
+    happens again.
+- text: Add `relationship = "many-to-many"` to silence the warning.
+  correct: false
+  why: That tells dplyr the duplication is intended. Here it is not, and revenue would be counted more than once.
+- text: Use `inner_join` instead.
+  correct: false
+  why: The join type decides which unmatched rows are kept, not what happens with duplicate keys.
+explanation: |
+  dplyr checks join cardinality for you; `relationship` and `unmatched = "error"` turn assumptions into
+  checks. pandas has the same idea with `merge(..., validate="many_to_one")`.

@@ -1,0 +1,30 @@
+id: db-graph-modeling-001
+title: A ride with several riders
+type: choose
+language: sql
+module: DB9
+skills:
+- graph.modeling
+- graph.model
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 4
+sources:
+  course:
+  - 'Chapter 5: Graph, Neo4j'
+  docs:
+  - https://neo4j.com/docs/cypher-manual/current/
+prompt: 'The club wants to record group rides: a date, a route, and the 2 to 15 people who took part. How should it be modelled?'
+choices:
+- text: A :Ride node with the date, linked to its route and to each participant.
+  correct: true
+  why: An event that connects more than two things becomes a node.
+- text: A RODE relationship between every pair of participants.
+  correct: false
+  why: That is quadratic and loses which route and date belong together.
+- text: A list property `riders` on the Route node.
+  correct: false
+  why: Lists of names cannot be traversed or indexed as relationships.
+explanation: 'Relationships connect exactly two nodes. When a fact involves more (a group ride, a purchase with several products,
+  a meeting), reify it as a node: the hyperedge pattern.'

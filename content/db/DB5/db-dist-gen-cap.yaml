@@ -1,0 +1,22 @@
+id: db-dist-gen-cap
+title: CAP and PACELC (generated)
+type: db
+sandbox: distributed
+module: DB5
+skills:
+- nosql.cap
+- nosql.base
+difficulty: 3
+estimated_minutes: 5
+generator:
+  preset: cap
+sources:
+  course:
+  - 'Chapter 1: Intro to NoSQL'
+prompt: |
+  Classify the system from what it does when the network partitions and how it trades latency for consistency in
+  normal operation.
+explanation: |
+  CAP only speaks about partitions: keep answering (A) or refuse to answer rather than risk inconsistency (C).
+  PACELC adds the everyday trade-off: Else, choose Latency or Consistency. Many real systems are tunable per
+  request, so classify the configuration, not the product.

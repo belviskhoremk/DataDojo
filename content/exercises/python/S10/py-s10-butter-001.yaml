@@ -1,0 +1,52 @@
+id: py-s10-butter-001
+title: Remove the daily cycle with a low-pass filter
+language: python
+type: write
+module: S10
+skills:
+- sig.filter
+tracks:
+- B
+- C
+difficulty: 4
+estimated_minutes: 7
+packages:
+- numpy
+- pandas
+- scipy
+datasets:
+- bike-sharing
+prompt: |
+  Design a 4th-order Butterworth low-pass filter with a cutoff at 1/48 cycles per hour (periods shorter
+  than two days are removed) for data sampled once per hour, and apply it forwards and backwards to the
+  hourly series `s`. Store the filtered values (a NumPy array) in `smooth`.
+setup: |
+  import numpy as np
+  import pandas as pd
+  from scipy import signal
+  hour = pd.read_csv("/data/bike-sharing/hour.csv", parse_dates=["dteday"])
+  ts = hour["dteday"] + pd.to_timedelta(hour["hr"], unit="h")
+  s = hour.set_index(ts)["cnt"].asfreq("h").interpolate()
+starter: |
+  b, a = signal.butter(4, 1 / 48, fs=1.0)
+  smooth = signal.lfilter(b, a, s.to_numpy())
+solution: |
+  b, a = signal.butter(4, 1 / 48, btype="low", fs=1.0)
+  smooth = signal.filtfilt(b, a, s.to_numpy())
+checks:
+- kind: compare_object
+  name: smooth
+  options:
+    tolerance: 1.0e-06
+  hint: Use `signal.filtfilt` (forwards and backwards), not `lfilter`, which shifts the output in time.
+hints:
+- '`signal.butter(order, cutoff, btype="low", fs=sampling_rate)` returns filter coefficients.'
+- '`signal.filtfilt(b, a, x)` applies the filter twice in opposite directions: zero phase shift.'
+explanation: |
+  The filtered series keeps the slow changes (weather spells, seasons) and removes the 24- and 12-hour
+  cycles. A single forward pass (`lfilter`) delays the output by several hours, which would misplace
+  every event; `filtfilt` cancels that delay but needs the future, so it suits analysis, not real-time
+  use. A 24-hour moving average is a cruder low-pass filter with ripples in its response.
+other_language:
+  r: |
+    smooth <- stats::filter(x, rep(1 / 24, 24), sides = 2)

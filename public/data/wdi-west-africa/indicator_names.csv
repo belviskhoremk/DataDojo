@@ -1,0 +1,9 @@
+indicator,indicator_name
+SP.POP.TOTL,"Population, total"
+NY.GDP.PCAP.KD,GDP per capita (constant 2015 US$)
+SP.DYN.LE00.IN,Life expectancy at birth (years)
+SP.URB.TOTL.IN.ZS,Urban population (% of total)
+EG.ELC.ACCS.ZS,Access to electricity (% of population)
+IT.NET.USER.ZS,Individuals using the Internet (% of population)
+SE.PRM.CMPT.ZS,Primary completion rate (% of relevant age group)
+SH.DYN.MORT,"Under-5 mortality rate (per 1,000 live births)"

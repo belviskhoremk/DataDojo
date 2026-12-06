@@ -1,0 +1,25 @@
+id: g-annotated-line
+title: Direct labels and an annotation
+verdict: good
+question_type: change_over_time
+chart_type: line
+language: r
+packages: [ggplot2, dplyr, readr]
+datasets: [wdi-west-africa]
+code: |
+  library(ggplot2)
+  library(dplyr)
+  wdi <- readr::read_csv("/data/wdi-west-africa/indicators_long.csv", show_col_types = FALSE)
+  d <- filter(wdi, indicator == "SH.DYN.MORT", iso3 %in% c("TGO", "NER", "GHA"), !is.na(value))
+  last <- d |> slice_max(year, n = 1, by = iso3)
+  ggplot(d, aes(year, value, colour = iso3)) +
+    geom_line(linewidth = 1) +
+    geom_text(data = last, aes(label = iso3), hjust = -0.2, show.legend = FALSE) +
+    scale_x_continuous(expand = expansion(mult = c(0.02, 0.1))) +
+    labs(title = "Under-5 mortality has at least halved in Togo, Niger and Ghana since 2000",
+         x = NULL, y = "Deaths before age 5 per 1,000 births") +
+    theme_minimal() +
+    theme(legend.position = "none")
+alt: Three falling lines of child mortality labelled directly with country codes at their right ends.
+explanation: |
+  Direct labels remove the legend lookup. The title states the comparison; the y label gives the unit.

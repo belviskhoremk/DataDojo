@@ -1,0 +1,31 @@
+id: db-redis-pattern-002
+title: A fixed-window rate limiter
+type: db
+sandbox: redis
+module: DB7
+skills:
+- redis.patterns
+- redis.strings
+difficulty: 3
+estimated_minutes: 5
+fixture: redis/rides.redis
+sources:
+  course:
+  - 'Chapter 3: Redis'
+prompt: |
+  The API allows rider r04 10 requests per minute. Implement one request in the current minute window
+  (key `rate:r04:2026-01-05T09:00`): increment the counter and set its expiry to 60 seconds, as a transaction
+  so both happen together. The last reply is the transaction's (the count, then the reply of EXPIRE).
+starter: |
+  INCR rate:r04:2026-01-05T09:00
+solution: |
+  MULTI
+  INCR rate:r04:2026-01-05T09:00
+  EXPIRE rate:r04:2026-01-05T09:00 60
+  EXEC
+hints:
+- Without an expiry, every window's key stays forever.
+explanation: |
+  The app allows the request if the count is at most 10. The expiry cleans up old windows. A fixed window
+  allows bursts of 20 across a window boundary; sliding windows use a sorted set of timestamps with
+  `ZREMRANGEBYSCORE` and `ZCARD`.

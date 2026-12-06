@@ -1,0 +1,7 @@
+{
+ "description": "Main roads between towns in Togo, with approximate distances in km (undirected).",
+ "directed": false,
+ "vertices": ["Lome", "Aneho", "Tsevie", "Notse", "Kpalime", "Atakpame", "Sokode", "Kara", "Dapaong"],
+ "edges": [["Lome", "Tsevie", 35], ["Lome", "Aneho", 45], ["Lome", "Kpalime", 120], ["Tsevie", "Notse", 55], ["Aneho", "Notse", 85], ["Tsevie", "Kpalime", 95], ["Notse", "Atakpame", 65], ["Kpalime", "Atakpame", 100], ["Atakpame", "Sokode", 170], ["Sokode", "Kara", 75], ["Kara", "Dapaong", 200]],
+ "positions": {"Lome": [0.3, 0.9], "Aneho": [0.55, 0.88], "Tsevie": [0.35, 0.8], "Notse": [0.5, 0.7], "Kpalime": [0.12, 0.72], "Atakpame": [0.35, 0.55], "Sokode": [0.45, 0.35], "Kara": [0.5, 0.2], "Dapaong": [0.45, 0.07]}
+}

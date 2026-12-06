@@ -1,0 +1,52 @@
+id: sql-t8-top-n-per-group-001
+title: Top two carriers at each airport
+language: sql
+type: sql
+module: T8
+skills:
+- interview.sql
+- sql.window
+tracks:
+- B
+difficulty: 3
+estimated_minutes: 5
+interview: true
+packages:
+- duckdb
+- pandas
+schema_datasets:
+- flights-sample
+prompt: |
+  For each origin, return the two carriers with the most flights (`origin`, `carrier`, `n`), keeping
+  ties. Sort by origin, n descending, then carrier.
+starter: |
+  SELECT origin, carrier, COUNT(*) AS n
+  FROM flights
+  GROUP BY origin, carrier
+  ORDER BY n DESC
+  LIMIT 2
+solution_sql: |
+  WITH counts AS (
+    SELECT origin, carrier, COUNT(*) AS n
+    FROM flights
+    GROUP BY origin, carrier
+  )
+  SELECT origin, carrier, n
+  FROM (
+    SELECT *, DENSE_RANK() OVER (PARTITION BY origin ORDER BY n DESC) AS r
+    FROM counts
+  )
+  WHERE r <= 2
+  ORDER BY origin, n DESC, carrier
+solution_python: |
+  import pandas as pd
+  f = pd.read_csv("/data/flights-sample/flights.csv")
+  c = f.groupby(["origin", "carrier"], as_index=False).size().rename(columns={"size": "n"})
+  c["r"] = c.groupby("origin")["n"].rank(method="dense", ascending=False)
+  result = c[c["r"] <= 2].sort_values(["origin", "n", "carrier"], ascending=[True, False, True])[["origin", "carrier", "n"]]
+hints:
+- 'LIMIT applies to the whole result, not per group: rank within each origin instead.'
+explanation: |
+  United and ExpressJet at Newark, JetBlue and Delta at JFK, Delta and Envoy at LaGuardia. Know the
+  three ranking functions: ROW_NUMBER (no ties, arbitrary order among equals), RANK (ties share a rank,
+  then a gap) and DENSE_RANK (ties share a rank, no gap). "Keeping ties" points to RANK or DENSE_RANK.

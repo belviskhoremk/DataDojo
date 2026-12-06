@@ -1,0 +1,46 @@
+id: py-pandas-distinct-001
+title: Top rows per group with nlargest
+language: python
+type: write
+module: D3
+skills:
+- transform.distinct
+- transform.arrange
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 5
+packages:
+- pandas
+datasets:
+- penguins
+interview: true
+prompt: |
+  Create `heaviest`: for each species, the two heaviest penguins (columns `species`, `island`,
+  `body_mass_g`), sorted by species then mass descending, with a fresh 0..n-1 index.
+setup: |
+  import pandas as pd
+  penguins = pd.read_csv("/data/penguins/penguins.csv")
+starter: |
+  heaviest = penguins.nlargest(2, "body_mass_g")
+solution: |
+  heaviest = (
+      penguins.sort_values(["species", "body_mass_g"], ascending=[True, False])
+      .groupby("species")
+      .head(2)[["species", "island", "body_mass_g"]]
+      .reset_index(drop=True)
+  )
+checks:
+- kind: compare_object
+  name: heaviest
+hints:
+- Sort first, then `groupby(...).head(2)` keeps the first two rows of each group.
+explanation: |
+  "Top n per group" is sort then take the head of each group. `groupby().head()` keeps the original rows
+  (it is a filter, not an aggregation), so the columns and order stay as sorted.
+other_language:
+  r: |
+    heaviest <- penguins |> slice_max(body_mass_g, n = 2, by = species, with_ties = FALSE) |> select(species, island, body_mass_g)
+pitfalls:
+- '`nlargest` on the whole frame ignores the groups.'

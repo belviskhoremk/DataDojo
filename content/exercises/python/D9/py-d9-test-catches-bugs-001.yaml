@@ -1,0 +1,80 @@
+id: py-d9-test-catches-bugs-001
+title: A test that catches bugs
+language: python
+type: write
+module: D9
+skills:
+- validate.tests
+- eng.tests
+tracks:
+- A
+- C
+difficulty: 3
+estimated_minutes: 6
+packages: []
+prompt: |
+  `to_fraction(x)` should convert a humidity reading to a fraction: values above 1 are percents and are
+  divided by 100, values from 0 to 1 are returned unchanged, and `None` stays `None`. Write a
+  pytest-style test function `test_to_fraction()` with plain `assert` statements. Your test is graded by
+  running it against the correct function (it must pass) and against three buggy versions (it must fail
+  for each).
+setup: |
+  def to_fraction(x):
+      if x is None:
+          return None
+      return x / 100 if x > 1 else x
+starter: |
+  def test_to_fraction():
+      assert to_fraction(0.5) == 0.5
+solution: |
+  def test_to_fraction():
+      assert to_fraction(0.66) == 0.66
+      assert to_fraction(66) == 0.66
+      assert to_fraction(1) == 1
+      assert to_fraction(0) == 0
+      assert to_fraction(None) is None
+checks:
+- kind: custom
+  name: passes on the correct function, fails on bugs
+  code: |
+    env = user_env
+    test = env.get("test_to_fraction")
+    right = env["to_fraction"]
+    bugs = {
+        "a version that divides every value by 100": lambda x: None if x is None else x / 100,
+        "a version that treats 1 as a percent": lambda x: None if x is None else (x / 100 if x >= 1 else x),
+        "a version that crashes on None": lambda x: x / 100 if x > 1 else x,
+    }
+    message = ""
+    try:
+        test()
+    except Exception as e:
+        message = f"Your test fails on the correct function ({type(e).__name__}). Check your expected values."
+    if not message:
+        for label, bug in bugs.items():
+            env["to_fraction"] = bug
+            try:
+                test()
+                message = f"Your test passes on {label}. Add a case that catches it."
+            except Exception:
+                pass
+            finally:
+                env["to_fraction"] = right
+            if message:
+                break
+    passed = message == ""
+    if passed:
+        message = "Your test passes on the correct function and catches all three bugs."
+hints:
+- 'Test the edges, not only the typical case: exactly 1, 0, and `None`.'
+- One typical fraction and one typical percent catch the most obvious bug.
+explanation: |
+  Running a test against deliberately broken versions (mutation testing) shows whether it actually
+  protects you. Bugs live at boundaries: the value 1 (is it 1% or 100%?), zero, and missing input. A
+  test that only checks a typical value passes for most broken versions too. Keep floating-point
+  comparisons exact only when the arithmetic is exact; otherwise use `pytest.approx`.
+other_language:
+  r: |
+    test_to_fraction <- function() {
+      stopifnot(to_fraction(66) == 0.66, to_fraction(1) == 1, is.na(to_fraction(NA)))
+    }

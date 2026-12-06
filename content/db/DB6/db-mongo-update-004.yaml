@@ -1,0 +1,30 @@
+id: db-mongo-update-004
+title: Data minimisation
+type: db
+sandbox: mongo
+module: DB6
+skills:
+- mongo.crud
+difficulty: 2
+estimated_minutes: 3
+fixture: mongo/rides.json
+sources:
+  course:
+  - 'Chapter 2: MongoDB'
+  docs:
+  - https://www.mongodb.com/docs/manual/reference/operator/update/unset/
+prompt: |
+  Riders on the "basic" plan never receive emails, so the app should not keep their address. Remove the `email`
+  field from those riders (remove the field, do not set it to null).
+starter: |
+  db.riders.updateMany({ plan: "basic" }, { $set: { email: null } })
+solution: |
+  db.riders.updateMany({ plan: "basic" }, { $unset: { email: "" } })
+checks:
+- kind: mongo_state
+  collection: riders
+hints:
+- One update operator removes a field; the value you give it is ignored.
+explanation: |
+  `$unset` deletes the field. Setting it to null keeps a field named `email` that matches `{ email: null }` and
+  `$exists: true`, which is not what "do not keep it" means.

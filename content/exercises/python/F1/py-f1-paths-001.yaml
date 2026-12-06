@@ -1,0 +1,37 @@
+id: py-f1-paths-001
+title: From a raw path to an output path
+language: python
+type: write
+module: F1
+skills:
+- f1.projects
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages: []
+prompt: |
+  `raw` is the path of a raw file inside a project (`<project>/data/raw/penguins.csv`). Using `pathlib`,
+  build `out`, the path `<project>/data/processed/penguins.parquet` (same project, `processed` instead of
+  `raw`, same file name with the `.parquet` suffix), and store it as a string.
+setup: |
+  from pathlib import Path
+  raw = Path("/home/ama/thesis/data/raw/penguins.csv")
+starter: |
+  out = None
+solution: |
+  out = str(raw.parent.parent / "processed" / raw.with_suffix(".parquet").name)
+checks:
+- kind: compare_object
+  name: out
+hints:
+- '`raw.parent` is the `raw` folder; its parent is `data`.'
+- '`raw.with_suffix(".parquet").name` gives `penguins.parquet`.'
+explanation: |
+  `pathlib` builds paths from parts, so the code works with `/` on macOS and Linux and `\` on Windows.
+  Deriving output paths from input paths, rather than typing them, keeps file names consistent.
+other_language:
+  r: |
+    out <- file.path(dirname(dirname(raw)), "processed", sub("\\.csv$", ".parquet", basename(raw)))
+pitfalls:
+- String concatenation with `"/"` breaks on Windows and doubles slashes easily.

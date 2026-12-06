@@ -1,0 +1,38 @@
+id: r-lists-001
+title: Single or double brackets
+language: r
+type: choose
+module: F2
+skills:
+- r.lists
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 2
+sources:
+  r4ds:
+  - 27
+prompt: |
+  `station <- list(name = "Findel", lat = 49.63, readings = c(12, 15, 11))`.
+  You want to compute the mean of the readings. Which expression returns a numeric vector you can pass to `mean()`?
+choices:
+- text: '`station["readings"]`'
+  correct: false
+  why: Single brackets on a list return a smaller list (a list containing the vector), and `mean()` of a list warns and returns
+    NA.
+- text: '`station[["readings"]]`'
+  correct: true
+  why: Double brackets extract the element itself, here the numeric vector.
+- text: '`station[3][1]`'
+  correct: false
+  why: Both steps use single brackets, so the result is still a list of length 1.
+- text: '`unlist(station)`'
+  correct: false
+  why: This flattens everything, including the name and latitude, into one character vector.
+explanation: |
+  Think of a list as a train: `station["readings"]` gives you a train with one carriage, while
+  `station[["readings"]]` (or `station$readings`) gives you what is inside the carriage.
+other_language:
+  python: |
+    station = {"name": "Findel", "lat": 49.63, "readings": [12, 15, 11]}
+    station["readings"]  # Python has one bracket form for dicts

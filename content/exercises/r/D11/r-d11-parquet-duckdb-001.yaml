@@ -1,0 +1,48 @@
+id: r-d11-parquet-duckdb-001
+title: Parquet in R through DuckDB
+language: r
+type: write
+module: D11
+skills:
+- scale.parquet
+- scale.duckdb
+tracks:
+- A
+- C
+difficulty: 3
+estimated_minutes: 5
+packages:
+- DBI
+- duckdb
+datasets:
+- flights-sample
+prompt: |
+  The arrow package is not available in this browser runtime, but DuckDB reads and writes Parquet. With
+  the open connection `con`, write the flights CSV to `/tmp/flights.parquet`, then query the Parquet file
+  for the number of flights per `origin`. Store the result in `per_origin` (columns `origin`, `n`, sorted
+  by origin).
+setup: |
+  library(DBI)
+  con <- dbConnect(duckdb::duckdb())
+starter: |
+  per_origin <- dbGetQuery(con, "SELECT 1 AS n")
+solution: |
+  dbExecute(con, "COPY (SELECT * FROM read_csv_auto('/data/flights-sample/flights.csv')) TO '/tmp/flights.parquet' (FORMAT parquet)")
+  per_origin <- dbGetQuery(con, "SELECT origin, COUNT(*) AS n FROM read_parquet('/tmp/flights.parquet') GROUP BY origin ORDER BY origin")
+checks:
+- kind: custom
+  name: counts from the Parquet file
+  code: |
+    p <- user$per_origin
+    passed <- file.exists("/tmp/flights.parquet") && is.data.frame(p) && identical(as.character(p$origin), c("EWR", "JFK", "LGA")) && isTRUE(all.equal(as.numeric(p$n), as.numeric(sol$per_origin$n)))
+    message <- if (passed) "Counts come from the Parquet file." else "Write with `COPY (...) TO '/tmp/flights.parquet' (FORMAT parquet)`, then `SELECT origin, COUNT(*) AS n FROM read_parquet(...) GROUP BY origin ORDER BY origin`."
+hints:
+- '`COPY (SELECT ...) TO ''file.parquet'' (FORMAT parquet)` writes a query result.'
+- '`read_parquet(''file.parquet'')` can be used like a table in FROM.'
+explanation: |
+  DuckDB treats files as tables: `read_csv_auto()` and `read_parquet()` in the FROM clause, `COPY ... TO`
+  to write. Nothing is loaded into R until `dbGetQuery()` returns the small result. On a laptop with
+  arrow installed, `arrow::write_parquet()` and `arrow::open_dataset()` do the same from dplyr.
+other_language:
+  python: |
+    duckdb.sql("COPY (SELECT * FROM '/data/flights-sample/flights.csv') TO '/tmp/flights.parquet' (FORMAT parquet)")

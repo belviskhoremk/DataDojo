@@ -1,0 +1,31 @@
+id: py-tidy-principles-001
+title: Is this table tidy?
+language: python
+type: choose
+module: D2
+skills:
+- tidy.principles
+tracks:
+- A
+difficulty: 1
+estimated_minutes: 2
+sources:
+  r4ds:
+  - 5
+prompt: |
+  A World Bank extract has one row per country and the columns `country`, `2019`, `2020`, `2021`, `2022`,
+  each holding GDP per capita. You want a line chart of GDP over time, one line per country. What is wrong
+  with the table for that purpose?
+choices:
+- text: The variable "year" is stored in the column names, so each row holds four observations instead of one.
+  correct: true
+  why: In tidy form each row is one country-year, with columns `country`, `year` and `gdp_per_capita`.
+- text: Nothing; it is compact, and compact tables are tidy.
+  correct: false
+  why: Wide tables are fine for display, but plotting and modelling tools expect one observation per row.
+- text: The country names should be the row index instead of a column.
+  correct: false
+  why: Where the identifier lives does not fix the real problem, which is years spread across columns.
+explanation: |
+  Tidy data: each variable a column, each observation a row, each type of observational unit a table.
+  `melt` (pandas) or `pivot_longer` (tidyr) moves the year from the header into a column.

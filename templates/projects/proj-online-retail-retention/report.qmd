@@ -1,0 +1,35 @@
+---
+title: "Customer value and retention"
+author: "Your name"
+format:
+  html:
+    toc: true
+    code-fold: true
+execute:
+  echo: false
+jupyter: python3
+---
+
+```{python}
+import json
+from pathlib import Path
+m = json.loads(Path("outputs/metrics.json").read_text())
+```
+
+## Recommendation for the owner
+
+<!-- Who to contact, why, and how you will know if it worked. -->
+
+## Data and cleaning
+
+```{python}
+print(f"{m['rows_raw']:,} rows, {m['rows_clean']:,} kept. Removed: {m['removed']}")
+```
+
+## Revenue concentration
+
+## Retention by cohort
+
+## Customers at risk
+
+## Measurement plan and limits

@@ -1,0 +1,29 @@
+id: db-sql-league-003
+title: Results with team names
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.multi_joins
+difficulty: 2
+estimated_minutes: 4
+fixture: sql/league.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  For played matches, return `match_id`, `home` and `away` (team names), `home_goals` and `away_goals`,
+  ordered by `match_id`.
+starter: ''
+solution_sql: |
+  SELECT m.match_id, h.name AS home, a.name AS away, m.home_goals, m.away_goals
+  FROM match m
+  JOIN team h ON h.team_id = m.home_id
+  JOIN team a ON a.team_id = m.away_id
+  WHERE m.home_goals IS NOT NULL
+  ORDER BY m.match_id;
+hints:
+- Join the team table twice, once per role.
+explanation: |
+  Two foreign keys to the same table need two joins with different aliases. Joining once with
+  `ON team_id = home_id OR team_id = away_id` would give two rows per match instead of two columns.

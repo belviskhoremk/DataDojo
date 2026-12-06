@@ -1,0 +1,48 @@
+id: py-import-parquet-001
+title: Read a Parquet file, two columns only
+language: python
+type: write
+module: D1
+skills:
+- import.parquet
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- pandas
+- pyarrow
+datasets:
+- penguins
+sources:
+  course:
+  - Importing data
+prompt: |
+  `/tmp/penguins.parquet` holds the penguins data. Read only `species` and `body_mass_g` from it into
+  `mass`, using the `columns=` argument.
+setup: |
+  import pandas as pd
+  import pyarrow as pa
+  import pyarrow.parquet as pq
+  pq.write_table(pa.Table.from_pandas(pd.read_csv("/data/penguins/penguins.csv"), preserve_index=False),
+                 "/tmp/penguins.parquet")
+starter: |
+  import pandas as pd
+  mass = pd.read_csv("/data/penguins/penguins.csv")
+solution: |
+  import pandas as pd
+  mass = pd.read_parquet("/tmp/penguins.parquet", columns=["species", "body_mass_g"])
+checks:
+- kind: compare_object
+  name: mass
+- kind: code_uses
+  pattern: read_parquet
+  message: Read the Parquet file with `pd.read_parquet`.
+hints:
+- '`pd.read_parquet(path, columns=[...])`'
+explanation: |
+  Parquet stores each column separately, so reading two columns reads only those bytes from disk. It also
+  stores types, so `body_mass_g` comes back as a number with no guessing, unlike CSV.
+other_language:
+  r: |
+    mass <- arrow::read_parquet("/tmp/penguins.parquet", col_select = c(species, body_mass_g))

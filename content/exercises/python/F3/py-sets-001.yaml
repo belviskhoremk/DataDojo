@@ -1,0 +1,47 @@
+id: py-sets-001
+title: Who attended both sessions?
+language: python
+type: write
+module: F3
+skills:
+- py.sets_tuples
+tracks:
+- A
+difficulty: 1
+estimated_minutes: 3
+prompt: |
+  `monday` and `thursday` list the students who attended each lab session (with duplicates from double
+  scans). Create sets:
+
+  - `both`: students at both sessions,
+  - `only_monday`: at Monday but not Thursday,
+  - `anyone`: at either session.
+setup: |
+  monday = ["ama", "kofi", "yao", "ama", "efua"]
+  thursday = ["kofi", "akosua", "efua", "kofi"]
+starter: |
+  both = set()
+  only_monday = set()
+  anyone = set()
+solution: |
+  m, t = set(monday), set(thursday)
+  both = m & t
+  only_monday = m - t
+  anyone = m | t
+checks:
+- kind: compare_object
+  name: both
+- kind: compare_object
+  name: only_monday
+- kind: compare_object
+  name: anyone
+hints:
+- Sets support `&` (intersection), `|` (union) and `-` (difference).
+explanation: |
+  Converting to a set removes duplicates, and set operators express "both", "either" and "but not" in
+  one symbol each. Membership tests (`x in s`) on sets are fast regardless of size.
+other_language:
+  r: |
+    both <- intersect(monday, thursday)
+    only_monday <- setdiff(monday, thursday)
+    anyone <- union(monday, thursday)

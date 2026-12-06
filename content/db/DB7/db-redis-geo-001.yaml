@@ -1,0 +1,32 @@
+id: db-redis-geo-001
+title: Drivers within 3 km
+type: db
+sandbox: redis
+module: DB7
+skills:
+- redis.structures
+- redis.patterns
+difficulty: 3
+estimated_minutes: 5
+fixture: redis/rides.redis
+sources:
+  course:
+  - 'Chapter 3: Redis'
+  docs:
+  - https://redis.io/docs/latest/commands/geosearch/
+beyond_course: true
+prompt: |
+  A rider stands at longitude 1.2228, latitude 6.1375 in Lomé. Return the drivers within 3 km, nearest first,
+  with their distance in km.
+starter: |
+  GEOSEARCH drivers:lome FROMLONLAT 6.1375 1.2228 BYRADIUS 3 km ASC WITHDIST
+solution: |
+  GEOSEARCH drivers:lome FROMLONLAT 1.2228 6.1375 BYRADIUS 3 km ASC WITHDIST
+hints:
+- Redis takes longitude first, then latitude.
+explanation: |
+  A geo set is a sorted set whose scores are 52-bit geohashes, so a radius search becomes a few score ranges.
+  Coordinates are always longitude, latitude (x then y), the reverse of how many maps write them. Swapped, the
+  rider lands about 550 km away in northern Togo, far from every driver.
+pitfalls:
+- Latitude first is the most common GEO bug.

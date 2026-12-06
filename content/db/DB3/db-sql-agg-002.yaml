@@ -1,0 +1,43 @@
+id: db-sql-agg-002
+title: Sales by top-level category
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.aggregation
+- sql.multi_joins
+difficulty: 4
+estimated_minutes: 8
+fixture: sql/shop.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Categories form a two-level tree (`parent_id`). Return `top_category` (the name of the top-level category) and
+  `units`, the total quantity sold over all non-cancelled orders, for every top-level category, including those
+  with no sales (0). Order by `units` descending, then `top_category`.
+starter: ''
+solution_sql: |
+  WITH top AS (
+    SELECT category_id, COALESCE(parent_id, category_id) AS top_id
+    FROM category
+  ),
+  sold AS (
+    SELECT t.top_id, SUM(ol.quantity) AS units
+    FROM order_line ol
+    JOIN orders o ON o.order_id = ol.order_id AND o.status <> 'cancelled'
+    JOIN product p ON p.product_id = ol.product_id
+    JOIN top t ON t.category_id = p.category_id
+    GROUP BY t.top_id
+  )
+  SELECT c.name AS top_category, COALESCE(s.units, 0) AS units
+  FROM category c
+  LEFT JOIN sold s ON s.top_id = c.category_id
+  WHERE c.parent_id IS NULL
+  ORDER BY units DESC, top_category;
+hints:
+- '`COALESCE(parent_id, category_id)` maps every category to its top-level ancestor (the tree has two levels).'
+- Aggregate first, then left join to the top-level categories so empty ones get 0.
+explanation: |
+  Three ideas combine here: mapping a child to its parent, filtering orders in the join, and an outer join to
+  keep categories without sales. With deeper trees the mapping step becomes a recursive CTE.

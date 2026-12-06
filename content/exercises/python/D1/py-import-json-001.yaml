@@ -1,0 +1,49 @@
+id: py-import-json-001
+title: json_normalize with record_path
+language: python
+type: write
+module: D1
+skills:
+- import.json
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 5
+packages:
+- pandas
+prompt: |
+  Load `/tmp/matches.json` with the `json` module and create `goals` with `pd.json_normalize`: one row per
+  goal, columns `minute`, `scorer`, `match_id`, `home`, `away` (in that order).
+setup: |
+  import json
+  data = [
+      {"match_id": 1, "home": "Lomé FC", "away": "Kara United",
+       "goals": [{"minute": 12, "scorer": "Adjo"}, {"minute": 77, "scorer": "Koffi"}]},
+      {"match_id": 2, "home": "Sokodé SC", "away": "Lomé FC", "goals": []},
+      {"match_id": 3, "home": "Kara United", "away": "Sokodé SC", "goals": [{"minute": 45, "scorer": "Yawa"}]},
+  ]
+  with open("/tmp/matches.json", "w", encoding="utf-8") as f:
+      json.dump(data, f, ensure_ascii=False)
+  del data
+starter: |
+  import json
+  import pandas as pd
+  goals = pd.read_json("/tmp/matches.json")
+solution: |
+  import json
+  import pandas as pd
+  with open("/tmp/matches.json", encoding="utf-8") as f:
+      matches = json.load(f)
+  goals = pd.json_normalize(matches, record_path="goals", meta=["match_id", "home", "away"])
+checks:
+- kind: compare_object
+  name: goals
+hints:
+- '`record_path` is the list to expand into rows; `meta` lists the parent fields to repeat.'
+explanation: |
+  `json_normalize` flattens one level of nesting per call: `record_path` gives the rows, `meta` copies
+  parent fields onto each row. Deeper nesting needs a list for `record_path` or several passes.
+other_language:
+  r: |
+    goals <- tibble(m = jsonlite::read_json("/tmp/matches.json")) |> unnest_wider(m) |> unnest_longer(goals) |> unnest_wider(goals)

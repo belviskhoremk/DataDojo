@@ -1,0 +1,42 @@
+id: py-t1-crosstab-001
+title: Where does each species live?
+language: python
+type: write
+module: T1
+skills:
+- think.eda_checklist
+- group.count
+tracks:
+- A
+- B
+difficulty: 1
+estimated_minutes: 3
+packages:
+- pandas
+datasets:
+- penguins
+prompt: |
+  Before comparing islands, check how the species are spread across them: store `ct`, the cross-table of
+  `species` (rows) by `island` (columns) with counts.
+setup: |
+  import pandas as pd
+  penguins = pd.read_csv("/data/penguins/penguins.csv")
+starter: |
+  ct = penguins["island"].value_counts()
+solution: |
+  ct = pd.crosstab(penguins["species"], penguins["island"])
+checks:
+- kind: compare_object
+  name: ct
+  options:
+    check_types: false
+hints:
+- '`pd.crosstab(rows, columns)` counts combinations.'
+explanation: |
+  Gentoo live only on Biscoe and Chinstrap only on Dream; only Adelie appear on all three islands. So any
+  comparison of islands is also a comparison of species: "Biscoe penguins are heavier" just means "Biscoe
+  has Gentoo". Cross-tabulating key categorical variables early reveals such confounding before it reaches
+  a conclusion.
+other_language:
+  r: |
+    ct <- count(penguins, species, island) |> tidyr::pivot_wider(names_from = island, values_from = n, values_fill = 0)

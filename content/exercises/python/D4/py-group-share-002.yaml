@@ -1,0 +1,43 @@
+id: py-group-share-002
+title: Each airline's share of an airport
+language: python
+type: write
+module: D4
+skills:
+- group.window
+- group.count
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 5
+packages:
+- pandas
+datasets:
+- flights-sample
+prompt: |
+  Create `shares`: one row per `origin` and `carrier` with the number of flights `n` and `share`, that
+  carrier's fraction of all flights from that origin (so the shares of one origin sum to 1). Fresh index.
+setup: |
+  import pandas as pd
+  flights = pd.read_csv("/data/flights-sample/flights.csv")
+starter: |
+  shares = flights.groupby(["origin", "carrier"]).size().reset_index(name="n")
+  shares["share"] = shares["n"] / shares["n"].sum()
+solution: |
+  shares = flights.groupby(["origin", "carrier"]).size().reset_index(name="n")
+  shares["share"] = shares["n"] / shares.groupby("origin")["n"].transform("sum")
+checks:
+- kind: compare_object
+  name: shares
+  options:
+    tolerance: 1.0e-09
+    ignore_row_order: true
+    ignore_index: true
+hints:
+- '`groupby(...).transform("sum")` returns the group total on every row of the group.'
+explanation: |
+  Dividing by the grand total gives each carrier's share of all three airports. `transform` keeps the row
+  count and repeats the group's total on each row, which is exactly what a within-group share needs.
+other_language:
+  r: |
+    shares <- flights |> count(origin, carrier) |> mutate(share = n / sum(n), .by = origin)

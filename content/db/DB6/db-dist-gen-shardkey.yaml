@@ -1,0 +1,23 @@
+id: db-dist-gen-shardkey
+title: Choosing a shard key (generated)
+type: db
+sandbox: distributed
+module: DB6
+skills:
+- mongo.scaling
+- nosql.sharding
+difficulty: 3
+estimated_minutes: 7
+generator:
+  preset: shardkey
+sources:
+  course:
+  - 'Chapter 2: MongoDB'
+  docs:
+  - https://www.mongodb.com/docs/manual/core/sharding-choose-a-shard-key/
+prompt: |
+  The table describes candidate shard keys for a collection, measured on a sample. Judge each candidate.
+explanation: |
+  A good shard key has high cardinality (many distinct values to split into chunks), low frequency (no value
+  holding a large share of the documents) and does not grow monotonically (or all inserts hit the last chunk). It
+  should also appear in the most common queries, so they target one shard instead of broadcasting.

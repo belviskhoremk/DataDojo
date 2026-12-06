@@ -1,0 +1,33 @@
+id: py-t2-regression-mean-choose-001
+title: Praise and punishment
+language: python
+type: choose
+module: T2
+skills:
+- trap.regression_mean
+- causal.experiments
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 2
+interview: true
+packages: []
+prompt: |
+  A flight instructor notices that trainees who are criticised after a terrible landing usually do better
+  next time, while those praised after an excellent landing usually do worse. He concludes that criticism
+  works and praise backfires. What is the most likely explanation?
+choices:
+- text: 'Regression to the mean: extreme landings are partly luck, so the next landing tends to be closer to average whatever
+    the instructor says.'
+  correct: true
+  why: Selecting on an extreme performance guarantees an apparent change in the opposite direction.
+- text: Criticism really does work better than praise.
+  correct: false
+  why: The data cannot separate the instructor's effect from regression to the mean without a control group.
+- text: Trainees get tired after good landings.
+  correct: false
+  why: A story fitted afterwards; regression to the mean explains the pattern without it.
+explanation: |
+  This example (from Kahneman's work with flight instructors) shows why "before and after" comparisons of
+  extreme cases mislead. Randomise who gets the intervention, or compare with untreated extreme cases.

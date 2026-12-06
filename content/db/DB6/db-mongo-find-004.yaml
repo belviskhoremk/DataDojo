@@ -1,0 +1,33 @@
+id: db-mongo-find-004
+title: Tips paid by mobile money
+type: db
+sandbox: mongo
+module: DB6
+skills:
+- mongo.crud
+- mongo.model
+difficulty: 2
+estimated_minutes: 4
+fixture: mongo/rides.json
+sources:
+  course:
+  - 'Chapter 2: MongoDB'
+  docs:
+  - https://www.mongodb.com/docs/manual/tutorial/query-embedded-documents/
+prompt: |
+  The `payment` field is an embedded document with `method` and `tip`. Return the trips paid by "mobile money"
+  with a tip above 0. Return `_id` and `payment.tip` only.
+starter: |
+  db.trips.find({ payment: { method: "mobile money" } }, { _id: 1, "payment.tip": 1 })
+solution: |
+  db.trips.find({ "payment.method": "mobile money", "payment.tip": { $gt: 0 } }, { _id: 1, "payment.tip": 1 })
+checks:
+- kind: mongo_result
+hints:
+- 'Reach inside an embedded document with dot notation, in quotes: "payment.method".'
+explanation: |
+  `{ payment: { method: "mobile money" } }` asks for a `payment` that is exactly that document, with no other
+  fields and the same field order, so it matches nothing here. Dot notation tests one field inside the
+  embedded document and leaves the others free.
+pitfalls:
+- Exact embedded-document equality depends on field order and on every field.

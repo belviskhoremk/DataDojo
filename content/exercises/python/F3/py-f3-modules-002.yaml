@@ -1,0 +1,37 @@
+id: py-f3-modules-002
+title: The standard library first
+language: python
+type: write
+module: F3
+skills:
+- py.modules
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+packages: []
+prompt: |
+  Using modules from the standard library only, store in `top2` the two most frequent words of `words`
+  with their counts (a list of `(word, count)` tuples, most frequent first), and in `median_len` the
+  median word length.
+setup: |
+  words = ["data", "model", "data", "plot", "model", "data", "test", "plot", "data"]
+starter: |
+  top2 = []
+  median_len = None
+solution: |
+  from collections import Counter
+  import statistics
+  top2 = Counter(words).most_common(2)
+  median_len = statistics.median(len(w) for w in words)
+checks:
+- kind: compare_object
+  name: top2
+- kind: compare_object
+  name: median_len
+hints:
+- '`collections.Counter(...).most_common(n)` and `statistics.median(...)`.'
+explanation: |
+  `from module import name` brings one name in; `import module` keeps the prefix (`statistics.median`),
+  which shows where a function comes from. The standard library covers counting, statistics, dates, paths
+  and JSON before you need a third-party package.

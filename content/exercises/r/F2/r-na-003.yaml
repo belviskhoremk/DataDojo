@@ -1,0 +1,29 @@
+id: r-na-003
+title: Why is the mean NA?
+language: r
+type: explain
+module: F2
+skills:
+- r.na
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+prompt: Explain in your own words, then compare with the model answer.
+question: |
+  A colleague computes `mean(df$income)` and gets `NA`. They "fix" it by replacing every NA with 0 before
+  taking the mean. What is wrong with that fix, and what would you do instead?
+model_answer: |
+  `mean()` returns NA because the true mean of the column is unknown while some values are missing.
+  Replacing NA with 0 claims those people earn nothing, which pulls the mean down. Instead, first find out
+  why the values are missing (non-response, not applicable, a join that failed). If the missingness is
+  ignorable, use `mean(x, na.rm = TRUE)` and report how many values were excluded; otherwise consider
+  imputation that uses other information, and say what you did.
+key_points:
+- NA means unknown, not zero
+- Replacing with 0 biases the mean downward
+- Investigate why values are missing
+- na.rm = TRUE and report the number excluded
+explanation: |
+  Treating missing as zero is one of the most common silent errors in data work. Always count missing
+  values and state how they were handled.

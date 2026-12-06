@@ -1,0 +1,27 @@
+id: db-redis-set-001
+title: Favourite drivers in common
+type: db
+sandbox: redis
+module: DB7
+skills:
+- redis.structures
+difficulty: 2
+estimated_minutes: 3
+fixture: redis/rides.redis
+sources:
+  course:
+  - 'Chapter 3: Redis'
+  docs:
+  - https://redis.io/docs/latest/commands/sinter/
+prompt: |
+  Riders r01 and r04 each keep a set of favourite drivers. Return the drivers both riders have as favourites.
+starter: |
+  SMEMBERS rider:r01:favorites
+solution: |
+  SINTER rider:r01:favorites rider:r04:favorites
+hints:
+- Set intersection is a single command.
+explanation: |
+  `SINTER`, `SUNION` and `SDIFF` run on the server, so only the result crosses the network. Their `...STORE`
+  versions save the result in a new key. Sets are unordered; this sandbox sorts set replies to make them
+  readable.

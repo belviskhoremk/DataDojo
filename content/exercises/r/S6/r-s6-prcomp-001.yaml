@@ -1,0 +1,52 @@
+id: r-s6-prcomp-001
+title: Reading the first component
+language: r
+type: write
+module: S6
+skills:
+- ml.pca
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 4
+interview: true
+packages:
+- readr
+datasets:
+- penguins
+prompt: |
+  Run `prcomp()` on the four measurements with `scale. = TRUE`. Store the proportion of variance of the
+  first component in `pve1`, and the absolute loadings of the four variables on PC1 (a named vector) in
+  `load1`.
+setup: |
+  penguins <- readr::read_csv("/data/penguins/penguins.csv", show_col_types = FALSE)
+  penguins <- penguins[complete.cases(penguins[, c("bill_length_mm", "bill_depth_mm", "flipper_length_mm", "body_mass_g")]), ]
+  x <- penguins[, c("bill_length_mm", "bill_depth_mm", "flipper_length_mm", "body_mass_g")]
+starter: |
+  pc <- prcomp(x)
+  pve1 <- NA
+  load1 <- NA
+solution: |
+  pc <- prcomp(x, scale. = TRUE)
+  pve1 <- pc$sdev[1]^2 / sum(pc$sdev^2)
+  load1 <- abs(pc$rotation[, 1])
+checks:
+- kind: compare_object
+  name: pve1
+  hint: The variance of each component is `sdev^2`; divide by the total.
+  options:
+    tolerance: 1.0e-06
+- kind: compare_object
+  name: load1
+  options:
+    tolerance: 1.0e-06
+hints:
+- '`pc$rotation` holds the loadings, one column per component.'
+explanation: |
+  PC1 explains 69%. Flipper length (0.58) and body mass (0.55) load most, bill length (0.46) and bill
+  depth (0.40, with the opposite sign) less: PC1 is overall size, with Gentoos at one end. The sign of
+  a component is arbitrary and can flip between software, which is why the check uses absolute values.
+other_language:
+  python: |
+    pca = PCA().fit(Z); pve1 = pca.explained_variance_ratio_[0]; load1 = abs(pca.components_[0])

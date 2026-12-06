@@ -1,0 +1,35 @@
+id: db-sql-staff-008
+title: A view of active projects
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.views_ctes
+- sql.ddl
+difficulty: 2
+estimated_minutes: 5
+fixture: sql/staff.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Create a view `active_project_hours(project_id, title, hours)` with, for each project that has not ended, its
+  total assigned hours. Then insert a new assignment `(4, 'P4', 30)`: the view must reflect it.
+starter: |
+  -- CREATE VIEW ...
+solution_sql: |
+  CREATE VIEW active_project_hours AS
+  SELECT p.project_id, p.title, SUM(a.hours) AS hours
+  FROM project p
+  JOIN assignment a ON a.project_id = p.project_id
+  WHERE p.ended_on IS NULL
+  GROUP BY p.project_id, p.title;
+  INSERT INTO assignment VALUES (4, 'P4', 30);
+checks:
+- kind: sql_result
+  query: SELECT project_id, title, hours FROM active_project_hours ORDER BY project_id
+hints:
+- '`CREATE VIEW name AS SELECT ...`'
+explanation: |
+  A view stores a query, not data: every read runs it again, so it always reflects the current tables. A
+  materialized view stores the result and must be refreshed.

@@ -1,0 +1,34 @@
+id: db-mongo-agg-009
+title: Tips by payment method
+type: db
+sandbox: mongo
+module: DB6
+skills:
+- mongo.aggregation
+- mongo.model
+difficulty: 2
+estimated_minutes: 4
+fixture: mongo/rides.json
+sources:
+  course:
+  - 'Chapter 2: MongoDB'
+prompt: |
+  For completed trips, return per payment method: `{ _id: <method>, trips: <count>, tips: <total tip>,
+  avg_tip: <average tip> }`.
+starter: |
+  db.trips.aggregate([
+    { $match: { status: "completed" } },
+    { $group: { _id: "$method", trips: { $sum: 1 }, tips: { $sum: "$tip" }, avg_tip: { $avg: "$tip" } } }
+  ])
+solution: |
+  db.trips.aggregate([
+    { $match: { status: "completed" } },
+    { $group: { _id: "$payment.method", trips: { $sum: 1 }, tips: { $sum: "$payment.tip" }, avg_tip: { $avg: "$payment.tip" } } }
+  ])
+checks:
+- kind: mongo_result
+hints:
+- 'Field paths inside embedded documents use dots: "$payment.tip".'
+explanation: |
+  A missing field path evaluates to nothing: `$sum` gives 0, `$avg` gives null and `_id` groups everything
+  under null. Wrong paths fail silently in aggregation, so check that the output looks plausible.

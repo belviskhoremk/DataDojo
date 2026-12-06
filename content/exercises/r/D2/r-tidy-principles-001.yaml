@@ -1,0 +1,33 @@
+id: r-tidy-principles-001
+title: Is this table tidy?
+language: r
+type: choose
+module: D2
+skills:
+- tidy.principles
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+sources:
+  course:
+  - Tidy data and reshaping
+  r4ds:
+  - 5
+prompt: |
+  A spreadsheet has one row per country and columns `country`, `pop_2020`, `pop_2021`, `gdp_2020`,
+  `gdp_2021`. Which statement is right?
+choices:
+- text: 'It is not tidy: the year is a variable stored in column names, and two different measures share the same pattern.
+    A tidy version has columns country, year, pop, gdp.'
+  correct: true
+  why: Each variable (country, year, population, GDP) should be a column, and each country-year an observation.
+- text: It is tidy because each row is a country.
+  correct: false
+  why: The observation is a country in a year; the columns mix years into the names.
+- text: It is tidy if there are no missing values.
+  correct: false
+  why: Tidiness is about structure, not completeness.
+explanation: |
+  Wide tables are convenient for reading, but grouping by year, plotting over time or joining on year all
+  need the year as a column. `pivot_longer(names_sep = "_")` can split `pop_2020` into a measure and a year.

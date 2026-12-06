@@ -1,0 +1,48 @@
+id: r-d8-humidity-units-001
+title: Humidity as fraction and percent
+language: r
+type: write
+module: D8
+skills:
+- clean.units
+tracks:
+- A
+- C
+difficulty: 2
+estimated_minutes: 3
+packages:
+- dplyr
+- readr
+datasets:
+- messy-gauntlet
+prompt: |
+  In the bike station log, `humidity` is sometimes a fraction (0.66) and sometimes a percent (66). Convert
+  every value to a fraction between 0 and 1 in `log`, and store the number of rows you changed in
+  `n_percent`.
+setup: |
+  library(dplyr)
+  log <- readr::read_csv("/data/messy-gauntlet/bike_station_log.csv", show_col_types = FALSE)
+starter: |
+  n_percent <- 0
+solution: |
+  n_percent <- sum(log$humidity > 1, na.rm = TRUE)
+  log <- log |> mutate(humidity = if_else(humidity > 1, humidity / 100, humidity))
+checks:
+- kind: compare_object
+  name: n_percent
+- kind: custom
+  name: all fractions
+  code: |
+    h <- user$log$humidity
+    passed <- all(h >= 0 & h <= 1, na.rm = TRUE) && isTRUE(all.equal(h, sol$log$humidity))
+    message <- if (passed) "All humidities are fractions." else "Divide values above 1 by 100 and leave the others."
+hints:
+- Relative humidity cannot exceed 100%, so a value above 1 must be a percent.
+explanation: |
+  About a quarter of the rows (2,192) were in percent. A value of exactly 1 is ambiguous in principle
+  (100% as a fraction, or 1%), but a reading of 1% humidity is implausible, so the rule is safe here.
+  Write the rule as an assertion afterwards: every humidity between 0 and 1.
+other_language:
+  python: |
+    pct = log["humidity"] > 1
+    log.loc[pct, "humidity"] = log.loc[pct, "humidity"] / 100

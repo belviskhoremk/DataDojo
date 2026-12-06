@@ -1,0 +1,62 @@
+id: py-d11-polars-lazy-001
+title: Late arrivals with polars expressions
+language: python
+type: write
+module: D11
+skills:
+- scale.polars
+tracks:
+- A
+- C
+difficulty: 3
+estimated_minutes: 5
+beyond_course: true
+packages:
+- polars
+- pandas
+- pyarrow
+datasets:
+- flights-sample
+prompt: |
+  Load the columns `origin` and `arr_delay` of the flights into a polars DataFrame, keep flights with a known
+  `arr_delay`, compute per `origin` the number of flights (`n`) and the share arriving more than 15 minutes late
+  (`late_share`), and sort by `origin`. Store the polars DataFrame in `late`.
+
+  In this browser build, polars cannot start threads, which its CSV reader and lazy engine need on larger
+  files. Read with pandas and convert: `pl.from_pandas(pd.read_csv(path, usecols=[...]))`. If a polars call
+  fails with a thread error, reset the Python runtime. On your own machine `pl.scan_csv` works normally.
+setup: |
+  import pandas as pd
+  import polars as pl
+starter: |
+  flights = pl.from_pandas(pd.read_csv("/data/flights-sample/flights.csv", usecols=["origin", "arr_delay"]))
+  late = flights
+solution: |
+  flights = pl.from_pandas(pd.read_csv("/data/flights-sample/flights.csv", usecols=["origin", "arr_delay"]))
+  late = (
+      flights
+      .filter(pl.col("arr_delay").is_not_null())
+      .group_by("origin")
+      .agg(n=pl.len(), late_share=(pl.col("arr_delay") > 15).mean())
+      .sort("origin")
+  )
+checks:
+- kind: custom
+  name: per-origin late share
+  code: |
+    import polars as pl
+    l = getattr(user, "late", None)
+    ok = isinstance(l, pl.DataFrame) and l.columns == ["origin", "n", "late_share"]
+    passed = ok and l["origin"].to_list() == sol.late["origin"].to_list() and l["n"].to_list() == sol.late["n"].to_list() and all(abs(a - b) < 1e-9 for a, b in zip(l["late_share"].to_list(), sol.late["late_share"].to_list()))
+    message = "Matches." if passed else ("`late` should be a polars DataFrame with columns origin, n, late_share." if not ok else "Check the filter (known arr_delay only) and the late definition (> 15 minutes).")
+hints:
+- '`df.filter(...).group_by("origin").agg(...)` chains expressions.'
+- '`(pl.col("arr_delay") > 15).mean()` is the share of True values.'
+explanation: |
+  Between 22% and 25% of arrivals from each airport are more than 15 minutes late, with Newark the worst.
+  Expressions (`pl.col(...)`) give polars one composable syntax for filters, aggregations and new columns. On
+  your own machine, start the chain with `pl.scan_csv(...)` and end it with `.collect()`: polars then sees the
+  whole plan, reads only the columns used and pushes the filter into the scan.
+other_language:
+  r: |
+    late <- flights |> filter(!is.na(arr_delay)) |> summarise(n = n(), late_share = mean(arr_delay > 15), .by = origin) |> arrange(origin)

@@ -1,0 +1,29 @@
+id: db-sql-ws-004
+title: Attended before joining?
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.multi_joins
+- sql.filtering
+difficulty: 2
+estimated_minutes: 4
+fixture: sql/workshops.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Data check: return `name` and `topic` for attendance records where the workshop took place before the member
+  joined.
+starter: ''
+solution_sql: |
+  SELECT m.name, w.topic
+  FROM attendance a
+  JOIN member m ON m.member_id = a.member_id
+  JOIN workshop w ON w.workshop_id = a.workshop_id
+  WHERE w.held_on < m.joined_on;
+hints:
+- Join the three tables and compare the two dates.
+explanation: |
+  Constraints inside one table are easy (CHECK); rules that span tables, like this one, need a trigger or a
+  periodic check query like this. Finding such rows is a routine part of data cleaning.

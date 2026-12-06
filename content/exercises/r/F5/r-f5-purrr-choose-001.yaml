@@ -1,0 +1,29 @@
+id: r-f5-purrr-choose-001
+title: map, map_dbl or map_dfr?
+language: r
+type: choose
+module: F5
+skills:
+- fn.purrr
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 2
+packages: []
+prompt: |
+  `fits` is a list of 5 fitted models. `map_dbl(fits, \(m) coef(m))` fails with "Result must be length 1,
+  not 3". What is going on and what do you use?
+choices:
+- text: Each model has 3 coefficients, but `map_dbl()` requires exactly one number per element. Use `map()` to keep a list
+    of vectors, or return a one-row data frame per model and combine with `list_rbind()` (or `broom::tidy()` for a long table).
+  correct: true
+  why: The typed map variants check the shape of every result, which is how the error was caught early.
+- text: '`coef()` does not work inside `map_dbl()`; use a for loop.'
+  correct: false
+  why: '`coef()` works; its result simply has the wrong length for `map_dbl()`.'
+- text: Use `sapply()`, which never fails.
+  correct: false
+  why: '`sapply()` would silently return a matrix, or a list when lengths differ: the surprise moves downstream.'
+explanation: |
+  Choose the map variant by the shape of one result: one number (`map_dbl`), one string (`map_chr`),
+  anything (`map`), a data frame to stack (`map()` then `list_rbind()`).

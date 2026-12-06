@@ -1,0 +1,33 @@
+id: db-mr-ecosystem-003
+title: Hadoop in the cloud today
+type: choose
+language: sql
+module: DB11
+skills:
+- mr.ecosystem
+- arch.cloud
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 4
+sources:
+  course:
+  - 'Course description: HDFS, GFS, MapReduce, Hadoop'
+beyond_course: true
+prompt: |
+  Many new data platforms keep files in object storage (S3, Google Cloud Storage, Azure Blob) instead of HDFS.
+  What do they gain and lose?
+choices:
+- text: Storage scales and is paid for independently of compute, clusters can be shut down; they lose data locality, so reads
+    go over the network.
+  correct: true
+  why: Separating storage and compute is the core trade.
+- text: They gain data locality.
+  correct: false
+  why: Object storage is remote from compute by design.
+- text: Nothing changes; object storage is HDFS.
+  correct: false
+  why: Object stores have different semantics (no append, renames are copies on some services).
+explanation: |
+  Fast networks made locality less important than elasticity. Table formats (Parquet with Iceberg or Delta Lake)
+  add transactions and schema on top of object storage, the "lakehouse".

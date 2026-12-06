@@ -1,0 +1,27 @@
+id: py-f3-lists-predict-001
+title: Two names, one list
+language: python
+type: predict
+module: F3
+skills:
+- py.lists
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 2
+prompt: What does this code print?
+code: |
+  a = [1, 2]
+  b = a
+  c = a.copy()
+  b.append(3)
+  print(a, c)
+answer: '[1, 2, 3] [1, 2]'
+explanation: |
+  Assignment does not copy: `b = a` gives the same list a second name, so appending through `b` changes
+  what `a` shows. `a.copy()` makes a new list. The same applies to dicts, numpy arrays and data frames, and
+  is behind many "my original data changed" surprises. R copies on modification, so this does not happen
+  there.
+other_language:
+  r: |
+    a <- c(1, 2); b <- a; b <- c(b, 3); print(a)   # a is unchanged in R

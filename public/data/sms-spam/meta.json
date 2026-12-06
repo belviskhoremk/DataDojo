@@ -1,0 +1,39 @@
+{
+  "name": "sms-spam",
+  "retrieved": "2026-12-05",
+  "synthetic": false,
+  "bundled": true,
+  "full_local_only": false,
+  "title": "SMS Spam Collection",
+  "description": "5,574 English SMS messages, each labelled ham (legitimate) or spam. Spam comes from the UK Grumbletext forum; ham mostly from the NUS SMS Corpus (Singapore students) plus a few other public sources. Informal spelling, abbreviations and slang throughout.",
+  "source_url": "https://archive.ics.uci.edu/dataset/228/sms+spam+collection",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": "Almeida, T. & Hidalgo, J. (2011). SMS Spam Collection [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5CC84",
+  "processing": [
+    "Read the tab-separated SMSSpamCollection file (label, raw message).",
+    "Masked every run of 5 or more digits (allowing single spaces or dashes inside) as <NUM> in both classes, so phone numbers in personal messages are not redistributed; the masking is the same for ham and spam, so 'contains a long number' remains a fair feature.",
+    "Added a row id."
+  ],
+  "files": [
+    {
+      "path": "messages.csv",
+      "rows": 5574,
+      "columns": [
+        {
+          "name": "id",
+          "type": "integer"
+        },
+        {
+          "name": "label",
+          "type": "character"
+        },
+        {
+          "name": "text",
+          "type": "character"
+        }
+      ],
+      "bytes": 504782
+    }
+  ]
+}

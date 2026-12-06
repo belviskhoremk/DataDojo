@@ -1,0 +1,48 @@
+id: r-s7-hourly-daily-001
+title: From hourly to daily counts
+language: r
+type: write
+module: S7
+skills:
+- ts.resample
+- time.components
+tracks:
+- B
+- C
+difficulty: 2
+estimated_minutes: 4
+packages:
+- dplyr
+- readr
+datasets:
+- bike-sharing
+prompt: |
+  Aggregate the hourly bike data to one row per day: store `daily` with columns `dteday` and `cnt` (total
+  rentals that day) and `hours` (number of hourly records that day), sorted by date. Then store the
+  number of days with fewer than 24 records in `incomplete`.
+setup: |
+  library(dplyr)
+  hour <- readr::read_csv("/data/bike-sharing/hour.csv", show_col_types = FALSE)
+starter: |
+  daily <- hour |> summarise(cnt = mean(cnt), .by = dteday)
+  incomplete <- 0
+solution: |
+  daily <- hour |>
+    summarise(cnt = sum(cnt), hours = n(), .by = dteday) |>
+    arrange(dteday)
+  incomplete <- sum(daily$hours < 24)
+checks:
+- kind: compare_object
+  name: daily
+- kind: compare_object
+  name: incomplete
+hints:
+- 'Counts add up over hours: `sum()`, not `mean()`.'
+explanation: |
+  Most days have 24 records, but 76 have gaps: night hours with no rentals were not recorded, and three
+  days (two of them during Hurricane Sandy in October 2012) have fewer than 12 records. Totals are right either way when a missing hour means zero rentals;
+  a daily mean over recorded hours would be biased upward on those days. Before resampling, always ask
+  what a missing timestamp means: zero, unknown, or not applicable.
+other_language:
+  python: |
+    daily = hour.groupby("dteday").agg(cnt=("cnt", "sum"), hours=("cnt", "size")).reset_index()

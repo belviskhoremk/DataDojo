@@ -1,0 +1,59 @@
+id: py-mpl-styling-001
+title: Remove the chart junk
+language: python
+type: fix
+module: V2
+skills:
+- viz.mpl_styling
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 5
+packages:
+- pandas
+- matplotlib
+datasets:
+- bike-sharing
+prompt: |
+  The chart below works but is hard to read. Fix it: one neutral colour for all bars, no 3D-style edge
+  lines, the top and right spines removed, and a title that states the finding instead of "Chart".
+setup: |
+  import pandas as pd
+  import matplotlib.pyplot as plt
+  day = pd.read_csv("/data/bike-sharing/day.csv")
+  by_season = day.groupby("season")["cnt"].mean().rename({1: "Winter", 2: "Spring", 3: "Summer", 4: "Autumn"})
+broken_code: |
+  fig, ax = plt.subplots()
+  ax.bar(by_season.index, by_season.values, color=["red", "lime", "blue", "orange"], edgecolor="black", linewidth=3)
+  ax.set_title("Chart")
+solution: |
+  fig, ax = plt.subplots(figsize=(6, 3.5))
+  ax.bar(by_season.index, by_season.values, color="#4c72b0")
+  ax.spines[["top", "right"]].set_visible(False)
+  ax.set_ylabel("Mean rentals per day")
+  ax.set_title("Summer has more than twice the rentals of winter")
+checks:
+- kind: plot
+  expect:
+    geoms:
+    - bar
+    labels:
+    - title
+- kind: custom
+  name: styling
+  code: |
+    ax = user.fig.axes[0]
+    colors = {tuple(round(c, 3) for c in p.get_facecolor()) for p in ax.patches}
+    spines_off = not ax.spines["top"].get_visible() and not ax.spines["right"].get_visible()
+    good_title = ax.get_title().strip().lower() not in ("", "chart")
+    passed = len(colors) == 1 and spines_off and good_title
+    message = "Clean chart." if passed else (
+        "Use one colour for all bars (the season is already on the axis)." if len(colors) != 1 else
+        "Hide the top and right spines with `ax.spines[[\"top\", \"right\"]].set_visible(False)`." if not spines_off else
+        "Write a title that states the finding.")
+hints:
+- Colour should encode something. Here the category is already on the x axis.
+explanation: |
+  Each colour should carry information. Four bright colours for four bars that are already labelled add noise.
+  Thick edges and full boxes draw the eye away from the data. Summer averages about 5,600 rentals a day,
+  winter about 2,600.

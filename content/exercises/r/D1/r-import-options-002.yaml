@@ -1,0 +1,50 @@
+id: r-import-options-002
+title: Three ways to say missing
+language: r
+type: write
+module: D1
+skills:
+- import.options
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- readr
+- dplyr
+datasets:
+- messy-gauntlet
+sources:
+  course:
+  - Importing data
+  r4ds:
+  - 7
+prompt: |
+  In the field log `/data/messy-gauntlet/penguin_field_log.csv`, a missing body mass is written as
+  `unknown`, and a missing sex as an empty cell. Read it into `log` so that both become `NA` and
+  `body_mass` is numeric.
+starter: |
+  library(readr)
+  log <- read_csv("/data/messy-gauntlet/penguin_field_log.csv", show_col_types = FALSE)
+solution: |
+  library(readr)
+  log <- read_csv("/data/messy-gauntlet/penguin_field_log.csv",
+                  na = c("", "NA", "unknown"), show_col_types = FALSE)
+checks:
+- kind: custom
+  name: body_mass is numeric
+  code: |
+    passed <- is.numeric(user$log$body_mass)
+    message <- if (passed) "`body_mass` is numeric." else "`body_mass` is still text. Which value stops readr from parsing it as a number?"
+- kind: compare_object
+  name: log
+hints:
+- '`read_csv(na = ...)` replaces the default `c("", "NA")`, so list every marker, including the defaults.'
+explanation: |
+  One unexpected marker turns a whole numeric column into text. Telling the reader every missing-value
+  code is cleaner than replacing strings afterwards, and keeps the type guess honest.
+other_language:
+  python: |
+    log = pd.read_csv("/data/messy-gauntlet/penguin_field_log.csv", na_values=["unknown"])
+pitfalls:
+- '`na = "unknown"` alone stops empty cells from becoming NA.'

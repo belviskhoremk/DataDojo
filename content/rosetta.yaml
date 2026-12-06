@@ -1,0 +1,669 @@
+# R vs Python vs SQL idioms. SQL is DuckDB dialect where it differs from the standard.
+rows:
+- id: rosetta-001
+  category: import
+  task: Read a CSV file
+  r: df <- readr::read_csv("data.csv")
+  python: df = pd.read_csv("data.csv")
+  sql: SELECT * FROM read_csv('data.csv')
+  notes: DuckDB can query files directly.
+- id: rosetta-002
+  category: import
+  task: Read a CSV with explicit column types
+  r: read_csv(path, col_types = cols(id = col_character(), date = col_date()))
+  python: 'pd.read_csv(path, dtype={"id": str}, parse_dates=["date"])'
+  sql: 'SELECT * FROM read_csv(''data.csv'', types = {''id'': ''VARCHAR'', ''date'': ''DATE''})'
+  notes: Declare IDs as text to keep leading zeros.
+- id: rosetta-003
+  category: import
+  task: Treat extra strings as missing
+  r: read_csv(path, na = c("", "NA", "-"))
+  python: pd.read_csv(path, na_values=["-"])
+  sql: SELECT * FROM read_csv('data.csv', nullstr = ['', 'NA', '-'])
+- id: rosetta-004
+  category: import
+  task: Semicolon separator and decimal comma
+  r: 'read_csv2(path)  # or read_delim(path, ";", locale = locale(decimal_mark = ","))'
+  python: pd.read_csv(path, sep=";", decimal=",")
+  sql: SELECT * FROM read_csv('data.csv', delim = ';', decimal_separator = ',')
+  notes: Common in European exports.
+- id: rosetta-005
+  category: import
+  task: Read an Excel sheet, skipping header rows
+  r: readxl::read_excel(path, sheet = "2023", skip = 3)
+  python: pd.read_excel(path, sheet_name="2023", skiprows=3)
+- id: rosetta-006
+  category: import
+  task: Read JSON into nested lists
+  r: jsonlite::read_json(path)
+  python: json.load(open(path))
+  sql: SELECT * FROM read_json('data.json')
+- id: rosetta-007
+  category: import
+  task: Flatten nested JSON records
+  r: tibble(x = recs) |> unnest_wider(x) |> unnest_longer(items)
+  python: pd.json_normalize(recs, record_path="items", meta=["id"])
+  sql: SELECT id, unnest(items, recursive := true) FROM read_json('data.json')
+- id: rosetta-008
+  category: import
+  task: Read Parquet
+  r: arrow::read_parquet(path)
+  python: pd.read_parquet(path)
+  sql: SELECT * FROM 'data.parquet'
+  notes: arrow is not available in webR; use it locally.
+- id: rosetta-009
+  category: import
+  task: Write a CSV without row names or index
+  r: readr::write_csv(df, path)
+  python: df.to_csv(path, index=False)
+  sql: COPY t TO 'out.csv' (HEADER)
+- id: rosetta-010
+  category: inspect
+  task: First rows
+  r: head(df, 5)
+  python: df.head(5)
+  sql: SELECT * FROM t LIMIT 5
+- id: rosetta-011
+  category: inspect
+  task: Column names and types
+  r: glimpse(df)
+  python: df.info()
+  sql: DESCRIBE t
+- id: rosetta-012
+  category: inspect
+  task: Dimensions
+  r: dim(df)
+  python: df.shape
+  sql: SELECT COUNT(*) FROM t
+- id: rosetta-013
+  category: inspect
+  task: Summary statistics
+  r: summary(df)
+  python: df.describe()
+  sql: SUMMARIZE t
+  notes: SUMMARIZE is DuckDB-specific.
+- id: rosetta-014
+  category: inspect
+  task: Missing values per column
+  r: colSums(is.na(df))
+  python: df.isna().sum()
+  sql: SELECT COUNT(*) - COUNT(x) AS missing_x FROM t
+- id: rosetta-015
+  category: inspect
+  task: Distinct values of a column
+  r: distinct(df, species)
+  python: df["species"].unique()
+  sql: SELECT DISTINCT species FROM t
+- id: rosetta-016
+  category: inspect
+  task: Frequency table
+  r: count(df, species, sort = TRUE)
+  python: df["species"].value_counts()
+  sql: SELECT species, COUNT(*) AS n FROM t GROUP BY species ORDER BY n DESC
+- id: rosetta-017
+  category: inspect
+  task: Proportions
+  r: count(df, species) |> mutate(p = n / sum(n))
+  python: df["species"].value_counts(normalize=True)
+  sql: SELECT g, count(*) / sum(count(*)) OVER () AS prop FROM d GROUP BY g
+- id: rosetta-018
+  category: select
+  task: Select columns
+  r: select(df, a, b)
+  python: df[["a", "b"]]
+  sql: SELECT a, b FROM t
+- id: rosetta-019
+  category: select
+  task: Drop columns
+  r: select(df, -a)
+  python: df.drop(columns="a")
+  sql: SELECT * EXCLUDE (a) FROM t
+  notes: EXCLUDE is DuckDB syntax.
+- id: rosetta-020
+  category: select
+  task: Select columns by pattern
+  r: select(df, starts_with("bill_"))
+  python: df.filter(regex="^bill_")
+  sql: SELECT COLUMNS('bill_.*') FROM t
+- id: rosetta-021
+  category: select
+  task: Rename a column
+  r: rename(df, new = old)
+  python: 'df.rename(columns={"old": "new"})'
+  sql: SELECT old AS new FROM t
+- id: rosetta-022
+  category: filter
+  task: Filter rows on a condition
+  r: filter(df, x > 5)
+  python: 'df[df["x"] > 5]  # or df.query("x > 5")'
+  sql: SELECT * FROM t WHERE x > 5
+- id: rosetta-023
+  category: filter
+  task: Combine conditions
+  r: filter(df, x > 5, g == "a")
+  python: df[(df["x"] > 5) & (df["g"] == "a")]
+  sql: WHERE x > 5 AND g = 'a'
+  notes: pandas needs parentheses around each comparison.
+- id: rosetta-024
+  category: filter
+  task: Membership in a set
+  r: filter(df, month %in% c(1, 2))
+  python: df[df["month"].isin([1, 2])]
+  sql: WHERE month IN (1, 2)
+- id: rosetta-025
+  category: filter
+  task: Keep rows with a missing value
+  r: filter(df, is.na(x))
+  python: df[df["x"].isna()]
+  sql: WHERE x IS NULL
+  notes: Never compare with == NA or = NULL.
+- id: rosetta-026
+  category: filter
+  task: Drop rows with missing values in some columns
+  r: drop_na(df, a, b)
+  python: df.dropna(subset=["a", "b"])
+  sql: WHERE a IS NOT NULL AND b IS NOT NULL
+- id: rosetta-027
+  category: filter
+  task: Top n rows by a value
+  r: slice_max(df, x, n = 3)
+  python: df.nlargest(3, "x")
+  sql: SELECT * FROM t ORDER BY x DESC LIMIT 3
+- id: rosetta-028
+  category: filter
+  task: Top n per group
+  r: slice_max(df, x, n = 3, by = g)
+  python: df.sort_values("x", ascending=False).groupby("g").head(3)
+  sql: SELECT * FROM t QUALIFY ROW_NUMBER() OVER (PARTITION BY g ORDER BY x DESC) <= 3
+- id: rosetta-029
+  category: filter
+  task: Remove duplicate rows
+  r: distinct(df)
+  python: df.drop_duplicates()
+  sql: SELECT DISTINCT * FROM t
+- id: rosetta-030
+  category: filter
+  task: Random sample of rows (seeded)
+  r: set.seed(1); slice_sample(df, n = 100)
+  python: df.sample(n=100, random_state=1)
+  sql: SELECT * FROM t USING SAMPLE 100 ROWS (reservoir, 1)
+- id: rosetta-031
+  category: mutate
+  task: Add a computed column
+  r: mutate(df, ratio = a / b)
+  python: df.assign(ratio=df["a"] / df["b"])
+  sql: SELECT *, a / b AS ratio FROM t
+- id: rosetta-032
+  category: mutate
+  task: Conditional column with several cases
+  r: mutate(df, size = case_when(x < 10 ~ "small", x < 100 ~ "medium", .default = "large"))
+  python: np.select([df.x < 10, df.x < 100], ["small", "medium"], default="large")
+  sql: CASE WHEN x < 10 THEN 'small' WHEN x < 100 THEN 'medium' ELSE 'large' END
+  notes: The first matching condition wins in all three.
+- id: rosetta-033
+  category: mutate
+  task: If else
+  r: if_else(x > 0, "pos", "neg")
+  python: np.where(df["x"] > 0, "pos", "neg")
+  sql: CASE WHEN x > 0 THEN 'pos' ELSE 'neg' END
+- id: rosetta-034
+  category: mutate
+  task: Apply a function to several columns
+  r: mutate(df, across(c(a, b), \(v) v / 1000))
+  python: df[["a", "b"]] = df[["a", "b"]] / 1000
+  sql: SELECT *, COLUMNS('_mm$') / 10 FROM penguins
+- id: rosetta-035
+  category: mutate
+  task: Replace missing values
+  r: mutate(df, x = coalesce(x, 0))
+  python: df["x"].fillna(0)
+  sql: COALESCE(x, 0)
+  notes: Only do this when missing really means zero.
+- id: rosetta-036
+  category: mutate
+  task: Bin a numeric variable
+  r: cut(x, breaks = c(0, 18, 65, Inf), right = FALSE)
+  python: pd.cut(df["x"], bins=[0, 18, 65, np.inf], right=False)
+  sql: SELECT x, CASE WHEN x < 10 THEN 'low' WHEN x < 20 THEN 'mid' ELSE 'high' END AS band FROM d
+- id: rosetta-037
+  category: mutate
+  task: Rank values
+  r: min_rank(desc(x))
+  python: df["x"].rank(method="min", ascending=False)
+  sql: RANK() OVER (ORDER BY x DESC)
+- id: rosetta-038
+  category: sort
+  task: Sort by one column descending
+  r: arrange(df, desc(x))
+  python: df.sort_values("x", ascending=False)
+  sql: ORDER BY x DESC
+- id: rosetta-039
+  category: sort
+  task: Sort by several columns
+  r: arrange(df, g, desc(x))
+  python: df.sort_values(["g", "x"], ascending=[True, False])
+  sql: ORDER BY g, x DESC
+- id: rosetta-040
+  category: group
+  task: Summary per group
+  r: summarise(df, m = mean(x, na.rm = TRUE), .by = g)
+  python: df.groupby("g", as_index=False).agg(m=("x", "mean"))
+  sql: SELECT g, AVG(x) AS m FROM t GROUP BY g
+  notes: pandas and SQL skip missing values by default; R needs na.rm = TRUE.
+- id: rosetta-041
+  category: group
+  task: Several summaries per group
+  r: summarise(df, n = n(), m = mean(x), sd = sd(x), .by = g)
+  python: df.groupby("g").agg(n=("x", "size"), m=("x", "mean"), sd=("x", "std"))
+  sql: SELECT g, COUNT(*), AVG(x), STDDEV_SAMP(x) FROM t GROUP BY g
+- id: rosetta-042
+  category: group
+  task: Group by several columns
+  r: summarise(df, n = n(), .by = c(a, b))
+  python: df.groupby(["a", "b"]).size()
+  sql: GROUP BY a, b
+- id: rosetta-043
+  category: group
+  task: Filter groups after aggregating
+  r: summarise(df, n = n(), .by = g) |> filter(n >= 10)
+  python: 'df.groupby("g").filter(lambda d: len(d) >= 10)'
+  sql: GROUP BY g HAVING COUNT(*) >= 10
+- id: rosetta-044
+  category: group
+  task: Group value broadcast to rows
+  r: mutate(df, share = x / sum(x), .by = g)
+  python: df["x"] / df.groupby("g")["x"].transform("sum")
+  sql: x / SUM(x) OVER (PARTITION BY g)
+- id: rosetta-045
+  category: group
+  task: Count distinct per group
+  r: summarise(df, k = n_distinct(id), .by = g)
+  python: df.groupby("g")["id"].nunique()
+  sql: SELECT g, COUNT(DISTINCT id) FROM t GROUP BY g
+- id: rosetta-046
+  category: group
+  task: Conditional count
+  r: summarise(df, late = sum(delay > 15, na.rm = TRUE), .by = g)
+  python: df.assign(late=df.delay > 15).groupby("g")["late"].sum()
+  sql: COUNT(*) FILTER (WHERE delay > 15)
+- id: rosetta-047
+  category: group
+  task: Weighted mean
+  r: weighted.mean(x, w)
+  python: np.average(x, weights=w)
+  sql: SUM(x * w) / SUM(w)
+- id: rosetta-048
+  category: group
+  task: Cross-tabulation
+  r: count(df, a, b) |> pivot_wider(names_from = b, values_from = n, values_fill = 0)
+  python: pd.crosstab(df["a"], df["b"])
+  sql: PIVOT t ON b USING COUNT(*) GROUP BY a
+- id: rosetta-049
+  category: window
+  task: Previous value (lag)
+  r: mutate(df, prev = lag(x))
+  python: df["x"].shift(1)
+  sql: LAG(x) OVER (ORDER BY t)
+  notes: 'Sort first: lags depend on row order.'
+- id: rosetta-050
+  category: window
+  task: Cumulative sum per group
+  r: mutate(df, cs = cumsum(x), .by = g)
+  python: df.groupby("g")["x"].cumsum()
+  sql: SUM(x) OVER (PARTITION BY g ORDER BY t)
+- id: rosetta-051
+  category: window
+  task: Rolling mean of 7 values
+  r: slider::slide_dbl(x, mean, .before = 6, .complete = TRUE)
+  python: df["x"].rolling(7).mean()
+  sql: AVG(x) OVER (ORDER BY t ROWS BETWEEN 6 PRECEDING AND CURRENT ROW)
+- id: rosetta-052
+  category: window
+  task: Percent change
+  r: x / lag(x) - 1
+  python: df["x"].pct_change()
+  sql: x / LAG(x) OVER (ORDER BY t) - 1
+- id: rosetta-053
+  category: window
+  task: Row number within group
+  r: mutate(df, i = row_number(), .by = g)
+  python: df.groupby("g").cumcount() + 1
+  sql: ROW_NUMBER() OVER (PARTITION BY g ORDER BY t)
+- id: rosetta-054
+  category: join
+  task: Left join on a key
+  r: left_join(x, y, by = join_by(id))
+  python: x.merge(y, on="id", how="left")
+  sql: SELECT * FROM x LEFT JOIN y USING (id)
+- id: rosetta-055
+  category: join
+  task: Join on differently named keys
+  r: left_join(x, y, by = join_by(dest == faa))
+  python: x.merge(y, left_on="dest", right_on="faa", how="left")
+  sql: LEFT JOIN y ON x.dest = y.faa
+- id: rosetta-056
+  category: join
+  task: Check the join relationship
+  r: left_join(x, y, by = join_by(id), relationship = "many-to-one")
+  python: x.merge(y, on="id", validate="many_to_one")
+  sql: SELECT id, count(*) AS n FROM y GROUP BY id HAVING count(*) > 1  -- must return no rows
+  notes: Turn a key assumption into an error when it is wrong.
+- id: rosetta-057
+  category: join
+  task: Inner join
+  r: inner_join(x, y, by = join_by(id))
+  python: x.merge(y, on="id")
+  sql: INNER JOIN y USING (id)
+- id: rosetta-058
+  category: join
+  task: Semi join (keep matches, no new columns)
+  r: semi_join(x, y, by = join_by(id))
+  python: x[x["id"].isin(y["id"])]
+  sql: WHERE EXISTS (SELECT 1 FROM y WHERE y.id = x.id)
+- id: rosetta-059
+  category: join
+  task: Anti join (keep non-matches)
+  r: anti_join(x, y, by = join_by(id))
+  python: x[~x["id"].isin(y["id"])]
+  sql: WHERE NOT EXISTS (SELECT 1 FROM y WHERE y.id = x.id)
+  notes: Avoid NOT IN with a subquery that may contain NULL.
+- id: rosetta-060
+  category: join
+  task: Stack tables by rows
+  r: bind_rows(a, b, .id = "source")
+  python: pd.concat([a, b], keys=["a", "b"], names=["source"])
+  sql: SELECT * FROM a UNION ALL SELECT * FROM b
+- id: rosetta-061
+  category: join
+  task: Rolling or nearest join on time
+  r: left_join(x, y, by = join_by(id, closest(time >= time)))
+  python: pd.merge_asof(x, y, on="time", by="id")
+  sql: ASOF LEFT JOIN y ON x.id = y.id AND x.time >= y.time
+  notes: Both tables must be sorted by time in pandas.
+- id: rosetta-062
+  category: reshape
+  task: Wide to long
+  r: pivot_longer(df, -id, names_to = "year", values_to = "value")
+  python: df.melt(id_vars="id", var_name="year", value_name="value")
+  sql: UNPIVOT t ON COLUMNS(* EXCLUDE id) INTO NAME year VALUE value
+- id: rosetta-063
+  category: reshape
+  task: Long to wide
+  r: pivot_wider(df, names_from = key, values_from = value)
+  python: df.pivot(index="id", columns="key", values="value").reset_index()
+  sql: PIVOT t ON key USING FIRST(value)
+  notes: Duplicate keys need an aggregation.
+- id: rosetta-064
+  category: reshape
+  task: Split a column into several
+  r: separate_wider_delim(df, code, "-", names = c("a", "b"))
+  python: df["code"].str.split("-", expand=True)
+  sql: SPLIT_PART(code, '-', 1)
+- id: rosetta-065
+  category: reshape
+  task: One row per element of a list or multi-answer field
+  r: separate_longer_delim(df, langs, ";")
+  python: df.assign(langs=df["langs"].str.split(";")).explode("langs")
+  sql: SELECT UNNEST(STRING_SPLIT(langs, ';')) FROM t
+- id: rosetta-066
+  category: reshape
+  task: Complete missing combinations
+  r: complete(df, g, year, fill = list(n = 0))
+  python: df.set_index(["g", "year"]).unstack(fill_value=0).stack()
+  sql: SELECT g, k, coalesce(n, 0) AS n FROM (SELECT DISTINCT g FROM d) CROSS JOIN (SELECT DISTINCT k FROM d) LEFT JOIN (SELECT
+    g, k, count(*) AS n FROM d GROUP BY g, k) USING (g, k)
+- id: rosetta-067
+  category: strings
+  task: Trim and squish whitespace
+  r: str_squish(x)
+  python: s.str.split().str.join(" ")
+  sql: TRIM(REGEXP_REPLACE(x, '\s+', ' ', 'g'))
+- id: rosetta-068
+  category: strings
+  task: Lower case
+  r: str_to_lower(x)
+  python: s.str.lower()
+  sql: LOWER(x)
+- id: rosetta-069
+  category: strings
+  task: Detect a pattern
+  r: str_detect(x, "^C")
+  python: s.str.contains("^C")
+  sql: REGEXP_MATCHES(x, '^C')
+- id: rosetta-070
+  category: strings
+  task: Extract a pattern
+  r: str_extract(x, "\\d+")
+  python: s.str.extract(r"(\d+)")
+  sql: REGEXP_EXTRACT(x, '\d+')
+  notes: Python raw strings avoid doubling backslashes.
+- id: rosetta-071
+  category: strings
+  task: Replace a pattern
+  r: str_replace_all(x, "[^A-Za-z]", "")
+  python: s.str.replace(r"[^A-Za-z]", "", regex=True)
+  sql: REGEXP_REPLACE(x, '[^A-Za-z]', '', 'g')
+- id: rosetta-072
+  category: strings
+  task: String length
+  r: str_length(x)
+  python: s.str.len()
+  sql: LENGTH(x)
+- id: rosetta-073
+  category: strings
+  task: Paste strings together
+  r: 'str_c(a, "-", b)  # or paste0'
+  python: df["a"] + "-" + df["b"]
+  sql: a || '-' || b
+- id: rosetta-074
+  category: strings
+  task: Pad with leading zeros
+  r: str_pad(x, 5, pad = "0")
+  python: s.str.zfill(5)
+  sql: LPAD(x, 5, '0')
+- id: rosetta-075
+  category: dates
+  task: Parse dates in day/month/year
+  r: dmy(x)
+  python: pd.to_datetime(s, format="%d/%m/%Y")
+  sql: STRPTIME(x, '%d/%m/%Y')
+  notes: Always give the format for ambiguous dates.
+- id: rosetta-076
+  category: dates
+  task: Extract year and month
+  r: year(d); month(d)
+  python: s.dt.year; s.dt.month
+  sql: YEAR(d), MONTH(d)
+- id: rosetta-077
+  category: dates
+  task: Day of week
+  r: wday(d, label = TRUE)
+  python: s.dt.day_name()
+  sql: DAYNAME(d)
+- id: rosetta-078
+  category: dates
+  task: Round down to month
+  r: floor_date(d, "month")
+  python: s.dt.to_period("M").dt.to_timestamp()
+  sql: DATE_TRUNC('month', d)
+- id: rosetta-079
+  category: dates
+  task: Difference in days
+  r: as.numeric(d2 - d1)
+  python: (s2 - s1).dt.days
+  sql: DATE_DIFF('day', d1, d2)
+- id: rosetta-080
+  category: dates
+  task: Add a period
+  r: d + months(1)
+  python: s + pd.DateOffset(months=1)
+  sql: d + INTERVAL 1 MONTH
+- id: rosetta-081
+  category: dates
+  task: Convert time zone
+  r: with_tz(t, "Europe/Luxembourg")
+  python: s.dt.tz_convert("Europe/Luxembourg")
+  sql: t AT TIME ZONE 'Europe/Luxembourg'
+- id: rosetta-082
+  category: dates
+  task: Resample to monthly totals
+  r: mutate(df, m = floor_date(date, "month")) |> summarise(x = sum(x), .by = m)
+  python: df.set_index("date")["x"].resample("MS").sum()
+  sql: SELECT DATE_TRUNC('month', date) AS m, SUM(x) FROM t GROUP BY m
+- id: rosetta-083
+  category: factors
+  task: Order categories explicitly
+  r: factor(x, levels = c("low", "mid", "high"))
+  python: pd.Categorical(s, categories=["low", "mid", "high"], ordered=True)
+  sql: SELECT * FROM d ORDER BY CAST(size AS ENUM ('small', 'medium', 'large'))
+- id: rosetta-084
+  category: factors
+  task: Reorder categories by a value
+  r: fct_reorder(f, x, .fun = median)
+  python: order = df.groupby("f")["x"].median().sort_values().index
+  sql: SELECT g, avg(x) AS m FROM d GROUP BY g ORDER BY m DESC
+  notes: Useful for sorted bar charts.
+- id: rosetta-085
+  category: factors
+  task: Lump rare categories
+  r: fct_lump_n(f, 5)
+  python: s.where(s.isin(s.value_counts().index[:5]), "Other")
+  sql: WITH top AS (SELECT g FROM d GROUP BY g ORDER BY count(*) DESC LIMIT 5) SELECT CASE WHEN g IN (SELECT g FROM top) THEN
+    g ELSE 'Other' END AS g, count(*) AS n FROM d GROUP BY 1
+- id: rosetta-086
+  category: factors
+  task: Recode values
+  r: fct_recode(f, "Clear" = "1", "Mist" = "2")
+  python: 's.map({1: "Clear", 2: "Mist"})'
+  sql: CASE x WHEN 1 THEN 'Clear' WHEN 2 THEN 'Mist' END
+- id: rosetta-087
+  category: viz
+  task: Scatter plot coloured by group
+  r: ggplot(df, aes(x, y, colour = g)) + geom_point()
+  python: sns.scatterplot(data=df, x="x", y="y", hue="g")
+- id: rosetta-088
+  category: viz
+  task: Histogram with a chosen bin width
+  r: ggplot(df, aes(x)) + geom_histogram(binwidth = 200)
+  python: ax.hist(df["x"], bins=np.arange(lo, hi, 200))
+  sql: SELECT floor(x / 5) * 5 AS bin_start, count(*) AS n FROM d GROUP BY bin_start ORDER BY bin_start
+- id: rosetta-089
+  category: viz
+  task: Bar chart of precomputed values
+  r: ggplot(s, aes(g, value)) + geom_col()
+  python: ax.bar(s["g"], s["value"])
+  notes: geom_bar counts rows; geom_col uses your values.
+- id: rosetta-090
+  category: viz
+  task: Small multiples
+  r: facet_wrap(~g)
+  python: sns.relplot(data=df, x="x", y="y", col="g", col_wrap=3)
+- id: rosetta-091
+  category: viz
+  task: Log scale
+  r: scale_y_log10()
+  python: ax.set_yscale("log")
+- id: rosetta-092
+  category: viz
+  task: Titles and axis labels
+  r: labs(title = "...", x = "...", y = "...")
+  python: ax.set(title="...", xlabel="...", ylabel="...")
+  notes: Make the title state the finding.
+- id: rosetta-093
+  category: viz
+  task: Save a figure
+  r: ggsave("fig.png", p, width = 7, height = 4, dpi = 150)
+  python: fig.savefig("fig.png", dpi=150, bbox_inches="tight")
+- id: rosetta-094
+  category: stats
+  task: Mean and standard deviation
+  r: mean(x); sd(x)
+  python: x.mean(); x.std()
+  sql: AVG(x), STDDEV_SAMP(x)
+  notes: pandas std and R sd use n - 1; numpy std uses n by default.
+- id: rosetta-095
+  category: stats
+  task: Quantiles
+  r: quantile(x, c(0.25, 0.5, 0.75))
+  python: x.quantile([0.25, 0.5, 0.75])
+  sql: QUANTILE_CONT(x, [0.25, 0.5, 0.75])
+- id: rosetta-096
+  category: stats
+  task: Correlation
+  r: cor(x, y)
+  python: df["x"].corr(df["y"])
+  sql: CORR(x, y)
+- id: rosetta-097
+  category: stats
+  task: Welch two-sample t-test
+  r: t.test(x ~ g, data = df)
+  python: scipy.stats.ttest_ind(a, b, equal_var=False)
+  notes: R uses Welch by default; scipy needs equal_var=False.
+- id: rosetta-098
+  category: stats
+  task: Chi-squared test of independence
+  r: chisq.test(table(df$a, df$b))
+  python: scipy.stats.chi2_contingency(pd.crosstab(df.a, df.b))
+- id: rosetta-099
+  category: stats
+  task: Set a random seed
+  r: set.seed(42)
+  python: rng = np.random.default_rng(42)
+  sql: SELECT SETSEED(0.42)
+  notes: Prefer a local Generator in Python over the global seed.
+- id: rosetta-100
+  category: stats
+  task: Bootstrap a statistic
+  r: replicate(2000, mean(sample(x, replace = TRUE)))
+  python: '[rng.choice(x, x.size).mean() for _ in range(2000)]'
+- id: rosetta-101
+  category: models
+  task: Linear regression
+  r: lm(y ~ x1 + x2, data = df)
+  python: smf.ols("y ~ x1 + x2", data=df).fit()
+  sql: SELECT regr_slope(y, x) AS slope, regr_intercept(y, x) AS intercept, regr_r2(y, x) AS r2 FROM d  -- one predictor only
+  notes: statsmodels formulas mirror R's.
+- id: rosetta-102
+  category: models
+  task: Logistic regression
+  r: glm(y ~ x, family = binomial, data = df)
+  python: smf.logit("y ~ x", data=df).fit()
+- id: rosetta-103
+  category: models
+  task: Tidy model coefficients
+  r: broom::tidy(fit, conf.int = TRUE)
+  python: fit.summary2().tables[1]
+- id: rosetta-104
+  category: models
+  task: Train/test split (stratified, seeded)
+  r: rsample::initial_split(df, prop = 0.75, strata = y)
+  python: train_test_split(X, y, test_size=0.25, stratify=y, random_state=42)
+- id: rosetta-105
+  category: models
+  task: Preprocessing inside the model
+  r: recipe(y ~ ., data = train) |> step_normalize(all_numeric_predictors())
+  python: make_pipeline(StandardScaler(), LogisticRegression())
+  notes: Fitting preprocessing on all data before splitting leaks information.
+- id: rosetta-106
+  category: models
+  task: Cross-validated metric
+  r: fit_resamples(wf, vfold_cv(train, v = 5))
+  python: cross_val_score(model, X, y, cv=5, scoring="roc_auc")
+- id: rosetta-107
+  category: iteration
+  task: Apply a function to each element
+  r: purrr::map(xs, f)
+  python: '[f(x) for x in xs]'
+  sql: 'SELECT list_transform([1, 2, 3], lambda x: x * 2) AS doubled'
+- id: rosetta-108
+  category: iteration
+  task: Read and combine many files
+  r: purrr::map(files, read_csv) |> list_rbind(names_to = "file")
+  python: 'pd.concat({f: pd.read_csv(f) for f in files}, names=["file"])'
+  sql: SELECT * FROM read_csv('data/*.csv', filename = true)
+- id: rosetta-109
+  category: iteration
+  task: Define a function with a default argument
+  r: f <- function(x, k = 2) x * k
+  python: 'def f(x, k=2): return x * k'
+  sql: CREATE MACRO add_vat(x, rate := 0.17) AS x * (1 + rate)

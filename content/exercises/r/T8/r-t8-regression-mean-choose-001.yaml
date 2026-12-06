@@ -1,0 +1,33 @@
+id: r-t8-regression-mean-choose-001
+title: The worst stores improved
+language: r
+type: choose
+module: T8
+skills:
+- interview.stats
+tracks:
+- B
+- D
+difficulty: 3
+estimated_minutes: 2
+interview: true
+packages: []
+prompt: |
+  A retailer sent coaches to its 20 stores with the worst customer scores last quarter. This quarter
+  those stores improved by 8 points on average, while all stores together were flat. The coaching
+  programme claims the credit. What is your first concern?
+choices:
+- text: Regression to the mean; stores picked for an extreme bad score tend to score closer to average next time even without
+    coaching, so compare with similar stores that were not coached.
+  correct: true
+  why: Part of a very low score is bad luck, which does not repeat.
+- text: The sample of 20 stores is too small to compute an average.
+  correct: false
+  why: Twenty stores give a usable average; the problem is the comparison, not the size.
+- text: None; an 8 point improvement against a flat overall trend proves the effect.
+  correct: false
+  why: The overall trend is not the right comparison for stores selected on extreme values.
+explanation: |
+  Whenever units are selected because of an extreme measurement, expect them to move toward the mean on
+  the next measurement. The fix is a control group: randomise coaching among the worst stores, or use a
+  comparison group selected the same way.

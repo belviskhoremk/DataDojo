@@ -1,0 +1,48 @@
+id: r-s9-degree-001
+title: Degree distribution in igraph
+language: r
+type: write
+module: S9
+skills:
+- net.degree
+tracks:
+- B
+- C
+difficulty: 2
+estimated_minutes: 3
+packages:
+- igraph
+prompt: |
+  The karate club is also built into igraph (`make_graph("Zachary")`, vertices numbered 1 to 34). Store the
+  degree of every vertex in `deg`, the share of vertices with degree 5 or less in `share_low`, and the
+  vertex with the highest degree in `hub`.
+setup: |
+  library(igraph)
+  g <- make_graph("Zachary")
+starter: |
+  deg <- NULL
+  share_low <- NA
+  hub <- NA
+solution: |
+  deg <- degree(g)
+  share_low <- mean(deg <= 5)
+  hub <- which.max(deg)
+checks:
+- kind: compare_object
+  name: share_low
+  options:
+    tolerance: 1.0e-09
+- kind: custom
+  name: hub
+  code: |
+    passed <- isTRUE(as.integer(user$hub) == 34L)
+    message <- if (passed) "Vertex 34." else "`which.max(degree(g))` gives the vertex with the most ties."
+hints:
+- '`degree(g)` returns a numeric vector; `mean(deg <= 5)` is a share.'
+explanation: |
+  About four in five members have five or fewer ties, while vertex 34 has 17. igraph numbers vertices
+  from 1, networkx's version from 0, so "member 33" in Python is vertex 34 in R: check the convention
+  before comparing results across tools.
+other_language:
+  python: |
+    share_low = sum(d <= 5 for _, d in G.degree()) / G.number_of_nodes()

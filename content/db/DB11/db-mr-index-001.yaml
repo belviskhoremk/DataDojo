@@ -1,0 +1,40 @@
+id: db-mr-index-001
+title: An inverted index
+type: db
+sandbox: mapreduce
+language: python
+module: DB11
+skills:
+- mr.model
+difficulty: 2
+estimated_minutes: 5
+fixture: mapreduce/docs.json
+sources:
+  course:
+  - 'Course description: HDFS, GFS, MapReduce, Hadoop'
+prompt: |
+  Each record is (document id, text). Build an inverted index: output (word, sorted list of the document ids that
+  contain the word), each document listed once per word. Words are separated by spaces and already lower case.
+starter_python: |
+  def mapper(doc_id, text):
+      for word in text.split():
+          yield word, doc_id
+
+  def reducer(word, doc_ids):
+      yield word, list(doc_ids)
+solution_python: |
+  def mapper(doc_id, text):
+      for word in set(text.split()):
+          yield word, doc_id
+
+  def reducer(word, doc_ids):
+      yield word, sorted(doc_ids)
+checks:
+- kind: mr_output
+hints:
+- A word can appear twice in the same document.
+- The order of values reaching the reducer is not guaranteed.
+explanation: |
+  Inverted indexes were the original use of MapReduce at Google: the mapper emits (term, document), the shuffle
+  brings all postings of a term together, the reducer writes the postings list. Deduplicating in the mapper
+  (`set`) avoids shipping repeated pairs; sorting the list makes the output deterministic.

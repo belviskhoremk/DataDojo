@@ -1,0 +1,26 @@
+id: db-sql-staff-011
+title: Hired before the boss
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.multi_joins
+difficulty: 2
+estimated_minutes: 3
+fixture: sql/staff.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Return `employee` and `manager` (names) for employees hired before their direct manager.
+starter: ''
+solution_sql: |
+  SELECT e.name AS employee, m.name AS manager
+  FROM employee e
+  JOIN employee m ON m.emp_id = e.manager_id
+  WHERE e.hired_on < m.hired_on;
+hints:
+- Self-join, then compare the two hiring dates.
+explanation: |
+  Same pattern as the salary comparison: once employee and manager are side by side, any comparison between
+  them is a WHERE condition.

@@ -1,0 +1,45 @@
+id: py-rank-001
+title: Rank within groups in pandas
+language: python
+type: write
+module: D4
+skills:
+- group.rank
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 5
+packages:
+- pandas
+datasets:
+- flights-sample
+interview: true
+prompt: |
+  For each origin airport, find the 3 destinations with the most flights. Create `top3` with columns
+  `origin`, `dest`, `n` and `rank` (1 = most flights, ties get the same lowest rank), sorted by origin and
+  rank, then dest. Keep only ranks 1 to 3.
+setup: |
+  import pandas as pd
+  flights = pd.read_csv("/data/flights-sample/flights.csv")
+starter: |
+  top3 = flights.groupby("origin")["dest"].value_counts()
+solution: |
+  counts = flights.groupby(["origin", "dest"], as_index=False).size().rename(columns={"size": "n"})
+  counts["rank"] = counts.groupby("origin")["n"].rank(method="min", ascending=False).astype(int)
+  top3 = (counts[counts["rank"] <= 3]
+          .sort_values(["origin", "rank", "dest"])
+          .reset_index(drop=True))
+checks:
+- kind: compare_object
+  name: top3
+hints:
+- First count per origin and destination, then rank the counts within each origin.
+- '`rank(method="min", ascending=False)` mirrors SQL''s RANK().'
+explanation: |
+  "Top n per group" with ties: count, rank within the group, then filter on the rank. The same shape
+  appears in SQL with `RANK() OVER (PARTITION BY origin ORDER BY n DESC)`.
+other_language:
+  r: |
+    top3 <- flights |> count(origin, dest) |> mutate(rank = min_rank(desc(n)), .by = origin) |>
+      filter(rank <= 3) |> arrange(origin, rank, dest)

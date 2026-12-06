@@ -1,0 +1,54 @@
+id: py-s6-pca-var-001
+title: Components for 90% of the variance
+language: python
+type: write
+module: S6
+skills:
+- ml.pca
+tracks:
+- B
+- C
+difficulty: 2
+estimated_minutes: 3
+packages:
+- numpy
+- pandas
+- scikit-learn
+datasets:
+- penguins
+prompt: |
+  Fit `PCA()` on the standardised measurements `Z`. Store the explained variance ratios in `ratios`, their
+  cumulative sum in `cum`, and the smallest number of components that explain at least 90% in `k90`.
+setup: |
+  import numpy as np
+  import pandas as pd
+  from sklearn.decomposition import PCA
+  from sklearn.preprocessing import StandardScaler
+  cols = ["bill_length_mm", "bill_depth_mm", "flipper_length_mm", "body_mass_g"]
+  penguins = pd.read_csv("/data/penguins/penguins.csv").dropna(subset=cols)
+  Z = StandardScaler().fit_transform(penguins[cols])
+starter: |
+  ratios = None
+  cum = None
+  k90 = None
+solution: |
+  ratios = PCA().fit(Z).explained_variance_ratio_
+  cum = np.cumsum(ratios)
+  k90 = int(np.argmax(cum >= 0.9)) + 1
+checks:
+- kind: compare_object
+  name: ratios
+  options:
+    tolerance: 1.0e-09
+- kind: compare_object
+  name: k90
+  hint: '`np.argmax` returns a 0-based position; add 1 to count components.'
+hints:
+- '`np.argmax(boolean_array)` gives the first True.'
+explanation: |
+  69% and 19% for the first two components (88% together), so 3 are needed for 90%. Two components
+  still make a good map of the data. With four variables, PCA is a visualisation tool more than a
+  compression tool.
+other_language:
+  r: |
+    pc <- prcomp(x, scale. = TRUE); cum <- cumsum(pc$sdev^2) / sum(pc$sdev^2); k90 <- which(cum >= 0.9)[1]

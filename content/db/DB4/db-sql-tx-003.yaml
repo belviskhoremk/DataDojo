@@ -1,0 +1,37 @@
+id: db-sql-tx-003
+title: Try it, then undo it
+type: db
+sandbox: sql
+module: DB4
+skills:
+- tx.control
+- tx.acid
+difficulty: 1
+estimated_minutes: 3
+fixture: sql/shop.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Inside a transaction, delete every order line and count the remaining lines with a SELECT. Then undo the
+  delete so that nothing has changed. The check counts order lines afterwards.
+starter: |
+  DELETE FROM order_line;
+  SELECT COUNT(*) FROM order_line;
+solution_sql: |
+  BEGIN;
+  DELETE FROM order_line;
+  SELECT COUNT(*) FROM order_line;
+  ROLLBACK;
+checks:
+- kind: sql_result
+  query: SELECT COUNT(*) AS n_lines FROM order_line
+  label: All order lines are back
+- kind: code_uses
+  pattern: \bROLLBACK\b
+  message: End the transaction with ROLLBACK.
+hints:
+- BEGIN starts a transaction; ROLLBACK discards everything done since.
+explanation: |
+  Inside the transaction the delete is visible to you (the count is 0) but not to other sessions, and ROLLBACK
+  discards it. Wrapping risky manual changes in BEGIN, checking, and only then COMMIT is a good habit.

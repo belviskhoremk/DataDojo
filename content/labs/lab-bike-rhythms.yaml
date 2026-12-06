@@ -1,0 +1,215 @@
+id: lab-bike-rhythms
+title: When do people ride, and how regular is it?
+usecase: bike-sharing-weather
+language: python
+tracks: [A, B, D]
+modules: [S7, S10, D7, V6]
+skills: [ts.resample, ts.rolling, ts.seasonality, sig.fft, time.components]
+estimated_minutes: 75
+datasets: [bike-sharing]
+packages: [pandas, numpy, matplotlib]
+context: |
+  The operations manager of the Washington bike-sharing system plans when to rebalance bikes and when to
+  schedule maintenance. They ask: "What are the rhythms of demand? Is there a clear daily pattern, does it
+  differ between working days and weekends, and how much does it drift over the year?"
+
+  You will build a proper time index from the hourly log, aggregate to days, describe the daily profile
+  of working days and weekends, smooth the daily series, and confirm the dominant cycles with a Fourier
+  transform. The answer is a short note on when demand peaks and when the quiet maintenance windows are.
+steps:
+  - id: s1
+    title: A real time index
+    task: |
+      Read `/data/bike-sharing/hour.csv` into `hour`. Build a datetime column `time` from `dteday` plus `hr`
+      hours, and a Series `rentals`: the `cnt` column indexed by `time`, sorted. Store in `n_missing` the
+      number of hours between the first and last timestamp that have no row.
+    hints:
+      - "`pd.to_datetime(hour[\"dteday\"]) + pd.to_timedelta(hour[\"hr\"], unit=\"h\")`."
+      - "A complete index: `pd.date_range(start, end, freq=\"h\")`; compare its length with the number of rows."
+    explanation: |
+      The log covers two years but 165 hours are missing, mostly in the small hours (no rentals were logged)
+      and during a few outages, including Hurricane Sandy in October 2012. Building the index from date and
+      hour, then counting the gaps, is the first check on any time series: many methods (differencing,
+      Fourier transforms, lags) silently assume regular spacing.
+    starter: |
+      import numpy as np
+      import pandas as pd
+      import matplotlib.pyplot as plt
+      hour = pd.read_csv("/data/bike-sharing/hour.csv")
+      rentals = hour["cnt"]
+      n_missing = 0
+    solution: |
+      import numpy as np
+      import pandas as pd
+      import matplotlib.pyplot as plt
+      hour = pd.read_csv("/data/bike-sharing/hour.csv")
+      hour["time"] = pd.to_datetime(hour["dteday"]) + pd.to_timedelta(hour["hr"], unit="h")
+      rentals = hour.set_index("time")["cnt"].sort_index()
+      full = pd.date_range(rentals.index.min(), rentals.index.max(), freq="h")
+      n_missing = len(full) - len(rentals)
+    checks:
+      - kind: compare_object
+        name: n_missing
+      - kind: custom
+        name: rentals has a datetime index
+        code: |
+          import pandas as pd
+          r = user.rentals
+          passed = isinstance(r, pd.Series) and isinstance(r.index, pd.DatetimeIndex) and r.index.is_monotonic_increasing and len(r) == len(sol.rentals)
+          message = "A sorted hourly series with a datetime index." if passed else "Index `cnt` by the datetime you built and sort it."
+  - id: s2
+    title: Daily totals and the 7-day trend
+    task: |
+      Make `daily`, the total rentals per calendar day (a Series), and `trend`, its centred 7-day rolling
+      mean. Plot both on `fig, ax = plt.subplots()`: daily totals as a thin light line, the trend as a
+      stronger line, with a title that states the finding.
+    hints:
+      - "`rentals.resample(\"D\").sum()`; `daily.rolling(7, center=True).mean()`."
+      - "Use a light grey for the noisy series and one strong colour for the trend."
+    explanation: |
+      Average daily demand grows by about two thirds from 2011 to 2012 (from about 3,400 to 5,600 rentals), with summer peaks and winter troughs in both years. The
+      centred window shows the trend without the weekly zigzag; because it uses three days of the future, it
+      is for description, not for forecasting (use a trailing window there). Days with missing hours count
+      slightly low; a careful analysis flags them.
+    solution: |
+      daily = rentals.resample("D").sum()
+      trend = daily.rolling(7, center=True).mean()
+      fig, ax = plt.subplots(figsize=(8, 4))
+      ax.plot(daily.index, daily, color="#BBBBBB", linewidth=0.8, label="daily")
+      ax.plot(trend.index, trend, color="#0072B2", linewidth=2, label="7-day mean")
+      ax.set_title("Rentals grew by two thirds from 2011 to 2012, peaking every summer")
+      ax.set_ylabel("Rentals per day")
+    checks:
+      - kind: compare_object
+        name: daily
+        options: { check_types: false }
+      - kind: compare_object
+        name: trend
+        options: { tolerance: 1.0e-9, check_types: false }
+      - kind: plot
+        expect:
+          geoms: [line]
+          labels: [title]
+  - id: s3
+    title: The daily profile of working days and weekends
+    task: |
+      Using `hour`, build `profile`: a DataFrame with the hour of day (`hr`, 0 to 23) as index, two columns
+      `workday` and `off_day` (`workingday` 1 and 0) holding the mean rentals per hour. Store the two peak
+      hours of working days (the hour of the morning maximum before noon and of the afternoon maximum from
+      noon) in `peaks`, a tuple `(morning, afternoon)`, and the hour with the highest off-day mean in
+      `off_peak`.
+    hints:
+      - "`hour.pivot_table(index=\"hr\", columns=\"workingday\", values=\"cnt\", aggfunc=\"mean\")`, then rename the columns."
+      - "`profile.loc[:11, \"workday\"].idxmax()` finds the morning peak."
+    explanation: |
+      Working days have two sharp commuting peaks, at 8:00 and 17:00, while non-working days have one broad
+      hump peaking at 13:00. The quietest time is the same on every kind of day: from 3:00 to 5:00 there are fewer than 30 rentals an hour on average, and under 10 at 4:00. Averaging all days together would blur both shapes into a
+      profile that matches no real day.
+    solution: |
+      profile = (hour.pivot_table(index="hr", columns="workingday", values="cnt", aggfunc="mean")
+                 .rename(columns={1: "workday", 0: "off_day"})[["workday", "off_day"]])
+      profile.columns.name = None
+      peaks = (int(profile.loc[:11, "workday"].idxmax()), int(profile.loc[12:, "workday"].idxmax()))
+      off_peak = int(profile["off_day"].idxmax())
+    checks:
+      - kind: compare_object
+        name: profile
+        options: { tolerance: 1.0e-9, check_types: false }
+      - kind: compare_object
+        name: peaks
+      - kind: compare_object
+        name: off_peak
+  - id: s4
+    title: Confirm the cycles with a Fourier transform
+    task: |
+      Make the hourly series regular: reindex `rentals` to every hour (`asfreq("h")`) and fill gaps by linear
+      interpolation; call it `regular`. Compute the power spectrum of `regular` minus its mean with
+      `np.fft.rfft` and frequencies with `np.fft.rfftfreq(len(regular), d=1)` (cycles per hour). Among
+      periods between 2 and 200 hours, store the three periods (in hours, rounded to 1 decimal) with the
+      highest power, strongest first, in the list `top_periods`.
+    hints:
+      - "Power is `np.abs(np.fft.rfft(x)) ** 2`; period is `1 / freq` (skip frequency 0)."
+      - "`np.argsort(power)[::-1]` orders frequencies from strongest to weakest."
+    explanation: |
+      The strongest cycles are 24 hours and 12 hours (the two commuting peaks make a half-day harmonic),
+      followed by 4.8 hours (a fifth of a day), another harmonic of the sharp daily shape. The weekly cycle is weak in this
+      spectrum because weekends change the shape of the day more than its total. The spectrum confirms what
+      the profile showed and would reveal cycles you did not think to look for.
+    solution: |
+      regular = rentals.asfreq("h").interpolate()
+      x = regular.to_numpy() - regular.mean()
+      power = np.abs(np.fft.rfft(x)) ** 2
+      freq = np.fft.rfftfreq(len(x), d=1)
+      period = np.full_like(freq, np.inf)
+      period[1:] = 1 / freq[1:]
+      ok = (period >= 2) & (period <= 200)
+      order = np.argsort(np.where(ok, power, -1))[::-1][:3]
+      top_periods = [round(float(period[i]), 1) for i in order]
+    checks:
+      - kind: compare_object
+        name: top_periods
+        options: { tolerance: 0.05 }
+  - id: s5
+    title: A figure for the operations manager
+    task: |
+      Plot `profile` on `fig, ax = plt.subplots()`: one line for working days and one for off days, with the
+      hour on the x axis, direct labels at the right end of each line instead of a legend, a light shaded
+      band from 3:00 to 5:00 marking the maintenance window (`ax.axvspan`), and a title that states the
+      finding.
+    hints:
+      - "`ax.text(23.3, profile[\"workday\"].iloc[-1], \"Working days\", va=\"center\")` places a direct label."
+      - "`ax.axvspan(3, 5, color=\"#EEEEEE\")` draws the band behind the lines."
+    explanation: |
+      Direct labels and one annotation make the figure readable in a few seconds, without a legend lookup.
+      The title gives the decision-relevant finding; the shaded band turns the analysis into a schedule.
+    solution: |
+      fig, ax = plt.subplots(figsize=(8, 4))
+      ax.axvspan(3, 5, color="#EEEEEE", zorder=0)
+      ax.plot(profile.index, profile["workday"], color="#0072B2", linewidth=2)
+      ax.plot(profile.index, profile["off_day"], color="#E69F00", linewidth=2)
+      ax.text(23.3, profile["workday"].iloc[-1], "Working days", color="#0072B2", va="center")
+      ax.text(23.3, profile["off_day"].iloc[-1], "Weekends and holidays", color="#E69F00", va="center")
+      ax.text(4, ax.get_ylim()[1] * 0.92, "maintenance\nwindow", ha="center", fontsize=8)
+      ax.set_xlim(0, 27)
+      ax.set_xlabel("Hour of day")
+      ax.set_ylabel("Mean rentals per hour")
+      ax.set_title("Commuter peaks at 8:00 and 17:00; every day is quiet from 3:00 to 5:00")
+    checks:
+      - kind: plot
+        expect:
+          geoms: [line]
+          labels: [title, x, y]
+      - kind: custom
+        name: band and direct labels
+        code: |
+          ax = user.fig.axes[0]
+          from matplotlib.patches import Polygon, Rectangle
+          has_band = any(isinstance(p, (Polygon, Rectangle)) for p in ax.patches)
+          has_labels = len(ax.texts) >= 2 and ax.get_legend() is None
+          passed = has_band and has_labels
+          message = "Band and direct labels present." if passed else ("Add the maintenance band with `ax.axvspan`." if not has_band else "Label the lines with `ax.text` instead of a legend.")
+  - id: q1
+    type: interpret
+    title: What does the manager take from this?
+    question: |
+      The manager proposes to rebalance bikes once a day at 6:00 "because demand is spread over the day".
+      Based on your analysis, what is the best response?
+    choices:
+      - text: "Demand is not spread: working days have sharp peaks at 8:00 and 17:00 in opposite directions (to and from work), so a 6:00 rebalance is good before the morning peak, and a second one around 13:00 to 15:00 would prepare for the evening peak."
+        correct: true
+        why: "The two commuting peaks move bikes in opposite directions, so one rebalance cannot prepare for both."
+      - text: "6:00 is fine; the spectrum shows that the weekly cycle dominates."
+        correct: false
+        why: "The spectrum shows that the daily cycle and its 12-hour harmonic dominate."
+      - text: "Rebalance at 3:00, when demand is lowest."
+        correct: false
+        why: "Night is the right time for maintenance; rebalancing should anticipate where bikes will be needed next."
+conclusion_prompt: |
+  Write 3 to 5 sentences for the operations manager: the daily and yearly rhythms of demand, when the quiet
+  window is, and what that means for rebalancing and maintenance.
+model_conclusion: |
+  Demand follows a strong daily rhythm: on working days it peaks sharply at 8:00 and 17:00 with commuters,
+  while weekends and holidays have one broad peak around 13:00. Every day is quiet between 3:00 and 5:00 (fewer than 30 rentals an hour, under 10 at 4:00), which makes it the natural maintenance window. Over the year, demand
+  peaks in summer and grew by about two thirds from 2011 to 2012, so last year's numbers understate this year's
+  needs. I recommend rebalancing before the morning peak and again in the early afternoon on working days,
+  and scheduling maintenance between 3:00 and 5:00.

@@ -1,0 +1,39 @@
+id: db-sql-leftjoin-001
+title: Orders per customer, including none
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.aggregation
+- sql.multi_joins
+difficulty: 3
+estimated_minutes: 5
+fixture: sql/shop.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Return every customer with `customer_id`, `name` and `n_orders`, the number of orders they placed
+  (0 if none), ordered by `customer_id`. The starter query reports 1 order for customers who have none.
+starter: |
+  SELECT c.customer_id, c.name, COUNT(*) AS n_orders
+  FROM customer c
+  LEFT JOIN orders o ON o.customer_id = c.customer_id
+  GROUP BY c.customer_id, c.name
+  ORDER BY c.customer_id;
+solution_sql: |
+  SELECT c.customer_id, c.name, COUNT(o.order_id) AS n_orders
+  FROM customer c
+  LEFT JOIN orders o ON o.customer_id = c.customer_id
+  GROUP BY c.customer_id, c.name
+  ORDER BY c.customer_id;
+hints:
+- A customer without orders still produces one row in a LEFT JOIN, with NULLs on the orders side.
+- '`COUNT(column)` skips NULLs; `COUNT(*)` counts rows.'
+explanation: |
+  The left join keeps customers 6 and 7 with NULL order columns. COUNT(*) counts that row, COUNT(o.order_id)
+  does not. This pattern (outer join plus COUNT of a column from the optional side) is the standard way to
+  report zeros.
+pitfalls:
+- An inner join silently drops the customers with zero orders.
+- COUNT(*) after a LEFT JOIN turns zeros into ones.

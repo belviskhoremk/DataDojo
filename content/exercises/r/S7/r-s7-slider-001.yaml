@@ -1,0 +1,46 @@
+id: r-s7-slider-001
+title: Rolling means with slider
+language: r
+type: write
+module: S7
+skills:
+- ts.rolling
+tracks:
+- B
+- C
+difficulty: 2
+estimated_minutes: 4
+packages:
+- dplyr
+- readr
+- slider
+datasets:
+- bike-sharing
+prompt: |
+  Add `cnt_28`, the trailing 28-day mean of daily rentals (the current day and the 27 before it), to
+  `day`. The first 27 days, which do not have a full window, should be `NA`.
+setup: |
+  library(dplyr)
+  library(slider)
+  day <- readr::read_csv("/data/bike-sharing/day.csv", show_col_types = FALSE)
+starter: |
+  day <- day |> mutate(cnt_28 = slide_dbl(cnt, mean, .before = 28))
+solution: |
+  day <- day |> mutate(cnt_28 = slide_dbl(cnt, mean, .before = 27, .complete = TRUE))
+checks:
+- kind: custom
+  name: 28-day trailing mean
+  code: |
+    a <- user$day$cnt_28
+    passed <- !is.null(a) && identical(is.na(a), is.na(sol$day$cnt_28)) && isTRUE(all.equal(a[!is.na(a)], sol$day$cnt_28[!is.na(sol$day$cnt_28)]))
+    message <- if (passed) "Right window and edges." else "`.before = 27` gives 28 values including today; `.complete = TRUE` returns NA until the window is full."
+hints:
+- '`.before = 27` plus the current value makes a 28-day window.'
+- '`.complete = TRUE` gives NA for incomplete windows at the start.'
+explanation: |
+  Off-by-one is the classic rolling-window bug: `.before = 28` gives 29 days. Partial windows at the start
+  average fewer days and are noisier, so either mark them `NA` or show them differently. A 28-day window
+  spans exactly four weeks, so it also averages out the weekly cycle.
+other_language:
+  python: |
+    day["cnt_28"] = day["cnt"].rolling(28).mean()

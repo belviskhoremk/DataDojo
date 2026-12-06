@@ -1,0 +1,33 @@
+id: py-d11-duckdb-choose-001
+title: pandas, DuckDB or a cluster?
+language: python
+type: choose
+module: D11
+skills:
+- scale.duckdb
+- scale.polars
+tracks:
+- A
+- C
+difficulty: 2
+estimated_minutes: 2
+interview: true
+packages: []
+prompt: |
+  You have 60 GB of Parquet files (500 million rows) on a laptop with 16 GB of RAM and need group-by
+  aggregates a few times a week. What is the most sensible first choice?
+choices:
+- text: 'DuckDB (or polars'' lazy, streaming engine) on the Parquet files: out-of-core execution handles data larger than
+    memory on one machine.'
+  correct: true
+  why: Single-node engines with streaming and spilling handle tens to hundreds of GB comfortably.
+- text: Load everything into pandas after buying more RAM.
+  correct: false
+  why: pandas needs several times the data size in memory; it is the wrong tool at this scale.
+- text: Set up a Spark cluster.
+  correct: false
+  why: Possible, but it adds cost and operations work that a single machine does not need at 60 GB.
+explanation: |
+  The scale ladder: pandas or dplyr in memory (up to a few GB), DuckDB or polars on one machine (up to
+  hundreds of GB, larger than memory), distributed engines when data or throughput truly exceed one
+  machine. Climb only as far as you need.

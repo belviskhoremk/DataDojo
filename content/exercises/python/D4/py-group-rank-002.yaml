@@ -1,0 +1,39 @@
+id: py-group-rank-002
+title: Three heaviest per species
+language: python
+type: write
+module: D4
+skills:
+- group.rank
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 5
+packages:
+- pandas
+datasets:
+- penguins
+prompt: |
+  Add `rank` to `penguins`: 1 for the heaviest penguin of its species, 2 for the next, and so on (ties broken
+  by order of appearance). Then create `top3` with the penguins ranked 1 to 3 in each species, sorted by
+  species and rank, fresh index.
+setup: |
+  import pandas as pd
+  penguins = pd.read_csv("/data/penguins/penguins.csv")
+starter: |
+  penguins["rank"] = penguins["body_mass_g"].rank(ascending=False)
+  top3 = penguins[penguins["rank"] <= 3]
+solution: |
+  penguins["rank"] = penguins.groupby("species")["body_mass_g"].rank(method="first", ascending=False)
+  top3 = penguins[penguins["rank"] <= 3].sort_values(["species", "rank"]).reset_index(drop=True)
+checks:
+- kind: compare_object
+  name: top3
+hints:
+- Rank within each group with `groupby("species")[col].rank(...)`; `method="first"` breaks ties.
+explanation: |
+  The `method` decides ties: "average" gives 2.5 to two tied penguins, "min" gives both 2, "dense" does not
+  skip numbers, "first" uses order of appearance. Missing masses get a missing rank and are never selected.
+other_language:
+  r: |
+    top3 <- penguins |> mutate(rank = row_number(desc(body_mass_g)), .by = species) |> filter(rank <= 3) |> arrange(species, rank)

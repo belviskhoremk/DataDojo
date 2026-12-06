@@ -1,0 +1,50 @@
+id: py-d8-sentinel-001
+title: -999 is not a weight
+language: python
+type: write
+module: D8
+skills:
+- clean.na_semantics
+- import.options
+tracks:
+- A
+- C
+difficulty: 2
+estimated_minutes: 4
+packages:
+- pandas
+datasets:
+- messy-gauntlet
+prompt: |
+  In the field log, a missing body mass was written as `NA`, `unknown` or `-999`. Read the file so that
+  all three become missing values and `body_mass` is numeric. Store the data in `log` and the number of
+  missing masses in `n_missing`.
+starter: |
+  import pandas as pd
+  log = pd.read_csv("/data/messy-gauntlet/penguin_field_log.csv")
+  n_missing = log["body_mass"].isna().sum()
+solution: |
+  import pandas as pd
+  log = pd.read_csv("/data/messy-gauntlet/penguin_field_log.csv", na_values=["unknown", "-999"])
+  n_missing = int(log["body_mass"].isna().sum())
+checks:
+- kind: custom
+  name: numeric mass
+  code: |
+    import pandas as pd
+    m = user.log["body_mass"]
+    passed = pd.api.types.is_numeric_dtype(m) and not (m == -999).any()
+    message = "`body_mass` is numeric with no -999." if passed else "`body_mass` should be numeric, with `unknown` and `-999` read as missing (`na_values=[...]`)."
+- kind: compare_object
+  name: n_missing
+  hint: 'Count after the sentinels become NaN: 2 were `NA`, 2 `unknown` and 5 `-999`.'
+hints:
+- '`pd.read_csv(..., na_values=["unknown", "-999"])` adds to the default missing markers such as `NA`.'
+explanation: |
+  Nine masses are missing, not two. Fixing sentinels at read time is the safest place: `-999` left in a
+  numeric column silently drags every mean down (here by about 14 g per sentinel across 353 rows), and
+  `unknown` turns the whole column into text. Always look at the smallest and largest values and the
+  non-numeric values of a column before trusting it.
+other_language:
+  r: |
+    log <- readr::read_csv("/data/messy-gauntlet/penguin_field_log.csv", na = c("", "NA", "unknown", "-999"))

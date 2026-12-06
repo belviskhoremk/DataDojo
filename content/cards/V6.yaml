@@ -1,0 +1,64 @@
+module: V6
+cards:
+- id: card-v6-title-finding
+  front: What makes a good explanatory chart title?
+  back: It states the finding ("Delays peak in the evening"), not the variables ("Delay by hour").
+  skills:
+  - viz.annotation
+  tracks:
+  - B
+  - C
+  - D
+- id: card-v6-annotate
+  front: When should you annotate a chart?
+  back: To explain a feature the reader will ask about (an outage, a policy change, a record) right next to it,
+    with a short text and a light marker.
+  code_r: annotate("text", x = ..., y = ..., label = "Hurricane Sandy")
+  code_python: ax.annotate("Outage", xy=(x, y), xytext=(x2, y2))
+  skills:
+  - viz.annotation
+  tracks:
+  - B
+  - C
+  - D
+- id: card-v6-highlight
+  front: How do you highlight one series among many?
+  back: Draw the others in light grey for context and the focus in one strong colour, with a direct label.
+  skills:
+  - viz.highlight
+  tracks:
+  - B
+  - C
+  - D
+- id: card-v6-export-format
+  front: Vector or raster for exporting a chart?
+  back: Vector (SVG, PDF) for line charts and print, scaling without blur; PNG at high resolution for complex plots
+    with many points or for slides and the web.
+  code_r: ggsave("fig.svg", width = 7, height = 4)
+  code_python: fig.savefig("fig.png", dpi=200, bbox_inches="tight")
+  skills:
+  - viz.export
+  tracks:
+  - B
+  - C
+  - D
+- id: card-v6-export-size
+  front: Why set the figure size explicitly when saving?
+  back: Text size is fixed in points, so the same chart saved at different sizes changes how large the text looks.
+    Save at the size it will be shown.
+  skills:
+  - viz.export
+  tracks:
+  - B
+  - C
+  - D
+- id: card-v6-alt-text
+  front: What goes into alt text for a chart?
+  back: The chart type, what is plotted, and the main finding with key numbers, so a screen-reader user gets the
+    same message.
+  skills:
+  - viz.annotation
+  tracks:
+  - B
+  - C
+  - D

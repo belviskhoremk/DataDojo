@@ -1,0 +1,41 @@
+id: py-f4-arrays-003
+title: Reshape and summarise by column
+language: python
+type: write
+module: F4
+skills:
+- np.arrays
+- np.aggregation
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+packages:
+- numpy
+prompt: |
+  Create `grid`, a 3 by 4 array holding the integers 0 to 11 row by row (first row 0, 1, 2, 3). Then store
+  in `col_means` the mean of each column and in `row_max` the maximum of each row.
+setup: |
+  import numpy as np
+starter: |
+  grid = np.zeros((3, 4))
+solution: |
+  grid = np.arange(12).reshape(3, 4)
+  col_means = grid.mean(axis=0)
+  row_max = grid.max(axis=1)
+checks:
+- kind: compare_object
+  name: grid
+- kind: compare_object
+  name: col_means
+- kind: compare_object
+  name: row_max
+hints:
+- '`np.arange(12).reshape(3, 4)` fills row by row.'
+- '`axis=0` collapses the rows (one result per column); `axis=1` collapses the columns.'
+explanation: |
+  The axis argument names the dimension that disappears: `mean(axis=0)` averages down the rows and
+  returns one value per column. Reading it as "along axis 0" avoids the usual confusion.
+other_language:
+  r: |
+    grid <- matrix(0:11, nrow = 3, byrow = TRUE); col_means <- colMeans(grid); row_max <- apply(grid, 1, max)

@@ -1,0 +1,27 @@
+id: db-rowkey-clicks-002
+title: A user's latest clicks
+type: db
+sandbox: rowkey
+module: DB8
+skills:
+- hbase.rowkey
+difficulty: 2
+estimated_minutes: 4
+fixture: rowkey/clicks.json
+sources:
+  course:
+  - 'Chapter 4: Column-oriented, HBase'
+prompt: |
+  Support (q2) needs the 5 most recent clicks of a user, read as one scan that stops after 5 rows.
+starter: |
+  {user}#{ts}
+solution: |
+  {user}#{rev(ts, 10)}
+checks:
+- kind: rowkey_scans
+  queries:
+  - q2
+explanation: |
+  With `{user}#{ts}` the store must read all of the user's clicks to find the last five. The reversed timestamp
+  puts them first. You cannot serve "oldest first" (q1) and "newest first" with one key cheaply; pick the hot
+  query, or store the data twice.

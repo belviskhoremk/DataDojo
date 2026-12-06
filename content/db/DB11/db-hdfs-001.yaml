@@ -1,0 +1,33 @@
+id: db-hdfs-001
+title: Why large blocks?
+type: choose
+language: sql
+module: DB11
+skills:
+- dfs.hdfs
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+sources:
+  course:
+  - 'Course description: HDFS, GFS, MapReduce, Hadoop'
+  docs:
+  - https://hadoop.apache.org/docs/stable/hadoop-project-dist/hadoop-hdfs/HdfsDesign.html
+prompt: |
+  HDFS uses blocks of 128 MB, where a local file system uses 4 KB. Why?
+choices:
+- text: Large blocks keep the NameNode's in-memory metadata small and make reads mostly sequential, so seek time is a small
+    share of transfer time.
+  correct: true
+  why: HDFS is designed for large files read in full, and the NameNode holds every block in memory.
+- text: Network packets are 128 MB.
+  correct: false
+  why: Packets are a few kilobytes; blocks are streamed in many packets.
+- text: Small files are stored more efficiently.
+  correct: false
+  why: 'The opposite: many small files are HDFS''s weak spot, each costing NameNode memory.'
+explanation: |
+  Each file, directory and block costs about 150 bytes of NameNode memory. Ten million small files are a problem,
+  one hundred large files are not. That is why pipelines compact small files into larger ones (Parquet, sequence
+  files).

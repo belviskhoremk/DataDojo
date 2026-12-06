@@ -1,0 +1,48 @@
+id: py-join-keys-001
+title: Is the key really a key?
+language: python
+type: write
+module: D5
+skills:
+- join.keys
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 5
+packages:
+- pandas
+datasets:
+- flights-sample
+prompt: |
+  The weather table should have one row per `origin`, `year`, `month`, `day` and `hour`. Check it: create
+  `airports_unique`, `True` if `faa` is unique in `airports`, and `weather_dups`, the rows of `weather` whose
+  key appears more than once (all of them, sorted by the key columns, with a fresh index).
+setup: |
+  import pandas as pd
+  airports = pd.read_csv("/data/flights-sample/airports.csv")
+  weather = pd.read_csv("/data/flights-sample/weather.csv")
+starter: |
+  airports_unique = True
+  weather_dups = weather.head(0)
+solution: |
+  key = ["origin", "year", "month", "day", "hour"]
+  airports_unique = airports["faa"].is_unique
+  weather_dups = (
+      weather[weather.duplicated(key, keep=False)]
+      .sort_values(key)
+      .reset_index(drop=True)
+  )
+checks:
+- kind: compare_object
+  name: airports_unique
+- kind: compare_object
+  name: weather_dups
+hints:
+- '`duplicated(cols, keep=False)` marks every row of a duplicated key, not only the second one.'
+explanation: |
+  A key you have not checked is an assumption. Duplicated keys make joins multiply rows silently. In the
+  weather data, duplicated hours come from the clock change in autumn, when one local hour happens twice:
+  a reason to store times in UTC.
+other_language:
+  r: |
+    weather_dups <- weather |> filter(n() > 1, .by = c(origin, year, month, day, hour)) |> arrange(origin, year, month, day, hour)

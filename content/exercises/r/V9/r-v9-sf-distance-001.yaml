@@ -1,0 +1,58 @@
+id: r-v9-sf-distance-001
+title: Great-circle distances with sf
+language: r
+type: write
+module: V9
+skills:
+- viz.maps
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 5
+beyond_course: true
+packages:
+- dplyr
+- readr
+- sf
+datasets:
+- flights-sample
+prompt: |
+  Turn the airports JFK, LAX, ORD and MIA into an `sf` object `pts` with point geometries from `lon` and
+  `lat` in WGS 84 (`crs = 4326`), keeping the `faa` column. Then store the distance from JFK to LAX in
+  kilometres in `jfk_lax_km` (with `st_distance()`).
+setup: |
+  library(dplyr)
+  library(sf)
+  airports <- readr::read_csv("/data/flights-sample/airports.csv", show_col_types = FALSE)
+starter: |
+  pts <- airports |> filter(faa %in% c("JFK", "LAX", "ORD", "MIA"))
+  jfk_lax_km <- NA
+solution: |
+  pts <- airports |>
+    filter(faa %in% c("JFK", "LAX", "ORD", "MIA")) |>
+    st_as_sf(coords = c("lon", "lat"), crs = 4326)
+  jfk_lax_km <- as.numeric(st_distance(filter(pts, faa == "JFK"), filter(pts, faa == "LAX"))) / 1000
+checks:
+- kind: custom
+  name: sf points
+  code: |
+    p <- user$pts
+    passed <- inherits(p, "sf") && nrow(p) == 4 && isTRUE(sf::st_crs(p)$epsg == 4326) && all(sf::st_geometry_type(p) == "POINT")
+    message <- if (passed) "Four points in WGS 84." else "Use `st_as_sf(coords = c(\"lon\", \"lat\"), crs = 4326)`: longitude first."
+- kind: value_range
+  name: jfk_lax_km
+  min: 3960
+  max: 3990
+  hint: st_distance returns metres; divide by 1000. Check that x is longitude and y latitude.
+hints:
+- '`coords = c("lon", "lat")`: x (longitude) comes first.'
+- With geographic coordinates, sf measures distances on the sphere (great circle) and returns metres.
+explanation: |
+  About 3,974 km, matching the 2,475 miles in the flights table. Coordinates are (longitude, latitude),
+  which trips people up because we say "lat, long". With a geographic CRS, sf computes great-circle
+  distances on the sphere; with a projected CRS it uses planar geometry in the projection's units, which
+  is only accurate locally.
+other_language:
+  python: |
+    # geopandas (local projects): gpd.GeoDataFrame(df, geometry=gpd.points_from_xy(df.lon, df.lat), crs=4326)

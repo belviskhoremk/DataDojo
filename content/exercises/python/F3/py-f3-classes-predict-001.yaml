@@ -1,0 +1,32 @@
+id: py-f3-classes-predict-001
+title: A list shared by every instance
+language: python
+type: predict
+module: F3
+skills:
+- py.classes
+- py.lists
+tracks:
+- A
+difficulty: 4
+estimated_minutes: 3
+prompt: What does this code print?
+code: |
+  class Experiment:
+      results = []
+
+      def __init__(self, name):
+          self.name = name
+
+      def log(self, value):
+          self.results.append(value)
+
+  a, b = Experiment("a"), Experiment("b")
+  a.log(1)
+  b.log(2)
+  print(a.results, a.results is b.results)
+answer: '[1, 2] True'
+explanation: |
+  `results` is defined on the class, so every instance shares the same list: logging on `b` changes what
+  `a` sees. Mutable per-instance data must be created in `__init__` (`self.results = []`). The same trap
+  exists with mutable default arguments (`def f(x=[])`).

@@ -1,0 +1,33 @@
+id: r-import-parquet-001
+title: Why Parquet?
+language: r
+type: choose
+module: D1
+skills:
+- import.parquet
+tracks:
+- A
+- B
+- D
+difficulty: 2
+estimated_minutes: 2
+sources:
+  r4ds:
+  - 22
+prompt: Which is NOT an advantage of Parquet over CSV for a 2 GB dataset?
+choices:
+- text: You can open and edit it in a text editor.
+  correct: true
+  why: Parquet is binary; that is the price for the advantages below.
+- text: Column types are stored in the file, so nothing is guessed on import.
+  correct: false
+  why: 'This is an advantage: types travel with the data.'
+- text: Reading a few columns does not require reading the whole file.
+  correct: false
+  why: This is an advantage of a columnar layout.
+- text: Files are usually several times smaller thanks to compression.
+  correct: false
+  why: This is an advantage.
+explanation: |
+  For anything beyond a few hundred megabytes, keep raw downloads as they came and store cleaned data as
+  Parquet. Arrow (R and Python), DuckDB and polars read it natively.

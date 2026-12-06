@@ -1,0 +1,39 @@
+id: py-t3-heterogeneous-interpret-001
+title: Better on desktop, worse on mobile
+language: python
+type: interpret
+module: T3
+skills:
+- causal.experiments
+- stats.ab
+tracks:
+- B
+- C
+- D
+difficulty: 3
+estimated_minutes: 3
+packages: []
+prompt: |
+  The one-page checkout raised conversion overall (4.57% to 4.83%). Broken down by device, the results
+  look like this. What do you recommend?
+output: |
+  device    control   treatment   users per arm (approx.)
+  desktop   5.84%     6.97%       4,300
+  mobile    3.71%     3.44%       7,000
+  tablet    5.35%     5.52%         730
+choices:
+- text: The gain seems concentrated on desktop, while mobile may be slightly worse; check whether device was a planned subgroup
+    and the mobile interval, and consider shipping on desktop while improving the mobile design.
+  correct: true
+  why: Device is a plausible, pre-specifiable moderator; the mobile difference is small and uncertain, so test it before acting
+    on it.
+- text: 'Ship everywhere: the overall effect is positive.'
+  correct: false
+  why: An average can hide a harm in a large segment.
+- text: Ignore subgroups entirely; they are always p-hacking.
+  correct: false
+  why: A few pre-specified, plausible subgroups are legitimate; the risk is searching many after the fact.
+explanation: |
+  Heterogeneous treatment effects are common: the same change can help one group and hurt another. Plan the
+  subgroups that matter (device, new versus returning) before the test, report their intervals, and
+  confirm surprising subgroup effects in a follow-up test.

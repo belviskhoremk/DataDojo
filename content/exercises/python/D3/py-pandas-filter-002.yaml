@@ -1,0 +1,39 @@
+id: py-pandas-filter-002
+title: between and isin
+language: python
+type: write
+module: D3
+skills:
+- logical.combine
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+packages:
+- pandas
+datasets:
+- bike-sharing
+prompt: |
+  From the daily bike data, keep summer days (`season` 3) of 2012 (`yr` 1) with total rentals `cnt`
+  between 5000 and 7000 inclusive, that were not holidays. Store them in `result`.
+setup: |
+  import pandas as pd
+  day = pd.read_csv("/data/bike-sharing/day.csv")
+starter: |
+  result = day
+solution: |
+  result = day[(day["season"] == 3) & (day["yr"] == 1) & day["cnt"].between(5000, 7000) & (day["holiday"] == 0)]
+checks:
+- kind: compare_object
+  name: result
+  options:
+    ignore_row_order: true
+hints:
+- '`.between(a, b)` is inclusive on both ends by default.'
+explanation: |
+  `.between()` replaces two comparisons and makes the inclusive bounds explicit (`inclusive="both"` is the
+  default). The coded columns (`season`, `yr`) come from the source documentation: always check what the
+  codes mean before filtering on them.
+other_language:
+  r: |
+    result <- day |> filter(season == 3, yr == 1, between(cnt, 5000, 7000), holiday == 0)

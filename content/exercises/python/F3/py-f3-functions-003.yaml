@@ -1,0 +1,54 @@
+id: py-f3-functions-003
+title: A function with a keyword default
+language: python
+type: write
+module: F3
+skills:
+- py.functions_basic
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages: []
+prompt: |
+  Write `pct_change(old, new, digits=1)` returning the percentage change from `old` to `new`, rounded to
+  `digits` decimals. It must raise a `ValueError` when `old` is 0. Then store `pct_change(80, 92)` in
+  `result`.
+starter: |
+  def pct_change(old, new):
+      return (new - old) / old
+  result = pct_change(80, 92)
+solution: |
+  def pct_change(old, new, digits=1):
+      if old == 0:
+          raise ValueError("old must not be 0")
+      return round(100 * (new - old) / old, digits)
+  result = pct_change(80, 92)
+checks:
+- kind: compare_object
+  name: result
+- kind: custom
+  name: behaviour
+  code: |
+    f = user.pct_change
+    ok = f(50, 40, digits=0) == -20 and f(3, 4, 2) == 33.33
+    try:
+        f(0, 5)
+        raised = False
+    except ValueError:
+        raised = True
+    passed = bool(ok and raised)
+    message = "pct_change handles digits and refuses a zero base." if passed else "Check `pct_change(50, 40, digits=0) == -20`, `pct_change(3, 4, 2) == 33.33`, and that `pct_change(0, 5)` raises ValueError."
+hints:
+- Multiply by 100 for a percentage and use `round(x, digits)`.
+- '`raise ValueError("...")` stops the function with an error.'
+explanation: |
+  Defaults make the common call short (`pct_change(80, 92)`) while keeping options available by keyword.
+  Raising an error on a zero base is better than returning `inf` or a misleading number: the caller finds
+  out where the problem is.
+other_language:
+  r: |
+    pct_change <- function(old, new, digits = 1) {
+      if (old == 0) stop("old must not be 0")
+      round(100 * (new - old) / old, digits)
+    }

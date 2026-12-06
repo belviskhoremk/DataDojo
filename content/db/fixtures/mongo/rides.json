@@ -1,0 +1,1732 @@
+{
+ "description": "A ride-hailing app in Togo, January to March 2026 (synthetic). Fares in CFA francs.",
+ "collections": {
+  "trips": [
+   {
+    "_id": "t001",
+    "rider_id": "r10",
+    "driver_id": "d08",
+    "city": "Sokodé",
+    "status": "completed",
+    "requested_at": {
+     "$date": "2026-01-04T09:35:00Z"
+    },
+    "distance_km": 6.7,
+    "fare": 1900,
+    "payment": {
+     "method": "cash",
+     "tip": 0
+    },
+    "pickup": {
+     "area": "Komah",
+     "lon": 1.1442,
+     "lat": 8.9988
+    },
+    "tags": [],
+    "rating": 5
+   },
+   {
+    "_id": "t002",
+    "rider_id": "r11",
+    "driver_id": "d06",
+    "city": "Kara",
+    "status": "completed",
+    "requested_at": {
+     "$date": "2026-01-04T14:00:00Z"
+    },
+    "distance_km": 11.9,
+    "fare": 3000,
+    "payment": {
+     "method": "mobile money",
+     "tip": 200
+    },
+    "pickup": {
+     "area": "Kpéwa",
+     "lon": 1.2084,
+     "lat": 9.5388
+    },
+    "tags": [],
+    "rating": 3
+   },
+   {
+    "_id": "t003",
+    "rider_id": "r07",
+    "driver_id": "d04",
+    "city": "Lomé",
+    "status": "completed",
+    "requested_at": {
+     "$date": "2026-01-05T05:10:00Z"
+    },
+    "distance_km": 18.0,
+    "fare": 4300,
+    "payment": {
+     "method": "mobile money",
+     "tip": 100
+    },
+    "pickup": {
+     "area": "Hédzranawoé",
+     "lon": 1.1984,
+     "lat": 6.1085
+    },
+    "tags": [],
+    "rating": 4
+   },
+   {
+    "_id": "t004",
+    "rider_id": "r02",
+    "driver_id": "d03",
+    "city": "Lomé",
+    "status": "completed",
+    "requested_at": {
+     "$date": "2026-01-05T09:10:00Z"
+    },
+    "distance_km": 8.1,
+    "fare": 2200,
+    "payment": {
+     "method": "cash",
+     "tip": 200
+    },
+    "pickup": {
+     "area": "Hédzranawoé",
+     "lon": 1.2253,
+     "lat": 6.1216
+    },
+    "tags": [],
+    "rating": 5
+   },
+   {
+    "_id": "t005",
+    "rider_id": "r01",
+    "driver_id": "d01",
+    "city": "Lomé",
+    "status": "cancelled",
+    "requested_at": {
+     "$date": "2026-01-06T07:20:00Z"
+    },
+    "distance_km": 15.6,
+    "fare": 3800,
+    "payment": {
+     "method": "card",
+     "tip": 0
+    },
+    "pickup": {
+     "area": "Hédzranawoé",
+     "lon": 1.2497,
+     "lat": 6.1495
+    },
+    "tags": []
+   },
+   {
+    "_id": "t006",
+    "rider_id": "r12",
+    "driver_id": "d06",
+    "city": "Kara",
+    "status": "cancelled",
+    "requested_at": {
+     "$date": "2026-01-12T16:45:00Z"
+    },
+    "distance_km": 10.8,
+    "fare": 2750,
+    "payment": {
+     "method": "cash",
+     "tip": 0
+    },
+    "pickup": {
+     "area": "Tomdè",
+     "lon": 1.2043,
+     "lat": 9.5549
+    },
+    "tags": []
+   },
+   {
+    "_id": "t007",
+    "rider_id": "r03",
+    "driver_id": "d02",
+    "city": "Lomé",
+    "status": "completed",
+    "requested_at": {
+     "$date": "2026-01-13T04:35:00Z"
+    },
+    "distance_km": 4.1,
+    "fare": 1350,
+    "payment": {
+     "method": "cash",
+     "tip": 500
+    },
+    "pickup": {
+     "area": "Tokoin",
+     "lon": 1.235,
+     "lat": 6.1088
+    },
+    "tags": [
+     "night",
+     "airport"
+    ],
+    "rating": 5
+   },
+   {
+    "_id": "t008",
+    "rider_id": "r11",
+    "driver_id": "d06",
+    "city": "Kara",
+    "status": "completed",
+    "requested_at": {
+     "$date": "2026-01-15T16:00:00Z"
+    },
+    "distance_km": 8.6,
+    "fare": 2300,
+    "payment": {
+     "method": "mobile money",
+     "tip": 0
+    },
+    "pickup": {
+     "area": "Kpéwa",
+     "lon": 1.1782,
+     "lat": 9.5613
+    },
+    "tags": [],
+    "rating": 3
+   },
+   {
+    "_id": "t009",
+    "rider_id": "r03",
+    "driver_id": "d01",
+    "city": "Lomé",
+    "status": "completed",
+    "requested_at": {
+     "$date": "2026-01-16T16:10:00Z"
+    },
+    "distance_km": 18.3,
+    "fare": 4350,
+    "payment": {
+     "method": "cash",
+     "tip": 0
+    },
+    "pickup": {
+     "area": "Nyékonakpoè",
+     "lon": 1.2334,
+     "lat": 6.1463
+    },
+    "tags": [
+     "airport"
+    ],
+    "rating": 3
+   },
+   {
+    "_id": "t010",
+    "rider_id": "r11",
+    "driver_id": "d07",
+    "city": "Kara",
+    "status": "completed",
+    "requested_at": {
+     "$date": "2026-01-17T03:20:00Z"
+    },
+    "distance_km": 8.5,
+    "fare": 2300,
+    "payment": {
+     "method": "mobile money",
+     "tip": 100
+    },
+    "pickup": {
+     "area": "Tomdè",
+     "lon": 1.1828,
+     "lat": 9.5611
+    },
+    "tags": [
+     "night"
+    ],
+    "rating": 4
+   },
+   {
+    "_id": "t011",
+    "rider_id": "r02",
+    "driver_id": "d02",
+    "city": "Lomé",
+    "status": "completed",
+    "requested_at": {
+     "$date": "2026-01-17T08:45:00Z"
+    },
+    "distance_km": 2.0,
+    "fare": 900,
+    "payment": {
+     "method": "mobile money",
+     "tip": 0
+    },
+    "pickup": {
+     "area": "Agoè",
+     "lon": 1.2244,
+     "lat": 6.1281
+    },
+    "tags": [],
+    "rating": 4
+   },
+   {
+    "_id": "t012",
+    "rider_id": "r09",
+    "driver_id": "d05",
+    "city": "Lomé",
+    "status": "completed",
+    "requested_at": {
+     "$date": "2026-01-18T09:45:00Z"
+    },
+    "distance_km": 12.3,
+    "fare": 3100,
+    "payment": {
+     "method": "mobile money",
+     "tip": 100
+    },
+    "pickup": {
+     "area": "Bè",
+     "lon": 1.2332,
+     "lat": 6.1438
+    },
+    "tags": [
+     "shared"
+    ],
+    "rating": 5
+   },
+   {
+    "_id": "t013",
+    "rider_id": "r07",
+    "driver_id": "d02",
+    "city": "Lomé",
+    "status": "cancelled",
+    "requested_at": {
+     "$date": "2026-01-19T16:10:00Z"
+    },
+    "distance_km": 20.2,
+    "fare": 4750,
+    "payment": {
+     "method": "cash",
+     "tip": 0
+    },
+    "pickup": {
+     "area": "Bè",
+     "lon": 1.2371,
+     "lat": 6.1091
+    },
+    "tags": []
+   },
+   {
+    "_id": "t014",
+    "rider_id": "r12",
+    "driver_id": "d06",
+    "city": "Kara",
+    "status": "completed",
+    "requested_at": {
+     "$date": "2026-01-20T00:35:00Z"
+    },
+    "distance_km": 14.0,
+    "fare": 3450,
+    "payment": {
+     "method": "mobile money",
+     "tip": 0
+    },
+    "pickup": {
+     "area": "Chaminade",
+     "lon": 1.1593,
+     "lat": 9.5396
+    },
+    "tags": [
+     "night"
+    ],
+    "rating": 1
+   },
+   {
+    "_id": "t015",
+    "rider_id": "r09",
+    "driver_id": "d04",
+    "city": "Lomé",
+    "status": "completed",
+    "requested_at": {
+     "$date": "2026-01-21T21:20:00Z"
+    },
+    "distance_km": 4.3,
+    "fare": 1400,
+    "payment": {
+     "method": "cash",
+     "tip": 0
+    },
+    "pickup": {
+     "area": "Hédzranawoé",
+     "lon": 1.2284,
+     "lat": 6.1642
+    },
+    "tags": [
+     "night",
+     "airport"
+    ],
+    "rating": 1
+   },
+   {
+    "_id": "t016",
+    "rider_id": "r09",
+    "driver_id": "d04",
+    "city": "Lomé",
+    "status": "completed",
+    "requested_at": {
+     "$date": "2026-01-26T00:35:00Z"
+    },
+    "distance_km": 11.4,
+    "fare": 2900,
+    "payment": {
+     "method": "cash",
+     "tip": 0
+    },
+    "pickup": {
+     "area": "Nyékonakpoè",
+     "lon": 1.2422,
+     "lat": 6.136
+    },
+    "tags": [
+     "night"
+    ]
+   },
+   {
+    "_id": "t017",
+    "rider_id": "r09",
+    "driver_id": "d02",
+    "city": "Lomé",
+    "status": "completed",
+    "requested_at": {
+     "$date": "2026-01-26T16:45:00Z"
+    },
+    "distance_km": 12.5,
+    "fare": 3100,
+    "payment": {
+     "method": "mobile money",
+     "tip": 500
+    },
+    "pickup": {
+     "area": "Hédzranawoé",
+     "lon": 1.2035,
+     "lat": 6.1236
+    },
+    "tags": [],
+    "rating": 4
+   },
+   {
+    "_id": "t018",
+    "rider_id": "r07",
+    "driver_id": "d03",
+    "city": "Lomé",
+    "status": "cancelled",
+    "requested_at": {
+     "$date": "2026-01-26T17:35:00Z"
+    },
+    "distance_km": 10.8,
+    "fare": 2750,
+    "payment": {
+     "method": "mobile money",
+     "tip": 0
+    },
+    "pickup": {
+     "area": "Adidogomé",
+     "lon": 1.2072,
+     "lat": 6.1122
+    },
+    "tags": [
+     "rain"
+    ]
+   },
+   {
+    "_id": "t019",
+    "rider_id": "r02",
+    "driver_id": "d04",
+    "city": "Lomé",
+    "status": "cancelled",
+    "requested_at": {
+     "$date": "2026-01-26T18:10:00Z"
+    },
+    "distance_km": 8.7,
+    "fare": 2350,
+    "payment": {
+     "method": "cash",
+     "tip": 0
+    },
+    "pickup": {
+     "area": "Adidogomé",
+     "lon": 1.2104,
+     "lat": 6.1122
+    },
+    "tags": [
+     "rain"
+    ]
+   },
+   {
+    "_id": "t020",
+    "rider_id": "r12",
+    "driver_id": "d07",
+    "city": "Kara",
+    "status": "completed",
+    "requested_at": {
+     "$date": "2026-01-28T06:10:00Z"
+    },
+    "distance_km": 10.0,
+    "fare": 2600,
+    "payment": {
+     "method": "mobile money",
+     "tip": 100
+    },
+    "pickup": {
+     "area": "Chaminade",
+     "lon": 1.183,
+     "lat": 9.5771
+    },
+    "tags": [
+     "airport",
+     "rain"
+    ],
+    "rating": 2
+   },
+   {
+    "_id": "t021",
+    "rider_id": "r10",
+    "driver_id": "d08",
+    "city": "Sokodé",
+    "status": "completed",
+    "requested_at": {
+     "$date": "2026-01-28T09:45:00Z"
+    },
+    "distance_km": 19.2,
+    "fare": 4550,
+    "payment": {
+     "method": "mobile money",
+     "tip": 100
+    },
+    "pickup": {
+     "area": "Didaouré",
+     "lon": 1.1628,
+     "lat": 8.9555
+    },
+    "tags": [],
+    "rating": 5
+   },
+   {
+    "_id": "t022",
+    "rider_id": "r09",
+    "driver_id": "d02",
+    "city": "Lomé",
+    "status": "cancelled",
+    "requested_at": {
+     "$date": "2026-01-30T20:45:00Z"
+    },
+    "distance_km": 5.3,
+    "fare": 1600,
+    "payment": {
+     "method": "mobile money",
+     "tip": 0
+    },
+    "pickup": {
+     "area": "Adidogomé",
+     "lon": 1.1993,
+     "lat": 6.1615
+    },
+    "tags": [
+     "airport",
+     "rain"
+    ]
+   },
+   {
+    "_id": "t023",
+    "rider_id": "r02",
+    "driver_id": "d05",
+    "city": "Lomé",
+    "status": "cancelled",
+    "requested_at": {
+     "$date": "2026-01-31T03:00:00Z"
+    },
+    "distance_km": 4.0,
+    "fare": 1350,
+    "payment": {
+     "method": "cash",
+     "tip": 0
+    },
+    "pickup": {
+     "area": "Tokoin",
+     "lon": 1.2248,
+     "lat": 6.159
+    },
+    "tags": [
+     "night"
+    ]
+   },
+   {
+    "_id": "t024",
+    "rider_id": "r01",
+    "driver_id": "d03",
+    "city": "Lomé",
+    "status": "completed",
+    "requested_at": {
+     "$date": "2026-02-01T02:35:00Z"
+    },
+    "distance_km": 1.7,
+    "fare": 850,
+    "payment": {
+     "method": "cash",
+     "tip": 500
+    },
+    "pickup": {
+     "area": "Agoè",
+     "lon": 1.2376,
+     "lat": 6.1648
+    },
+    "tags": [
+     "night"
+    ],
+    "rating": 5
+   },
+   {
+    "_id": "t025",
+    "rider_id": "r07",
+    "driver_id": "d05",
+    "city": "Lomé",
+    "status": "completed",
+    "requested_at": {
+     "$date": "2026-02-01T04:00:00Z"
+    },
+    "distance_km": 16.9,
+    "fare": 4050,
+    "payment": {
+     "method": "mobile money",
+     "tip": 0
+    },
+    "pickup": {
+     "area": "Adidogomé",
+     "lon": 1.2269,
+     "lat": 6.135
+    },
+    "tags": [
+     "night"
+    ]
+   },
+   {
+    "_id": "t026",
+    "rider_id": "r05",
+    "driver_id": "d05",
+    "city": "Lomé",
+    "status": "completed",
+    "requested_at": {
+     "$date": "2026-02-03T03:00:00Z"
+    },
+    "distance_km": 16.8,
+    "fare": 4050,
+    "payment": {
+     "method": "mobile money",
+     "tip": 100
+    },
+    "pickup": {
+     "area": "Agoè",
+     "lon": 1.237,
+     "lat": 6.1596
+    },
+    "tags": [
+     "night",
+     "rain"
+    ],
+    "rating": 5
+   },
+   {
+    "_id": "t027",
+    "rider_id": "r11",
+    "driver_id": "d06",
+    "city": "Kara",
+    "status": "completed",
+    "requested_at": {
+     "$date": "2026-02-03T19:35:00Z"
+    },
+    "distance_km": 10.8,
+    "fare": 2750,
+    "payment": {
+     "method": "mobile money",
+     "tip": 0
+    },
+    "pickup": {
+     "area": "Tomdè",
+     "lon": 1.2028,
+     "lat": 9.5303
+    },
+    "tags": [
+     "shared"
+    ],
+    "rating": 4
+   },
+   {
+    "_id": "t028",
+    "rider_id": "r07",
+    "driver_id": "d01",
+    "city": "Lomé",
+    "status": "completed",
+    "requested_at": {
+     "$date": "2026-02-07T08:00:00Z"
+    },
+    "distance_km": 18.5,
+    "fare": 4400,
+    "payment": {
+     "method": "cash",
+     "tip": 0
+    },
+    "pickup": {
+     "area": "Agoè",
+     "lon": 1.1981,
+     "lat": 6.1084
+    },
+    "tags": [],
+    "rating": 5
+   },
+   {
+    "_id": "t029",
+    "rider_id": "r10",
+    "driver_id": "d08",
+    "city": "Sokodé",
+    "status": "completed",
+    "requested_at": {
+     "$date": "2026-02-07T12:10:00Z"
+    },
+    "distance_km": 15.4,
+    "fare": 3750,
+    "payment": {
+     "method": "cash",
+     "tip": 500
+    },
+    "pickup": {
+     "area": "Komah",
+     "lon": 1.1537,
+     "lat": 8.9841
+    },
+    "tags": []
+   },
+   {
+    "_id": "t030",
+    "rider_id": "r03",
+    "driver_id": "d04",
+    "city": "Lomé",
+    "status": "completed",
+    "requested_at": {
+     "$date": "2026-02-13T11:20:00Z"
+    },
+    "distance_km": 9.3,
+    "fare": 2450,
+    "payment": {
+     "method": "cash",
+     "tip": 500
+    },
+    "pickup": {
+     "area": "Adidogomé",
+     "lon": 1.2385,
+     "lat": 6.1491
+    },
+    "tags": [],
+    "rating": 5
+   },
+   {
+    "_id": "t031",
+    "rider_id": "r08",
+    "driver_id": "d01",
+    "city": "Lomé",
+    "status": "cancelled",
+    "requested_at": {
+     "$date": "2026-02-18T10:35:00Z"
+    },
+    "distance_km": 14.5,
+    "fare": 3550,
+    "payment": {
+     "method": "mobile money",
+     "tip": 0
+    },
+    "pickup": {
+     "area": "Tokoin",
+     "lon": 1.2254,
+     "lat": 6.1159
+    },
+    "tags": []
+   },
+   {
+    "_id": "t032",
+    "rider_id": "r08",
+    "driver_id": "d03",
+    "city": "Lomé",
+    "status": "completed",
+    "requested_at": {
+     "$date": "2026-02-19T00:10:00Z"
+    },
+    "distance_km": 16.9,
+    "fare": 4050,
+    "payment": {
+     "method": "mobile money",
+     "tip": 500
+    },
+    "pickup": {
+     "area": "Nyékonakpoè",
+     "lon": 1.2263,
+     "lat": 6.1218
+    },
+    "tags": [
+     "night",
+     "rain"
+    ],
+    "rating": 5
+   },
+   {
+    "_id": "t033",
+    "rider_id": "r12",
+    "driver_id": "d07",
+    "city": "Kara",
+    "status": "completed",
+    "requested_at": {
+     "$date": "2026-02-19T01:00:00Z"
+    },
+    "distance_km": 19.5,
+    "fare": 4600,
+    "payment": {
+     "method": "mobile money",
+     "tip": 0
+    },
+    "pickup": {
+     "area": "Kpéwa",
+     "lon": 1.1692,
+     "lat": 9.5222
+    },
+    "tags": [
+     "night",
+     "rain"
+    ],
+    "rating": 2
+   },
+   {
+    "_id": "t034",
+    "rider_id": "r03",
+    "driver_id": "d03",
+    "city": "Lomé",
+    "status": "completed",
+    "requested_at": {
+     "$date": "2026-02-20T08:10:00Z"
+    },
+    "distance_km": 20.8,
+    "fare": 4850,
+    "payment": {
+     "method": "cash",
+     "tip": 0
+    },
+    "pickup": {
+     "area": "Tokoin",
+     "lon": 1.2283,
+     "lat": 6.1507
+    },
+    "tags": [],
+    "rating": 5
+   },
+   {
+    "_id": "t035",
+    "rider_id": "r06",
+    "driver_id": "d02",
+    "city": "Lomé",
+    "status": "completed",
+    "requested_at": {
+     "$date": "2026-02-24T03:45:00Z"
+    },
+    "distance_km": 15.0,
+    "fare": 3650,
+    "payment": {
+     "method": "card",
+     "tip": 200
+    },
+    "pickup": {
+     "area": "Tokoin",
+     "lon": 1.222,
+     "lat": 6.1128
+    },
+    "tags": [
+     "night"
+    ],
+    "rating": 3
+   },
+   {
+    "_id": "t036",
+    "rider_id": "r07",
+    "driver_id": "d02",
+    "city": "Lomé",
+    "status": "completed",
+    "requested_at": {
+     "$date": "2026-02-25T11:35:00Z"
+    },
+    "distance_km": 13.6,
+    "fare": 3350,
+    "payment": {
+     "method": "cash",
+     "tip": 500
+    },
+    "pickup": {
+     "area": "Bè",
+     "lon": 1.2287,
+     "lat": 6.1562
+    },
+    "tags": [
+     "shared"
+    ],
+    "rating": 3
+   },
+   {
+    "_id": "t037",
+    "rider_id": "r07",
+    "driver_id": "d01",
+    "city": "Lomé",
+    "status": "completed",
+    "requested_at": {
+     "$date": "2026-02-26T14:35:00Z"
+    },
+    "distance_km": 6.5,
+    "fare": 1850,
+    "payment": {
+     "method": "mobile money",
+     "tip": 500
+    },
+    "pickup": {
+     "area": "Adidogomé",
+     "lon": 1.236,
+     "lat": 6.1161
+    },
+    "tags": []
+   },
+   {
+    "_id": "t038",
+    "rider_id": "r09",
+    "driver_id": "d03",
+    "city": "Lomé",
+    "status": "completed",
+    "requested_at": {
+     "$date": "2026-02-27T19:10:00Z"
+    },
+    "distance_km": 16.7,
+    "fare": 4000,
+    "payment": {
+     "method": "card",
+     "tip": 0
+    },
+    "pickup": {
+     "area": "Adidogomé",
+     "lon": 1.2156,
+     "lat": 6.1539
+    },
+    "tags": []
+   },
+   {
+    "_id": "t039",
+    "rider_id": "r01",
+    "driver_id": "d05",
+    "city": "Lomé",
+    "status": "cancelled",
+    "requested_at": {
+     "$date": "2026-02-27T21:00:00Z"
+    },
+    "distance_km": 12.4,
+    "fare": 3100,
+    "payment": {
+     "method": "cash",
+     "tip": 0
+    },
+    "pickup": {
+     "area": "Adidogomé",
+     "lon": 1.223,
+     "lat": 6.1234
+    },
+    "tags": [
+     "night"
+    ]
+   },
+   {
+    "_id": "t040",
+    "rider_id": "r02",
+    "driver_id": "d02",
+    "city": "Lomé",
+    "status": "completed",
+    "requested_at": {
+     "$date": "2026-02-28T07:10:00Z"
+    },
+    "distance_km": 4.9,
+    "fare": 1550,
+    "payment": {
+     "method": "card",
+     "tip": 0
+    },
+    "pickup": {
+     "area": "Nyékonakpoè",
+     "lon": 1.2414,
+     "lat": 6.1531
+    },
+    "tags": [
+     "airport"
+    ],
+    "rating": 4
+   },
+   {
+    "_id": "t041",
+    "rider_id": "r05",
+    "driver_id": "d01",
+    "city": "Lomé",
+    "status": "completed",
+    "requested_at": {
+     "$date": "2026-02-28T07:45:00Z"
+    },
+    "distance_km": 3.3,
+    "fare": 1200,
+    "payment": {
+     "method": "cash",
+     "tip": 100
+    },
+    "pickup": {
+     "area": "Adidogomé",
+     "lon": 1.1967,
+     "lat": 6.1482
+    },
+    "tags": [],
+    "rating": 5
+   },
+   {
+    "_id": "t042",
+    "rider_id": "r07",
+    "driver_id": "d02",
+    "city": "Lomé",
+    "status": "completed",
+    "requested_at": {
+     "$date": "2026-03-03T11:00:00Z"
+    },
+    "distance_km": 12.5,
+    "fare": 3100,
+    "payment": {
+     "method": "mobile money",
+     "tip": 200
+    },
+    "pickup": {
+     "area": "Tokoin",
+     "lon": 1.1947,
+     "lat": 6.1559
+    },
+    "tags": [
+     "shared"
+    ],
+    "rating": 4
+   },
+   {
+    "_id": "t043",
+    "rider_id": "r12",
+    "driver_id": "d07",
+    "city": "Kara",
+    "status": "completed",
+    "requested_at": {
+     "$date": "2026-03-04T07:20:00Z"
+    },
+    "distance_km": 10.2,
+    "fare": 2650,
+    "payment": {
+     "method": "mobile money",
+     "tip": 0
+    },
+    "pickup": {
+     "area": "Chaminade",
+     "lon": 1.1928,
+     "lat": 9.5752
+    },
+    "tags": [],
+    "rating": 4
+   },
+   {
+    "_id": "t044",
+    "rider_id": "r02",
+    "driver_id": "d02",
+    "city": "Lomé",
+    "status": "completed",
+    "requested_at": {
+     "$date": "2026-03-04T19:10:00Z"
+    },
+    "distance_km": 20.7,
+    "fare": 4850,
+    "payment": {
+     "method": "cash",
+     "tip": 0
+    },
+    "pickup": {
+     "area": "Tokoin",
+     "lon": 1.2059,
+     "lat": 6.1079
+    },
+    "tags": [
+     "rain"
+    ],
+    "rating": 4
+   },
+   {
+    "_id": "t045",
+    "rider_id": "r06",
+    "driver_id": "d04",
+    "city": "Lomé",
+    "status": "completed",
+    "requested_at": {
+     "$date": "2026-03-06T01:10:00Z"
+    },
+    "distance_km": 17.0,
+    "fare": 4050,
+    "payment": {
+     "method": "cash",
+     "tip": 100
+    },
+    "pickup": {
+     "area": "Agoè",
+     "lon": 1.2422,
+     "lat": 6.1429
+    },
+    "tags": [
+     "night",
+     "shared"
+    ],
+    "rating": 5
+   },
+   {
+    "_id": "t046",
+    "rider_id": "r01",
+    "driver_id": "d03",
+    "city": "Lomé",
+    "status": "completed",
+    "requested_at": {
+     "$date": "2026-03-06T22:35:00Z"
+    },
+    "distance_km": 1.3,
+    "fare": 750,
+    "payment": {
+     "method": "mobile money",
+     "tip": 0
+    },
+    "pickup": {
+     "area": "Tokoin",
+     "lon": 1.207,
+     "lat": 6.1471
+    },
+    "tags": [
+     "night",
+     "shared"
+    ],
+    "rating": 5
+   },
+   {
+    "_id": "t047",
+    "rider_id": "r07",
+    "driver_id": "d03",
+    "city": "Lomé",
+    "status": "completed",
+    "requested_at": {
+     "$date": "2026-03-13T16:10:00Z"
+    },
+    "distance_km": 19.8,
+    "fare": 4650,
+    "payment": {
+     "method": "mobile money",
+     "tip": 0
+    },
+    "pickup": {
+     "area": "Nyékonakpoè",
+     "lon": 1.2105,
+     "lat": 6.1321
+    },
+    "tags": [],
+    "rating": 4
+   },
+   {
+    "_id": "t048",
+    "rider_id": "r02",
+    "driver_id": "d02",
+    "city": "Lomé",
+    "status": "completed",
+    "requested_at": {
+     "$date": "2026-03-13T17:45:00Z"
+    },
+    "distance_km": 15.6,
+    "fare": 3800,
+    "payment": {
+     "method": "card",
+     "tip": 0
+    },
+    "pickup": {
+     "area": "Agoè",
+     "lon": 1.2366,
+     "lat": 6.1523
+    },
+    "tags": [],
+    "rating": 5
+   },
+   {
+    "_id": "t049",
+    "rider_id": "r08",
+    "driver_id": "d03",
+    "city": "Lomé",
+    "status": "completed",
+    "requested_at": {
+     "$date": "2026-03-14T02:10:00Z"
+    },
+    "distance_km": 9.5,
+    "fare": 2500,
+    "payment": {
+     "method": "mobile money",
+     "tip": 200
+    },
+    "pickup": {
+     "area": "Tokoin",
+     "lon": 1.2479,
+     "lat": 6.1664
+    },
+    "tags": [
+     "night",
+     "rain"
+    ],
+    "rating": 5
+   },
+   {
+    "_id": "t050",
+    "rider_id": "r07",
+    "driver_id": "d05",
+    "city": "Lomé",
+    "status": "completed",
+    "requested_at": {
+     "$date": "2026-03-16T18:00:00Z"
+    },
+    "distance_km": 16.7,
+    "fare": 4000,
+    "payment": {
+     "method": "cash",
+     "tip": 0
+    },
+    "pickup": {
+     "area": "Bè",
+     "lon": 1.2449,
+     "lat": 6.1245
+    },
+    "tags": [
+     "shared"
+    ],
+    "rating": 5
+   },
+   {
+    "_id": "t051",
+    "rider_id": "r01",
+    "driver_id": "d04",
+    "city": "Lomé",
+    "status": "completed",
+    "requested_at": {
+     "$date": "2026-03-18T15:10:00Z"
+    },
+    "distance_km": 19.6,
+    "fare": 4600,
+    "payment": {
+     "method": "mobile money",
+     "tip": 0
+    },
+    "pickup": {
+     "area": "Tokoin",
+     "lon": 1.2409,
+     "lat": 6.1547
+    },
+    "tags": [],
+    "rating": 3
+   },
+   {
+    "_id": "t052",
+    "rider_id": "r08",
+    "driver_id": "d03",
+    "city": "Lomé",
+    "status": "completed",
+    "requested_at": {
+     "$date": "2026-03-19T00:00:00Z"
+    },
+    "distance_km": 19.6,
+    "fare": 4600,
+    "payment": {
+     "method": "cash",
+     "tip": 0
+    },
+    "pickup": {
+     "area": "Bè",
+     "lon": 1.2527,
+     "lat": 6.1642
+    },
+    "tags": [
+     "night",
+     "airport",
+     "shared"
+    ]
+   },
+   {
+    "_id": "t053",
+    "rider_id": "r12",
+    "driver_id": "d06",
+    "city": "Kara",
+    "status": "completed",
+    "requested_at": {
+     "$date": "2026-03-19T04:45:00Z"
+    },
+    "distance_km": 5.2,
+    "fare": 1600,
+    "payment": {
+     "method": "cash",
+     "tip": 100
+    },
+    "pickup": {
+     "area": "Chaminade",
+     "lon": 1.1874,
+     "lat": 9.572
+    },
+    "tags": [
+     "night",
+     "shared"
+    ]
+   },
+   {
+    "_id": "t054",
+    "rider_id": "r04",
+    "driver_id": "d02",
+    "city": "Lomé",
+    "status": "completed",
+    "requested_at": {
+     "$date": "2026-03-22T00:20:00Z"
+    },
+    "distance_km": 4.3,
+    "fare": 1400,
+    "payment": {
+     "method": "cash",
+     "tip": 0
+    },
+    "pickup": {
+     "area": "Nyékonakpoè",
+     "lon": 1.2417,
+     "lat": 6.1345
+    },
+    "tags": [
+     "night",
+     "airport"
+    ],
+    "rating": 5
+   },
+   {
+    "_id": "t055",
+    "rider_id": "r11",
+    "driver_id": "d07",
+    "city": "Kara",
+    "status": "completed",
+    "requested_at": {
+     "$date": "2026-03-23T10:00:00Z"
+    },
+    "distance_km": 10.0,
+    "fare": 2600,
+    "payment": {
+     "method": "cash",
+     "tip": 200
+    },
+    "pickup": {
+     "area": "Chaminade",
+     "lon": 1.1711,
+     "lat": 9.5598
+    },
+    "tags": []
+   },
+   {
+    "_id": "t056",
+    "rider_id": "r05",
+    "driver_id": "d05",
+    "city": "Lomé",
+    "status": "completed",
+    "requested_at": {
+     "$date": "2026-03-24T22:10:00Z"
+    },
+    "distance_km": 5.4,
+    "fare": 1650,
+    "payment": {
+     "method": "cash",
+     "tip": 500
+    },
+    "pickup": {
+     "area": "Agoè",
+     "lon": 1.2023,
+     "lat": 6.1512
+    },
+    "tags": [
+     "night"
+    ],
+    "rating": 5
+   },
+   {
+    "_id": "t057",
+    "rider_id": "r05",
+    "driver_id": "d03",
+    "city": "Lomé",
+    "status": "cancelled",
+    "requested_at": {
+     "$date": "2026-03-26T03:20:00Z"
+    },
+    "distance_km": 4.5,
+    "fare": 1450,
+    "payment": {
+     "method": "mobile money",
+     "tip": 0
+    },
+    "pickup": {
+     "area": "Adidogomé",
+     "lon": 1.2343,
+     "lat": 6.1305
+    },
+    "tags": [
+     "night"
+    ]
+   },
+   {
+    "_id": "t058",
+    "rider_id": "r10",
+    "driver_id": "d08",
+    "city": "Sokodé",
+    "status": "completed",
+    "requested_at": {
+     "$date": "2026-03-26T23:20:00Z"
+    },
+    "distance_km": 3.5,
+    "fare": 1250,
+    "payment": {
+     "method": "mobile money",
+     "tip": 500
+    },
+    "pickup": {
+     "area": "Komah",
+     "lon": 1.134,
+     "lat": 8.9696
+    },
+    "tags": [
+     "night",
+     "airport",
+     "rain"
+    ],
+    "rating": 1
+   },
+   {
+    "_id": "t059",
+    "rider_id": "r04",
+    "driver_id": "d05",
+    "city": "Lomé",
+    "status": "completed",
+    "requested_at": {
+     "$date": "2026-03-27T02:20:00Z"
+    },
+    "distance_km": 13.0,
+    "fare": 3250,
+    "payment": {
+     "method": "mobile money",
+     "tip": 100
+    },
+    "pickup": {
+     "area": "Tokoin",
+     "lon": 1.2359,
+     "lat": 6.1429
+    },
+    "tags": [
+     "night"
+    ],
+    "rating": 4
+   },
+   {
+    "_id": "t060",
+    "rider_id": "r10",
+    "driver_id": "d08",
+    "city": "Sokodé",
+    "status": "completed",
+    "requested_at": {
+     "$date": "2026-03-27T13:00:00Z"
+    },
+    "distance_km": 20.2,
+    "fare": 4750,
+    "payment": {
+     "method": "mobile money",
+     "tip": 100
+    },
+    "pickup": {
+     "area": "Didaouré",
+     "lon": 1.1375,
+     "lat": 8.9995
+    },
+    "tags": [
+     "airport"
+    ]
+   }
+  ],
+  "drivers": [
+   {
+    "_id": "d01",
+    "name": "Koffi Amouzou",
+    "city": "Lomé",
+    "vehicle": {
+     "make": "Toyota",
+     "model": "Corolla",
+     "year": 2016,
+     "seats": 5
+    },
+    "languages": [
+     "fr",
+     "ee"
+    ],
+    "joined": {
+     "$date": "2025-04-29T00:00:00Z"
+    },
+    "active": true
+   },
+   {
+    "_id": "d02",
+    "name": "Edem Agbo",
+    "city": "Lomé",
+    "vehicle": {
+     "make": "Toyota",
+     "model": "Yaris",
+     "year": 2013,
+     "seats": 5
+    },
+    "languages": [
+     "fr",
+     "en"
+    ],
+    "joined": {
+     "$date": "2023-01-18T00:00:00Z"
+    },
+    "active": true
+   },
+   {
+    "_id": "d03",
+    "name": "Kossi Mensah",
+    "city": "Lomé",
+    "vehicle": {
+     "make": "Hyundai",
+     "model": "Accent",
+     "year": 2021,
+     "seats": 5
+    },
+    "languages": [
+     "fr",
+     "kab"
+    ],
+    "joined": {
+     "$date": "2023-11-11T00:00:00Z"
+    },
+    "active": true
+   },
+   {
+    "_id": "d04",
+    "name": "Abla Tchalla",
+    "city": "Lomé",
+    "vehicle": {
+     "make": "Kia",
+     "model": "Rio",
+     "year": 2018,
+     "seats": 5
+    },
+    "languages": [
+     "fr"
+    ],
+    "joined": {
+     "$date": "2024-01-24T00:00:00Z"
+    },
+    "active": false
+   },
+   {
+    "_id": "d05",
+    "name": "Messan Ayivi",
+    "city": "Lomé",
+    "vehicle": {
+     "make": "Toyota",
+     "model": "Hiace",
+     "year": 2020,
+     "seats": 12
+    },
+    "languages": [
+     "fr",
+     "ee",
+     "en"
+    ],
+    "joined": {
+     "$date": "2024-01-02T00:00:00Z"
+    },
+    "active": true
+   },
+   {
+    "_id": "d06",
+    "name": "Yawa Kpodar",
+    "city": "Kara",
+    "vehicle": {
+     "make": "Suzuki",
+     "model": "Alto",
+     "year": 2014,
+     "seats": 4
+    },
+    "languages": [
+     "fr",
+     "mina"
+    ],
+    "joined": {
+     "$date": "2025-01-13T00:00:00Z"
+    },
+    "active": true
+   },
+   {
+    "_id": "d07",
+    "name": "Dodzi Akakpo",
+    "city": "Kara",
+    "vehicle": {
+     "make": "Toyota",
+     "model": "Corolla",
+     "year": 2015,
+     "seats": 5
+    },
+    "languages": [
+     "fr",
+     "ee"
+    ],
+    "joined": {
+     "$date": "2023-10-01T00:00:00Z"
+    },
+    "active": true
+   },
+   {
+    "_id": "d08",
+    "name": "Folly Lawson",
+    "city": "Sokodé",
+    "vehicle": {
+     "make": "Toyota",
+     "model": "Yaris",
+     "year": 2019,
+     "seats": 5
+    },
+    "languages": [
+     "fr",
+     "en"
+    ],
+    "joined": {
+     "$date": "2023-01-15T00:00:00Z"
+    },
+    "active": true
+   }
+  ],
+  "riders": [
+   {
+    "_id": "r01",
+    "name": "Ama Dossou",
+    "city": "Lomé",
+    "plan": "plus",
+    "signup": {
+     "$date": "2025-04-24T00:00:00Z"
+    },
+    "email": "ama.dossou@example.org"
+   },
+   {
+    "_id": "r02",
+    "name": "Kofi Adjo",
+    "city": "Lomé",
+    "plan": "basic",
+    "signup": {
+     "$date": "2025-08-21T00:00:00Z"
+    },
+    "email": "kofi.adjo@example.org"
+   },
+   {
+    "_id": "r03",
+    "name": "Esi Gbeto",
+    "city": "Lomé",
+    "plan": "basic",
+    "signup": {
+     "$date": "2025-01-13T00:00:00Z"
+    },
+    "email": "esi.gbeto@example.org"
+   },
+   {
+    "_id": "r04",
+    "name": "Yao Komlan",
+    "city": "Lomé",
+    "plan": "basic",
+    "signup": {
+     "$date": "2025-02-24T00:00:00Z"
+    },
+    "email": "yao.komlan@example.org"
+   },
+   {
+    "_id": "r05",
+    "name": "Afi Sossou",
+    "city": "Lomé",
+    "plan": "plus",
+    "signup": {
+     "$date": "2025-02-13T00:00:00Z"
+    },
+    "email": "afi.sossou@example.org"
+   },
+   {
+    "_id": "r06",
+    "name": "Kodjo Atsu",
+    "city": "Lomé",
+    "plan": "basic",
+    "signup": {
+     "$date": "2025-09-13T00:00:00Z"
+    },
+    "email": "kodjo.atsu@example.org"
+   },
+   {
+    "_id": "r07",
+    "name": "Mawuli Ekpe",
+    "city": "Lomé",
+    "plan": "basic",
+    "signup": {
+     "$date": "2025-08-04T00:00:00Z"
+    },
+    "email": "mawuli.ekpe@example.org"
+   },
+   {
+    "_id": "r08",
+    "name": "Sena Anani",
+    "city": "Lomé",
+    "plan": "basic",
+    "signup": {
+     "$date": "2025-01-11T00:00:00Z"
+    },
+    "email": "sena.anani@example.org"
+   },
+   {
+    "_id": "r09",
+    "name": "Elom Fiagbe",
+    "city": "Lomé",
+    "plan": "plus",
+    "signup": {
+     "$date": "2025-09-20T00:00:00Z"
+    },
+    "email": "elom.fiagbe@example.org"
+   },
+   {
+    "_id": "r10",
+    "name": "Dzifa Assou",
+    "city": "Sokodé",
+    "plan": "basic",
+    "signup": {
+     "$date": "2025-07-03T00:00:00Z"
+    },
+    "email": "dzifa.assou@example.org"
+   },
+   {
+    "_id": "r11",
+    "name": "Komi Djossou",
+    "city": "Kara",
+    "plan": "basic",
+    "signup": {
+     "$date": "2025-04-16T00:00:00Z"
+    },
+    "email": "komi.djossou@example.org"
+   },
+   {
+    "_id": "r12",
+    "name": "Akosua Bruce",
+    "city": "Kara",
+    "plan": "basic",
+    "signup": {
+     "$date": "2025-07-08T00:00:00Z"
+    },
+    "email": "akosua.bruce@example.org"
+   }
+  ]
+ }
+}

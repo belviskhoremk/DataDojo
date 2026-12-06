@@ -1,0 +1,31 @@
+id: py-f5-generators-choose-001
+title: A file larger than memory
+language: python
+type: choose
+module: F5
+skills:
+- fn.generators
+- py.files
+tracks:
+- A
+- D
+difficulty: 3
+estimated_minutes: 2
+packages: []
+prompt: |
+  A 40 GB log file must be scanned to count lines per status code. Which approach works on a laptop with
+  16 GB of memory?
+choices:
+- text: Iterate over the open file line by line (it is a lazy iterator), parse each line, and update a `Counter`; memory stays
+    at one line plus the counts.
+  correct: true
+  why: Iterating streams the data; only the running result is kept.
+- text: '`lines = f.readlines()` and then count.'
+  correct: false
+  why: It loads the whole file into a list, which needs more than 40 GB of memory.
+- text: '`pd.read_csv(path)` on the whole file, then `value_counts()`.'
+  correct: false
+  why: The data frame would not fit in memory; `chunksize=` or a tool like DuckDB would be needed.
+explanation: |
+  Streaming with generators (or chunked reading, or an out-of-core engine like DuckDB or polars' lazy
+  scans) keeps memory proportional to the result, not to the input.

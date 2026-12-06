@@ -1,0 +1,31 @@
+id: db-mongo-agg-004
+title: How often each tag appears
+type: db
+sandbox: mongo
+module: DB6
+skills:
+- mongo.aggregation
+- mongo.model
+difficulty: 3
+estimated_minutes: 5
+fixture: mongo/rides.json
+sources:
+  course:
+  - 'Chapter 2: MongoDB'
+  docs:
+  - https://www.mongodb.com/docs/manual/reference/operator/aggregation/unwind/
+prompt: |
+  Count how many trips carry each tag. Output `{ _id: <tag>, count: <trips> }` sorted by count, highest first.
+starter: |
+  db.trips.aggregate([{ $group: { _id: "$tags", count: { $sum: 1 } } }, { $sort: { count: -1 } }])
+solution: |
+  db.trips.aggregate([{ $unwind: "$tags" }, { $sortByCount: "$tags" }])
+checks:
+- kind: mongo_result
+hints:
+- Grouping on an array groups by the whole array.
+- One stage turns a document with n tags into n documents with one tag each.
+explanation: |
+  `$unwind` emits one document per array element (and drops documents whose array is empty). `$sortByCount` is
+  shorthand for `$group` with a count followed by `$sort` on it. Grouping on `$tags` without unwinding treats
+  ["night", "rain"] as one value.

@@ -1,0 +1,871 @@
+{
+ "description": "Monthly maximum temperatures (synthetic) for four stations, 2024 and 2025.",
+ "records": [
+  [
+   "ESCH-2024-01",
+   {
+    "station": "ESCH",
+    "year": 2024,
+    "month": 1,
+    "tmax": 8.5
+   }
+  ],
+  [
+   "KARA-2024-04",
+   {
+    "station": "KARA",
+    "year": 2024,
+    "month": 4,
+    "tmax": 30.0
+   }
+  ],
+  [
+   "LUXV-2025-06",
+   {
+    "station": "LUXV",
+    "year": 2025,
+    "month": 6,
+    "tmax": 15.2
+   }
+  ],
+  [
+   "LOME-2024-04",
+   {
+    "station": "LOME",
+    "year": 2024,
+    "month": 4,
+    "tmax": 29.1
+   }
+  ],
+  [
+   "ESCH-2024-06",
+   {
+    "station": "ESCH",
+    "year": 2024,
+    "month": 6,
+    "tmax": 17.5
+   }
+  ],
+  [
+   "ESCH-2024-07",
+   {
+    "station": "ESCH",
+    "year": 2024,
+    "month": 7,
+    "tmax": 14.8
+   }
+  ],
+  [
+   "LUXV-2025-09",
+   {
+    "station": "LUXV",
+    "year": 2025,
+    "month": 9,
+    "tmax": 16.4
+   }
+  ],
+  [
+   "LUXV-2024-10",
+   {
+    "station": "LUXV",
+    "year": 2024,
+    "month": 10,
+    "tmax": 14.2
+   }
+  ],
+  [
+   "LOME-2025-01",
+   {
+    "station": "LOME",
+    "year": 2025,
+    "month": 1,
+    "tmax": 24.2
+   }
+  ],
+  [
+   "LUXV-2024-12",
+   {
+    "station": "LUXV",
+    "year": 2024,
+    "month": 12,
+    "tmax": 9.5
+   }
+  ],
+  [
+   "LUXV-2024-04",
+   {
+    "station": "LUXV",
+    "year": 2024,
+    "month": 4,
+    "tmax": 8.7
+   }
+  ],
+  [
+   "ESCH-2024-12",
+   {
+    "station": "ESCH",
+    "year": 2024,
+    "month": 12,
+    "tmax": 17.5
+   }
+  ],
+  [
+   "KARA-2025-07",
+   {
+    "station": "KARA",
+    "year": 2025,
+    "month": 7,
+    "tmax": 27.8
+   }
+  ],
+  [
+   "LOME-2024-01",
+   {
+    "station": "LOME",
+    "year": 2024,
+    "month": 1,
+    "tmax": 28.9
+   }
+  ],
+  [
+   "LUXV-2024-09",
+   {
+    "station": "LUXV",
+    "year": 2024,
+    "month": 9,
+    "tmax": 6.9
+   }
+  ],
+  [
+   "LOME-2025-11",
+   {
+    "station": "LOME",
+    "year": 2025,
+    "month": 11,
+    "tmax": 29.9
+   }
+  ],
+  [
+   "LUXV-2025-08",
+   {
+    "station": "LUXV",
+    "year": 2025,
+    "month": 8,
+    "tmax": 12.8
+   }
+  ],
+  [
+   "KARA-2025-08",
+   {
+    "station": "KARA",
+    "year": 2025,
+    "month": 8,
+    "tmax": 24.9
+   }
+  ],
+  [
+   "LOME-2025-10",
+   {
+    "station": "LOME",
+    "year": 2025,
+    "month": 10,
+    "tmax": 23.2
+   }
+  ],
+  [
+   "ESCH-2025-09",
+   {
+    "station": "ESCH",
+    "year": 2025,
+    "month": 9,
+    "tmax": 16.0
+   }
+  ],
+  [
+   "LUXV-2025-03",
+   {
+    "station": "LUXV",
+    "year": 2025,
+    "month": 3,
+    "tmax": 18.5
+   }
+  ],
+  [
+   "LUXV-2025-10",
+   {
+    "station": "LUXV",
+    "year": 2025,
+    "month": 10,
+    "tmax": 8.3
+   }
+  ],
+  [
+   "LUXV-2024-03",
+   {
+    "station": "LUXV",
+    "year": 2024,
+    "month": 3,
+    "tmax": 6.0
+   }
+  ],
+  [
+   "LUXV-2024-08",
+   {
+    "station": "LUXV",
+    "year": 2024,
+    "month": 8,
+    "tmax": 17.2
+   }
+  ],
+  [
+   "LUXV-2024-01",
+   {
+    "station": "LUXV",
+    "year": 2024,
+    "month": 1,
+    "tmax": 18.5
+   }
+  ],
+  [
+   "LOME-2024-10",
+   {
+    "station": "LOME",
+    "year": 2024,
+    "month": 10,
+    "tmax": 33.3
+   }
+  ],
+  [
+   "LOME-2024-06",
+   {
+    "station": "LOME",
+    "year": 2024,
+    "month": 6,
+    "tmax": 30.6
+   }
+  ],
+  [
+   "KARA-2024-05",
+   {
+    "station": "KARA",
+    "year": 2024,
+    "month": 5,
+    "tmax": 29.7
+   }
+  ],
+  [
+   "KARA-2024-11",
+   {
+    "station": "KARA",
+    "year": 2024,
+    "month": 11,
+    "tmax": 29.9
+   }
+  ],
+  [
+   "LOME-2024-08",
+   {
+    "station": "LOME",
+    "year": 2024,
+    "month": 8,
+    "tmax": 29.7
+   }
+  ],
+  [
+   "KARA-2025-09",
+   {
+    "station": "KARA",
+    "year": 2025,
+    "month": 9,
+    "tmax": 34.0
+   }
+  ],
+  [
+   "LUXV-2024-07",
+   {
+    "station": "LUXV",
+    "year": 2024,
+    "month": 7,
+    "tmax": 24.7
+   }
+  ],
+  [
+   "KARA-2025-02",
+   {
+    "station": "KARA",
+    "year": 2025,
+    "month": 2,
+    "tmax": 36.9
+   }
+  ],
+  [
+   "LUXV-2025-07",
+   {
+    "station": "LUXV",
+    "year": 2025,
+    "month": 7,
+    "tmax": 13.3
+   }
+  ],
+  [
+   "ESCH-2025-07",
+   {
+    "station": "ESCH",
+    "year": 2025,
+    "month": 7,
+    "tmax": 14.8
+   }
+  ],
+  [
+   "KARA-2025-01",
+   {
+    "station": "KARA",
+    "year": 2025,
+    "month": 1,
+    "tmax": 37.0
+   }
+  ],
+  [
+   "LUXV-2025-04",
+   {
+    "station": "LUXV",
+    "year": 2025,
+    "month": 4,
+    "tmax": 15.9
+   }
+  ],
+  [
+   "ESCH-2024-09",
+   {
+    "station": "ESCH",
+    "year": 2024,
+    "month": 9,
+    "tmax": 18.6
+   }
+  ],
+  [
+   "ESCH-2025-02",
+   {
+    "station": "ESCH",
+    "year": 2025,
+    "month": 2,
+    "tmax": 11.1
+   }
+  ],
+  [
+   "KARA-2025-05",
+   {
+    "station": "KARA",
+    "year": 2025,
+    "month": 5,
+    "tmax": 28.1
+   }
+  ],
+  [
+   "ESCH-2025-06",
+   {
+    "station": "ESCH",
+    "year": 2025,
+    "month": 6,
+    "tmax": 24.9
+   }
+  ],
+  [
+   "KARA-2025-06",
+   {
+    "station": "KARA",
+    "year": 2025,
+    "month": 6,
+    "tmax": 27.0
+   }
+  ],
+  [
+   "KARA-2024-12",
+   {
+    "station": "KARA",
+    "year": 2024,
+    "month": 12,
+    "tmax": 27.6
+   }
+  ],
+  [
+   "KARA-2024-07",
+   {
+    "station": "KARA",
+    "year": 2024,
+    "month": 7,
+    "tmax": 30.7
+   }
+  ],
+  [
+   "LOME-2025-03",
+   {
+    "station": "LOME",
+    "year": 2025,
+    "month": 3,
+    "tmax": 32.0
+   }
+  ],
+  [
+   "LOME-2024-09",
+   {
+    "station": "LOME",
+    "year": 2024,
+    "month": 9,
+    "tmax": 31.2
+   }
+  ],
+  [
+   "LOME-2024-05",
+   {
+    "station": "LOME",
+    "year": 2024,
+    "month": 5,
+    "tmax": 29.6
+   }
+  ],
+  [
+   "KARA-2025-11",
+   {
+    "station": "KARA",
+    "year": 2025,
+    "month": 11,
+    "tmax": 35.0
+   }
+  ],
+  [
+   "ESCH-2025-12",
+   {
+    "station": "ESCH",
+    "year": 2025,
+    "month": 12,
+    "tmax": 7.0
+   }
+  ],
+  [
+   "KARA-2024-10",
+   {
+    "station": "KARA",
+    "year": 2024,
+    "month": 10,
+    "tmax": 32.6
+   }
+  ],
+  [
+   "LOME-2025-07",
+   {
+    "station": "LOME",
+    "year": 2025,
+    "month": 7,
+    "tmax": 31.5
+   }
+  ],
+  [
+   "ESCH-2025-10",
+   {
+    "station": "ESCH",
+    "year": 2025,
+    "month": 10,
+    "tmax": 10.3
+   }
+  ],
+  [
+   "KARA-2025-03",
+   {
+    "station": "KARA",
+    "year": 2025,
+    "month": 3,
+    "tmax": 34.9
+   }
+  ],
+  [
+   "LUXV-2024-05",
+   {
+    "station": "LUXV",
+    "year": 2024,
+    "month": 5,
+    "tmax": 23.8
+   }
+  ],
+  [
+   "ESCH-2025-11",
+   {
+    "station": "ESCH",
+    "year": 2025,
+    "month": 11,
+    "tmax": 9.9
+   }
+  ],
+  [
+   "LUXV-2025-01",
+   {
+    "station": "LUXV",
+    "year": 2025,
+    "month": 1,
+    "tmax": 7.1
+   }
+  ],
+  [
+   "LUXV-2025-12",
+   {
+    "station": "LUXV",
+    "year": 2025,
+    "month": 12,
+    "tmax": 11.8
+   }
+  ],
+  [
+   "KARA-2025-10",
+   {
+    "station": "KARA",
+    "year": 2025,
+    "month": 10,
+    "tmax": 29.2
+   }
+  ],
+  [
+   "ESCH-2025-04",
+   {
+    "station": "ESCH",
+    "year": 2025,
+    "month": 4,
+    "tmax": 14.3
+   }
+  ],
+  [
+   "LOME-2025-04",
+   {
+    "station": "LOME",
+    "year": 2025,
+    "month": 4,
+    "tmax": 23.5
+   }
+  ],
+  [
+   "ESCH-2025-01",
+   {
+    "station": "ESCH",
+    "year": 2025,
+    "month": 1,
+    "tmax": 8.7
+   }
+  ],
+  [
+   "KARA-2024-09",
+   {
+    "station": "KARA",
+    "year": 2024,
+    "month": 9,
+    "tmax": 30.5
+   }
+  ],
+  [
+   "LOME-2024-03",
+   {
+    "station": "LOME",
+    "year": 2024,
+    "month": 3,
+    "tmax": 35.0
+   }
+  ],
+  [
+   "LUXV-2025-05",
+   {
+    "station": "LUXV",
+    "year": 2025,
+    "month": 5,
+    "tmax": 13.5
+   }
+  ],
+  [
+   "LOME-2025-02",
+   {
+    "station": "LOME",
+    "year": 2025,
+    "month": 2,
+    "tmax": 33.5
+   }
+  ],
+  [
+   "LOME-2024-07",
+   {
+    "station": "LOME",
+    "year": 2024,
+    "month": 7,
+    "tmax": 25.4
+   }
+  ],
+  [
+   "LUXV-2024-06",
+   {
+    "station": "LUXV",
+    "year": 2024,
+    "month": 6,
+    "tmax": 18.1
+   }
+  ],
+  [
+   "LOME-2024-11",
+   {
+    "station": "LOME",
+    "year": 2024,
+    "month": 11,
+    "tmax": 24.2
+   }
+  ],
+  [
+   "ESCH-2024-11",
+   {
+    "station": "ESCH",
+    "year": 2024,
+    "month": 11,
+    "tmax": 10.0
+   }
+  ],
+  [
+   "ESCH-2025-03",
+   {
+    "station": "ESCH",
+    "year": 2025,
+    "month": 3,
+    "tmax": 17.1
+   }
+  ],
+  [
+   "KARA-2024-02",
+   {
+    "station": "KARA",
+    "year": 2024,
+    "month": 2,
+    "tmax": 27.1
+   }
+  ],
+  [
+   "LUXV-2025-11",
+   {
+    "station": "LUXV",
+    "year": 2025,
+    "month": 11,
+    "tmax": 13.3
+   }
+  ],
+  [
+   "LOME-2025-09",
+   {
+    "station": "LOME",
+    "year": 2025,
+    "month": 9,
+    "tmax": 25.0
+   }
+  ],
+  [
+   "KARA-2024-01",
+   {
+    "station": "KARA",
+    "year": 2024,
+    "month": 1,
+    "tmax": 26.5
+   }
+  ],
+  [
+   "ESCH-2025-08",
+   {
+    "station": "ESCH",
+    "year": 2025,
+    "month": 8,
+    "tmax": 15.4
+   }
+  ],
+  [
+   "KARA-2024-06",
+   {
+    "station": "KARA",
+    "year": 2024,
+    "month": 6,
+    "tmax": 35.0
+   }
+  ],
+  [
+   "KARA-2025-04",
+   {
+    "station": "KARA",
+    "year": 2025,
+    "month": 4,
+    "tmax": 33.2
+   }
+  ],
+  [
+   "LOME-2025-08",
+   {
+    "station": "LOME",
+    "year": 2025,
+    "month": 8,
+    "tmax": 31.0
+   }
+  ],
+  [
+   "LOME-2025-12",
+   {
+    "station": "LOME",
+    "year": 2025,
+    "month": 12,
+    "tmax": 23.8
+   }
+  ],
+  [
+   "LUXV-2024-02",
+   {
+    "station": "LUXV",
+    "year": 2024,
+    "month": 2,
+    "tmax": 17.0
+   }
+  ],
+  [
+   "LOME-2025-06",
+   {
+    "station": "LOME",
+    "year": 2025,
+    "month": 6,
+    "tmax": 35.5
+   }
+  ],
+  [
+   "ESCH-2024-02",
+   {
+    "station": "ESCH",
+    "year": 2024,
+    "month": 2,
+    "tmax": 15.5
+   }
+  ],
+  [
+   "LUXV-2025-02",
+   {
+    "station": "LUXV",
+    "year": 2025,
+    "month": 2,
+    "tmax": 10.3
+   }
+  ],
+  [
+   "ESCH-2024-04",
+   {
+    "station": "ESCH",
+    "year": 2024,
+    "month": 4,
+    "tmax": 14.4
+   }
+  ],
+  [
+   "LOME-2025-05",
+   {
+    "station": "LOME",
+    "year": 2025,
+    "month": 5,
+    "tmax": 35.8
+   }
+  ],
+  [
+   "LUXV-2024-11",
+   {
+    "station": "LUXV",
+    "year": 2024,
+    "month": 11,
+    "tmax": 16.1
+   }
+  ],
+  [
+   "ESCH-2024-08",
+   {
+    "station": "ESCH",
+    "year": 2024,
+    "month": 8,
+    "tmax": 15.5
+   }
+  ],
+  [
+   "ESCH-2025-05",
+   {
+    "station": "ESCH",
+    "year": 2025,
+    "month": 5,
+    "tmax": 13.3
+   }
+  ],
+  [
+   "KARA-2025-12",
+   {
+    "station": "KARA",
+    "year": 2025,
+    "month": 12,
+    "tmax": 29.0
+   }
+  ],
+  [
+   "ESCH-2024-05",
+   {
+    "station": "ESCH",
+    "year": 2024,
+    "month": 5,
+    "tmax": 13.5
+   }
+  ],
+  [
+   "LOME-2024-02",
+   {
+    "station": "LOME",
+    "year": 2024,
+    "month": 2,
+    "tmax": 30.3
+   }
+  ],
+  [
+   "KARA-2024-08",
+   {
+    "station": "KARA",
+    "year": 2024,
+    "month": 8,
+    "tmax": 32.3
+   }
+  ],
+  [
+   "ESCH-2024-10",
+   {
+    "station": "ESCH",
+    "year": 2024,
+    "month": 10,
+    "tmax": 16.4
+   }
+  ],
+  [
+   "ESCH-2024-03",
+   {
+    "station": "ESCH",
+    "year": 2024,
+    "month": 3,
+    "tmax": 7.7
+   }
+  ],
+  [
+   "KARA-2024-03",
+   {
+    "station": "KARA",
+    "year": 2024,
+    "month": 3,
+    "tmax": 24.4
+   }
+  ],
+  [
+   "LOME-2024-12",
+   {
+    "station": "LOME",
+    "year": 2024,
+    "month": 12,
+    "tmax": 26.9
+   }
+  ]
+ ],
+ "splits": 4,
+ "reducers": 2
+}

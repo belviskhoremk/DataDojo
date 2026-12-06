@@ -1,0 +1,43 @@
+id: py-import-options-001
+title: European number format
+language: python
+type: write
+module: D1
+skills:
+- import.options
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- pandas
+prompt: |
+  A file exported from a Luxembourg spreadsheet uses `;` as separator, `,` as decimal mark, two comment
+  lines at the top, and dates as day/month/year. Read `/tmp/prices.csv` into `prices` with `price` as
+  float and `date` as datetime.
+setup: |
+  with open("/tmp/prices.csv", "w", encoding="utf-8") as f:
+      f.write("Export from the shop system\nGenerated automatically\ndate;product;price\n03/02/2024;Café;3,20\n15/02/2024;Thé;2,85\n01/03/2024;Crémant;14,90\n")
+starter: |
+  import pandas as pd
+  prices = pd.read_csv("/tmp/prices.csv")
+solution: |
+  import pandas as pd
+  prices = pd.read_csv("/tmp/prices.csv", sep=";", decimal=",", skiprows=2)
+  prices["date"] = pd.to_datetime(prices["date"], format="%d/%m/%Y")
+checks:
+- kind: compare_object
+  name: prices
+  options:
+    check_types: true
+hints:
+- '`sep`, `decimal` and `skiprows` handle the layout.'
+- 'Parse dates with an explicit `format`: 03/02 is ambiguous.'
+explanation: |
+  Locale differences (separator, decimal mark, date order) are the most common import bugs in Europe.
+  An explicit date format avoids pandas guessing month-first.
+other_language:
+  r: |
+    prices <- readr::read_delim("/tmp/prices.csv", delim = ";", skip = 2, locale = readr::locale(decimal_mark = ",", date_format = "%d/%m/%Y"))
+pitfalls:
+- Without `format`, `03/02/2024` may become 2 March.

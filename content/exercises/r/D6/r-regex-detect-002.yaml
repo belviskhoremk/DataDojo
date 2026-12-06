@@ -1,0 +1,24 @@
+id: r-regex-detect-002
+title: Escaping the dot
+language: r
+type: predict
+module: D6
+skills:
+- string.regex_detect
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 2
+packages:
+- stringr
+prompt: What does this code print?
+code: |
+  library(stringr)
+  files <- c("data.csv", "datacsv", "data_csv.txt")
+  print(sum(str_detect(files, "data.csv")))
+answer: '2'
+explanation: |
+  In a regular expression `.` matches any single character. "data.csv" matches itself, and
+  "data_csv.txt" also matches because `.` accepts `_`. "datacsv" has no character between "data" and
+  "csv", so it does not match. To match a literal dot, escape it (`"data\\.csv"`) or use
+  `fixed("data.csv")`, and anchor with `$` if you mean "ends with".

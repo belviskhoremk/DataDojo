@@ -1,0 +1,19 @@
+id: sms-spam
+title: Filtering spam text messages
+story: |
+  A small mobile operator wants to stop spam text messages before they reach customers. Spam that gets
+  through is a nuisance; a real message that is blocked can cost a customer an important message from their
+  family or doctor, so the two errors have very different costs.
+stakeholder: Product owner of the operator's messaging service
+decision: Whether to launch an automatic spam filter, and at which threshold.
+questions:
+  - How common is spam, and how many messages are repeated templates?
+  - Which words and phrases distinguish spam from ordinary messages?
+  - How well does a simple model work on messages it has never seen?
+  - Which threshold keeps real messages safe, and how much spam does it let through?
+datasets: [sms-spam]
+license_notes: UCI Machine Learning Repository, CC BY 4.0 (Almeida and Hidalgo, 2011). Phone numbers and codes were masked as <NUM> before bundling. Cite the dataset when publishing.
+skills: [text.tokenize, text.tfidf, text.classify, ml.metrics]
+tracks: [A, C]
+labs: [lab-sms-spam]
+projects: [proj-sms-spam-filter]

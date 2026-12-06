@@ -1,0 +1,45 @@
+id: py-f3-sets-002
+title: Customers in both months
+language: python
+type: write
+module: F3
+skills:
+- py.sets_tuples
+tracks:
+- A
+- D
+difficulty: 1
+estimated_minutes: 3
+packages: []
+prompt: |
+  `jan` and `feb` list the customer IDs of every order in January and February (with repeats). Store in
+  `both` the sorted list of customers who ordered in both months, in `only_jan` the sorted list of those
+  who ordered in January but not in February, and in `n_customers` the number of distinct customers over
+  the two months.
+setup: |
+  jan = [101, 104, 101, 107, 110, 104, 112]
+  feb = [104, 115, 101, 104, 120, 101]
+starter: |
+  both = []
+  only_jan = []
+  n_customers = 0
+solution: |
+  both = sorted(set(jan) & set(feb))
+  only_jan = sorted(set(jan) - set(feb))
+  n_customers = len(set(jan) | set(feb))
+checks:
+- kind: compare_object
+  name: both
+- kind: compare_object
+  name: only_jan
+- kind: compare_object
+  name: n_customers
+hints:
+- '`set()` removes repeats; `&` is intersection, `-` difference, `|` union.'
+explanation: |
+  Set operations answer retention questions directly: who came back (intersection), who churned
+  (difference), how many distinct customers (union). Sets are unordered, so sort the result when order
+  matters for display or comparison.
+other_language:
+  r: |
+    both <- sort(intersect(jan, feb)); only_jan <- sort(setdiff(jan, feb)); n_customers <- length(union(jan, feb))

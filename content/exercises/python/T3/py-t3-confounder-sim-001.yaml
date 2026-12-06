@@ -1,0 +1,54 @@
+id: py-t3-confounder-sim-001
+title: A confounder creates an effect
+language: python
+type: write
+module: T3
+skills:
+- causal.confounding
+- model.linear
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 6
+packages:
+- numpy
+- statsmodels
+prompt: |
+  In the simulated data, hot weather (`temp`) raises both ice cream sales (`ice`) and swimming accidents
+  (`acc`); ice cream has no effect on accidents. Fit `acc ~ ice` and `acc ~ ice + temp` with statsmodels
+  OLS. Store the coefficient of `ice` in the first model in `naive` and in the second in `adjusted`.
+setup: |
+  import numpy as np
+  import pandas as pd
+  import statsmodels.formula.api as smf
+  rng = np.random.default_rng(8)
+  temp = rng.normal(22, 6, 2000)
+  ice = 10 + 2 * temp + rng.normal(0, 5, 2000)
+  acc = 1 + 0.3 * temp + rng.normal(0, 2, 2000)
+  d = pd.DataFrame({"temp": temp, "ice": ice, "acc": acc})
+starter: |
+  naive = smf.ols("acc ~ ice", data=d).fit().params["ice"]
+  adjusted = naive
+solution: |
+  naive = smf.ols("acc ~ ice", data=d).fit().params["ice"]
+  adjusted = smf.ols("acc ~ ice + temp", data=d).fit().params["ice"]
+checks:
+- kind: compare_object
+  name: naive
+  options:
+    tolerance: 1.0e-09
+- kind: compare_object
+  name: adjusted
+  options:
+    tolerance: 1.0e-09
+hints:
+- '`smf.ols("acc ~ ice + temp", data=d).fit().params["ice"]`.'
+explanation: |
+  The naive slope is clearly positive (about 0.13 accidents per unit of ice cream); adjusting for
+  temperature brings it to about 0, the true effect. Adjustment works here because the confounder is
+  measured and the model is right. In real data, unmeasured confounders cannot be adjusted away, which is
+  why randomised experiments are the gold standard.
+other_language:
+  r: |
+    coef(lm(acc ~ ice, d))["ice"]; coef(lm(acc ~ ice + temp, d))["ice"]

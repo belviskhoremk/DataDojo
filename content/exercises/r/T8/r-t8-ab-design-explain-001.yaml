@@ -1,0 +1,39 @@
+id: r-t8-ab-design-explain-001
+title: Testing a free-shipping threshold
+language: r
+type: explain
+module: T8
+skills:
+- interview.cases
+- stats.ab
+- stats.power
+tracks:
+- B
+- D
+difficulty: 4
+estimated_minutes: 6
+interview: true
+packages: []
+prompt: Explain, then compare with the model answer.
+question: |
+  An online shop wants to lower its free-shipping threshold from 50 EUR to 35 EUR. Design the test:
+  unit of randomisation, metrics, duration and what could go wrong.
+model_answer: |
+  Randomise by customer (logged in or by a persistent cookie), so the same person always sees the same
+  threshold. Primary metric: profit per visitor (revenue minus product cost and shipping cost), because
+  conversion and revenue will rise almost by construction while margin may fall. Secondary: conversion,
+  average order value (expect bunching just above each threshold), orders per customer. Guardrails:
+  returns, customer service contacts. Size the test for the smallest profit change worth acting on, using
+  the high variance of profit per visitor, and run at least two full weeks, preferably a full purchase
+  cycle, to capture repeat purchases. Risks: customers noticing different thresholds (social media,
+  shared devices), novelty, interference with other promotions, and sample ratio mismatch from cookie
+  loss. Check SRM, then analyse with intervals, not just p-values.
+key_points:
+- randomise by customer, consistently
+- profit per visitor as primary metric, not conversion
+- expect order values to bunch above the threshold
+- power for a high-variance metric, full weekly cycles
+- risks such as contamination, novelty and sample ratio mismatch
+explanation: |
+  The trap is choosing conversion as the success metric: it rewards giving away margin. Tie the
+  primary metric to the business decision.

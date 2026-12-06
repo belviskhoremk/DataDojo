@@ -1,0 +1,53 @@
+module: S6
+cards:
+- id: card-s6-scale-distance
+  front: Why scale features for k-means, kNN and PCA?
+  back: They rely on distances or variances, so the feature with the largest units dominates. Standardize unless the units are comparable.
+  skills:
+  - ml.kmeans
+  tracks: &id001
+  - A
+  - B
+- id: card-s6-pca
+  front: What does PCA do?
+  back: Finds orthogonal directions of maximal variance. Components are linear combinations of features; the explained variance ratio says how much each keeps.
+  skills:
+  - ml.pca
+  tracks: *id001
+- id: card-s6-silhouette
+  front: What does the silhouette score measure?
+  back: How much closer points are to their own cluster than to the nearest other cluster, from -1 to 1. It measures separation, not the 'true' number of groups.
+  skills:
+  - ml.kmeans
+  tracks: *id001
+- id: card-s6-ari
+  front: Why compare clusterings with the adjusted Rand index?
+  back: Cluster labels are arbitrary numbers. ARI compares pairs of points (together or apart), with 0 for chance agreement and 1 for identical groupings.
+  skills:
+  - ml.kmeans
+  tracks: *id001
+- id: card-s6-kmeans-shape
+  front: What shape of clusters does k-means assume?
+  back: Roughly spherical, similar-sized clusters around centroids. It struggles with elongated, nested or very unequal clusters.
+  skills:
+  - ml.kmeans
+  tracks: *id001
+- id: card-s6-linkage
+  front: Single versus complete versus Ward linkage?
+  back: 'Single: closest pair, makes chains. Complete: farthest pair, compact clusters. Ward: merges that least increase within-cluster variance, often the best default.'
+  skills:
+  - ml.hclust
+  tracks: *id001
+- id: card-s6-bagging-boosting
+  front: Random forest versus gradient boosting?
+  back: A forest averages deep trees grown on bootstrap samples (reduces variance). Boosting adds shallow trees sequentially, each fixing the previous errors (reduces bias),
+    and needs tuning.
+  skills:
+  - ml.ensembles
+  tracks: *id001
+- id: card-s6-permutation-importance
+  front: Why prefer permutation importance to impurity importance?
+  back: Impurity importance is computed on training data and favours features with many distinct values. Permutation importance measures the drop in a held-out score.
+  skills:
+  - ml.trees
+  tracks: *id001

@@ -1,0 +1,31 @@
+id: db-mongo-find-008
+title: Distinct pickup areas in Lomé
+type: db
+sandbox: mongo
+module: DB6
+skills:
+- mongo.crud
+- mongo.model
+difficulty: 2
+estimated_minutes: 3
+fixture: mongo/rides.json
+sources:
+  course:
+  - 'Chapter 2: MongoDB'
+  docs:
+  - https://www.mongodb.com/docs/manual/reference/method/db.collection.distinct/
+prompt: |
+  Return the list of distinct pickup areas (`pickup.area`) of trips in Lomé.
+starter: |
+  db.trips.find({ city: "Lomé" }, { _id: 0, "pickup.area": 1 })
+solution: |
+  db.trips.distinct("pickup.area", { city: "Lomé" })
+checks:
+- kind: mongo_result
+hints:
+- '`distinct(field, filter)` returns an array of values, not documents.'
+explanation: |
+  `distinct` takes the field first and an optional filter second. The result is a plain array; the order of the
+  values is not specified.
+other_language:
+  sql: SELECT DISTINCT pickup_area FROM trips WHERE city = 'Lomé';

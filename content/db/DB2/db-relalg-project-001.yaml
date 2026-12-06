@@ -1,0 +1,23 @@
+id: db-relalg-project-001
+title: Projection removes duplicates
+type: db
+sandbox: relalg
+module: DB2
+skills:
+- relalg.basic
+difficulty: 1
+estimated_minutes: 2
+fixture: relalg/campus.json
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Return the distinct `programme` values of students. Run it and count the tuples: why are there fewer than
+  students?
+solution: |
+  π[programme](Student)
+hints:
+- Relations are sets.
+explanation: |
+  In relational algebra a relation is a set of tuples, so π removes duplicates automatically: 6 students give 3
+  programmes. SQL works on bags (multisets) and needs SELECT DISTINCT for the same result.

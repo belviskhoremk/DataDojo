@@ -1,0 +1,55 @@
+id: r-ggplot-layers-001
+title: Your first layered plot
+language: r
+type: write
+module: V1
+skills:
+- viz.ggplot_layers
+- viz.aesthetics
+tracks:
+- A
+difficulty: 1
+estimated_minutes: 4
+packages:
+- ggplot2
+- readr
+datasets:
+- penguins
+sources:
+  course:
+  - 'ggplot2: the grammar of graphics'
+  r4ds:
+  - 1
+  - 9
+prompt: |
+  Create `p`: a scatter plot of flipper length (x) against body mass (y), with points coloured by species.
+setup: |
+  library(ggplot2)
+  penguins <- readr::read_csv("/data/penguins/penguins.csv", show_col_types = FALSE)
+starter: |
+  p <- ggplot(penguins)
+  p
+solution: |
+  p <- ggplot(penguins, aes(x = flipper_length_mm, y = body_mass_g, colour = species)) +
+    geom_point()
+  p
+checks:
+- kind: plot
+  object: p
+  expect:
+    geoms:
+    - point
+    aes:
+      x: flipper_length_mm
+      y: body_mass_g
+      colour: species
+hints:
+- Mappings go inside `aes()`; layers are added with `+`.
+explanation: |
+  A ggplot is data, plus aesthetic mappings (which variable drives which visual property), plus layers
+  (geoms) that draw them. The colour mapping creates a legend automatically. Rows with missing values are
+  dropped with a warning, which is worth reading.
+other_language:
+  python: |
+    import seaborn as sns
+    sns.scatterplot(data=penguins, x="flipper_length_mm", y="body_mass_g", hue="species")

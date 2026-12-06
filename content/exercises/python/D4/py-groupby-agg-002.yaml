@@ -1,0 +1,47 @@
+id: py-groupby-agg-002
+title: Rentals by season and year
+language: python
+type: write
+module: D4
+skills:
+- group.summarise
+tracks:
+- A
+- B
+- D
+difficulty: 2
+estimated_minutes: 5
+packages:
+- pandas
+datasets:
+- bike-sharing
+prompt: |
+  From the daily bike data, compute `summary` with one row per `yr` and `season` (as columns), giving the
+  mean daily total `cnt` (`mean_cnt`, rounded to 0 decimals), the total of casual users (`casual`) and of
+  registered users (`registered`). Sort by `yr` and `season`.
+setup: |
+  import pandas as pd
+  day = pd.read_csv("/data/bike-sharing/day.csv")
+starter: |
+  summary = day.groupby("season").mean()
+solution: |
+  summary = (
+      day.groupby(["yr", "season"], as_index=False)
+      .agg(mean_cnt=("cnt", "mean"), casual=("casual", "sum"), registered=("registered", "sum"))
+      .assign(mean_cnt=lambda d: d["mean_cnt"].round(0))
+      .sort_values(["yr", "season"])
+      .reset_index(drop=True)
+  )
+checks:
+- kind: compare_object
+  name: summary
+hints:
+- Pass a list of columns to `groupby` to group by their combinations.
+explanation: |
+  Grouping by two keys gives one row per combination. Keeping the keys as columns (`as_index=False`)
+  makes the result easy to plot or join. The table shows strong growth from 2011 to 2012, driven by
+  registered users.
+other_language:
+  r: |
+    summary <- day |> group_by(yr, season) |>
+      summarise(mean_cnt = round(mean(cnt)), casual = sum(casual), registered = sum(registered), .groups = "drop")

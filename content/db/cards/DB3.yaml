@@ -1,0 +1,108 @@
+module: DB3
+cards:
+- id: card-db3-order
+  front: What is the logical order of evaluation of a SELECT?
+  back: FROM and JOIN, WHERE, GROUP BY, HAVING, SELECT, DISTINCT, ORDER BY, LIMIT. That is why aliases from SELECT cannot
+    be used in WHERE.
+  skills:
+  - sql.filtering
+  - sql.aggregation
+  interview: true
+- id: card-db3-where-having
+  front: WHERE versus HAVING?
+  back: WHERE filters rows before grouping; HAVING filters groups after aggregation and may use aggregates.
+  code_sql: |-
+    SELECT dept_id, AVG(salary)
+    FROM employee
+    WHERE hired_on >= DATE '2020-01-01'
+    GROUP BY dept_id
+    HAVING COUNT(*) >= 2;
+  skills:
+  - sql.aggregation
+- id: card-db3-count
+  front: COUNT(*), COUNT(col), COUNT(DISTINCT col)?
+  back: Rows; non-NULL values of col; distinct non-NULL values of col.
+  skills:
+  - sql.aggregation
+  - rdb.null_logic
+- id: card-db3-left-count
+  front: How do you report 0 for groups with no rows on the optional side?
+  back: LEFT JOIN, then COUNT a column of the optional side, not COUNT(*).
+  code_sql: |-
+    SELECT c.id, COUNT(o.id) AS n
+    FROM customer c LEFT JOIN orders o ON o.customer_id = c.id
+    GROUP BY c.id;
+  skills:
+  - sql.aggregation
+  - sql.multi_joins
+- id: card-db3-not-in
+  front: Why is NOT IN with a subquery dangerous?
+  back: If the subquery returns a NULL, `x NOT IN (...)` is never TRUE and the query returns nothing. Use NOT EXISTS.
+  skills:
+  - sql.not_exists
+  - rdb.null_logic
+  interview: true
+- id: card-db3-exists
+  front: EXISTS versus a join for 'has at least one'?
+  back: EXISTS returns each outer row once and can stop at the first match; a join returns one row per match and needs DISTINCT.
+  skills:
+  - sql.subqueries
+- id: card-db3-division
+  front: SQL pattern for 'X related to all Y'?
+  back: 'Double NOT EXISTS: no Y such that no matching X-Y row exists. Or GROUP BY x HAVING COUNT(DISTINCT y) = (SELECT COUNT(*)
+    FROM Y).'
+  code_sql: |-
+    SELECT s.id FROM student s
+    WHERE NOT EXISTS (
+      SELECT 1 FROM course c
+      WHERE NOT EXISTS (
+        SELECT 1 FROM enrolled e
+        WHERE e.sid = s.id AND e.cid = c.id));
+  skills:
+  - sql.division
+- id: card-db3-union
+  front: UNION versus UNION ALL?
+  back: UNION removes duplicates (sort or hash); UNION ALL just appends and is cheaper. Use UNION ALL when duplicates are
+    impossible or meaningful.
+  skills:
+  - sql.set_ops
+- id: card-db3-except
+  front: What is EXCEPT called in Oracle?
+  back: MINUS (Oracle 21c and later also accept EXCEPT).
+  skills:
+  - sql.set_ops
+  - sql.dialects
+- id: card-db3-cte
+  front: What does a WITH clause (CTE) give you?
+  back: 'Named intermediate results inside one query: readable steps, reuse within the query, and recursion with WITH RECURSIVE.'
+  skills:
+  - sql.views_ctes
+- id: card-db3-recursive
+  front: Parts of a recursive CTE?
+  back: An anchor query, UNION ALL, and a recursive step that joins the CTE to the base table; it stops when the step adds
+    no rows.
+  code_sql: |-
+    WITH RECURSIVE sub AS (
+      SELECT emp_id FROM employee WHERE emp_id = 1
+      UNION ALL
+      SELECT e.emp_id FROM employee e JOIN sub ON e.manager_id = sub.emp_id)
+    SELECT * FROM sub;
+  skills:
+  - sql.views_ctes
+- id: card-db3-window
+  front: Window function versus GROUP BY?
+  back: GROUP BY collapses rows into one per group; a window function computes over related rows but keeps every row.
+  skills:
+  - sql.windows_db
+  interview: true
+- id: card-db3-rank
+  front: ROW_NUMBER, RANK, DENSE_RANK with ties?
+  back: 1,2,3,4 (ties broken arbitrarily); 1,1,3,4 (gaps); 1,1,2,3 (no gaps).
+  skills:
+  - sql.windows_db
+- id: card-db3-view
+  front: View versus materialized view?
+  back: A view stores a query and runs it on every read (always current). A materialized view stores the result and must be
+    refreshed.
+  skills:
+  - sql.views_ctes

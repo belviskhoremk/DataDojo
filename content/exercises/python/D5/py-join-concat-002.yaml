@@ -1,0 +1,41 @@
+id: py-join-concat-002
+title: Two cities, one table
+language: python
+type: write
+module: D5
+skills:
+- join.concat
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+packages:
+- pandas
+datasets:
+- weather-lome-lux
+prompt: |
+  `lome` and `lux` have the same columns but no city column. Stack them into `both` with a `city` column
+  ("Lome" or "Luxembourg") and a fresh index from 0.
+setup: |
+  import pandas as pd
+  w = pd.read_csv("/data/weather-lome-lux/daily.csv")
+  lome = w[w["city"] == "Lome"].drop(columns="city").reset_index(drop=True)
+  lux = w[w["city"] == "Luxembourg"].drop(columns="city").reset_index(drop=True)
+  del w
+starter: |
+  both = pd.concat([lome, lux])
+solution: |
+  both = pd.concat([lome.assign(city="Lome"), lux.assign(city="Luxembourg")], ignore_index=True)
+checks:
+- kind: compare_object
+  name: both
+  options:
+    ignore_col_order: true
+hints:
+- Add the label with `.assign(city=...)` before stacking, and use `ignore_index=True`.
+explanation: |
+  Without `ignore_index=True` the index restarts at 0 for the second table, so labels are duplicated and
+  `.loc` returns two rows. Label each part before stacking so the source is never lost.
+other_language:
+  r: |
+    both <- bind_rows(list(Lome = lome, Luxembourg = lux), .id = "city")

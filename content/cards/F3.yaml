@@ -1,0 +1,85 @@
+module: F3
+cards:
+  - id: card-f3-001
+    front: How do you compare two floats safely in Python?
+    back: "`math.isclose(a, b)` or `np.isclose(a, b)`, not `==`, because of binary rounding (0.1 + 0.2 != 0.3)."
+    code_python: import math; math.isclose(0.1 + 0.2, 0.3)
+    skills: [py.types]
+  - id: card-f3-002
+    front: What does the slice `xs[start:stop:step]` include?
+    back: From `start` up to but not including `stop`, every `step`-th element. Missing parts default to the whole list.
+    code_python: xs[-3:]; xs[::2]; xs[::-1]
+    skills: [py.lists]
+  - id: card-f3-003
+    front: After `b = a` where `a` is a list, what happens when you append to `b`?
+    back: "`a` changes too: both names refer to the same object. Copy with `a[:]`, `list(a)` or `a.copy()`."
+    skills: [py.lists]
+  - id: card-f3-004
+    front: How do you read a dict key that might be missing?
+    back: "`d.get(key, default)` returns the default instead of raising KeyError."
+    skills: [py.dicts]
+  - id: card-f3-005
+    front: How do you iterate over keys and values of a dict together?
+    back: "`for k, v in d.items():`"
+    skills: [py.dicts]
+  - id: card-f3-006
+    front: Which set operators give intersection, union and difference?
+    back: "`a & b`, `a | b`, `a - b` (and `a ^ b` for the symmetric difference)."
+    skills: [py.sets_tuples]
+  - id: card-f3-007
+    front: When should you use a tuple rather than a list?
+    back: For fixed-size records that should not change, and whenever you need a hashable key (dict keys, set members).
+    skills: [py.sets_tuples]
+  - id: card-f3-008
+    front: What is the shape of a list comprehension with a filter?
+    back: "`[expression for item in iterable if condition]`"
+    code_python: '[x ** 2 for x in xs if x > 0]'
+    skills: [py.comprehensions]
+  - id: card-f3-009
+    front: Do string methods like `s.strip()` change `s`?
+    back: No. Strings are immutable; methods return a new string that you must assign.
+    skills: [py.strings]
+  - id: card-f3-010
+    front: How do you format a number with 2 decimals and a percentage with no decimals in an f-string?
+    back: "`f\"{x:.2f}\"` and `f\"{share:.0%}\"`"
+    skills: [py.strings]
+  - id: card-f3-011
+    front: What do `enumerate()` and `zip()` yield?
+    back: "`enumerate(xs)` yields `(index, element)`; `zip(a, b)` yields pairs `(a[i], b[i])` and stops at the shortest."
+    skills: [py.control]
+  - id: card-f3-012
+    front: Why is `def f(x, items=[])` dangerous?
+    back: The default list is created once and shared by every call that uses it. Use `items=None` and create the list inside.
+    skills: [py.functions_basic]
+  - id: card-f3-013
+    front: Why avoid a bare `except:`?
+    back: It also catches typos (NameError), KeyboardInterrupt and bugs you did not expect. Catch specific exceptions.
+    skills: [py.exceptions]
+  - id: card-f3-014
+    front: Why open files with `with open(...) as f:`?
+    back: The file is closed when the block ends, even if an exception happens.
+    skills: [py.files]
+  - id: card-f3-015
+    front: Why pass `encoding="utf-8"` when opening text files?
+    back: The default encoding depends on the platform; accents and non-Latin scripts can break or turn into mojibake.
+    skills: [py.files]
+  - id: card-f3-016
+    front: What does `@dataclass` generate for you?
+    back: "`__init__`, `__repr__` and `__eq__` from the annotated fields (more with options such as `frozen=True`)."
+    skills: [py.classes]
+  - id: card-f3-017
+    front: Which values are falsy in Python?
+    back: "`False`, `None`, `0`, `0.0`, empty strings and empty containers. `float('nan')` and `\"0\"` are truthy."
+    skills: [py.types]
+  - id: card-f3-018
+    front: What are the conventional import aliases for NumPy, pandas, matplotlib and seaborn?
+    back: "`np`, `pd`, `plt` (for `matplotlib.pyplot`) and `sns`."
+    skills: [py.modules]
+  - id: card-f3-019
+    front: In a nested comprehension `[(a, b) for a in A for b in B]`, which loop is the outer one?
+    back: The first `for` (over A). Clauses run in the order written, like nested loops.
+    skills: [py.comprehensions]
+  - id: card-f3-020
+    front: What does `max(d, key=d.get)` return for a dict `d`?
+    back: The key with the largest value.
+    skills: [py.dicts]

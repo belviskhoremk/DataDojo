@@ -1,0 +1,45 @@
+id: r-string-basics-003
+title: Clean species names with stringr
+language: r
+type: write
+module: D6
+skills:
+- string.basics
+- string.clean
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- dplyr
+- stringr
+- readr
+datasets:
+- messy-gauntlet
+prompt: |
+  Add `species_clean` to `log`: `species` trimmed, in lower case, with "é" replaced by "e". Then create
+  `counts` with `count(species_clean)`.
+setup: |
+  library(dplyr)
+  library(stringr)
+  log <- readr::read_csv("/data/messy-gauntlet/penguin_field_log.csv", show_col_types = FALSE)
+starter: |
+  log <- log |> mutate(species_clean = str_to_lower(species))
+  counts <- log |> count(species_clean)
+solution: |
+  log <- log |>
+    mutate(species_clean = species |> str_trim() |> str_to_lower() |> str_replace_all("é", "e"))
+  counts <- log |> count(species_clean)
+checks:
+- kind: compare_object
+  name: counts
+- kind: compare_object
+  name: log
+hints:
+- '`str_trim()`, `str_to_lower()` and `str_replace_all()` all take the string first, so they pipe.'
+explanation: |
+  stringr functions are vectorised and take the string as first argument, so cleaning reads as a pipeline.
+  `count()` afterwards is the check: three species, nothing else.
+other_language:
+  python: |
+    log["species_clean"] = log["species"].str.strip().str.lower().str.replace("é", "e")

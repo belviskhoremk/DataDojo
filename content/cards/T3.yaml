@@ -1,0 +1,62 @@
+module: T3
+cards:
+- id: card-t3-confounder
+  front: What is a confounder?
+  back: A common cause of the treatment and the outcome, which creates an association without causation. Adjust
+    for it.
+  skills:
+  - causal.confounding
+  tracks:
+  - B
+  - C
+  - D
+- id: card-t3-mediator
+  front: Should you adjust for a mediator?
+  back: 'Not when you want the total effect: adjusting removes the part of the effect that flows through it.'
+  skills:
+  - causal.dags
+  tracks:
+  - B
+  - C
+  - D
+- id: card-t3-collider
+  front: What happens if you condition on a collider?
+  back: You create an association between its causes that does not exist in the population (selection bias, Berkson).
+  skills:
+  - causal.dags
+  tracks:
+  - B
+  - C
+  - D
+- id: card-t3-randomisation
+  front: Why does randomisation allow causal conclusions?
+  back: It balances all confounders, measured and unmeasured, in expectation, so systematic differences come from
+    the treatment.
+  skills:
+  - causal.experiments
+  tracks:
+  - B
+  - C
+  - D
+- id: card-t3-srm
+  front: What is a sample ratio mismatch?
+  back: Observed group sizes differ from the planned split more than chance allows. It signals broken assignment
+    or logging; do not trust the results until it is explained.
+  code_r: chisq.test(table(ab$variant))
+  code_python: stats.chisquare(counts)
+  skills:
+  - causal.experiments
+  tracks:
+  - B
+  - C
+  - D
+- id: card-t3-did
+  front: Difference in differences assumption?
+  back: 'Parallel trends: without the treatment, treated and comparison units would have changed alike. Check the
+    trends before treatment.'
+  skills:
+  - causal.experiments
+  tracks:
+  - B
+  - C
+  - D

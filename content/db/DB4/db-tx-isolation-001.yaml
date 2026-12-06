@@ -1,0 +1,43 @@
+id: db-tx-isolation-001
+title: Lost update
+type: choose
+language: sql
+module: DB4
+skills:
+- tx.isolation
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 4
+interview: true
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+  docs:
+  - https://www.postgresql.org/docs/current/transaction-iso.html
+prompt: |
+  Two sessions run, interleaved, at READ COMMITTED:
+
+  1. T1: `SELECT stock FROM product WHERE id = 7` returns 10
+  2. T2: `SELECT stock FROM product WHERE id = 7` returns 10
+  3. T1: `UPDATE product SET stock = 9 WHERE id = 7; COMMIT`
+  4. T2: `UPDATE product SET stock = 9 WHERE id = 7; COMMIT`
+
+  Two units were sold, but stock is 9. What is the most robust fix?
+choices:
+- text: 'Make the update relative: UPDATE product SET stock = stock - 1 WHERE id = 7 AND stock >= 1.'
+  correct: true
+  why: The database reads and writes the row atomically under a row lock, so each sale is counted.
+- text: Run both transactions at READ UNCOMMITTED.
+  correct: false
+  why: Weaker isolation never prevents anomalies; PostgreSQL treats it as READ COMMITTED anyway.
+- text: Add an index on product.id.
+  correct: false
+  why: Indexes change speed, not concurrency semantics.
+- text: Commit faster.
+  correct: false
+  why: A shorter window makes the race rarer, not impossible.
+explanation: |
+  This is the lost update anomaly: read, compute in the application, write back. Fixes: compute in the UPDATE
+  itself, lock the row when reading (SELECT ... FOR UPDATE), or use REPEATABLE READ or SERIALIZABLE, where
+  PostgreSQL aborts the second writer and the application retries.

@@ -1,0 +1,44 @@
+---
+title: "A flight network as a graph"
+author: "Your name"
+format:
+  html:
+    toc: true
+execute:
+  echo: true
+jupyter: python3
+---
+
+```{python}
+import sys
+sys.path.insert(0, "src")
+from flights import connect, queries
+drv = connect.driver()
+s = drv.session()
+```
+
+## Recommendation
+
+<!-- Is a graph database the right tool for this start-up? One paragraph. -->
+
+## The graph
+
+```{python}
+s.run("MATCH (a:Airport) RETURN count(a) AS airports").single()
+```
+
+## Route search from Lome
+
+```{python}
+queries.direct_destinations(s, "LFW"), queries.fewest_flights(s, "LUX", "LFW")
+```
+
+## Hubs
+
+<!-- Degree ranking, PageRank from networkx, and why hubs are supernodes. -->
+
+## Modelling experiment: airline as a property or a node
+
+## Limits of the data
+
+<!-- Routes frozen in 2014, codeshares, no frequencies or schedules. -->

@@ -1,0 +1,19 @@
+id: heart-disease-risk
+title: A heart disease risk model
+story: |
+  A cardiology research group wants to understand which routinely measured variables are associated with
+  angiographic heart disease, and how well a transparent model can rank patients by risk. The model would
+  support, not replace, clinical judgment.
+stakeholder: Clinical research group
+decision: Whether a simple, interpretable model is good enough to study further.
+questions:
+  - How do patients with and without disease differ on the main measurements?
+  - How well does a logistic regression rank patients (ROC AUC) under honest cross-validation?
+  - Is the model calibrated, and what does a threshold trade off?
+  - What can this small, old, single-centre dataset not tell us?
+datasets: [heart-disease]
+license_notes: UCI Machine Learning Repository, Heart Disease (Cleveland), CC BY 4.0 (Janosi, Steinbrunn, Pfisterer, Detrano, 1988). De-identified by the source.
+skills: [clean.na_semantics, model.logistic, ml.cv, ml.metrics, ml.calibration]
+tracks: [B, C]
+labs: [lab-heart-disease-screening]
+projects: [proj-heart-disease-model]

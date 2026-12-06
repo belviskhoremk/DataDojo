@@ -1,0 +1,60 @@
+id: py-recreate-chart-001
+title: Recreate the ranking chart
+language: python
+type: recreate_chart
+module: V3
+skills:
+- viz.choose_comparison
+- viz.mpl_anatomy
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 7
+packages:
+- pandas
+- matplotlib
+datasets:
+- flights-sample
+prompt: |
+  Recreate the target: horizontal bars of the mean arrival delay per carrier (carriers with at least 300
+  flights), sorted so the largest delay is at the top, with a vertical line at zero and a title.
+setup: |
+  import pandas as pd
+  import matplotlib.pyplot as plt
+  flights = pd.read_csv("/data/flights-sample/flights.csv")
+starter: |
+  fig, ax = plt.subplots()
+solution: |
+  m = (flights.groupby("carrier")["arr_delay"].agg(["mean", "size"])
+       .query("size >= 300")["mean"].sort_values())
+  fig, ax = plt.subplots(figsize=(6, 4))
+  ax.barh(m.index, m.values, color="#4c72b0")
+  ax.axvline(0, color="black", linewidth=0.8)
+  ax.set_xlabel("Mean arrival delay (minutes)")
+  ax.set_title("AirTran (FL) and ExpressJet (EV) flights arrive latest on average")
+checks:
+- kind: plot
+  expect:
+    geoms:
+    - bar
+    labels:
+    - title
+- kind: custom
+  name: sorted horizontal bars
+  code: |
+    ax = user.fig.axes[0]
+    bars = [p for p in ax.patches]
+    widths = [b.get_width() for b in bars]
+    horizontal = all(abs(b.get_height()) < 1 for b in bars) and len(bars) >= 5
+    ordered = widths == sorted(widths)
+    passed = horizontal and ordered and len(bars) == 11
+    message = "Sorted horizontal bars." if passed else (
+        "Use `ax.barh` so the carriers run down the y axis." if not horizontal else
+        f"Expected 11 carriers with at least 300 flights, got {len(bars)}." if len(bars) != 11 else
+        "Sort the means so the bars increase from bottom to top.")
+hints:
+- '`sort_values()` ascending puts the largest value last, which `barh` draws at the top.'
+explanation: |
+  Sorted horizontal bars turn a comparison into a ranking. The zero line matters because some carriers
+  arrive early on average (negative bars).

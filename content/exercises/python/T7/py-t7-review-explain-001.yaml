@@ -1,0 +1,35 @@
+id: py-t7-review-explain-001
+title: Giving useful review comments
+language: python
+type: explain
+module: T7
+skills:
+- eng.review
+tracks:
+- A
+- C
+difficulty: 2
+estimated_minutes: 5
+prompt: Explain, then compare with the model answer.
+question: |
+  A junior colleague asks you to review their 400-line analysis notebook before it goes to a manager.
+  How do you approach the review, and how do you phrase your comments?
+model_answer: |
+  First read the question and the conclusion: does the analysis answer what was asked, and do the
+  conclusions follow from the results? Then check correctness where errors hide: data loading and
+  filtering (row counts at each step), joins, definitions of metrics, handling of missing values, leakage
+  in any model, and whether figures show what the text claims. Run it from a clean kernel to check it is
+  reproducible. Then readability: structure, names, repeated code that should be functions. Comment on the
+  most important points first and say which are blocking; phrase comments as questions or suggestions with
+  reasons ("Could this join duplicate customers? A row count check would tell us"), point out what is
+  good, and leave formatting to a tool. Offer to pair on larger changes instead of rewriting their work.
+key_points:
+- question and conclusions first
+- correctness hot spots (filters, joins, metrics, leakage)
+- rerun from a clean state
+- prioritise and mark blocking issues
+- questions with reasons, kind tone
+- praise what works
+explanation: |
+  Review is how teams catch errors and how juniors learn. A respectful, prioritised review gets issues
+  fixed; a pile of nitpicks gets ignored.

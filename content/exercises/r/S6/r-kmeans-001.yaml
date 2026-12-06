@@ -1,0 +1,52 @@
+id: r-kmeans-001
+title: k-means in R
+language: r
+type: write
+module: S6
+skills:
+- ml.kmeans
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 4
+packages:
+- dplyr
+- readr
+datasets:
+- penguins
+sources:
+  course:
+  - Unsupervised learning
+prompt: |
+  Keep complete rows of bill length, bill depth and flipper length, scale them with `scale()`, and run
+  `kmeans()` with 3 centres and `nstart = 25` after `set.seed(42)`. Store the result in `km` and the cluster
+  sizes sorted from smallest to largest in `sizes`.
+setup: |
+  library(dplyr)
+  penguins <- readr::read_csv("/data/penguins/penguins.csv", show_col_types = FALSE)
+starter: |
+  km <- NULL
+  sizes <- NA
+solution: |
+  X <- penguins |>
+    select(bill_length_mm, bill_depth_mm, flipper_length_mm) |>
+    filter(if_all(everything(), ~ !is.na(.x)))
+  set.seed(42)
+  km <- kmeans(scale(X), centers = 3, nstart = 25)
+  sizes <- sort(km$size)
+checks:
+- kind: exists
+  name: km
+  class: kmeans
+- kind: compare_object
+  name: sizes
+hints:
+- '`nstart = 25` runs 25 random starts and keeps the best, which makes the result stable.'
+explanation: |
+  k-means only finds a local optimum that depends on the starting centres; several starts make the
+  solution stable. Sorting the sizes removes the arbitrary cluster numbering.
+other_language:
+  python: |
+    km = KMeans(n_clusters=3, n_init=25, random_state=42).fit(Z)
+    sizes = sorted(np.bincount(km.labels_))

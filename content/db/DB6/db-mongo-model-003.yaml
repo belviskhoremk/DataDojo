@@ -1,0 +1,27 @@
+id: db-mongo-model-003
+title: Orders from Luxembourg
+type: db
+sandbox: mongo
+module: DB6
+skills:
+- mongo.model
+- mongo.design
+difficulty: 2
+estimated_minutes: 3
+fixture: mongo/shop.json
+sources:
+  course:
+  - 'Chapter 2: MongoDB'
+prompt: |
+  Each order embeds a snapshot of its customer. Return `_id` and `customer.name` of the orders shipped to
+  customers in Luxembourg.
+starter: |
+  db.orders.find({ country: "Luxembourg" }, { _id: 1, "customer.name": 1 })
+solution: |
+  db.orders.find({ "customer.country": "Luxembourg" }, { _id: 1, "customer.name": 1 })
+checks:
+- kind: mongo_result
+explanation: |
+  The snapshot records the customer as they were when ordering, which is often what an invoice must show. If a
+  customer moves, old orders keep the old country; queries about "where do our customers live now" must read
+  the customers instead. Embedding is a decision about which truth each document stores.

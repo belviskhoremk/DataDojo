@@ -1,0 +1,33 @@
+id: r-d7-tz-choose-001
+title: with_tz or force_tz?
+language: r
+type: choose
+module: D7
+skills:
+- time.zones
+tracks:
+- A
+- C
+difficulty: 3
+estimated_minutes: 3
+interview: true
+packages: []
+prompt: |
+  A sensor log was read with `ymd_hms()`, so every timestamp is labelled UTC. You then learn that the
+  sensor's clock was actually set to Luxembourg local time (`Europe/Luxembourg`). Which call gives the
+  correct instants?
+choices:
+- text: '`force_tz(x, "Europe/Luxembourg")`: keep the clock readings and attach the right zone.'
+  correct: true
+  why: The readings were local all along; only the label was wrong, so the instants must change by one or two hours.
+- text: '`with_tz(x, "Europe/Luxembourg")`: convert to Luxembourg time.'
+  correct: false
+  why: '`with_tz` keeps the instants and changes the display, so it would treat the wrong instants as correct and shift the
+    clock readings.'
+- text: Nothing, since UTC and Luxembourg time are the same in winter.
+  correct: false
+  why: Luxembourg is UTC+1 in winter and UTC+2 in summer.
+explanation: |
+  Two different operations: `with_tz` (pandas `tz_convert`) answers "what did the clock in another zone
+  show at this instant?" and `force_tz` (pandas `tz_localize` on naive times) answers "these clock
+  readings were in that zone". Fixing a mislabelled zone is a `force_tz` job.

@@ -1,0 +1,45 @@
+id: proj-online-retail-retention
+title: Customer value and retention for an online shop
+usecase: online-retail
+language: python
+tracks: [D, B]
+modules: [D1, D4, D7, D8, T4, T5]
+skills: [clean.na_semantics, group.summarise, time.arithmetic, stats.ab]
+estimated_hours: 14
+requires: [python, uv, quarto]
+summary: |
+  Turn a million raw invoice lines into a reproducible customer analysis: explicit cleaning rules, RFM
+  segments, monthly cohort retention, and a campaign recommendation with a holdout group to measure it.
+deliverables:
+  - "src/retailretention implemented and tested"
+  - "outputs/metrics.json, rfm.csv, retention.csv and figures/retention.png"
+  - "report.qmd rendered with a recommendation and a measurement plan"
+milestones:
+  - id: m1
+    title: Audit and cleaning
+    description: Count each data problem and implement explicit cleaning rules.
+  - id: m2
+    title: RFM and concentration
+    description: Customer table, revenue concentration and segments.
+  - id: m3
+    title: Cohort retention
+    description: Retention table and heatmap with a finding title.
+  - id: m4
+    title: Recommendation
+    description: Who to contact and how a holdout group measures the effect.
+rubric:
+  - criterion: Correctness
+    excellent: Sound method, no leakage or double counting, results reproducible from a clean checkout.
+    adequate: Results correct, with minor reproducibility gaps.
+  - criterion: Code quality
+    excellent: Small tested functions, one command reproduces every output, all acceptance tests pass.
+    adequate: Code works and tests pass, but some logic lives in the report.
+  - criterion: Figures
+    excellent: Few honest figures with titles that state the finding, readable labels and a source line.
+    adequate: Readable figures with descriptive titles.
+  - criterion: Reasoning
+    excellent: Explains why results hold, where they fail, and what the data cannot show.
+    adequate: Reports results with brief interpretation.
+  - criterion: Written conclusion
+    excellent: A clear recommendation for the stakeholder in plain language, with stated uncertainty.
+    adequate: A summary of results without a clear recommendation.

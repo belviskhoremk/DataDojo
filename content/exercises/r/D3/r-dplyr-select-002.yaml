@@ -1,0 +1,24 @@
+id: r-dplyr-select-002
+title: Select drops, rename renames
+language: r
+type: predict
+module: D3
+skills:
+- transform.select
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 2
+packages:
+- dplyr
+prompt: What does this code print?
+code: |
+  library(dplyr)
+  df <- tibble(a = 1, b = 2, c = 3)
+  print(names(select(df, z = a, c)))
+answer: '"z" "c"'
+accept:
+- z c
+explanation: |
+  `select()` can rename while selecting (`new = old`), and it drops every column not mentioned. `rename()`
+  renames and keeps all columns: `rename(df, z = a)` gives z, b, c.

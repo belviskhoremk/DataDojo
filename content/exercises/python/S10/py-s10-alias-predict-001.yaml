@@ -1,0 +1,25 @@
+id: py-s10-alias-predict-001
+title: A daily cycle sampled daily
+language: python
+type: predict
+module: S10
+skills:
+- sig.sampling
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 2
+packages:
+- numpy
+prompt: What does this code print?
+code: |
+  import numpy as np
+  hours = np.arange(0, 24 * 60, 24) + 9          # every day at 9:00, for 60 days
+  load = 100 + 30 * np.sin(2 * np.pi * hours / 24)
+  print(round(load.std(), 3))
+answer: '0.0'
+explanation: |
+  Every sample is taken at the same point of the 24-hour cycle, so all 60 values are identical (about
+  121) and the standard deviation is 0: the cycle is completely invisible. Sampling every 25 hours instead
+  would show a slow fake cycle with a 25-day period, the alias of the daily cycle.

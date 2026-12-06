@@ -1,0 +1,249 @@
+id: lab-station-log-cleaning
+title: Can we trust the station log?
+usecase: messy-data-gauntlet
+language: python
+tracks: [A, B, C]
+modules: [D8, D9, D7, S7]
+skills: [time.zones, clean.units, clean.outliers, validate.assertions, validate.tests, ts.resample]
+estimated_minutes: 75
+datasets: [messy-gauntlet]
+packages: [pandas, numpy, matplotlib]
+context: |
+  A data engineer hands you the 2012 hourly log of a bike station (rentals, temperature, humidity) and
+  says: "It's clean, go ahead and model it." Before anyone fits a model, the analytics lead wants you to
+  check that claim and leave behind a validation function that the nightly pipeline can run.
+
+  The logger's documentation says that from October onwards, a firmware update wrote timestamps with a Z
+  suffix that are 5 hours ahead of local time. You will find and repair that shift, the humidity units, a
+  stuck sensor and the missing hours, then write checks that would have caught all four.
+steps:
+  - id: s1
+    title: Load and look
+    task: |
+      Read `/data/messy-gauntlet/bike_station_log.csv` into `log`. Store in `n_shifted` the number of
+      timestamps ending in `Z`, and in `humidity_fraction` the number of humidity values at most 1.
+    hints:
+      - "`log[\"timestamp\"].str.endswith(\"Z\")` flags the shifted rows."
+    explanation: |
+      About a quarter of the rows (from October) carry the shifted timestamps, and three quarters of the
+      humidity values are fractions while the rest are percentages: two problems that summary statistics
+      would blur into a strange mean humidity of 16.
+    starter: |
+      import numpy as np
+      import pandas as pd
+      import matplotlib.pyplot as plt
+      log = pd.read_csv("/data/messy-gauntlet/bike_station_log.csv")
+      n_shifted = 0
+      humidity_fraction = 0
+    solution: |
+      import numpy as np
+      import pandas as pd
+      import matplotlib.pyplot as plt
+      log = pd.read_csv("/data/messy-gauntlet/bike_station_log.csv")
+      n_shifted = int(log["timestamp"].str.endswith("Z").sum())
+      humidity_fraction = int((log["humidity"] <= 1).sum())
+    checks:
+      - kind: compare_object
+        name: n_shifted
+      - kind: compare_object
+        name: humidity_fraction
+  - id: s2
+    title: Repair the clock
+    task: |
+      Add a column `time`: the timestamp parsed without the `Z`, minus 5 hours for the shifted rows. Sort
+      `log` by `time` and reset the index. Store in `n_dup_times` the number of duplicated `time` values
+      after the repair.
+    hints:
+      - "`pd.to_datetime(log[\"timestamp\"].str.rstrip(\"Z\"))`, then subtract `pd.Timedelta(hours=5)` where the flag is true."
+    explanation: |
+      After the shift, no timestamp is duplicated and the series runs smoothly across 1 October; before the
+      repair, the evening rush hour appeared at 22:00 and the dates collided with the next day. Daylight
+      saving time is not modelled here (the log uses a fixed local clock); with real time zones, convert
+      with `tz_localize`/`tz_convert` instead of a fixed offset.
+    solution: |
+      shifted = log["timestamp"].str.endswith("Z")
+      log["time"] = pd.to_datetime(log["timestamp"].str.rstrip("Z"))
+      log.loc[shifted, "time"] = log.loc[shifted, "time"] - pd.Timedelta(hours=5)
+      log = log.sort_values("time").reset_index(drop=True)
+      n_dup_times = int(log["time"].duplicated().sum())
+    checks:
+      - kind: compare_object
+        name: n_dup_times
+      - kind: custom
+        name: clock repaired
+        code: |
+          import pandas as pd
+          t = user.log["time"]
+          passed = pd.api.types.is_datetime64_any_dtype(t) and t.is_monotonic_increasing and t.reset_index(drop=True).equals(sol.log["time"].reset_index(drop=True))
+          message = "Times repaired and sorted." if passed else "Subtract 5 hours from the Z rows only, then sort by `time`."
+  - id: s3
+    title: One unit for humidity
+    task: |
+      Convert humidity to percent: multiply values at most 1 by 100. Then check that every value lies
+      between 0 and 100.
+    hints:
+      - "`log.loc[log[\"humidity\"] <= 1, \"humidity\"] *= 100`."
+    explanation: |
+      The rule "at most 1 means a fraction" is safe here because real relative humidity in percent never
+      falls to 1% in Washington; in other data, check that the two groups do not overlap and keep a column
+      recording the original unit.
+    solution: |
+      log.loc[log["humidity"] <= 1, "humidity"] = log.loc[log["humidity"] <= 1, "humidity"] * 100
+      assert log["humidity"].between(0, 100).all()
+    checks:
+      - kind: custom
+        name: humidity in percent
+        code: |
+          import numpy as np
+          h = user.log["humidity"].to_numpy()
+          passed = np.allclose(h, sol.log["humidity"].to_numpy())
+          message = "Humidity is in percent everywhere." if passed else "Multiply only the values at most 1 by 100."
+  - id: s4
+    title: Find the stuck sensor
+    task: |
+      A temperature that does not change for 24 hours or more is a stuck sensor. Label runs of identical
+      consecutive values, and set `temp_c` to missing in every run of at least 24 rows. Keep the original
+      readings in a column `temp_raw` (create it only if it does not exist yet, so the step can be rerun) and
+      compute the runs on it. Store the number of rows set to missing in `n_stuck`.
+    hints:
+      - "Run labels: `(log[\"temp_raw\"] != log[\"temp_raw\"].shift()).cumsum()`."
+      - "`log.groupby(run)[\"temp_raw\"].transform(\"size\")` gives each row the length of its run."
+    explanation: |
+      One run stands out: 21.3 °C for 71 hours from 10 July, while the real temperature swung between night
+      and day. Setting it to missing (not deleting the rows) keeps the rental counts, which are fine, and lets
+      a model or an imputation handle the gap. Flat lines are a classic sensor fault that no range check
+      catches, because 21.3 °C is a perfectly plausible value.
+    solution: |
+      if "temp_raw" not in log:
+          log["temp_raw"] = log["temp_c"]
+      run = (log["temp_raw"] != log["temp_raw"].shift()).cumsum()
+      run_len = log.groupby(run)["temp_raw"].transform("size")
+      stuck = run_len >= 24
+      log.loc[stuck, "temp_c"] = np.nan
+      n_stuck = int(stuck.sum())
+    checks:
+      - kind: compare_object
+        name: n_stuck
+  - id: s5
+    title: Make the gaps explicit
+    task: |
+      Build `hourly`: `log` indexed by `time` and reindexed to every hour of 2012 (from 2012-01-01 00:00 to
+      2012-12-31 23:00), with a boolean column `missing` that is True for hours without a record. Store the
+      number of missing hours in `n_missing`, and in `daily` the number of recorded rentals per day
+      (`resample("D")`) together with the number of recorded hours, as a DataFrame with columns `cnt` and
+      `hours`.
+    hints:
+      - "`log.set_index(\"time\").reindex(pd.date_range(..., freq=\"h\"))`."
+      - "`hourly.resample(\"D\").agg(cnt=(\"cnt\", \"sum\"), hours=(\"missing\", lambda m: int((~m).sum())))`."
+    explanation: |
+      About 170 hours are missing, mostly isolated hours. Daily totals for days with missing hours are too
+      low, so any daily model should either drop days with fewer than 24 recorded hours or impute the hours
+      first, and the `hours` column makes that decision visible.
+    solution: |
+      full = pd.date_range("2012-01-01 00:00", "2012-12-31 23:00", freq="h")
+      hourly = log.set_index("time").reindex(full)
+      hourly["missing"] = hourly["cnt"].isna()
+      n_missing = int(hourly["missing"].sum())
+      daily = hourly.resample("D").agg(cnt=("cnt", "sum"), hours=("missing", lambda m: int((~m).sum())))
+    checks:
+      - kind: compare_object
+        name: n_missing
+      - kind: compare_object
+        name: daily
+        options: { check_types: false }
+  - id: s6
+    title: A validation function for the pipeline
+    task: |
+      Write `validate(df)` that raises an `AssertionError` with a clear message if any of these fail, and
+      returns `True` otherwise: `time` values are unique and increasing; humidity is between 0 and 100
+      (ignoring missing values); no temperature run of 24 or more identical non-missing values; and no
+      timestamp text ends in `Z`. First overwrite `log["timestamp"]` with the repaired `time` as text
+      (`%Y-%m-%dT%H:%M:%S`). Your function is tested on your cleaned `log` (must pass), on the raw file and
+      on a copy with a stuck sensor (must fail).
+    hints:
+      - "Use `assert condition, \"message\"` once per rule."
+      - "For the stuck-sensor rule, reuse the run-length idea on non-missing temperatures only."
+      - "The raw file has no `time` column: compute it inside `validate` if missing, or check `timestamp` first."
+    explanation: |
+      Each check encodes one problem you found, so the pipeline fails loudly next time instead of training
+      on broken data. Order the checks from cheapest to most expensive, and make every message say what to
+      look at. In production, a library such as pandera or Great Expectations adds reporting, but plain
+      assertions in a tested function are a good start.
+    solution: |
+      def validate(df):
+          assert not df["timestamp"].str.endswith("Z").any(), "timestamps with Z suffix: shift not repaired"
+          assert "time" in df, "no repaired `time` column"
+          assert df["time"].is_unique, "duplicated times"
+          assert df["time"].is_monotonic_increasing, "times not sorted"
+          h = df["humidity"].dropna()
+          assert h.between(0, 100).all(), "humidity outside 0 to 100"
+          t = df["temp_c"].dropna()
+          runs = t.groupby((t != t.shift()).cumsum()).transform("size")
+          assert (runs < 24).all(), "temperature stuck for 24 hours or more"
+          return True
+
+      log["timestamp"] = log["time"].dt.strftime("%Y-%m-%dT%H:%M:%S")
+      validate(log)
+    checks:
+      - kind: custom
+        name: passes clean, fails raw
+        code: |
+          import pandas as pd
+          f = user_env.get("validate")
+          message = ""
+          if not callable(f):
+              message = "Define `validate(df)`."
+          else:
+              try:
+                  ok = f(user.log.copy())
+                  if ok is not True:
+                      message = "`validate()` should return True for clean data."
+              except Exception as e:
+                  message = f"`validate()` fails on your cleaned log: {e}"
+          if not message:
+              raw = pd.read_csv("/data/messy-gauntlet/bike_station_log.csv")
+              try:
+                  f(raw)
+                  message = "`validate()` passes on the raw file; it should fail."
+              except AssertionError:
+                  pass
+              except Exception as e:
+                  message = f"`validate()` should raise AssertionError on the raw file, not {type(e).__name__}."
+          if not message:
+              fixed = user.log.copy()
+              fixed.loc[fixed.index[100:130], "temp_c"] = 15.0
+              try:
+                  f(fixed)
+                  message = "`validate()` misses a temperature stuck for 30 hours."
+              except AssertionError:
+                  pass
+          passed = message == ""
+          if passed:
+              message = "Passes on clean data, fails on the raw file and on a stuck sensor."
+  - id: q1
+    type: interpret
+    title: Reply to the data engineer
+    question: |
+      The data engineer says: "The model will learn around these little issues anyway." Which reply is most
+      accurate?
+    choices:
+      - text: "Some issues would bias it silently: the 5-hour shift moves the commuting peaks for a quarter of the year, mixed humidity units create a fake relationship, and a stuck temperature pairs 21.3 °C with three days of real rentals. Models fit whatever they are given."
+        correct: true
+        why: "Systematic errors are not noise; a model learns them as patterns."
+      - text: "Agreed; with 8,600 rows, errors average out."
+        correct: false
+        why: "Random errors may average out; systematic ones (a time shift, a unit change) do not."
+      - text: "Agreed for the time shift, since models do not use time."
+        correct: false
+        why: "Hour of day is the strongest predictor of rentals; shifting it breaks the model."
+conclusion_prompt: |
+  Write 3 to 5 sentences to the analytics lead: what was wrong with the log, what you changed, what you
+  could not fix, and what now protects the pipeline.
+model_conclusion: |
+  The log was not clean: from October, timestamps were 5 hours ahead (Z suffix), three quarters of humidity
+  values were fractions and the rest percentages, the temperature sensor was stuck at 21.3 °C for about
+  three days in July, and about 170 hours are missing. I shifted the October timestamps back, converted
+  humidity to percent, set the stuck temperatures to missing, and made the gaps explicit with a count of
+  recorded hours per day. The missing hours and the stuck temperatures cannot be recovered, only imputed or
+  excluded, and daily totals for incomplete days are too low. A `validate()` function now checks all four
+  problems and should run before every model refresh.

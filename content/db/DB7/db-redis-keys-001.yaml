@@ -1,0 +1,28 @@
+id: db-redis-keys-001
+title: Count the keys of one kind
+type: db
+sandbox: redis
+module: DB7
+skills:
+- redis.keys
+difficulty: 2
+estimated_minutes: 4
+fixture: redis/rides.redis
+sources:
+  course:
+  - 'Chapter 3: Redis'
+  docs:
+  - https://redis.io/docs/latest/commands/scan/
+prompt: |
+  List the keys of driver hashes (named `driver:<id>`) with SCAN and a pattern, starting at cursor 0 and asking
+  for up to 100 keys per call. Do not match `drivers:lome` or `drivers:rating`.
+starter: |
+  SCAN 0 MATCH driver* COUNT 100
+solution: |
+  SCAN 0 MATCH driver:* COUNT 100
+hints:
+- The colon is part of the pattern.
+explanation: |
+  Colon-separated names (`object:id:field`) are the convention that makes patterns like `driver:*` precise.
+  `KEYS pattern` blocks the server while it walks every key; `SCAN` walks them in small batches with a cursor
+  and is safe in production.

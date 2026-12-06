@@ -1,0 +1,20 @@
+id: r-predict-mean-na-001
+title: The mean of a vector with NA
+language: r
+type: predict
+module: D4
+skills:
+- group.summarise
+tracks:
+- A
+difficulty: 1
+estimated_minutes: 1
+prompt: What does this code print?
+code: |
+  x <- c(4, NA, 8)
+  cat(mean(x), mean(x, na.rm = TRUE), length(x))
+answer: NA 6 3
+explanation: |
+  An unknown value makes the mean unknown, so R returns `NA` unless you ask to drop missing values. The
+  length still counts the `NA`. pandas skips missing values by default (`skipna=True`), the opposite
+  choice.

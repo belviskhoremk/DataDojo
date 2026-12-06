@@ -1,0 +1,33 @@
+id: db-sql-ws-002
+title: Never at an advanced workshop
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.not_exists
+difficulty: 2
+estimated_minutes: 4
+fixture: sql/workshops.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Return `name` of members who never attended an advanced workshop.
+starter: |
+  SELECT DISTINCT m.name
+  FROM member m
+  JOIN attendance a ON a.member_id = m.member_id
+  JOIN workshop w ON w.workshop_id = a.workshop_id
+  WHERE w.level <> 'advanced';
+solution_sql: |
+  SELECT m.name
+  FROM member m
+  WHERE NOT EXISTS (
+    SELECT 1 FROM attendance a
+    JOIN workshop w ON w.workshop_id = a.workshop_id
+    WHERE a.member_id = m.member_id AND w.level = 'advanced');
+hints:
+- The starter finds members who attended some non-advanced workshop, which is a different question.
+explanation: |
+  "Never did X" is an anti-join, not a join with a negated condition. The starter keeps Ama because she also
+  attended intro workshops, and loses Yao, who attended nothing at all.

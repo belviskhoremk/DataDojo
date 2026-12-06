@@ -1,0 +1,33 @@
+id: r-ab-peeking-001
+title: Stopping when it looks good
+language: r
+type: interpret
+module: S3
+skills:
+- stats.ab
+- stats.pvalues
+tracks:
+- B
+- D
+difficulty: 3
+estimated_minutes: 3
+interview: true
+packages: []
+datasets: []
+prompt: Read the scenario and choose the best response.
+scenario: |
+  A product manager checks the A/B test dashboard every morning and plans to stop the test on the first day
+  the p-value drops below 0.05. The test was designed for four weeks.
+choices:
+- text: Repeated looks inflate the false positive rate well above 5%; stick to the planned duration or use a sequential method.
+  correct: true
+  why: Each look is another chance for noise to cross the threshold.
+- text: It is fine, since each daily test is still at the 5% level.
+  correct: false
+  why: The overall chance that at least one of many looks crosses 5% is much higher than 5%.
+- text: It is fine as long as the final sample is large.
+  correct: false
+  why: Stopping early is the problem; the final sample is whatever it was on the lucky day.
+explanation: |
+  With daily looks over four weeks, the chance of a false win can climb past 20%. Sequential designs (for
+  example group sequential boundaries or always-valid p-values) make early stopping legitimate.

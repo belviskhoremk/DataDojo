@@ -1,0 +1,51 @@
+id: r-pivot-wider-001
+title: One column per indicator
+language: r
+type: write
+module: D2
+skills:
+- tidy.pivot_wider
+tracks:
+- A
+- C
+difficulty: 2
+estimated_minutes: 5
+packages:
+- tidyr
+- dplyr
+- readr
+datasets:
+- wdi-west-africa
+prompt: |
+  The WDI data are long (one row per country, year and indicator). Create `wide` for the year 2020 with
+  one row per `iso3` and one column per indicator code, values from `value`. Keep the codes as column
+  names.
+setup: |
+  library(tidyr)
+  library(dplyr)
+  wdi <- readr::read_csv("/data/wdi-west-africa/indicators_long.csv", show_col_types = FALSE)
+starter: |
+  wide <- wdi |> filter(year == 2020)
+solution: |
+  wide <- wdi |>
+    filter(year == 2020) |>
+    select(-year) |>
+    pivot_wider(names_from = indicator, values_from = value)
+checks:
+- kind: compare_object
+  name: wide
+  options:
+    ignore_row_order: true
+    ignore_col_order: true
+hints:
+- Drop `year` first, otherwise it stays as an id column (fine here, but check what you want).
+- '`names_from` gives the new column names, `values_from` the cell values.'
+explanation: |
+  Wide format suits modelling and correlation (one variable per column) even when the source is long.
+  If a country had two rows for the same indicator, `pivot_wider()` would warn and produce list-columns:
+  that warning means duplicate keys.
+other_language:
+  python: |
+    wide = wdi.query("year == 2020").pivot(index="iso3", columns="indicator", values="value").reset_index()
+pitfalls:
+- 'Duplicate keys: decide how to aggregate (`values_fn = mean`) instead of ignoring the warning.'

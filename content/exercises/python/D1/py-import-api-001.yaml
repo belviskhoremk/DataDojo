@@ -1,0 +1,34 @@
+id: py-import-api-001
+title: A polite API client
+language: python
+type: explain
+module: D1
+skills:
+- import.api
+tracks:
+- B
+- D
+difficulty: 3
+estimated_minutes: 5
+beyond_course: true
+prompt: Explain, then compare with the model answer.
+question: |
+  You need daily pageviews for 300 Wikipedia articles over five years from a public API. Describe how you
+  would write the download script so it is reliable, polite and reproducible.
+model_answer: |
+  Read the API documentation and terms first (rate limits, required User-Agent). Make one function that
+  requests one article with parameters (not string concatenation), a timeout and a descriptive User-Agent.
+  Save each raw response to disk (one file per article) and skip files that already exist, so the script
+  can resume after a failure and never downloads twice. Retry transient errors (429, 5xx) with exponential
+  backoff and pause between requests to respect the rate limit. Log failures instead of crashing. Parse and
+  combine the raw files in a separate step, and record the retrieval date.
+key_points:
+- read the terms and rate limits
+- timeouts and a User-Agent
+- cache raw responses and resume
+- retry with backoff on 429 and 5xx
+- separate download from parsing
+- record the retrieval date
+explanation: |
+  Separating "download raw" from "parse" is the key idea: raw files are your reproducible snapshot, and
+  parsing can be rerun as often as needed without hitting the server.

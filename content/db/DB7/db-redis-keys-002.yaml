@@ -1,0 +1,32 @@
+id: db-redis-keys-002
+title: Two keys, one slot
+type: db
+sandbox: redis
+module: DB7
+skills:
+- redis.keys
+- redis.ops
+difficulty: 3
+estimated_minutes: 5
+fixture: redis/rides.redis
+sources:
+  course:
+  - 'Chapter 3: Redis'
+  docs:
+  - https://redis.io/docs/latest/operate/oss_and_stack/reference/cluster-spec/
+prompt: |
+  In Redis Cluster, a MULTI or SINTER over several keys needs them in the same hash slot. Rename the key
+  `rider:r01:favorites` so that only `r01` is hashed (so all of r01's keys can share a slot), keeping the rest of
+  the name. End with `CLUSTER KEYSLOT` of the new name.
+starter: |
+  RENAME rider:r01:favorites rider:r01:favs
+  CLUSTER KEYSLOT rider:r01:favs
+solution: |
+  RENAME rider:r01:favorites rider:{r01}:favorites
+  CLUSTER KEYSLOT rider:{r01}:favorites
+hints:
+- A hash tag is the part of the key between the first { and the next }.
+explanation: |
+  The slot is CRC16(key) mod 16384, but if the key contains `{...}` only the text inside the braces is hashed.
+  `rider:{r01}:favorites` and `rider:{r01}:history` therefore always live on the same node. Overusing one tag
+  puts everything on one node, which defeats sharding.

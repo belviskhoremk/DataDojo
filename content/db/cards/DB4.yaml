@@ -1,0 +1,58 @@
+module: DB4
+cards:
+- id: card-db4-acid
+  front: What do the letters of ACID stand for?
+  back: Atomicity (all or nothing), Consistency (constraints hold), Isolation (concurrent transactions do not see each other's
+    partial work), Durability (committed work survives crashes).
+  skills:
+  - tx.acid
+  interview: true
+- id: card-db4-wal
+  front: Which mechanism implements atomicity and durability?
+  back: 'The write-ahead log: changes are logged before data pages are written; recovery undoes uncommitted and redoes committed
+    work.'
+  skills:
+  - tx.acid
+- id: card-db4-savepoint
+  front: What does ROLLBACK TO SAVEPOINT do?
+  back: Undoes the changes made after the savepoint and keeps the transaction open; earlier changes remain pending until COMMIT.
+  code_sql: |-
+    BEGIN;
+    UPDATE a ...;
+    SAVEPOINT s;
+    UPDATE b ...;
+    ROLLBACK TO SAVEPOINT s;
+    COMMIT;
+  skills:
+  - tx.control
+- id: card-db4-anomalies
+  front: Name the read anomalies the SQL standard uses to define isolation levels.
+  back: Dirty read, non-repeatable read, phantom read. READ COMMITTED forbids the first, REPEATABLE READ the first two, SERIALIZABLE
+    all.
+  skills:
+  - tx.isolation
+- id: card-db4-lost-update
+  front: How do you avoid a lost update?
+  back: Compute in the UPDATE (`SET stock = stock - 1`), lock with SELECT ... FOR UPDATE, or run at a stricter isolation level
+    and retry on serialization errors.
+  skills:
+  - tx.isolation
+  interview: true
+- id: card-db4-index-cost
+  front: What does an index cost?
+  back: Storage and slower writes (every INSERT, UPDATE of indexed columns and DELETE maintains it). It pays off for selective
+    reads.
+  skills:
+  - tx.indexes
+- id: card-db4-fk-index
+  front: Does PostgreSQL index foreign key columns automatically?
+  back: No. Primary keys and UNIQUE columns get an index; the referencing side of a foreign key does not. Index it when you
+    join or delete through it.
+  skills:
+  - tx.indexes
+- id: card-db4-oltp-olap
+  front: OLTP versus OLAP in one line each?
+  back: 'OLTP: many short transactions on few rows, normalised, row storage. OLAP: few long read-only queries over much history,
+    star schemas, column storage.'
+  skills:
+  - tx.oltp_olap

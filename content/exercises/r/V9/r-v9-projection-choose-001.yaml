@@ -1,0 +1,32 @@
+id: r-v9-projection-choose-001
+title: Which projection?
+language: r
+type: choose
+module: V9
+skills:
+- viz.maps
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 2
+beyond_course: true
+packages: []
+prompt: |
+  You map forest area by country for the whole world, coloured by forest share, and want readers to compare
+  the sizes of countries fairly. Which projection fits best?
+choices:
+- text: An equal-area projection such as Equal Earth or Mollweide.
+  correct: true
+  why: Equal-area projections preserve relative areas, so large high-latitude countries are not inflated.
+- text: Web Mercator, as on online maps.
+  correct: false
+  why: 'Mercator inflates areas towards the poles: Greenland looks as large as Africa, which is 14 times bigger.'
+- text: Plain longitude and latitude (equirectangular), because it is simplest.
+  correct: false
+  why: It also distorts areas and shapes away from the equator.
+explanation: |
+  Every flat map distorts something. Choose equal-area projections for thematic maps of amounts or shares,
+  conformal projections (Mercator) for navigation and local street maps, and regional projections (such
+  as Albers for the US) for single countries. In sf, `st_transform()` or `coord_sf(crs = ...)` changes the
+  projection.

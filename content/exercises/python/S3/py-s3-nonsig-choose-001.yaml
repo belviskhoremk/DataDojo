@@ -1,0 +1,31 @@
+id: py-s3-nonsig-choose-001
+title: Not significant
+language: python
+type: choose
+module: S3
+skills:
+- stats.pvalues
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 2
+interview: true
+packages: []
+prompt: |
+  A test of a new onboarding email gives p = 0.41 for the difference in 30-day retention. A colleague
+  writes "the email has no effect". What is the best response?
+choices:
+- text: The data are compatible with no effect, but also with effects that matter; look at the confidence interval and the
+    test's power before concluding.
+  correct: true
+  why: A large p-value means the data did not rule out zero, not that they ruled in zero.
+- text: Agreed, p > 0.05 shows the effect is zero.
+  correct: false
+  why: Absence of evidence is not evidence of absence, especially in an underpowered test.
+- text: Rerun the test until it becomes significant.
+  correct: false
+  why: Repeating until significance inflates the false positive rate.
+explanation: |
+  To claim "no meaningful effect", show that the confidence interval excludes every effect that would
+  matter (an equivalence test formalises this). Otherwise, the honest summary is "inconclusive".

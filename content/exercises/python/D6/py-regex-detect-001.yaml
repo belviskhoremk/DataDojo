@@ -1,0 +1,39 @@
+id: py-regex-detect-001
+title: Stock codes that are not products
+language: python
+type: write
+module: D6
+skills:
+- string.regex_detect
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 5
+packages:
+- pandas
+datasets:
+- online-retail-sample
+prompt: |
+  Product stock codes are five digits, optionally followed by one or two letters (`85123A`, `22423`).
+  Everything else (postage, manual adjustments, bank charges) is not a product. Create `non_products`: the
+  unique stock codes that do not match the product pattern, sorted, as a list.
+setup: |
+  import pandas as pd
+  t = pd.read_csv("/data/online-retail-sample/transactions.csv", dtype={"StockCode": str, "Invoice": str})
+starter: |
+  non_products = sorted(t.loc[t["StockCode"].str.len() != 5, "StockCode"].unique())
+solution: |
+  is_product = t["StockCode"].str.fullmatch(r"\d{5}[A-Za-z]{0,2}")
+  non_products = sorted(t.loc[~is_product, "StockCode"].unique())
+checks:
+- kind: compare_object
+  name: non_products
+hints:
+- '`str.fullmatch` requires the whole string to match; `\d{5}` is five digits, `[A-Za-z]{0,2}` up to two letters.'
+explanation: |
+  `fullmatch` anchors the pattern at both ends; `contains` would accept "DCGS0058" because it contains
+  digits. Length rules are fragile here: "POST" and "C2" are short, but "BANK CHARGES" and "gift_0001_20"
+  are long. A pattern states the rule directly.
+other_language:
+  r: |
+    non_products <- t |> filter(!str_detect(StockCode, "^\\d{5}[A-Za-z]{0,2}$")) |> distinct(StockCode) |> arrange(StockCode) |> pull()

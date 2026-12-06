@@ -1,0 +1,33 @@
+id: db-rowkey-range-001
+title: Numbers that sort as text
+type: db
+sandbox: rowkey
+module: DB8
+skills:
+- hbase.rowkey
+difficulty: 3
+estimated_minutes: 5
+fixture: rowkey/air.json
+sources:
+  course:
+  - 'Chapter 4: Column-oriented, HBase'
+prompt: |
+  Query q4 asks for a time window. With the key `{station}#{pollutant}#{ts}` the planner refuses to use the range
+  of `ts` to bound the scan. Run it, read the note, and fix the key so q4 reads only the 9 rows it returns.
+starter: |
+  {station}#{pollutant}#{ts}
+solution: |
+  {station}#{pollutant}#{pad(ts, 10)}
+checks:
+- kind: rowkey_scans
+  queries:
+  - q4
+hints:
+- Row keys are byte strings compared byte by byte.
+explanation: |
+  Keys compare lexicographically: "9" sorts after "10". A number embedded in a key sorts like the number only if
+  every value has the same width, which `pad` guarantees (or a fixed-width binary encoding, as HBase apps
+  usually use). Today's timestamps all have 10 digits, but the store cannot assume it, and ids, counters and
+  amounts rarely have a fixed width.
+pitfalls:
+- Unpadded numbers in keys sort as text.

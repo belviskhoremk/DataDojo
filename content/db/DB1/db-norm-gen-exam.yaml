@@ -1,0 +1,26 @@
+id: db-norm-gen-exam
+title: The full workflow (generated)
+type: db
+sandbox: normalization
+module: DB1
+skills:
+- norm.3nf_synthesis
+- norm.bcnf
+- norm.closure
+- norm.keys
+- norm.normal_forms
+difficulty: 5
+estimated_minutes: 20
+interview: true
+generator:
+  preset: exam
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Exam conditions: closure, candidate keys, highest normal form, minimal cover, 3NF synthesis and BCNF
+  decomposition for one generated relation. Work on paper first, then type your answers.
+explanation: |
+  3NF synthesis: one relation per group of minimal-cover FDs with the same left-hand side, plus a relation
+  holding a candidate key if no part contains one, then drop parts contained in others. It is lossless and
+  dependency preserving. BCNF may have to give up dependency preservation; 3NF never does.

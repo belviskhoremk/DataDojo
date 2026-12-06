@@ -1,0 +1,70 @@
+module: DB2
+cards:
+- id: card-db2-select-project
+  front: σ versus π?
+  back: σ[cond] keeps the tuples that satisfy cond (rows); π[attrs] keeps attributes (columns) and removes duplicate tuples.
+  skills:
+  - relalg.basic
+- id: card-db2-set-semantics
+  front: Why may π return fewer tuples than its input?
+  back: 'Relations are sets: tuples that become identical after projection are merged. SQL keeps them unless you write DISTINCT.'
+  skills:
+  - relalg.basic
+- id: card-db2-union-compat
+  front: When can you apply ∪, ∩ or −?
+  back: 'When the operands are union compatible: same number of attributes with compatible domains (and, in most notations,
+    the same attribute names).'
+  skills:
+  - relalg.set_ops
+- id: card-db2-theta
+  front: Express a theta join with basic operators.
+  back: R ⋈[θ] S = σ[θ](R × S).
+  skills:
+  - relalg.joins
+- id: card-db2-natural
+  front: What does a natural join compare?
+  back: Every pair of attributes with the same name, for equality, and keeps one copy of each. Shared names you did not intend
+    become join conditions.
+  skills:
+  - relalg.joins
+- id: card-db2-outer
+  front: What does R ⟕ S keep that R ⋈ S drops?
+  back: Tuples of R with no match in S, padded with nulls on S's attributes.
+  skills:
+  - relalg.outer_joins
+- id: card-db2-outer-filter
+  front: Why filter the optional side before a left outer join?
+  back: A selection on S's attributes after the join drops the padded tuples (their values are null), turning it back into
+    an inner join.
+  skills:
+  - relalg.outer_joins
+- id: card-db2-division
+  front: What does R(A, B) ÷ S(B) return?
+  back: 'The A values that appear in R together with every B value of S: the ''for all'' query.'
+  skills:
+  - relalg.division
+  interview: true
+- id: card-db2-division-basic
+  front: Write R ÷ S without ÷.
+  back: π[A](R) − π[A]((π[A](R) × S) − R)
+  skills:
+  - relalg.division
+  - relalg.set_ops
+- id: card-db2-pushdown
+  front: Why push selections down a query tree?
+  back: They shrink intermediate results before expensive joins; σ distributes over ∧ and commutes with joins when it uses
+    attributes of one side.
+  skills:
+  - relalg.trees
+- id: card-db2-calculus
+  front: Relational algebra versus relational calculus?
+  back: Algebra is procedural (operators applied in order); calculus is declarative (a formula describing the result). For
+    safe queries they are equally expressive (Codd).
+  skills:
+  - relalg.calculus
+- id: card-db2-forall
+  front: How is ∀ expressed without a universal quantifier?
+  back: 'As ¬∃¬: there is no x for which the condition fails. In algebra, division; in SQL, a double NOT EXISTS.'
+  skills:
+  - relalg.calculus
+  - relalg.division

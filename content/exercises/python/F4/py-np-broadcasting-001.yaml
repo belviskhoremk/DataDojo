@@ -1,0 +1,46 @@
+id: py-np-broadcasting-001
+title: Centre and scale columns
+language: python
+type: write
+module: F4
+skills:
+- np.broadcasting
+- np.aggregation
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 5
+packages:
+- numpy
+prompt: |
+  `X` is a 100 x 3 feature matrix. Without loops, create `Z`, where each column is standardised:
+  subtract the column mean and divide by the column standard deviation (population SD, NumPy's default).
+setup: |
+  import numpy as np
+  rng = np.random.default_rng(3)
+  X = rng.normal([10, 200, -5], [2, 50, 1], size=(100, 3))
+starter: |
+  Z = X
+solution: |
+  Z = (X - X.mean(axis=0)) / X.std(axis=0)
+checks:
+- kind: compare_object
+  name: Z
+  options:
+    tolerance: 1.0e-09
+- kind: code_avoids
+  pattern: \bfor\b
+  message: 'Use broadcasting: an array of shape (3,) combines with (100, 3) row by row.'
+hints:
+- '`X.mean(axis=0)` has shape (3,). What happens when you subtract it from a (100, 3) array?'
+explanation: |
+  Broadcasting matches shapes from the right: (100, 3) and (3,) are compatible, so the vector of column
+  means is applied to every row. This is exactly what `StandardScaler` does, and why it must be fitted on
+  training data only.
+other_language:
+  r: |
+    Z <- scale(X)  # note: R's sd uses n - 1, so values differ slightly from NumPy's default
+pitfalls:
+- '`X.std()` without an axis returns one number for the whole matrix.'
+- NumPy's std divides by n; pandas and R divide by n - 1 (ddof=1).

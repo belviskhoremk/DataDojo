@@ -1,0 +1,62 @@
+id: sql-d10-case-001
+title: Bucket the delays
+language: sql
+type: sql
+module: D10
+skills:
+- sql.select
+- sql.groupby
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 4
+interview: true
+packages:
+- duckdb
+- pandas
+- dplyr
+- readr
+schema_datasets:
+- flights-sample
+prompt: |
+  Classify each flight's `arr_delay` as `'on time'` (0 or less), `'minor'` (1 to 15 minutes), `'late'`
+  (more than 15) or `'unknown'` (missing), and count flights per class. Return `status` and `n`, sorted
+  by status.
+starter: |
+  SELECT
+    CASE WHEN arr_delay <= 0 THEN 'on time' ELSE 'late' END AS status,
+    COUNT(*) AS n
+  FROM flights
+  GROUP BY status
+solution_sql: |
+  SELECT
+    CASE
+      WHEN arr_delay IS NULL THEN 'unknown'
+      WHEN arr_delay <= 0 THEN 'on time'
+      WHEN arr_delay <= 15 THEN 'minor'
+      ELSE 'late'
+    END AS status,
+    COUNT(*) AS n
+  FROM flights
+  GROUP BY status
+  ORDER BY status
+solution_r: |
+  library(dplyr)
+  result <- readr::read_csv("/data/flights-sample/flights.csv", show_col_types = FALSE) |>
+    mutate(status = case_when(
+      is.na(arr_delay) ~ "unknown",
+      arr_delay <= 0 ~ "on time",
+      arr_delay <= 15 ~ "minor",
+      .default = "late"
+    )) |>
+    count(status) |>
+    arrange(status)
+hints:
+- CASE takes the first branch that matches, so put the NULL test first.
+- Without an IS NULL branch, missing delays fall through to ELSE.
+explanation: |
+  967 flights have no arrival delay (cancelled or diverted). Without the first branch they land in
+  ELSE and are counted as late: NULL <= 0 is NULL, not TRUE, so every comparison branch is skipped.
+  Always decide where NULLs go in a CASE. DuckDB and PostgreSQL accept GROUP BY on the alias `status`;
+  Oracle needs the CASE expression repeated.

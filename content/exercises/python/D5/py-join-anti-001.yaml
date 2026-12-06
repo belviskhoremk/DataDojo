@@ -1,0 +1,43 @@
+id: py-join-anti-001
+title: Destinations missing from the airport list
+language: python
+type: write
+module: D5
+skills:
+- join.filtering
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- pandas
+datasets:
+- flights-sample
+prompt: |
+  Find the destination codes in `flights` that have no row in `airports` (column `faa`). Store them in
+  `unknown`, a Series of unique codes sorted alphabetically with a fresh index.
+setup: |
+  import pandas as pd
+  flights = pd.read_csv("/data/flights-sample/flights.csv")
+  airports = pd.read_csv("/data/flights-sample/airports.csv")
+starter: |
+  unknown = flights["dest"].drop_duplicates()
+solution: |
+  unknown = (
+      flights.loc[~flights["dest"].isin(airports["faa"]), "dest"]
+      .drop_duplicates()
+      .sort_values()
+      .reset_index(drop=True)
+  )
+checks:
+- kind: compare_object
+  name: unknown
+hints:
+- 'An anti join in pandas: `~col.isin(other_col)`.'
+explanation: |
+  Anti joins find broken references. Here a few destinations (in Puerto Rico and the Virgin Islands) are
+  missing from the airport list: a left join would give them NaN names, and an inner join would silently
+  drop their flights.
+other_language:
+  r: |
+    unknown <- flights |> anti_join(airports, join_by(dest == faa)) |> distinct(dest) |> arrange(dest)

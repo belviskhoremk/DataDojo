@@ -1,0 +1,54 @@
+id: r-import-csv-001
+title: Read with explicit types
+language: r
+type: write
+module: D1
+skills:
+- import.csv
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- readr
+sources:
+  course:
+  - Importing data in R and Python
+  r4ds:
+  - 7
+prompt: |
+  The file `/tmp/stations.csv` (created for you) has a station code with leading zeros, a date and a
+  reading where `-` means missing. Read it into `stations` with `readr::read_csv()` so that `code` stays
+  character (keeping "007"), `date` is a Date, and `-` becomes NA.
+setup: |
+  writeLines(c(
+    "code,date,pm25",
+    "007,2024-03-01,12.5",
+    "012,2024-03-01,-",
+    "007,2024-03-02,9.8",
+    "103,2024-03-02,15.1"
+  ), "/tmp/stations.csv")
+starter: |
+  stations <- readr::read_csv("/tmp/stations.csv")
+solution: |
+  stations <- readr::read_csv(
+    "/tmp/stations.csv",
+    na = c("", "NA", "-"),
+    col_types = readr::cols(code = readr::col_character(), date = readr::col_date(), pm25 = readr::col_double())
+  )
+checks:
+- kind: compare_object
+  name: stations
+  options:
+    check_types: true
+hints:
+- '`na =` lists the strings that mean missing.'
+- '`col_types = cols(code = col_character())` overrides type guessing.'
+explanation: |
+  Type guessing reads "007" as the number 7, and a single "-" turns a numeric column into text. Declaring
+  types and missing markers makes the import explicit and stable when next month's file looks different.
+other_language:
+  python: |
+    stations = pd.read_csv("/tmp/stations.csv", dtype={"code": "string"}, na_values=["-"], parse_dates=["date"])
+pitfalls:
+- IDs, postcodes and phone numbers are text, even when they look like numbers.

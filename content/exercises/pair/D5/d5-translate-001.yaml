@@ -1,0 +1,58 @@
+id: d5-translate-001
+title: Translate a merge to dplyr
+language: r
+type: translate
+module: D5
+skills:
+- join.mutating
+- group.summarise
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 6
+packages:
+- pandas
+- dplyr
+- readr
+datasets:
+- flights-sample
+from: python
+to: r
+prompt: |
+  Translate to dplyr. `result` must list, for each airline name, the number of flights and mean arrival
+  delay (rounded to 1 decimal), sorted by mean delay descending.
+source_setup: |
+  import pandas as pd
+  flights = pd.read_csv("/data/flights-sample/flights.csv")
+  airlines = pd.read_csv("/data/flights-sample/airlines.csv")
+setup: |
+  library(dplyr)
+  flights <- readr::read_csv("/data/flights-sample/flights.csv", show_col_types = FALSE)
+  airlines <- readr::read_csv("/data/flights-sample/airlines.csv", show_col_types = FALSE)
+source_code: |
+  result = (flights.merge(airlines, on="carrier", how="left")
+            .groupby("name", as_index=False)
+            .agg(n=("flight", "size"), mean_delay=("arr_delay", "mean"))
+            .assign(mean_delay=lambda d: d["mean_delay"].round(1))
+            .sort_values("mean_delay", ascending=False))
+starter: |
+  result <- flights
+solution: |
+  result <- flights |>
+    left_join(airlines, by = join_by(carrier)) |>
+    summarise(n = n(), mean_delay = round(mean(arr_delay, na.rm = TRUE), 1), .by = name) |>
+    arrange(desc(mean_delay))
+compare:
+- name: result
+  options:
+    ignore_row_order: true
+    tolerance: 1.0e-09
+hints:
+- pandas' mean skips NaN; in R you must ask with `na.rm = TRUE`.
+explanation: |
+  The only semantic trap is missing values: pandas skips NaN in `mean` by default, R does not. Translating
+  without `na.rm = TRUE` gives NA for every airline.
+other_language:
+  python: |
+    flights.merge(airlines, on="carrier", how="left").groupby("name").agg(...)

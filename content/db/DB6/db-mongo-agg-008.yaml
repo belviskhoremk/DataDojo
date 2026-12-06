@@ -1,0 +1,35 @@
+id: db-mongo-agg-008
+title: Fare bands
+type: db
+sandbox: mongo
+module: DB6
+skills:
+- mongo.aggregation
+difficulty: 3
+estimated_minutes: 5
+fixture: mongo/rides.json
+sources:
+  course:
+  - 'Chapter 2: MongoDB'
+  docs:
+  - https://www.mongodb.com/docs/manual/reference/operator/aggregation/bucket/
+prompt: |
+  Split completed trips into fare bands [0, 2000), [2000, 4000) and [4000, 6000). Output one document per band:
+  `{ _id: <lower bound>, trips: <count>, avg_km: <average distance_km> }`.
+starter: |
+  db.trips.aggregate([
+    { $match: { status: "completed" } },
+    { $bucket: { groupBy: "$fare", boundaries: [0, 2000, 4000], output: { trips: { $sum: 1 }, avg_km: { $avg: "$distance_km" } } } }
+  ])
+solution: |
+  db.trips.aggregate([
+    { $match: { status: "completed" } },
+    { $bucket: { groupBy: "$fare", boundaries: [0, 2000, 4000, 6000], output: { trips: { $sum: 1 }, avg_km: { $avg: "$distance_km" } } } }
+  ])
+checks:
+- kind: mongo_result
+hints:
+- n + 1 boundaries make n bands; the last boundary is exclusive.
+explanation: |
+  `$bucket` groups by ranges given as sorted boundaries, each band including its lower bound. A value outside
+  every band is an error unless you give a `default` bucket, so the starter fails on fares of 4000 and more.

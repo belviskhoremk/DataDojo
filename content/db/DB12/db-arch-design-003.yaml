@@ -1,0 +1,32 @@
+id: db-arch-design-003
+title: Separate operational and analytical data
+type: choose
+language: sql
+module: DB12
+skills:
+- arch.design
+- col.storage
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 4
+sources:
+  course:
+  - 'Chapter 4: Column-oriented, HBase'
+prompt: |
+  Analysts run heavy monthly reports directly on the production PostgreSQL that also serves the app, and the app
+  slows down during reports. What is the standard fix?
+choices:
+- text: Copy data regularly into a columnar analytical store (a warehouse or DuckDB on Parquet) and run reports there.
+  correct: true
+  why: OLTP and OLAP have different access patterns and should not compete for the same server.
+- text: Add more indexes to the production tables.
+  correct: false
+  why: Indexes help selective queries, not full scans, and slow down writes.
+- text: Run the reports at night only.
+  correct: false
+  why: A workaround that breaks as soon as anyone needs a report during the day or the night batch grows.
+explanation: |
+  A read replica is a quick first step; a columnar store is the lasting answer for analytics. The ETL or ELT
+  pipeline between them is where data engineering happens.

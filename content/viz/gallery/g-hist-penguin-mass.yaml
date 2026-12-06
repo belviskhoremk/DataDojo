@@ -1,0 +1,21 @@
+id: g-hist-penguin-mass
+title: Histogram with facets for a distribution by group
+verdict: good
+question_type: distribution
+chart_type: histogram
+language: r
+packages: [ggplot2, readr]
+datasets: [penguins]
+code: |
+  library(ggplot2)
+  penguins <- readr::read_csv("/data/penguins/penguins.csv", show_col_types = FALSE)
+  ggplot(penguins, aes(body_mass_g)) +
+    geom_histogram(binwidth = 200, fill = "grey35") +
+    facet_wrap(~species, ncol = 1) +
+    labs(title = "Gentoos are heavier, with almost no overlap with the other species",
+         x = "Body mass (g)", y = "Penguins") +
+    theme_minimal()
+alt: Three stacked histograms of body mass, Adelie and Chinstrap centred near 3.7 kg, Gentoo near 5 kg.
+explanation: |
+  Stacked panels share the x axis, so the shift of the Gentoo distribution is obvious. The bin width is set
+  deliberately (200 g) rather than left to the default.

@@ -1,0 +1,29 @@
+id: py-np-views-001
+title: Did the original change?
+language: python
+type: predict
+module: F4
+skills:
+- np.views_copies
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 3
+packages:
+- numpy
+prompt: What does this code print?
+code: |
+  import numpy as np
+  a = np.arange(6)
+  v = a[1:4]
+  v[0] = 100
+  m = a[a > 3]
+  m[0] = -1
+  print(a.tolist())
+answer: '[0, 100, 2, 3, 4, 5]'
+explanation: |
+  A basic slice is a view on the same memory, so `v[0] = 100` changes `a[1]`. A boolean mask returns a
+  copy, so changing `m` leaves `a` alone. Call `.copy()` when you need independence.
+other_language:
+  r: |
+    # R has copy-on-modify semantics: changing a subset never changes the original.

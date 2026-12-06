@@ -1,0 +1,47 @@
+id: py-f5-lambdas-002
+title: Lambdas in a pandas chain
+language: python
+type: write
+module: F5
+skills:
+- fn.lambdas
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- pandas
+datasets:
+- penguins
+prompt: |
+  In one method chain on `penguins`, drop rows with a missing `body_mass_g`, add `mass_kg` (mass in
+  kilograms) with `.assign()` and a lambda, then keep the penguins with `mass_kg` above 5.5 using `.loc`
+  and a lambda. Store the result in `heavy`.
+setup: |
+  import pandas as pd
+  penguins = pd.read_csv("/data/penguins/penguins.csv")
+starter: |
+  heavy = penguins
+solution: |
+  heavy = (
+      penguins
+      .dropna(subset=["body_mass_g"])
+      .assign(mass_kg=lambda d: d["body_mass_g"] / 1000)
+      .loc[lambda d: d["mass_kg"] > 5.5]
+  )
+checks:
+- kind: compare_object
+  name: heavy
+  options:
+    ignore_index: true
+    tolerance: 1.0e-09
+hints:
+- '`.assign(mass_kg=lambda d: ...)`: `d` is the data frame at that point of the chain.'
+- '`.loc[lambda d: condition]` filters with the current data frame.'
+explanation: |
+  Inside a chain there is no name for the intermediate data frame; a lambda receives it as its argument.
+  Referring to `penguins["body_mass_g"]` instead would use the original, unfiltered table and break as
+  soon as rows are dropped or columns added.
+other_language:
+  r: |
+    heavy <- penguins |> filter(!is.na(body_mass_g)) |> mutate(mass_kg = body_mass_g / 1000) |> filter(mass_kg > 5.5)

@@ -1,0 +1,47 @@
+id: r-group-rank-001
+title: Rank within groups
+language: r
+type: write
+module: D4
+skills:
+- group.rank
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 4
+packages:
+- dplyr
+- readr
+datasets:
+- wdi-west-africa
+prompt: |
+  From `wdi` (long format), keep GDP per capita (`indicator == "NY.GDP.PCAP.KD"`) in 2022, and rank the
+  countries from richest (rank 1) to poorest with `min_rank()`. Store `iso3`, `value` and `rank`,
+  sorted by rank, in `ranked`.
+setup: |
+  library(dplyr)
+  wdi <- readr::read_csv("/data/wdi-west-africa/indicators_long.csv", show_col_types = FALSE)
+starter: |
+  ranked <- wdi |> filter(year == 2022)
+solution: |
+  ranked <- wdi |>
+    filter(indicator == "NY.GDP.PCAP.KD", year == 2022, !is.na(value)) |>
+    mutate(rank = min_rank(desc(value))) |>
+    select(iso3, value, rank) |>
+    arrange(rank)
+checks:
+- kind: compare_object
+  name: ranked
+  options:
+    tolerance: 1.0e-06
+hints:
+- '`min_rank(desc(x))` gives rank 1 to the largest value.'
+explanation: |
+  `min_rank` gives ties the same, lowest rank and skips the next ranks (1, 2, 2, 4); `dense_rank` would
+  not skip, and `row_number` breaks ties by position. Luxembourg is far ahead, which is why comparisons
+  among West African countries often use a log scale.
+other_language:
+  python: |
+    g = wdi.query("indicator == 'NY.GDP.PCAP.KD' and year == 2022").dropna(subset=["value"])
+    ranked = g.assign(rank=g["value"].rank(method="min", ascending=False).astype(int)).sort_values("rank")[["iso3", "value", "rank"]]

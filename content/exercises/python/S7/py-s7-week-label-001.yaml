@@ -1,0 +1,27 @@
+id: py-s7-week-label-001
+title: Which date labels the first week?
+language: python
+type: predict
+module: S7
+skills:
+- ts.resample
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 2
+packages:
+- pandas
+prompt: |
+  1 January 2024 was a Monday. What does this code print?
+code: |
+  import pandas as pd
+  s = pd.Series(1, index=pd.date_range("2024-01-01", "2024-01-20", freq="D"))
+  w = s.resample("W").sum()
+  print(w.index[0].date(), w.iloc[0])
+answer: 2024-01-07 7
+explanation: |
+  `"W"` means weeks ending on Sunday (`W-SUN`), labelled by their last day. The first bin covers Monday 1
+  to Sunday 7 January. Labels by period end surprise many readers of charts and tables; use
+  `W-MON`-style anchors and `label="left"` when your business week starts on Monday, and check partial
+  weeks at both ends.

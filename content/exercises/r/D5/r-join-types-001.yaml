@@ -1,0 +1,31 @@
+id: r-join-types-001
+title: Which join?
+language: r
+type: choose
+module: D5
+skills:
+- join.mutating
+- join.filtering
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+prompt: |
+  You have `customers` (one row per customer) and `orders` (one row per order, with `customer_id`).
+  You want the list of customers who never ordered, with all customer columns. Which call?
+choices:
+- text: '`anti_join(customers, orders, by = join_by(customer_id))`'
+  correct: true
+  why: Keeps customers with no matching order, and only customer columns.
+- text: '`left_join(customers, orders, by = join_by(customer_id))`'
+  correct: false
+  why: Keeps all customers and duplicates those with several orders; you would still need to filter on NA order columns.
+- text: '`semi_join(customers, orders, by = join_by(customer_id))`'
+  correct: false
+  why: That keeps the customers who did order.
+- text: '`inner_join(orders, customers, by = join_by(customer_id))`'
+  correct: false
+  why: That gives orders with customer details, never customers without orders.
+explanation: |
+  Filtering joins (`semi_join`, `anti_join`) never add columns or duplicate rows: they only decide which
+  rows of the left table to keep.

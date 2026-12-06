@@ -1,0 +1,49 @@
+id: d5-translate-002
+title: Unknown destinations, in R
+language: r
+type: translate
+module: D5
+skills:
+- join.filtering
+- group.count
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- dplyr
+- readr
+- pandas
+datasets:
+- flights-sample
+from: python
+to: r
+prompt: |
+  Translate to dplyr with an anti join. `result` has one row per destination missing from `airports`, with
+  the number of flights `n`.
+source_setup: |
+  import pandas as pd
+  flights = pd.read_csv("/data/flights-sample/flights.csv")
+  airports = pd.read_csv("/data/flights-sample/airports.csv")
+setup: |
+  library(dplyr)
+  flights <- readr::read_csv("/data/flights-sample/flights.csv", show_col_types = FALSE)
+  airports <- readr::read_csv("/data/flights-sample/airports.csv", show_col_types = FALSE)
+source_code: |
+  missing = flights[~flights["dest"].isin(airports["faa"])]
+  result = missing.groupby("dest").size().reset_index(name="n")
+starter: |
+  result <- flights |> count(dest)
+solution: |
+  result <- flights |>
+    anti_join(airports, join_by(dest == faa)) |>
+    count(dest)
+compare:
+- name: result
+  options:
+    ignore_row_order: true
+hints:
+- '`anti_join(airports, join_by(dest == faa))` keeps flights with no matching airport.'
+explanation: |
+  pandas has no anti join function; `~isin()` plays that role for a single key. With several key columns,
+  use `merge(..., how="left", indicator=True)` and keep `_merge == "left_only"`.

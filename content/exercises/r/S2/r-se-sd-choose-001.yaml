@@ -1,0 +1,31 @@
+id: r-se-sd-choose-001
+title: Standard deviation or standard error?
+language: r
+type: choose
+module: S2
+skills:
+- stats.se
+tracks:
+- A
+- B
+difficulty: 1
+estimated_minutes: 2
+interview: true
+packages: []
+datasets: []
+prompt: |
+  A dashboard shows error bars around the mean basket value per country. The analyst wants the bars to
+  show how precisely each mean is known. What should they plot?
+choices:
+- text: The standard error (or a confidence interval) of each mean.
+  correct: true
+  why: Precision of an estimate is what the standard error measures, and it shrinks with more data.
+- text: The standard deviation of basket values in each country.
+  correct: false
+  why: That shows the spread of individual baskets; it does not shrink with more data.
+- text: The range from the smallest to the largest basket.
+  correct: false
+  why: The range grows with sample size and depends on single extreme values.
+explanation: |
+  Always say what error bars show in the caption. Bars of one standard deviation, one standard error or a
+  95% interval look identical and mean very different things.

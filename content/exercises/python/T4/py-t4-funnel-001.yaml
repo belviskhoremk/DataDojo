@@ -1,0 +1,57 @@
+id: py-t4-funnel-001
+title: A checkout funnel
+language: python
+type: write
+module: T4
+skills:
+- biz.funnels
+- group.count
+tracks:
+- B
+- D
+difficulty: 3
+estimated_minutes: 6
+packages:
+- numpy
+- pandas
+prompt: |
+  `events` has one row per (user, step) for steps `visit`, `product`, `cart`, `checkout`, `purchase`.
+  Build `funnel`: one row per step in that order (index `step`), with `users` (distinct users who reached
+  the step), `pct_prev` (share of the previous step's users, 1.0 for `visit`) and `pct_top` (share of
+  `visit` users).
+setup: |
+  import numpy as np
+  import pandas as pd
+  rng = np.random.default_rng(4)
+  steps = ["visit", "product", "cart", "checkout", "purchase"]
+  keep = [1.0, 0.55, 0.30, 0.62, 0.71]
+  rows = []
+  for u in range(5000):
+      for s, p in zip(steps, keep):
+          if rng.random() > p:
+              break
+          rows.append((u, s))
+  events = pd.DataFrame(rows, columns=["user_id", "step"]).sample(frac=1, random_state=1)
+starter: |
+  funnel = events["step"].value_counts().to_frame("users")
+solution: |
+  funnel = (events.groupby("step")["user_id"].nunique()
+            .reindex(steps).to_frame("users"))
+  funnel["pct_prev"] = funnel["users"] / funnel["users"].shift(1, fill_value=funnel["users"].iloc[0])
+  funnel["pct_top"] = funnel["users"] / funnel["users"].iloc[0]
+checks:
+- kind: compare_object
+  name: funnel
+  options:
+    tolerance: 1.0e-09
+    check_types: false
+hints:
+- '`.reindex(steps)` puts the steps in funnel order instead of alphabetical order.'
+- '`shift(1)` lines up each step with the previous one.'
+explanation: |
+  The steepest drop is between product page and cart (about 70% of product viewers never add to the cart), so that is a prime place for a design change, although checkout abandonment (about 30% leave) is the classic
+  place to look. Funnels counted per user need a time window and a rule for order (must `cart` come after
+  `product`?), or users who skip steps distort the shares.
+other_language:
+  r: |
+    funnel <- events |> summarise(users = n_distinct(user_id), .by = step) |> arrange(match(step, steps)) |> mutate(pct_prev = users / lag(users, default = first(users)), pct_top = users / first(users))

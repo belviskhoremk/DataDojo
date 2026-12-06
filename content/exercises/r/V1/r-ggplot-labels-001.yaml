@@ -1,0 +1,59 @@
+id: r-ggplot-labels-001
+title: A title that states the finding
+language: r
+type: write
+module: V1
+skills:
+- viz.labels
+- viz.themes
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 5
+packages:
+- ggplot2
+- readr
+- dplyr
+datasets:
+- bike-sharing
+prompt: |
+  Create `p`: a bar chart of the mean daily rentals (`cnt`) per weather situation (`weathersit`: 1 clear,
+  2 mist, 3 light rain or snow). Make `weathersit` a labelled factor, use `geom_col()`, and add a title
+  that states the finding, axis labels and `theme_minimal()`.
+setup: |
+  library(ggplot2)
+  library(dplyr)
+  day <- readr::read_csv("/data/bike-sharing/day.csv", show_col_types = FALSE)
+starter: |
+  p <- ggplot(day, aes(weathersit, cnt)) + geom_point()
+  p
+solution: |
+  by_weather <- day |>
+    mutate(weather = factor(weathersit, levels = 1:3, labels = c("Clear", "Mist", "Light rain or snow"))) |>
+    summarise(mean_cnt = mean(cnt), .by = weather)
+  p <- ggplot(by_weather, aes(weather, mean_cnt)) +
+    geom_col(fill = "grey40") +
+    labs(title = "Rentals fall by almost two thirds on rainy days",
+         x = NULL, y = "Mean rentals per day") +
+    theme_minimal()
+  p
+checks:
+- kind: plot
+  object: p
+  expect:
+    geoms:
+    - col
+    labels:
+    - title
+    - y
+hints:
+- Summarise first, then plot the summary with `geom_col()`.
+- '`factor(x, levels, labels)` replaces codes with readable names.'
+explanation: |
+  A title like "Rentals by weather" makes the reader do the work. "Rentals fall by almost two thirds on
+  rainy days" (about 1,800 versus 4,900 a day) tells them what to see. Codes like 1, 2, 3 should never reach
+  a reader's chart.
+other_language:
+  python: |
+    ax.set_title("Rentals fall by almost two thirds on rainy days")

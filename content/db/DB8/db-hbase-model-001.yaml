@@ -1,0 +1,31 @@
+id: db-hbase-model-001
+title: The coordinates of a cell
+type: choose
+language: sql
+module: DB8
+skills:
+- hbase.model
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+sources:
+  course:
+  - 'Chapter 4: Column-oriented, HBase'
+  docs:
+  - https://hbase.apache.org/book.html#datamodel
+prompt: |
+  Which tuple identifies exactly one value in HBase?
+choices:
+- text: (row key, column family, column qualifier, timestamp)
+  correct: true
+  why: A cell is addressed by row, family:qualifier and version.
+- text: (table, row number)
+  correct: false
+  why: HBase has no row numbers; rows are identified by key only.
+- text: (row key, column name), with the type declared in the schema
+  correct: false
+  why: Values are untyped bytes, and each cell can have several versions.
+explanation: |
+  HBase is a sparse, sorted, multidimensional map: row key, then family, then qualifier, then timestamp, to a
+  byte array. Missing cells take no space, which is why tables with millions of possible columns are fine.

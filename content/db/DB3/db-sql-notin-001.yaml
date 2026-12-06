@@ -1,0 +1,35 @@
+id: db-sql-notin-001
+title: The NOT IN trap
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.not_exists
+- rdb.null_logic
+difficulty: 4
+estimated_minutes: 6
+interview: true
+fixture: sql/shop.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Atlas Parts supplies no product, yet this query, meant to list suppliers without products, returns no rows.
+  Explain to yourself why, then fix it. Return `supplier_id` and `name`.
+starter: |
+  SELECT supplier_id, name
+  FROM supplier
+  WHERE supplier_id NOT IN (SELECT supplier_id FROM product);
+solution_sql: |
+  SELECT s.supplier_id, s.name
+  FROM supplier s
+  WHERE NOT EXISTS (SELECT 1 FROM product p WHERE p.supplier_id = s.supplier_id);
+hints:
+- Some products have a NULL supplier_id.
+- '`4 NOT IN (1, 2, NULL)` means `4 <> 1 AND 4 <> 2 AND 4 <> NULL`.'
+explanation: |
+  `x NOT IN (list)` expands to a conjunction of `<>` tests. If the list contains NULL, one of them is UNKNOWN,
+  so the whole condition is never TRUE and no row survives. NOT EXISTS does not have this problem. Adding
+  `WHERE supplier_id IS NOT NULL` inside the subquery also fixes NOT IN.
+pitfalls:
+- 'NOT IN with a subquery over a nullable column: correct today, silently empty the day a NULL arrives.'

@@ -1,0 +1,31 @@
+id: db-tx-isolation-002
+title: Which anomalies does an isolation level allow?
+type: choose
+language: sql
+module: DB4
+skills:
+- tx.isolation
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 3
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  According to the SQL standard, which anomaly is still possible at REPEATABLE READ but not at SERIALIZABLE?
+choices:
+- text: 'Phantom reads: a repeated query with a range condition sees new rows inserted by another transaction.'
+  correct: true
+  why: The standard's REPEATABLE READ protects rows already read, not ranges. (PostgreSQL's snapshot-based REPEATABLE READ
+    prevents phantoms too, but allows write skew.)
+- text: Dirty reads.
+  correct: false
+  why: Dirty reads are excluded from READ COMMITTED upwards.
+- text: Non-repeatable reads.
+  correct: false
+  why: That is exactly what REPEATABLE READ excludes.
+explanation: |
+  The standard defines levels by the anomalies they forbid: READ UNCOMMITTED (none), READ COMMITTED (dirty
+  reads), REPEATABLE READ (also non-repeatable reads), SERIALIZABLE (also phantoms, and in fact any
+  non-serializable outcome). Real systems implement them differently, so read your database's documentation.

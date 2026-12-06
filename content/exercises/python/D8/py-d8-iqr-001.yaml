@@ -1,0 +1,52 @@
+id: py-d8-iqr-001
+title: The IQR rule on delays
+language: python
+type: write
+module: D8
+skills:
+- clean.outliers
+- stats.descriptive
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 4
+packages:
+- pandas
+datasets:
+- flights-sample
+prompt: |
+  Apply the 1.5 × IQR rule to `dep_delay` (known values only). Store the upper fence in `upper` and the
+  share of flights above it in `share_high`.
+setup: |
+  import pandas as pd
+  flights = pd.read_csv("/data/flights-sample/flights.csv")
+starter: |
+  d = flights["dep_delay"].dropna()
+  upper = d.mean() + 2 * d.std()
+  share_high = (d > upper).mean()
+solution: |
+  d = flights["dep_delay"].dropna()
+  q1, q3 = d.quantile([0.25, 0.75])
+  upper = q3 + 1.5 * (q3 - q1)
+  share_high = (d > upper).mean()
+checks:
+- kind: compare_object
+  name: upper
+  options:
+    tolerance: 1.0e-09
+- kind: compare_object
+  name: share_high
+  options:
+    tolerance: 1.0e-09
+hints:
+- '`d.quantile([0.25, 0.75])` returns both quartiles.'
+explanation: |
+  The fence is 35 minutes, and about 13% of flights lie above it. These are not errors: delays have a
+  long right tail, and the late flights are exactly what an airline cares about. A rule like IQR flags
+  values for a look; it does not decide what to delete. Remove only values that are impossible (a
+  negative flight time) or demonstrably wrong.
+other_language:
+  r: |
+    q <- quantile(flights$dep_delay, c(0.25, 0.75), na.rm = TRUE)
+    upper <- q[2] + 1.5 * diff(q)

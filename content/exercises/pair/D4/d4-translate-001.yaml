@@ -1,0 +1,60 @@
+id: d4-translate-001
+title: Translate groupby and transform to dplyr
+language: r
+type: translate
+module: D4
+skills:
+- group.window
+- group.summarise
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 6
+packages:
+- pandas
+- dplyr
+- readr
+datasets:
+- penguins
+from: python
+to: r
+prompt: |
+  Translate the pandas code to dplyr so `result` has the same rows and values (row order may differ).
+source_setup: |
+  import pandas as pd
+  penguins = pd.read_csv("/data/penguins/penguins.csv")
+setup: |
+  library(dplyr)
+  penguins <- readr::read_csv("/data/penguins/penguins.csv", show_col_types = FALSE)
+source_code: |
+  p = penguins.dropna(subset=["body_mass_g"])
+  p = p.assign(z=(p["body_mass_g"] - p.groupby("species")["body_mass_g"].transform("mean"))
+                 / p.groupby("species")["body_mass_g"].transform("std"))
+  result = (p[p["z"].abs() > 2]
+            .groupby(["species", "sex"], dropna=False, as_index=False)
+            .agg(n=("z", "size"), mean_z=("z", "mean")))
+starter: |
+  result <- penguins
+solution: |
+  result <- penguins |>
+    filter(!is.na(body_mass_g)) |>
+    mutate(z = (body_mass_g - mean(body_mass_g)) / sd(body_mass_g), .by = species) |>
+    filter(abs(z) > 2) |>
+    summarise(n = n(), mean_z = mean(z), .by = c(species, sex))
+compare:
+- name: result
+  options:
+    ignore_row_order: true
+    tolerance: 1.0e-09
+hints:
+- '`transform("mean")` is a grouped `mutate()`.'
+- '`dropna=False` keeps missing `sex` as its own group, which dplyr does by default.'
+explanation: |
+  Standardising within groups is a grouped mutate; the outlier summary is a grouped summarise. Both
+  pandas `std` and R `sd` use n - 1. pandas drops NaN group keys unless `dropna=False`; dplyr keeps them.
+other_language:
+  python: |
+    p.assign(z=p.groupby("species")["body_mass_g"].transform(lambda s: (s - s.mean()) / s.std()))
+pitfalls:
+- Forgetting `dropna=False` in pandas silently loses the group of birds with unknown sex.

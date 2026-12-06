@@ -1,0 +1,39 @@
+id: r-s2-margin-n-001
+title: Sample size for a poll
+language: r
+type: write
+module: S2
+skills:
+- stats.se
+- stats.sampling
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 3
+interview: true
+packages: []
+prompt: |
+  How many respondents does a poll need for a 95% margin of error of at most 3 percentage points on a
+  proportion, in the worst case p = 0.5? Use `qnorm()` for the critical value and store the whole
+  number in `n_needed`.
+starter: |
+  n_needed <- NA
+solution: |
+  z <- qnorm(0.975)
+  n_needed <- ceiling(z^2 * 0.5 * 0.5 / 0.03^2)
+checks:
+- kind: compare_object
+  name: n_needed
+  hint: Solve z * sqrt(p(1 - p) / n) = 0.03 for n, with z = qnorm(0.975), and round up.
+hints:
+- The margin is z * sqrt(p(1 - p) / n). Solve for n.
+- p = 0.5 maximises p(1 - p), so it is the safe choice when p is unknown.
+explanation: |
+  1,068 respondents, regardless of the population size, which is why national polls use about 1,000
+  people. Halving the margin to 1.5 points needs four times as many. This ignores non-response and
+  design effects, which usually matter more.
+other_language:
+  python: |
+    from scipy import stats
+    n_needed = math.ceil(stats.norm.ppf(0.975) ** 2 * 0.25 / 0.03 ** 2)

@@ -1,0 +1,44 @@
+id: db-pregel-followers-001
+title: Follower counts with a combiner
+type: db
+sandbox: pregel
+language: python
+module: DB10
+skills:
+- pregel.combiners
+difficulty: 2
+estimated_minutes: 5
+fixture: pregel/follows.json
+sources:
+  course:
+  - 'Chapter 5-2: Pregel'
+prompt: |
+  Count each account's followers (edge u to v means u follows v). The program is correct but delivers 58
+  messages. Add a combiner so that at most 24 are delivered.
+starter_python: |
+  def compute(vertex, messages, superstep):
+      if superstep == 0:
+          vertex.value = 0
+          vertex.send_to_neighbors(1)
+      else:
+          vertex.value = sum(messages)
+      vertex.vote_to_halt()
+solution_python: |
+  def compute(vertex, messages, superstep):
+      if superstep == 0:
+          vertex.value = 0
+          vertex.send_to_neighbors(1)
+      else:
+          vertex.value = sum(messages)
+      vertex.vote_to_halt()
+
+  def combiner(a, b):
+      return a + b
+checks:
+- kind: pregel_result
+- kind: pregel_messages_max
+  value: 24
+explanation: |
+  The popular accounts receive one message per follower; a sum combiner merges all messages from one worker to one
+  target into a single number. In real social graphs, where some accounts have millions of followers, combiners
+  are what keep the message volume bounded.

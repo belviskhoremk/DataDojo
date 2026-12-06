@@ -1,0 +1,30 @@
+id: py-s5-baseline-choose-001
+title: 97% accuracy
+language: python
+type: choose
+module: S5
+skills:
+- ml.metrics
+tracks:
+- B
+- C
+difficulty: 1
+estimated_minutes: 1
+interview: true
+packages: []
+prompt: |
+  A model that predicts which customers will churn next month reaches 97% accuracy. 3% of customers
+  churn. What do you ask first?
+choices:
+- text: What is its recall on churners, and does it beat predicting "no churn" for everyone (also 97%)?
+  correct: true
+  why: With a 3% base rate, the trivial model already scores 97% accuracy.
+- text: Which algorithm was used?
+  correct: false
+  why: The algorithm does not matter until the evaluation is meaningful.
+- text: Nothing; 97% is excellent.
+  correct: false
+  why: Accuracy is dominated by the majority class here.
+explanation: |
+  Always compare with a baseline (majority class, last value, simple rule). For rare positives, report
+  recall and precision, the precision-recall curve, or the expected cost at a chosen threshold.

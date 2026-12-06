@@ -1,0 +1,34 @@
+id: db-mongo-insert-001
+title: Add two drivers in one call
+type: db
+sandbox: mongo
+module: DB6
+skills:
+- mongo.crud
+difficulty: 1
+estimated_minutes: 3
+fixture: mongo/rides.json
+sources:
+  course:
+  - 'Chapter 2: MongoDB'
+prompt: |
+  Insert two drivers into `drivers` in a single statement:
+  `{ _id: "d09", name: "Afi Ganyo", city: "Kara", active: true }` and
+  `{ _id: "d10", name: "Selom Adzo", city: "Lomé", active: true, languages: ["fr", "ee"] }`.
+  (The second has a field the first lacks: that is allowed.)
+starter: |
+  db.drivers.insertOne({ _id: "d09", name: "Afi Ganyo", city: "Kara", active: true })
+solution: |
+  db.drivers.insertMany([
+    { _id: "d09", name: "Afi Ganyo", city: "Kara", active: true },
+    { _id: "d10", name: "Selom Adzo", city: "Lomé", active: true, languages: ["fr", "ee"] }
+  ])
+checks:
+- kind: mongo_state
+  collection: drivers
+- kind: code_uses
+  pattern: insertMany
+  message: Use one insertMany call.
+explanation: |
+  `insertMany` sends a batch in one round trip. Documents of a collection need not share fields; the
+  application, or an optional JSON Schema validator, decides what is required.

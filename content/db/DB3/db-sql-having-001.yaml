@@ -1,0 +1,35 @@
+id: db-sql-having-001
+title: Customers who spent more than 200
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.aggregation
+- sql.multi_joins
+difficulty: 3
+estimated_minutes: 6
+fixture: sql/shop.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  Considering only **delivered** orders, return `customer_id`, `name` and `spent` (sum of quantity times unit
+  price) for customers who spent more than 200 in total.
+starter: ''
+solution_sql: |
+  SELECT c.customer_id, c.name, SUM(ol.quantity * ol.unit_price) AS spent
+  FROM customer c
+  JOIN orders o ON o.customer_id = c.customer_id
+  JOIN order_line ol ON ol.order_id = o.order_id
+  WHERE o.status = 'delivered'
+  GROUP BY c.customer_id, c.name
+  HAVING SUM(ol.quantity * ol.unit_price) > 200;
+hints:
+- Filter orders with WHERE, filter groups with HAVING.
+- 'Three tables: customer, orders, order_line.'
+explanation: |
+  WHERE runs before grouping and removes non-delivered orders; HAVING runs after grouping and removes customers
+  whose total is too small. Putting the status filter in HAVING would not even be valid, since `status` is
+  neither grouped nor aggregated.
+pitfalls:
+- 'Using the alias `spent` in HAVING: standard SQL evaluates HAVING before SELECT names exist (PostgreSQL rejects it).'

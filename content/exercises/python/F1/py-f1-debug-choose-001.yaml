@@ -1,0 +1,37 @@
+id: py-f1-debug-choose-001
+title: Read the last line of the traceback
+language: python
+type: choose
+module: F1
+skills:
+- f1.debugging
+tracks:
+- A
+difficulty: 1
+estimated_minutes: 2
+packages: []
+prompt: |
+  This error appears when you run a cleaning script:
+
+  ```
+  Traceback (most recent call last):
+    File "clean.py", line 12, in <module>
+      df["mass_kg"] = df["body_mass"] / 1000
+    ...
+  KeyError: 'body_mass'
+  ```
+
+  What do you do first?
+choices:
+- text: Check the column names with `df.columns`; the column is probably called something else (here `body_mass_g`).
+  correct: true
+  why: A KeyError on a data frame means the label does not exist; the last line names the missing key.
+- text: Reinstall pandas, since the error comes from inside the library.
+  correct: false
+  why: The library is fine; the traceback goes into pandas only because your code asked it for a missing column.
+- text: Wrap the line in try/except so the script continues.
+  correct: false
+  why: That hides the bug and produces a data frame without the column.
+explanation: |
+  Read a traceback from the bottom: the last line says what went wrong, and the lowest frame in your own
+  file says where. The frames inside libraries are usually just the path your call took.

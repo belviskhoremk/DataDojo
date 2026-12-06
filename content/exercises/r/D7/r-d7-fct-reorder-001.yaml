@@ -1,0 +1,52 @@
+id: r-d7-fct-reorder-001
+title: Order destinations by their typical delay
+language: r
+type: write
+module: D7
+skills:
+- cat.factors
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 5
+packages:
+- dplyr
+- readr
+- forcats
+datasets:
+- flights-sample
+prompt: |
+  Keep flights to destinations with at least 500 flights and a known `arr_delay`. Store them in `busy`
+  with `dest` turned into a factor whose levels are ordered by the **median** arrival delay, lowest first.
+setup: |
+  library(dplyr)
+  library(forcats)
+  flights <- readr::read_csv("/data/flights-sample/flights.csv", show_col_types = FALSE)
+starter: |
+  busy <- flights |>
+    filter(!is.na(arr_delay)) |>
+    mutate(dest = factor(dest))
+solution: |
+  busy <- flights |>
+    filter(!is.na(arr_delay)) |>
+    filter(n() >= 500, .by = dest) |>
+    mutate(dest = fct_reorder(dest, arr_delay, .fun = median))
+checks:
+- kind: custom
+  name: levels ordered by median delay
+  code: |
+    b <- user$busy
+    ok <- is.data.frame(b) && is.factor(b$dest)
+    passed <- ok && identical(levels(droplevels(b$dest)), levels(droplevels(sol$busy$dest))) && nrow(b) == nrow(sol$busy)
+    message <- if (passed) "Levels follow the median delay." else if (!ok) "`dest` should be a factor." else if (nrow(b) != nrow(sol$busy)) paste0("`busy` has ", nrow(b), " rows, expected ", nrow(sol$busy), ". Keep destinations with at least 500 flights with a known arr_delay.") else "Order the levels with `fct_reorder(dest, arr_delay, .fun = median)`."
+hints:
+- '`filter(n() >= 500, .by = dest)` keeps whole groups.'
+- '`fct_reorder(f, x, .fun = median)` sorts levels by a summary of `x` within each level.'
+explanation: |
+  Factor level order is what ggplot uses for the axis, so reordering is how you get a sorted chart without
+  sorting the data. The median is the better summary here: a few flights hours late pull the mean of a
+  destination up, while the median describes the typical passenger.
+other_language:
+  python: |
+    order = busy.groupby("dest")["arr_delay"].median().sort_values().index
+    busy["dest"] = pd.Categorical(busy["dest"], categories=order, ordered=True)

@@ -1,0 +1,48 @@
+id: py-t2-forking-001
+title: Twenty tests on pure noise
+language: python
+type: write
+module: T2
+skills:
+- trap.phacking
+- stats.multiple
+tracks:
+- B
+- C
+difficulty: 3
+estimated_minutes: 6
+interview: true
+packages:
+- numpy
+- scipy
+prompt: |
+  Simulate 2,000 "studies". In each, an analyst compares two groups of 30 on 20 unrelated outcomes, all pure
+  noise, with a t-test per outcome, and reports success if **any** p-value is below 0.05. Store the share of
+  studies reporting success in `share_success`. Use the generator `rng` as given.
+setup: |
+  import numpy as np
+  from scipy import stats
+  rng = np.random.default_rng(5)
+starter: |
+  share_success = 0.05
+solution: |
+  a = rng.normal(size=(2000, 20, 30))
+  b = rng.normal(size=(2000, 20, 30))
+  p = stats.ttest_ind(a, b, axis=2).pvalue
+  share_success = (p < 0.05).any(axis=1).mean()
+checks:
+- kind: value_range
+  name: share_success
+  min: 0.6
+  max: 0.68
+  hint: 'Each study is a success if any of its 20 p-values is below 0.05: `(p < 0.05).any(axis=1)`.'
+hints:
+- Draw all data at once with shape (studies, outcomes, people) and test along the last axis.
+explanation: |
+  About 64% of studies find "something", matching 1 − 0.95²⁰. Trying many outcomes, subgroups, cut-offs or
+  model variants and reporting the one that works is p-hacking, even when nobody intends it (the garden
+  of forking paths). Remedies: pre-register the main outcome and analysis, correct for multiple
+  comparisons, and report everything that was tried.
+other_language:
+  r: |
+    mean(replicate(2000, any(replicate(20, t.test(rnorm(30), rnorm(30))$p.value) < 0.05)))

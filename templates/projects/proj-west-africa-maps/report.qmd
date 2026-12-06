@@ -1,0 +1,40 @@
+---
+title: "Electricity and child survival across West Africa"
+format:
+  html:
+    embed-resources: true
+execute:
+  echo: false
+  warning: false
+---
+
+```{r}
+#| include: false
+library(dplyr)
+library(ggplot2)
+for (f in list.files("R", pattern = "\\.R$", full.names = TRUE)) source(f)
+wdi <- read_wdi("data/raw/indicators_long.csv")
+```
+
+## Summary
+
+<!-- Lead with the finding for the NGO's website and donors. -->
+
+## Who has data, and from when
+
+## Maps
+
+<!-- Two maps in an equal-area projection; titles state the finding; credits in the caption. -->
+
+## The regional picture
+
+The population-weighted share of people with electricity in 2023 was
+`{r} round(weighted_regional(wdi, "EG.ELC.ACCS.ZS", 2023), 1)`%.
+
+## What the map hides
+
+<!-- A companion dot plot or table. -->
+
+## Notes on choices
+
+Data: The World Bank, World Development Indicators (CC BY 4.0). Boundaries: Natural Earth (public domain).

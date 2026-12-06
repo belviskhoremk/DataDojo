@@ -1,0 +1,44 @@
+id: r-v5-missing-pattern-001
+title: Missing values come in patterns
+language: r
+type: write
+module: V5
+skills:
+- viz.eda_missing
+- clean.na_semantics
+tracks:
+- A
+- B
+- C
+difficulty: 3
+estimated_minutes: 5
+packages:
+- dplyr
+- readr
+datasets:
+- flights-sample
+prompt: |
+  Count the combinations of missingness of `dep_time` and `arr_delay`: store `patterns` with columns
+  `dep_missing`, `arr_missing` (logicals) and `n`, one row per combination that occurs.
+setup: |
+  library(dplyr)
+  flights <- readr::read_csv("/data/flights-sample/flights.csv", show_col_types = FALSE)
+starter: |
+  patterns <- flights |> summarise(n = sum(is.na(arr_delay)))
+solution: |
+  patterns <- flights |> count(dep_missing = is.na(dep_time), arr_missing = is.na(arr_delay))
+checks:
+- kind: compare_object
+  name: patterns
+  options:
+    ignore_row_order: true
+hints:
+- '`count()` accepts expressions: `count(a = is.na(x), b = is.na(y))`.'
+explanation: |
+  Three patterns, not four: a missing departure always comes with a missing arrival delay (cancelled
+  flights), while some flights have a departure but no arrival delay (diverted). There is no flight with
+  an arrival delay and no departure. Plotting or tabulating combinations of missingness reveals these
+  mechanisms; per-column counts cannot.
+other_language:
+  python: |
+    patterns = flights.assign(dep_missing=flights["dep_time"].isna(), arr_missing=flights["arr_delay"].isna()).value_counts(["dep_missing", "arr_missing"])

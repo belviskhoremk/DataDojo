@@ -1,0 +1,39 @@
+id: db-mongo-agg-003
+title: Average rating per driver
+type: db
+sandbox: mongo
+module: DB6
+skills:
+- mongo.aggregation
+- mongo.model
+difficulty: 3
+estimated_minutes: 6
+fixture: mongo/rides.json
+sources:
+  course:
+  - 'Chapter 2: MongoDB'
+  docs:
+  - https://www.mongodb.com/docs/manual/reference/operator/aggregation/avg/
+prompt: |
+  For each driver, compute the average rating over the trips that have a rating, and how many ratings that is.
+  Output `{ _id: <driver_id>, avg_rating: <average>, ratings: <count> }`, one per driver with at least one rating.
+  Do not round.
+starter: |
+  db.trips.aggregate([
+    { $group: { _id: "$driver_id", avg_rating: { $avg: "$rating" }, ratings: { $sum: 1 } } }
+  ])
+solution: |
+  db.trips.aggregate([
+    { $match: { rating: { $exists: true } } },
+    { $group: { _id: "$driver_id", avg_rating: { $avg: "$rating" }, ratings: { $sum: 1 } } }
+  ])
+checks:
+- kind: mongo_result
+hints:
+- '`$avg` already skips documents without the field. Does `$sum: 1`?'
+explanation: |
+  `$avg` ignores missing and non-numeric values, so the average is right even without a filter, but `$sum: 1`
+  counts every trip, including cancelled and unrated ones. Filtering first makes both accumulators see the same
+  documents.
+pitfalls:
+- Two accumulators in one `$group` may silently look at different sets of documents.

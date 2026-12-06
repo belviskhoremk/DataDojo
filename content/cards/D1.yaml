@@ -1,0 +1,130 @@
+module: D1
+cards:
+- id: card-d1-csv-types
+  front: Why declare column types when reading a CSV?
+  back: Type guessing can turn IDs with leading zeros into numbers and a single odd value into text. Declared types make the
+    import stable when next month's file differs.
+  code_r: read_csv(path, col_types = cols(id = col_character()))
+  code_python: 'pd.read_csv(path, dtype={"id": str})'
+  skills:
+  - import.csv
+  tracks:
+  - A
+- id: card-d1-na-strings
+  front: How do you tell the reader that `-` or `n/a` mean missing?
+  back: Pass them as missing-value markers at import time, so they never enter the data as text.
+  code_r: read_csv(path, na = c("", "NA", "-"))
+  code_python: pd.read_csv(path, na_values=["-", "n/a"])
+  skills:
+  - import.options
+  tracks:
+  - A
+- id: card-d1-locale
+  front: A file uses `;` separators and decimal commas. What do you change?
+  back: The delimiter and the decimal mark (the locale). Also give an explicit date format if dates are day first.
+  code_r: read_delim(path, ";", locale = locale(decimal_mark = ","))
+  code_python: pd.read_csv(path, sep=";", decimal=",")
+  skills:
+  - import.options
+  tracks:
+  - A
+- id: card-d1-encoding
+  front: Text shows `LomÃ©` instead of `Lomé`. What happened?
+  back: UTF-8 bytes were decoded as Latin-1 (mojibake). Read the file with the encoding it was written in.
+  code_r: read_csv(path, locale = locale(encoding = "UTF-8"))
+  code_python: pd.read_csv(path, encoding="utf-8")
+  skills:
+  - import.encodings
+  tracks:
+  - A
+- id: card-d1-json-flatten
+  front: What do `unnest_wider()` and `unnest_longer()` do?
+  back: Wider turns named fields of a list column into columns; longer turns elements of a list column into rows. Alternate
+    them until the data are flat.
+  code_python: pd.json_normalize(records, record_path="items", meta=["id"])
+  skills:
+  - import.json
+  tracks:
+  - A
+  - B
+- id: card-d1-parquet
+  front: Name three advantages of Parquet over CSV.
+  back: Types are stored in the file, it is compressed, and you can read only the columns you need (columnar layout).
+  skills:
+  - import.parquet
+  tracks:
+  - B
+  - D
+- id: card-d1-api-raw
+  front: Why save raw API responses to disk before parsing?
+  back: 'Raw files are a reproducible snapshot: the script can resume after failures, never downloads twice, and parsing can
+    be rerun without hitting the server.'
+  skills:
+  - import.api
+  tracks:
+  - B
+  - D
+- id: card-d1-usecols
+  front: How do you read only some columns of a big CSV?
+  back: Select them at read time, so the rest are never parsed or held in memory.
+  code_r: read_csv(path, col_select = c(a, b))
+  code_python: pd.read_csv(path, usecols=["a", "b"])
+  skills:
+  - import.csv
+  - import.options
+  tracks:
+  - A
+- id: card-d1-parse-dates
+  front: Why parse dates when reading instead of later?
+  back: One place declares the type; date arithmetic, `.dt` and sorting then work, and a format change fails loudly.
+  code_r: read_csv(path, col_types = cols(day = col_date("%d/%m/%Y")))
+  code_python: pd.read_csv(path, parse_dates=["day"], date_format="%d/%m/%Y")
+  skills:
+  - import.options
+  tracks:
+  - A
+- id: card-d1-excel-range
+  front: How do you read a table that sits in the middle of a sheet?
+  back: Name the sheet and the cell range; never rely on the defaults, which start at A1 of the first sheet.
+  code_r: read_excel(path, sheet = "2023", range = "B6:H40")
+  code_python: pd.read_excel(path, sheet_name="2023", usecols="B:H", skiprows=5, nrows=34)
+  skills:
+  - import.excel
+  tracks:
+  - A
+- id: card-d1-all-sheets
+  front: How do you stack every sheet of a workbook with its name as a column?
+  back: Read all sheets into a named collection, then bind with an id column.
+  code_r: excel_sheets(p) |> set_names() |> map(\(s) read_excel(p, sheet = s)) |> list_rbind(names_to = "sheet")
+  code_python: pd.concat(pd.read_excel(p, sheet_name=None), names=["sheet", "row"]).reset_index("sheet")
+  skills:
+  - import.excel
+  tracks:
+  - A
+- id: card-d1-parquet-vs-csv
+  front: Two reasons to store analysis data as Parquet rather than CSV?
+  back: It keeps column types (including factor levels and dates), and it is columnar and compressed, so reading a few columns
+    is fast.
+  code_python: pd.read_parquet(path, columns=["a", "b"])
+  skills:
+  - import.parquet
+  tracks:
+  - A
+- id: card-d1-json-records
+  front: '`fromJSON()` versus `read_json()` in jsonlite?'
+  back: '`fromJSON()` simplifies arrays of records into data frames; `read_json()` keeps nested lists for irregular data.'
+  code_r: fromJSON(path) |> as_tibble()
+  code_python: pd.json_normalize(json.load(open(path)), record_path="items", meta=["id"])
+  skills:
+  - import.json
+  tracks:
+  - A
+- id: card-d1-pagination
+  front: How do you collect a paginated API?
+  back: Loop while there is a next page, append each page's records to a list, build the table once at the end, and keep the
+    raw responses.
+  code_python: 'while url: page = get(url); rows += page["results"]; url = page["next"]'
+  skills:
+  - import.api
+  tracks:
+  - A

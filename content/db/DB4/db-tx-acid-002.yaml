@@ -1,0 +1,30 @@
+id: db-tx-acid-002
+title: When is a commit durable?
+type: choose
+language: sql
+module: DB4
+skills:
+- tx.acid
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 3
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  At which moment can the database tell the client that a COMMIT succeeded, under default durability settings?
+choices:
+- text: When the commit record of the write-ahead log has been flushed to stable storage.
+  correct: true
+  why: Data pages can be written later; after a crash, redo from the log restores them.
+- text: When every modified data page has been written to disk.
+  correct: false
+  why: That would make commits slow; the log makes it unnecessary.
+- text: As soon as the changes are in memory.
+  correct: false
+  why: 'A crash would then lose committed work: no durability.'
+explanation: |
+  Sequential log writes are cheap compared with random page writes, which is why the WAL design gives both speed
+  and durability. Settings like PostgreSQL's `synchronous_commit = off` trade a small window of durability for
+  speed.

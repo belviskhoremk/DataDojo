@@ -1,0 +1,74 @@
+id: py-s5-columntransformer-001
+title: Numbers and categories in one pipeline
+language: python
+type: write
+module: S5
+skills:
+- ml.pipelines
+tracks:
+- B
+- C
+- D
+difficulty: 3
+estimated_minutes: 6
+packages:
+- pandas
+- scikit-learn
+datasets:
+- heart-disease
+prompt: |
+  Build `pipe`: a `ColumnTransformer` named `"prep"` that scales `num_cols` with `StandardScaler` and
+  one-hot encodes `cat_cols` (`handle_unknown="ignore"`), passing the remaining columns through,
+  followed by `LogisticRegression(max_iter=1000)` named `"clf"`. Store its 5-fold cross-validated
+  accuracy (using `cv`) in `cv_acc`.
+setup: |
+  import pandas as pd
+  from sklearn.compose import ColumnTransformer
+  from sklearn.linear_model import LogisticRegression
+  from sklearn.model_selection import StratifiedKFold, cross_val_score
+  from sklearn.pipeline import Pipeline
+  from sklearn.preprocessing import OneHotEncoder, StandardScaler
+  heart = pd.read_csv("/data/heart-disease/cleveland.csv").dropna()
+  X = heart.drop(columns=["num", "disease"])
+  y = heart["disease"]
+  num_cols = ["age", "trestbps", "chol", "thalach", "oldpeak"]
+  cat_cols = ["cp", "thal", "slope", "restecg"]
+  cv = StratifiedKFold(5, shuffle=True, random_state=0)
+starter: |
+  pipe = Pipeline([("clf", LogisticRegression(max_iter=1000))])
+  cv_acc = None
+solution: |
+  prep = ColumnTransformer(
+      [("num", StandardScaler(), num_cols), ("cat", OneHotEncoder(handle_unknown="ignore"), cat_cols)],
+      remainder="passthrough",
+  )
+  pipe = Pipeline([("prep", prep), ("clf", LogisticRegression(max_iter=1000))])
+  cv_acc = cross_val_score(pipe, X, y, cv=cv).mean()
+checks:
+- kind: custom
+  name: pipeline structure
+  code: |
+    from sklearn.compose import ColumnTransformer
+    p = getattr(user, "pipe", None)
+    steps = dict(p.steps) if p is not None and hasattr(p, "steps") else {}
+    ok = isinstance(steps.get("prep"), ColumnTransformer)
+    names = [t[0] for t in steps["prep"].transformers] if ok else []
+    passed = ok and len(names) >= 2
+    message = "A ColumnTransformer feeds the classifier." if passed else "Put a ColumnTransformer named 'prep' before the classifier, with one transformer for numeric and one for categorical columns."
+- kind: value_range
+  name: cv_acc
+  min: 0.82
+  max: 0.87
+hints:
+- '`ColumnTransformer([(name, transformer, columns), ...], remainder="passthrough")`.'
+- '`cp`, `thal`, `slope` and `restecg` are codes, not quantities: one-hot encode them.'
+explanation: |
+  About 0.845. Treating codes like chest-pain type
+  (1 to 4) as numbers imposes a fake order and spacing; one-hot encoding lets each level have its own
+  effect. Keeping all preprocessing in one pipeline means cross-validation refits it in every fold, so
+  nothing learned from validation rows leaks into training.
+other_language:
+  r: |
+    rec <- recipes::recipe(disease ~ ., data = train) |>
+      recipes::step_normalize(recipes::all_numeric_predictors()) |>
+      recipes::step_dummy(cp, thal, slope, restecg)

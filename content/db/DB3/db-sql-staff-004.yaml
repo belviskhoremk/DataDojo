@@ -1,0 +1,29 @@
+id: db-sql-staff-004
+title: Department headcount and pay
+type: db
+sandbox: sql
+module: DB3
+skills:
+- sql.aggregation
+- sql.multi_joins
+difficulty: 3
+estimated_minutes: 5
+fixture: sql/staff.sql
+sources:
+  course:
+  - 'Chapter 0: Intro to RDBMS'
+prompt: |
+  For every department, including those without employees, return `department` (name), `headcount` and
+  `avg_salary` rounded to 0 decimals (NULL when there is nobody). Order by `department`.
+starter: ''
+solution_sql: |
+  SELECT d.name AS department, COUNT(e.emp_id) AS headcount, ROUND(AVG(e.salary), 0) AS avg_salary
+  FROM department d
+  LEFT JOIN employee e ON e.dept_id = d.dept_id
+  GROUP BY d.dept_id, d.name
+  ORDER BY d.name;
+hints:
+- Departments without employees need an outer join.
+explanation: |
+  AVG over no values is NULL, not 0: an empty department has no average salary. That is usually what a report
+  should show; use COALESCE only if the reader really expects a number.

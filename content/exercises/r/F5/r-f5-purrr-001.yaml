@@ -1,0 +1,43 @@
+id: r-f5-purrr-001
+title: One median per species with map_dbl
+language: r
+type: write
+module: F5
+skills:
+- fn.purrr
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- readr
+- purrr
+datasets:
+- penguins
+prompt: |
+  Split the penguins by species into a list of data frames, then use `purrr::map_dbl()` to store in
+  `med_mass` a named numeric vector of the median body mass of each species (ignoring missing values).
+setup: |
+  penguins <- readr::read_csv("/data/penguins/penguins.csv", show_col_types = FALSE)
+starter: |
+  library(purrr)
+  med_mass <- NULL
+solution: |
+  library(purrr)
+  by_species <- split(penguins, penguins$species)
+  med_mass <- map_dbl(by_species, \(d) median(d$body_mass_g, na.rm = TRUE))
+checks:
+- kind: compare_object
+  name: med_mass
+  options:
+    tolerance: 1.0e-09
+hints:
+- '`split(df, df$species)` returns a named list of data frames.'
+- '`map_dbl(list, \(d) ...)` returns a named double vector.'
+explanation: |
+  `map_dbl()` is `map()` with a promise: every result is one number, and you get a numeric vector back
+  (an error otherwise). `split()` then `map()` is the list-based version of `group_by()` then
+  `summarise()`, useful when each group needs something summarise cannot do, like fitting a model.
+other_language:
+  python: |
+    med_mass = penguins.groupby("species")["body_mass_g"].median()

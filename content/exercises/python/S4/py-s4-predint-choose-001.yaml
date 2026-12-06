@@ -1,0 +1,34 @@
+id: py-s4-predint-choose-001
+title: Interval for one new day
+language: python
+type: choose
+module: S4
+skills:
+- model.linear
+- model.interpret
+tracks:
+- A
+- B
+- D
+difficulty: 3
+estimated_minutes: 2
+interview: true
+packages: []
+prompt: |
+  The operations manager asks: "How many bikes will be rented tomorrow, given the forecast?" From a
+  regression you can give a confidence interval for the mean or a prediction interval. Which one, and
+  why?
+choices:
+- text: The prediction interval, because it covers one day's count, including that day's own noise around the mean.
+  correct: true
+  why: Tomorrow is a single outcome; the confidence interval only covers the uncertainty about the average.
+- text: The confidence interval, because it is narrower and therefore more useful.
+  correct: false
+  why: Narrower but answering a different question; actual counts will fall outside it most of the time.
+- text: They are the same with enough data.
+  correct: false
+  why: The confidence interval shrinks to zero width with more data; the prediction interval never gets narrower than the
+    residual noise.
+explanation: |
+  In statsmodels, `get_prediction(new).summary_frame()` gives both: `mean_ci_*` and `obs_ci_*`. In R,
+  `predict(m, new, interval = "prediction")`. Plan staffing on the prediction interval.

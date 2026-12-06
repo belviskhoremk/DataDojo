@@ -1,0 +1,32 @@
+id: db-arch-design-001
+title: Cache in front of the database
+type: choose
+language: sql
+module: DB12
+skills:
+- arch.design
+- redis.patterns
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 4
+sources:
+  course:
+  - 'Chapter 3: Redis'
+prompt: |
+  The product page reads from PostgreSQL and takes 80 ms; 95% of requests are for the same 1% of products. What
+  is the simplest design that cuts latency for most users?
+choices:
+- text: A cache-aside Redis layer with a TTL, invalidated when a product changes.
+  correct: true
+  why: The hot 1% fits in memory and most requests become cache hits.
+- text: Shard PostgreSQL across 8 servers.
+  correct: false
+  why: Sharding helps with data size and write load, not repeated reads of the same rows.
+- text: Move products to MongoDB.
+  correct: false
+  why: The store is not the problem; the repeated work is.
+explanation: |
+  Skewed read workloads are where caches shine. Measure the hit rate, and plan for a cold cache after a restart
+  (warm it, or limit the load on the database while it fills).

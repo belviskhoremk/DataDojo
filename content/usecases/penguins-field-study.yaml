@@ -1,0 +1,19 @@
+id: penguins-field-study
+title: A field report on Antarctic penguins
+story: |
+  A field team measured penguins on three islands of the Palmer Archipelago. Before the next season, the
+  station lead wants a short report: how do the three species differ, is the dataset complete enough to
+  plan the next measurements, and which measurements best tell the species apart?
+stakeholder: Station lead of a long-term ecological research programme
+decision: Which measurements to keep, and where to send next season's sampling effort.
+questions:
+  - How many birds of each species were measured on each island, and how much is missing?
+  - How do body mass and bill shape differ between species and sexes?
+  - Which two measurements separate the species most clearly?
+  - Why does the relationship between bill length and depth change sign when you split by species?
+datasets: [penguins]
+license_notes: CC0 1.0 (palmerpenguins data by Horst, Hill and Gorman; original data by Gorman, Williams and Fraser, Palmer Station LTER).
+skills: [transform.filter, group.summarise, clean.na_semantics, viz.facets, trap.simpson]
+tracks: [A, B]
+labs: [lab-penguins-field-report, lab-penguins-clusters]
+projects: []

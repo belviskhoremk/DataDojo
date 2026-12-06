@@ -1,0 +1,54 @@
+id: py-s3-power-sim-001
+title: Power by simulation
+language: python
+type: write
+module: S3
+skills:
+- stats.power
+- stats.simulation
+tracks:
+- A
+- B
+- C
+difficulty: 3
+estimated_minutes: 5
+interview: true
+packages:
+- numpy
+- scipy
+prompt: |
+  Estimate the power of a two-sample t-test (`scipy.stats.ttest_ind`, alpha 0.05) with 30 observations
+  per group when the true difference is half a standard deviation. Simulate 2,000 experiments with
+  `rng = np.random.default_rng(1)`, groups drawn from N(0, 1) and N(0.5, 1). Store the share of
+  experiments with p < 0.05 in `power`.
+starter: |
+  import numpy as np
+  from scipy import stats
+  rng = np.random.default_rng(1)
+  power = None
+solution: |
+  import numpy as np
+  from scipy import stats
+  rng = np.random.default_rng(1)
+  pvals = np.array([
+      stats.ttest_ind(rng.normal(0, 1, 30), rng.normal(0.5, 1, 30)).pvalue
+      for _ in range(2000)
+  ])
+  power = np.mean(pvals < 0.05)
+checks:
+- kind: value_range
+  name: power
+  min: 0.44
+  max: 0.52
+  hint: The analytical power is 0.48. Draw both groups inside each simulated experiment.
+hints:
+- 'One experiment: draw two groups, run the test, keep the p-value.'
+- Power is the share of experiments that reject the null when the effect is real.
+explanation: |
+  Only 48%: a real, medium-sized effect is missed more often than found with 30 per group. Simulation
+  generalises to designs with no formula (unequal groups, skewed data, clustered users): simulate the
+  experiment you will run, with the effect you hope to detect.
+other_language:
+  r: |
+    set.seed(1)
+    power <- mean(replicate(2000, t.test(rnorm(30), rnorm(30, 0.5), var.equal = TRUE)$p.value < 0.05))

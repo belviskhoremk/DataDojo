@@ -1,0 +1,46 @@
+id: proj-sms-spam-filter
+title: A spam filter that protects real messages
+usecase: sms-spam
+language: python
+tracks: [A, C]
+modules: [S8, S5, T6, T7]
+skills: [text.tfidf, text.classify, ml.pipelines, ml.metrics, ml.leakage, eng.tests]
+estimated_hours: 9
+requires: [python, uv, quarto]
+summary: |
+  Build an SMS spam classifier whose decision threshold reflects the product owner's costs: real messages
+  must not be blocked. Deduplicate before splitting, choose the threshold on validation data, evaluate once
+  on a test set, and write a one-page recommendation.
+deliverables:
+  - "src/spamfilter implemented and tested (uv run pytest)"
+  - "outputs/metrics.json and outputs/top_features.csv from one command"
+  - "report.qmd rendered as a one-page recommendation"
+milestones:
+  - id: m1
+    title: Data
+    description: Load the collection, count classes and duplicates, deduplicate before any split.
+  - id: m2
+    title: Model
+    description: TF-IDF and logistic regression in a Pipeline; error counts at several thresholds.
+  - id: m3
+    title: Threshold and test
+    description: Choose the threshold on validation data, evaluate once on the test set.
+  - id: m4
+    title: Report
+    description: Recommendation, error figure, limits and a monitoring plan.
+rubric:
+  - criterion: Correctness
+    excellent: No leakage (duplicates removed before the split, threshold chosen on validation), test set used once.
+    adequate: Correct model and metrics, with minor leakage risks acknowledged.
+  - criterion: Code quality
+    excellent: Small tested functions, one command reproduces every output, all acceptance tests pass.
+    adequate: Code works and tests pass, but some logic lives in the report.
+  - criterion: Figures
+    excellent: One clear figure of both error types against the threshold, with a finding as title.
+    adequate: A readable figure with a descriptive title.
+  - criterion: Reasoning
+    excellent: Relates the threshold to the costs of the two errors and discusses spammer adaptation.
+    adequate: Reports precision and recall with brief interpretation.
+  - criterion: Written conclusion
+    excellent: A clear launch recommendation with safeguards and stated uncertainty.
+    adequate: A summary of results without a clear recommendation.

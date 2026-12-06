@@ -1,0 +1,18 @@
+id: lome-lux-climate
+title: Lomé versus Luxembourg climate
+story: |
+  You live between two climates: tropical Lomé and temperate Luxembourg. Using ten years of daily
+  reanalysis data, you want to describe how different they are, how seasonal each one is, and whether the
+  last few years look different from the first.
+stakeholder: Yourself, writing a public blog post
+decision: What to claim, with what caveats, about the two climates and recent changes.
+questions:
+  - How do temperature, rain and sunshine differ by month in the two cities?
+  - How strong is the seasonal cycle in each city?
+  - Are recent years warmer, and how much of that is noise over only ten years?
+datasets: [weather-lome-lux]
+license_notes: Open-Meteo historical weather API, data CC BY 4.0 (ERA5 reanalysis by Copernicus/ECMWF). Attribute Open-Meteo.
+skills: [group.rolling, viz.choose_time]
+tracks: [A]
+labs: [lab-lome-warming]
+projects: [proj-lome-lux-climate]
