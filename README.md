@@ -8,6 +8,30 @@ Reference books:
 - *R for Data Science* (2e), Wickham, Çetinkaya-Rundel, Grolemund: https://r4ds.hadley.nz/
 - *Python for Data Analysis* (3e), Wes McKinney: https://wesmckinney.com/book/
 
+**Quick start:** `npm install && npm run dev`, then open http://localhost:5173 (details in [section 9](#9-getting-started)).
+
+## Screenshots
+
+**Today:** a daily plan of due reviews, new cards and new practice, sized to your session length.
+
+![Today page with the daily plan, weekly targets and goal milestones](docs/screenshots/today.png)
+
+**Exercises:** write real code in the browser (Python through Pyodide, R through webR). Each check gives specific feedback.
+
+![A Python exercise: the code, a highlighted bar chart, and the solved message](docs/screenshots/exercise.png)
+
+**Databases track:** sandboxes for SQL, relational algebra, normalization, MongoDB, Redis, MapReduce and Pregel.
+
+![A relational algebra item with its relations, the query and its result](docs/screenshots/relational-algebra.png)
+
+**Learn:** the skill map by module, coloured by mastery.
+
+![Learn page with module cards and skill progress](docs/screenshots/learn.png)
+
+**Labs:** guided analyses on real data, from a stakeholder's question to a written conclusion.
+
+![The online retail lab: the question and its first step](docs/screenshots/lab.png)
+
 ---
 
 ## 1. Why this exists
