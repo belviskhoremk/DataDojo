@@ -142,3 +142,7 @@ Short records of non-obvious technical choices. Newest at the bottom.
 ## Focus weeks instead of a course calendar
 
 - The "course calendar" is renamed "Focus weeks" in the UI and docs, and described as optional. The app is for independent learners too: by default the planner follows goals, reviews and progress only. A learner who follows a course can still fill a week from a course topic (the MADS lectures stay as optional presets in `content/curriculum.yaml`, which forkers can replace). The stored setting keeps its internal name `courseCalendar` so existing progress and backups load unchanged.
+
+## Desktop launcher
+
+- `npm run desktop:install` adds a freedesktop entry that runs `scripts/desktop/launch.sh`: it serves the production build with `vite preview` on port 4173 (rebuilding when sources are newer) and opens a Chromium `--app` window. It uses its own port so learning progress (IndexedDB is per origin) is not mixed with development on 5173, and so the production service worker never controls the dev server's origin. Desktop launchers do not read shell profiles, so the script loads nvm when node is not on the PATH. Linux only for now; on macOS and Windows, install the app from the browser (PWA install) while `npm run preview` runs.

@@ -354,6 +354,12 @@ npm install
 npm run dev               # start the app at http://localhost:5173 (builds the project packs first)
 ```
 
+To open DataDojo like a desktop app on Linux (an icon in your applications, its own window), run
+`npm run desktop:install` once. The icon starts a local server on port 4173 if needed (rebuilding when
+the sources changed) and opens the app in a Chrome or Chromium app window. `npm run desktop:stop` stops
+the server. The app on port 4173 keeps its own progress, separate from `npm run dev` on port 5173: to move
+progress between them, export it in Settings on one and import it on the other.
+
 Your progress stays in your browser (IndexedDB). Export it as JSON from Settings to back it up or move it
 to another machine. After the first visit the app works offline.
 

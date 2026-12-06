@@ -20,7 +20,9 @@
     "figures:build": "tsx scripts/render-figures.ts",
     "new:exercise": "tsx scripts/new-exercise.ts",
     "new:lab": "tsx scripts/new-lab.ts",
-    "new:project": "tsx scripts/new-project.ts"
+    "new:project": "tsx scripts/new-project.ts",
+    "desktop:install": "bash scripts/desktop/install.sh",
+    "desktop:stop": "bash scripts/desktop/stop.sh"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",
