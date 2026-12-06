@@ -8,6 +8,12 @@ Reference books:
 - *R for Data Science* (2e), Wickham, Çetinkaya-Rundel, Grolemund: https://r4ds.hadley.nz/
 - *Python for Data Analysis* (3e), Wes McKinney: https://wesmckinney.com/book/
 
+> **Built for one learner, made to be adapted.** The goals, course mappings and some use cases in this
+> repository are tailored to its author: a MADS student at the University of Luxembourg aiming at exams, a
+> data science internship, research on speech and NLP for West African languages, and building data
+> products. The exercises, labs, sandboxes and planner are general. Use it as it is, adjust the goals in
+> the app, or fork it and replace the personal parts: see [Make DataDojo yours](docs/CUSTOMIZE.md).
+
 **Quick start:** `npm install && npm run dev`, then open http://localhost:5173 (details in [section 9](#9-getting-started)).
 
 ## Screenshots
@@ -54,6 +60,9 @@ Concretely, DataDojo trains:
 ---
 
 ## 2. My goals (what the platform works toward)
+
+These are the author's goals. Yours will differ: [Make DataDojo yours](docs/CUSTOMIZE.md) shows how to
+change them in the app or in a fork.
 
 DataDojo is organised around four goal tracks. Each track has milestones, and the daily plan pulls practice from the active tracks.
 

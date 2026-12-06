@@ -55,7 +55,7 @@ export function GoalsPage() {
 
   return (
     <div className="space-y-8">
-      <PageHeader title="Goals and plan" subtitle="Four goal tracks with milestones. The daily plan pulls practice from the active ones." />
+      <PageHeader title="Goals and plan" subtitle="Four goal tracks with milestones. The daily plan pulls practice from the active ones. The default tracks reflect the author's own objectives: set dates and your own milestones here, choose active tracks in Settings, or rewrite them in content/goals.yaml (see docs/CUSTOMIZE.md)." />
 
       <div className="grid gap-4 lg:grid-cols-2">
         {c.goals.tracks.map((t) => {
