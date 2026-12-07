@@ -76,6 +76,17 @@ export function computeMastery(attempts: MasteryAttempt[], now: number): Map<str
   return out;
 }
 
+/**
+ * The learner's starting point: skills of modules they already know count as Practiced until their own
+ * attempts say otherwise. A skill with any attempt keeps its computed level, so failing an item on a
+ * "known" skill brings it back to Learning and onto the frontier.
+ */
+export function applyStartingPoint(levels: Map<string, MasteryLevel>, knownSkills: string[]): Map<string, MasteryLevel> {
+  const out = new Map(levels);
+  for (const s of knownSkills) if (!out.has(s)) out.set(s, "practiced");
+  return out;
+}
+
 /** Best level of a skill across languages. */
 export function overallLevels(m: Map<string, SkillMastery>): Map<string, MasteryLevel> {
   const out = new Map<string, MasteryLevel>();

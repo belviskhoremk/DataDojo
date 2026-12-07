@@ -115,6 +115,10 @@ export interface Settings {
   seed: number;
   /** New cards started per day in the daily plan. */
   newCardsPerDay: number;
+  /** Modules the learner already knows: their skills count as Practiced until attempts say otherwise. */
+  knownModules: string[];
+  /** The first-launch question about the starting point was answered or dismissed. */
+  startingPointSet: boolean;
 }
 
 /** User edits to goal tracks; content/goals.yaml provides defaults. */
@@ -140,6 +144,8 @@ export interface DayPlan {
   minimum?: string[];
   /** A catch-up plan: reviews may fill the whole session. */
   catchUp?: boolean;
+  /** The modules the day's new practice comes from. */
+  modules?: string[];
 }
 
 /** A card written by the learner, or made from their own lab or project work. */
@@ -205,6 +211,8 @@ export const DEFAULT_SETTINGS: Settings = {
   focusModules: [],
   seed: 1,
   newCardsPerDay: 5,
+  knownModules: [],
+  startingPointSet: false,
 };
 
 export async function getSettings(d: DojoDB = db): Promise<Settings> {

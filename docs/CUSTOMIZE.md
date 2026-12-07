@@ -16,6 +16,7 @@ Everything here is stored in your browser and included in the JSON export (Setti
 | What | Where |
 |---|---|
 | Turn goal tracks on or off, and change how much each one weighs in the daily plan | Settings, "Active goal tracks" |
+| Your starting point: modules you already know, so the daily plan starts after them | Settings, "Starting point" (also asked on first launch) |
 | Session length, new cards per day, weekly targets | Settings |
 | Weeks when you want extra practice on some modules (a course, an interview, your own plan) | Settings, "Focus weeks". Optional and empty by default |
 | Exam dates, deadlines and their modules (sessions focus on them in the two weeks before) | Goals and plan, semester view |

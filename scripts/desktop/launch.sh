@@ -19,12 +19,18 @@ fi
 command -v node >/dev/null 2>&1 || { notify-send "DataDojo" "Node.js was not found." 2>/dev/null; exit 1; }
 
 up() { curl -s -o /dev/null --max-time 1 "$URL"; }
+stale() { [ ! -f dist/index.html ] || [ -n "$(find src content public index.html -newer dist/index.html -print -quit)" ]; }
+
+# Rebuild when the sources changed since the last build, and restart a running server so it serves the new
+# files (the preview server reads the list of files once, at start).
+if stale; then
+  notify-send "DataDojo" "Updating the app, this takes a few seconds." 2>/dev/null || true
+  npm run build >"$LOG_DIR/build.log" 2>&1 || { notify-send "DataDojo" "Build failed, see $LOG_DIR/build.log" 2>/dev/null; exit 1; }
+  pkill -f "vite preview --port $PORT" 2>/dev/null || true
+  for _ in $(seq 1 25); do up || break; sleep 0.2; done
+fi
 
 if ! up; then
-  if [ ! -f dist/index.html ] || [ -n "$(find src content public index.html -newer dist/index.html -print -quit)" ]; then
-    notify-send "DataDojo" "Building the app, this takes a few seconds." 2>/dev/null || true
-    npm run build >"$LOG_DIR/build.log" 2>&1 || { notify-send "DataDojo" "Build failed, see $LOG_DIR/build.log" 2>/dev/null; exit 1; }
-  fi
   nohup npx vite preview --port "$PORT" --strictPort >"$LOG_DIR/server.log" 2>&1 &
   for _ in $(seq 1 100); do up && break; sleep 0.2; done
 fi

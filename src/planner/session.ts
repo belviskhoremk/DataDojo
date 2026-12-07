@@ -72,6 +72,8 @@ export interface SessionEntry {
 
 export interface SessionPlan {
   entries: SessionEntry[];
+  /** The one or two modules the day's new practice comes from, in curriculum order. */
+  modules: string[];
   minutes: number;
   /** A 10 minute version, always available. */
   minimum: SessionEntry[];
@@ -85,6 +87,10 @@ export const MIN_SESSION_MINUTES = 10;
 /** Exam modules are weighted up during the last two weeks before the exam. */
 export const EXAM_WINDOW_DAYS = 14;
 const DAY = 86_400_000;
+/** New practice comes from at most this many modules a day, so a session reads like a lesson. */
+export const MODULES_PER_DAY = 2;
+/** Share of new-practice minutes kept for consolidating started skills from other modules. */
+export const CONSOLIDATION_SHARE = 0.2;
 const THINKING = new Set(["choose", "interpret", "critique_chart", "explain"]);
 const BILINGUAL_TYPES = new Set(["translate", "sql"]);
 /** The daily "translate or SQL" slot: translation items, data-science SQL items and SQL sandbox items. */
@@ -143,6 +149,58 @@ function prereqOrder(inp: SessionInput): Map<string, number> {
   return new Map(inp.skills.map((s, i) => [s.id, i]));
 }
 
+/** A skill the learner can work on now: on the frontier, or already started (any level above New). */
+const isNewMaterial = (inp: SessionInput, front: Set<string>) => (skill: string) => front.has(skill) && levelRank(levelOf(inp.levels, skill)) < levelRank("practiced");
+
+const inReach = (inp: SessionInput, front: Set<string>) => (skill: string) => front.has(skill) || levelRank(levelOf(inp.levels, skill)) > 0;
+
+/**
+ * Items the learner is ready for: every skill is on the frontier or already started. Exam modules (inside
+ * the exam window) and modules the learner chose to focus on are allowed anyway: that is an explicit choice.
+ */
+function readyFilter(inp: SessionInput, front: Set<string>) {
+  const reach = inReach(inp, front);
+  const chosen = new Set([...inp.weekModules, ...inp.focusModules]);
+  for (const [m, d] of Object.entries(inp.examModules ?? {})) if (d >= 0 && d <= EXAM_WINDOW_DAYS) chosen.add(m);
+  return (i: PlanItem) => chosen.has(i.module) || i.skills.every(reach);
+}
+
+/**
+ * The day's modules: frontier modules with practice the learner is ready for, ranked by goal-track weight,
+ * explicit choices (exam, focus) and curriculum order. The best one is always taken, so the learner keeps
+ * moving through it day after day; a second one, drawn by weight, adds variety.
+ */
+function dayModules(inp: SessionInput, front: Set<string>, ready: (i: PlanItem) => boolean, rng: () => number): string[] {
+  const moduleOrder = new Map<string, number>();
+  inp.skills.forEach((s, i) => moduleOrder.has(s.module) || moduleOrder.set(s.module, i));
+  const trackWeight = new Map<string, number>();
+  // Candidates teach something new (a frontier skill not yet practiced), or are an explicit choice
+  // (exam, focus): modules already known or practiced come back through warm-ups and consolidation only.
+  const fresh = isNewMaterial(inp, front);
+  const chosen = (m: string) => inp.weekModules.includes(m) || inp.focusModules.includes(m) || (inp.examModules?.[m] ?? -1) >= 0;
+  for (const i of inp.items) {
+    if (!ready(i) || THINKING.has(i.type) || !(i.skills.some(fresh) || chosen(i.module))) continue;
+    let w = 0;
+    for (const t of i.tracks) if (inp.activeTracks.includes(t)) w += inp.trackWeights[t] ?? 1;
+    if (w > (trackWeight.get(i.module) ?? 0)) trackWeight.set(i.module, w);
+  }
+  const ranked = [...trackWeight.keys()].sort((a, b) => (moduleOrder.get(a) ?? 1e9) - (moduleOrder.get(b) ?? 1e9));
+  const score = (m: string, rank: number) => {
+    let w = (trackWeight.get(m) ?? 0) / (1 + rank * 0.5);
+    const examDays = inp.examModules?.[m];
+    if (examDays !== undefined && examDays >= 0 && examDays <= EXAM_WINDOW_DAYS) w *= 4;
+    if (inp.weekModules.includes(m)) w *= 3;
+    if (inp.focusModules.includes(m)) w *= 2;
+    return w;
+  };
+  const scored = ranked.map((m, r) => ({ m, w: score(m, r) })).filter((x) => x.w > 0);
+  if (!scored.length) return [];
+  const first = scored.reduce((a, b) => (b.w > a.w ? b : a));
+  const rest = scored.filter((x) => x.m !== first.m);
+  const second = MODULES_PER_DAY > 1 ? weightedPick(rest, (x) => x.w, rng) : undefined;
+  return [first.m, ...(second ? [second.m] : [])].sort((a, b) => (moduleOrder.get(a) ?? 0) - (moduleOrder.get(b) ?? 0));
+}
+
 /**
  * Builds the day's session. Pure: the same input gives the same plan.
  * Order: due reviews, a warm-up, frontier items, one translate or SQL item,
@@ -157,6 +215,10 @@ export function generateSession(inp: SessionInput): SessionPlan {
   let budget = Math.max(MIN_SESSION_MINUTES, inp.minutes);
   const front = frontier(inp.skills, inp.levels);
   const order = prereqOrder(inp);
+  const ready = readyFilter(inp, front);
+  const reach = inReach(inp, front);
+  const modules = dayModules(inp, front, ready, rng);
+  const today = new Set(modules);
 
   const add = (e: SessionEntry) => {
     entries.push(e);
@@ -213,10 +275,18 @@ export function generateSession(inp: SessionInput): SessionPlan {
     const reviewed = new Set(inp.reviews.map((r) => r.itemId));
     const started = (k: PlanCard) => k.skills.some((s) => levelRank(levelOf(inp.levels, s)) > 0);
     const onTrack = (k: PlanCard) => k.mine || k.tracks.some((t) => inp.activeTracks.includes(t));
+    // Deck cards only on skills the learner can work on now (or from today's modules); own cards always.
+    const reachable = (k: PlanCard) => k.mine || k.skills.every(reach);
     const fresh = inp.cards
       .map((k, idx) => ({ k, idx }))
-      .filter(({ k }) => !reviewed.has(k.id) && !used.has(k.id) && onTrack(k))
-      .sort((a, b) => Number(!!b.k.mine) - Number(!!a.k.mine) || Number(started(b.k)) - Number(started(a.k)) || a.idx - b.idx);
+      .filter(({ k }) => !reviewed.has(k.id) && !used.has(k.id) && onTrack(k) && reachable(k))
+      .sort(
+        (a, b) =>
+          Number(!!b.k.mine) - Number(!!a.k.mine) ||
+          Number(today.has(b.k.module)) - Number(today.has(a.k.module)) ||
+          Number(started(b.k)) - Number(started(a.k)) ||
+          a.idx - b.idx,
+      );
     for (const { k } of fresh.slice(0, newLimit)) {
       if (budget < CARD_MINUTES + 3) break;
       add({ ref: `card:${k.id}`, kind: "new_card", minutes: CARD_MINUTES, reason: k.mine ? "Your card: first review" : "New card" });
@@ -232,15 +302,17 @@ export function generateSession(inp: SessionInput): SessionPlan {
 
   const candidates = inp.items.filter((i) => !used.has(i.id));
   const pick = (filter: (i: PlanItem) => boolean, extra: (i: PlanItem) => number = () => 1) => {
-    const pool = candidates.filter((i) => !used.has(i.id) && filter(i) && i.estimated_minutes <= Math.max(budget, 3));
+    const pool = candidates.filter((i) => !used.has(i.id) && ready(i) && filter(i) && i.estimated_minutes <= Math.max(budget, 3));
     return weightedPick(pool, (i) => itemWeight(i, inp, front) * extra(i), rng);
   };
 
   // 2. Warm-up: an easy item on a skill already practiced (or the easiest new one).
   const practicedSkill = (i: PlanItem) => i.skills.some((s) => levelRank(levelOf(inp.levels, s)) >= levelRank("practiced"));
+  const easy = (i: PlanItem) => !THINKING.has(i.type) && !isBilingual(i);
   const warm =
-    pick((i) => i.difficulty <= 2 && !THINKING.has(i.type) && !isBilingual(i) && practicedSkill(i)) ??
-    pick((i) => i.difficulty <= 1 && !THINKING.has(i.type) && !isBilingual(i));
+    pick((i) => i.difficulty <= 2 && easy(i) && practicedSkill(i)) ??
+    pick((i) => i.difficulty <= 1 && easy(i) && today.has(i.module)) ??
+    pick((i) => i.difficulty <= 1 && easy(i));
   if (warm)
     add({
       ref: `item:${warm.id}`,
@@ -258,7 +330,9 @@ export function generateSession(inp: SessionInput): SessionPlan {
   };
   const nearest = Math.min(...Object.values(inp.examModules ?? {}).filter((d) => d >= 0 && d <= EXAM_WINDOW_DAYS));
   const examShare = Number.isFinite(nearest) ? 0.3 + 0.3 * (1 - nearest / EXAM_WINDOW_DAYS) : 0;
-  const preferExam = (filter: (i: PlanItem) => boolean) => (examShare > 0 ? pick((i) => filter(i) && examDaysOf(i) !== undefined) : undefined) ?? pick(filter);
+  // Prefer the exam's modules, then today's modules, then anything the learner is ready for.
+  const preferExam = (filter: (i: PlanItem) => boolean) =>
+    (examShare > 0 ? pick((i) => filter(i) && examDaysOf(i) !== undefined) : undefined) ?? pick((i) => filter(i) && today.has(i.module)) ?? pick(filter);
   const examReason = (i: PlanItem, fallback: string) => {
     const d = examDaysOf(i);
     return d === undefined ? fallback : `Exam ${d === 0 ? "today" : d === 1 ? "tomorrow" : `in ${d} days`} (${i.module})`;
@@ -270,27 +344,38 @@ export function generateSession(inp: SessionInput): SessionPlan {
   const reserved = (bilingual?.estimated_minutes ?? 0) + (thinking?.estimated_minutes ?? 0);
 
   // 4. Frontier items fill the rest.
+  // Mostly today's modules; a small share consolidates skills started elsewhere (not yet mastered).
   let frontierMinutes = 0;
   let examMinutes = 0;
+  let consolidated = 0;
   let guard = 0;
+  const started = (i: PlanItem) => i.skills.every((s) => levelRank(levelOf(inp.levels, s)) > 0) && i.skills.some((s) => levelOf(inp.levels, s) !== "mastered");
   while (budget - reserved > 2 && guard++ < 40) {
     const fits = (i: PlanItem) => !THINKING.has(i.type) && !isBilingual(i) && i.id !== bilingual?.id && i.id !== thinking?.id && i.estimated_minutes <= budget - reserved;
     const bias = (i: PlanItem) => 1 + 1 / (1 + Math.min(...i.skills.map((s) => order.get(s) ?? 999)) / 50);
     const wantExam = examShare > 0 && examMinutes <= examShare * frontierMinutes;
-    const next = (wantExam ? pick((i) => fits(i) && examDaysOf(i) !== undefined, bias) : undefined) ?? pick(fits, bias);
+    const wantConsolidate = frontierMinutes > 0 && consolidated < CONSOLIDATION_SHARE * frontierMinutes;
+    const next =
+      (wantExam ? pick((i) => fits(i) && examDaysOf(i) !== undefined, bias) : undefined) ??
+      (wantConsolidate ? pick((i) => fits(i) && !today.has(i.module) && started(i), bias) : undefined) ??
+      pick((i) => fits(i) && today.has(i.module), bias) ??
+      pick(fits, bias);
     if (!next) break;
     frontierMinutes += next.estimated_minutes;
     if (examDaysOf(next) !== undefined) examMinutes += next.estimated_minutes;
+    if (!today.has(next.module) && started(next)) consolidated += next.estimated_minutes;
     const reason =
       examDaysOf(next) !== undefined
         ? examReason(next, "")
-        : inp.weekModules.includes(next.module)
+        : inp.weekModules.includes(next.module) || inp.focusModules.includes(next.module)
           ? `Your focus this week (${next.module})`
-          : inp.focusModules.includes(next.module)
-            ? `Your focus this week (${next.module})`
-            : next.skills.some((s) => front.has(s))
-              ? "Next skill on your frontier"
-              : "Keep practising";
+          : today.has(next.module)
+            ? next.skills.some(isNewMaterial(inp, front))
+              ? `Today's module (${next.module}): next skill`
+              : `Today's module (${next.module}): practise again`
+            : started(next)
+              ? `Consolidate (${next.module})`
+              : "Next skill on your frontier";
     add({
       ref: `item:${next.id}`,
       kind: "frontier",
@@ -328,5 +413,5 @@ export function generateSession(inp: SessionInput): SessionPlan {
     m += e.minutes;
   }
   const total = entries.reduce((a, e) => a + e.minutes, 0);
-  return { entries, minutes: Math.round(total * 10) / 10, minimum };
+  return { entries, modules, minutes: Math.round(total * 10) / 10, minimum };
 }

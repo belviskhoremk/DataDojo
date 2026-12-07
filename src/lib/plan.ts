@@ -1,5 +1,5 @@
 import { getContent } from "../content";
-import { computeMastery, masteryAttempts, overallLevels } from "../planner/mastery";
+import { applyStartingPoint, computeMastery, masteryAttempts, overallLevels, type MasteryLevel } from "../planner/mastery";
 import { generateSession, type PlanHistory, type SessionPlan } from "../planner/session";
 import { planWeek, weekStart, localDate, type WeeklyPlan } from "../planner/weekly";
 import { db, getSettings, type Settings } from "../store/db";
@@ -30,6 +30,16 @@ export function examModules(settings: Settings, now: number): Record<string, num
   return out;
 }
 
+/** Mastery from attempts, with the learner's starting point (modules they already know) applied. */
+function planningLevels(attempts: Parameters<typeof masteryAttempts>[0], settings: Settings, now: number): Map<string, MasteryLevel> {
+  const c = getContent();
+  const known = new Set(settings.knownModules);
+  return applyStartingPoint(
+    overallLevels(computeMastery(masteryAttempts(attempts), now)),
+    c.skills.filter((s) => known.has(s.module)).map((s) => s.id),
+  );
+}
+
 const CARRY_DAYS = 3;
 const CARRY_KINDS = new Set(["carry", "warmup", "frontier", "translate", "thinking"]);
 
@@ -57,7 +67,7 @@ export async function buildSession(now = Date.now(), minutesOverride?: number, o
   const attempts = await db.attempts.toArray();
   const reviews = await db.reviews.toArray();
   const mine = (await db.myCards.orderBy("createdAt").toArray()).map(toCardT);
-  const levels = overallLevels(computeMastery(masteryAttempts(attempts), now));
+  const levels = planningLevels(attempts, settings, now);
   const history = new Map<string, PlanHistory>();
   for (const a of attempts) {
     const h = history.get(a.itemId);
@@ -98,9 +108,16 @@ export async function todaysPlan(now = Date.now(), regenerate = false, opts: { c
     completed: existing?.completed ?? [],
     minimum: session.minimum.map((e) => e.ref),
     catchUp: !!opts.catchUp,
+    modules: session.modules,
   };
   await db.plans.put(plan);
   return plan;
+}
+
+/** Rebuilds today's plan after a settings change, unless the learner has already started it. */
+export async function refreshUnstartedPlan(now = Date.now()) {
+  const p = await db.plans.get(localDate(now));
+  if (!p || p.completed.length === 0) await todaysPlan(now, true);
 }
 
 export async function markPlanDone(ref: string, now = Date.now()) {
@@ -113,7 +130,7 @@ export async function buildWeek(now = Date.now()): Promise<WeeklyPlan> {
   const c = getContent();
   const settings = await getSettings();
   const attempts = await db.attempts.toArray();
-  const levels = overallLevels(computeMastery(masteryAttempts(attempts), now));
+  const levels = planningLevels(attempts, settings, now);
   const labs = await db.labs.toArray();
   const projects = await db.projects.toArray();
   return planWeek({

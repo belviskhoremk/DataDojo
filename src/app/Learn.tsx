@@ -1,19 +1,12 @@
 import { useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { getContent } from "../content";
+import { GROUP_TITLE } from "../lib/modules";
 import { Markdown } from "../components/Markdown";
 import { BeyondBadge, Difficulty, Empty, LangBadge, LEVEL_COLOR, LEVEL_LABEL, LevelBadge, PageHeader, TrackBadge } from "../components/ui";
 import { useProgress } from "../lib/progress";
 import { levelOf, moduleSummary, LEVELS } from "../planner/mastery";
 
-const GROUP_TITLE: Record<string, string> = {
-  foundations: "Foundations",
-  processing: "Data processing",
-  visualization: "Visualization",
-  statistics: "Statistics and modeling",
-  thinking: "Thinking and professional practice",
-  databases: "Databases: SQL, NoSQL and cloud systems",
-};
 
 export function LearnPage() {
   const c = getContent();

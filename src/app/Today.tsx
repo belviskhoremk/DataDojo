@@ -7,10 +7,11 @@ import { activeDays, nextMilestone, weekStartTs, weekStats } from "../lib/goals"
 import { buildWeek, daysUntil, todaysPlan } from "../lib/plan";
 import { useCardLookup } from "../lib/cards";
 import { CARD_MINUTES, DEFAULT_REVIEW_SHARE, EXAM_WINDOW_DAYS } from "../planner/session";
-import { useProgress, useSettingsOrDefault } from "../lib/progress";
+import { useProgress, useSettings, useSettingsOrDefault } from "../lib/progress";
+import { StartingPointPicker } from "../components/StartingPoint";
 import { streak } from "../planner/weekly";
 import type { WeeklyPlan } from "../planner/weekly";
-import { db, type DayPlan } from "../store/db";
+import { db, saveSettings, type DayPlan } from "../store/db";
 import { LangBadge, PageHeader, ProgressBar, Stat, StatStrip } from "../components/ui";
 
 const KIND_LABEL: Record<string, string> = {
@@ -27,6 +28,8 @@ const KIND_LABEL: Record<string, string> = {
 export function TodayPage() {
   const c = getContent();
   const settings = useSettingsOrDefault();
+  const stored = useSettings();
+  const [pickStart, setPickStart] = useState(false);
   const progress = useProgress();
   const [plan, setPlan] = useState<(DayPlan & { minimum?: string[] }) | null>(null);
   const [week, setWeek] = useState<WeeklyPlan | null>(null);
@@ -114,6 +117,30 @@ export function TodayPage() {
         </ul>
       )}
 
+      {stored && !stored.startingPointSet && (
+        <section className="panel space-y-3 p-4" aria-labelledby="start-h" data-testid="starting-point-prompt">
+          <h2 id="start-h" className="font-semibold">
+            Where do you start?
+          </h2>
+          <p className="muted text-sm">
+            The plan starts at the very first module unless you tell it what you already know. Tick the modules you are comfortable with
+            and today&apos;s plan starts after them. You can change this any time in Settings.
+          </p>
+          {pickStart ? (
+            <StartingPointPicker compact />
+          ) : (
+            <div className="flex flex-wrap gap-2">
+              <button className="btn btn-primary" onClick={() => setPickStart(true)}>
+                Choose what I already know
+              </button>
+              <button className="btn" onClick={() => saveSettings({ startingPointSet: true })}>
+                Start from the beginning
+              </button>
+            </div>
+          )}
+        </section>
+      )}
+
       {behind && (
         <div className="border-l-[3px] border-[var(--accent)] pl-3 text-sm" role="status">
           <span className="font-semibold">
@@ -143,6 +170,20 @@ export function TodayPage() {
               Regenerate
             </button>
           </div>
+          {shown?.modules?.length ? (
+            <p className="muted -mt-1 mb-3 text-sm" data-testid="day-modules">
+              New practice today comes from{" "}
+              {shown.modules.map((m, i) => (
+                <span key={m}>
+                  {i > 0 && " and "}
+                  <Link to={`/learn/${m}`} className="text-[var(--text)] hover:underline">
+                    {m} {c.byId.module.get(m)?.title ?? ""}
+                  </Link>
+                </span>
+              ))}
+              .
+            </p>
+          ) : null}
           {!shown ? (
             <div className="muted text-sm">Building your plan...</div>
           ) : shown.entries.length === 0 ? (

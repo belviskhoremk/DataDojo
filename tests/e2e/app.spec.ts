@@ -170,3 +170,16 @@ test("make a card after an exercise and find it in your deck", async ({ page }) 
   await page.getByRole("tab", { name: /Your cards \(1\)/ }).click();
   await expect(page.getByText("What goes into a minimal reproducible example?")).toBeVisible();
 });
+
+test("set a starting point on first launch and see the day's modules", async ({ page }) => {
+  await page.goto("/");
+  const prompt = page.getByTestId("starting-point-prompt");
+  await expect(prompt).toBeVisible();
+  await prompt.getByRole("button", { name: "Choose what I already know" }).click();
+  for (const m of ["F1", "F2", "F3", "F4"]) await prompt.getByRole("checkbox", { name: new RegExp(`^${m} `) }).check();
+  await prompt.getByTestId("save-starting-point").click();
+  await expect(page.getByTestId("starting-point-prompt")).toBeHidden();
+  const line = page.getByTestId("day-modules");
+  await expect(line).toBeVisible();
+  await expect(line).not.toContainText(/F[1-4] /);
+});

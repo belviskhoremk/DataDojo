@@ -146,3 +146,10 @@ Short records of non-obvious technical choices. Newest at the bottom.
 ## Desktop launcher
 
 - `npm run desktop:install` adds a freedesktop entry that runs `scripts/desktop/launch.sh`: it serves the production build with `vite preview` on port 4173 (rebuilding when sources are newer) and opens a Chromium `--app` window. It uses its own port so learning progress (IndexedDB is per origin) is not mixed with development on 5173, and so the production service worker never controls the dev server's origin. Desktop launchers do not read shell profiles, so the script loads nvm when node is not on the PATH. Linux only for now; on macOS and Windows, install the app from the browser (PWA install) while `npm run preview` runs.
+
+## Plans that follow the learner's level
+
+- Measured on the real content, a new learner's plan had 25 of 25 entries outside their reach: only 8 of 300 skills have no prerequisites, so the off-frontier weight (0.15 per item) still won by sheer number (about 1,100 items). The planner now plans only items whose skills are all on the frontier or already started (exam and focus modules excepted, as explicit choices), including new cards, the warm-up and the SQL and judgement slots.
+- New practice comes from at most two day modules: frontier modules with skills not yet practiced, ranked by goal-track weight, explicit choices and curriculum order. The best one is taken deterministically so the learner continues it from day to day; the second is drawn by weight for variety. About a fifth of new-practice minutes consolidates started skills from other modules.
+- A starting point (modules the learner already knows, asked on first launch and in Settings) counts those skills as Practiced for planning only; any attempt overrides it, so a failure on a "known" skill brings it back. Progress and mastery views still show only what attempts prove.
+- The desktop launcher now rebuilds and restarts its server when sources changed: the preview server lists files once at start, so a rebuild alone would leave it serving stale assets.

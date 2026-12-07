@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { getContent } from "../content";
+import { StartingPointPicker } from "../components/StartingPoint";
 import { PageHeader } from "../components/ui";
 import { applyTheme, getThemeChoice, type ThemeChoice } from "../lib/theme";
 import { useSettingsOrDefault } from "../lib/progress";
@@ -94,6 +95,15 @@ export function SettingsPage() {
             </label>
           ))}
         </fieldset>
+      </section>
+
+      <section id="starting-point" className="panel space-y-3 p-4">
+        <h2 className="font-semibold">Starting point</h2>
+        <p className="muted text-sm">
+          Tick the modules you already know. The daily plan then starts after them, instead of at the very beginning. They still come
+          back now and then as warm-ups and short reviews.
+        </p>
+        <StartingPointPicker />
       </section>
 
       <section className="panel space-y-3 p-4">

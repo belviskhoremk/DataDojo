@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { applyStartingPoint } from "../../src/planner/mastery";
 import { MIN_SESSION_MINUTES, generateSession, type PlanItem, type SessionInput } from "../../src/planner/session";
 
 const now = Date.parse("2026-03-02T08:00:00Z");
@@ -245,5 +246,80 @@ describe("memory features", () => {
     expect(count(catchUp)).toBe(40);
     // Most overdue first.
     expect(catchUp.entries[0].ref).toBe("card:k59");
+  });
+});
+
+describe("plans that follow the learner's level", () => {
+  // D3 skills have no prerequisites; D4 needs transform.mutate; D5 needs group.summarise.
+  const skills = [
+    { id: "transform.filter", prereqs: [], module: "D3" },
+    { id: "transform.mutate", prereqs: [], module: "D3" },
+    { id: "group.summarise", prereqs: ["transform.mutate"], module: "D4" },
+    { id: "join.keys", prereqs: ["group.summarise"], module: "D5" },
+  ];
+  const many = (module: string, skill: string, n: number, over: Partial<PlanItem> = {}) =>
+    Array.from({ length: n }, (_, k) => item(`${module}-${skill}-${k}`, { module, skills: [skill], difficulty: 1 + (k % 3), ...over }));
+  const items = [
+    ...many("D3", "transform.filter", 6),
+    ...many("D3", "transform.mutate", 6, { language: "python" }),
+    ...many("D4", "group.summarise", 6),
+    ...many("D5", "join.keys", 6),
+    item("d5-choose", { type: "choose", module: "D5", skills: ["join.keys"], estimated_minutes: 2 }),
+    item("d3-choose", { type: "choose", module: "D3", skills: ["transform.filter"], estimated_minutes: 2 }),
+  ];
+  const cards = [
+    { id: "k-d3", module: "D3", skills: ["transform.filter"], tracks: ["A"] },
+    { id: "k-d5", module: "D5", skills: ["join.keys"], tracks: ["A"] },
+  ];
+  const base = (over: Partial<SessionInput> = {}) => input({ items, cards, skills, reviews: [], newCardsPerDay: 5, ...over });
+  const moduleOf = (ref: string) => items.find((i) => `item:${i.id}` === ref)?.module ?? cards.find((k) => `card:${k.id}` === ref)?.module;
+
+  it("never plans items or cards whose prerequisites are not met", () => {
+    for (let d = 0; d < 10; d++) {
+      const plan = generateSession(base({ now: now + d * 86_400_000 }));
+      expect(plan.entries.length).toBeGreaterThan(0);
+      for (const e of plan.entries) expect(["D3"]).toContain(moduleOf(e.ref));
+    }
+  });
+
+  it("takes new practice from at most two modules and names them", () => {
+    const levels = new Map<string, "practiced">([["transform.mutate", "practiced"]]);
+    const plan = generateSession(base({ levels }));
+    expect(plan.modules.length).toBeGreaterThan(0);
+    expect(plan.modules.length).toBeLessThanOrEqual(2);
+    const fresh = plan.entries.filter((e) => e.kind === "frontier" && e.reason.startsWith("Today's module"));
+    for (const e of fresh) expect(plan.modules).toContain(moduleOf(e.ref));
+  });
+
+  it("keeps known modules out of the day's modules and moves on to what follows", () => {
+    const levels = applyStartingPoint(new Map(), ["transform.filter", "transform.mutate"]);
+    const plan = generateSession(base({ levels }));
+    expect(plan.modules).toEqual(["D4"]);
+    expect(plan.entries.some((e) => moduleOf(e.ref) === "D4" && e.kind === "frontier")).toBe(true);
+    expect(plan.entries.some((e) => moduleOf(e.ref) === "D5")).toBe(false);
+  });
+
+  it("consolidates started skills from other modules in a small share", () => {
+    const levels = applyStartingPoint(new Map(), ["transform.filter", "transform.mutate"]);
+    const plan = generateSession(base({ levels, minutes: 30 }));
+    const consolidate = plan.entries.filter((e) => e.reason.startsWith("Consolidate"));
+    const practice = plan.entries.filter((e) => e.kind === "frontier");
+    expect(consolidate.length).toBeGreaterThan(0);
+    for (const e of consolidate) expect(moduleOf(e.ref)).toBe("D3");
+    // About a fifth of new-practice minutes; when today's modules run out, the rest is consolidation too.
+    expect(consolidate.length / practice.length).toBeLessThanOrEqual(1 / 3);
+  });
+
+  it("allows modules beyond reach when the learner chose them (focus or exam)", () => {
+    expect(generateSession(base({ focusModules: ["D5"] })).entries.some((e) => moduleOf(e.ref) === "D5")).toBe(true);
+    expect(generateSession(base({ examModules: { D5: 3 } })).entries.some((e) => moduleOf(e.ref) === "D5")).toBe(true);
+  });
+});
+
+describe("starting point", () => {
+  it("counts known skills as practiced unless the learner's attempts say otherwise", () => {
+    const levels = applyStartingPoint(new Map([["b", "learning"]]), ["a", "b"]);
+    expect(levels.get("a")).toBe("practiced");
+    expect(levels.get("b")).toBe("learning");
   });
 });

@@ -280,7 +280,7 @@ Every exercise has progressive hints, a full solution, an explanation of **why**
 ## 7. Features
 
 ### Today
-A generated plan for the day, built from: due reviews, your goal tracks, your weak spots, the modules you chose to focus on this week (optional, for example a course you follow), and the next lab or project milestone. Default 30 minutes; a 10 minute minimum version is always available.
+A generated plan for the day that follows your level: it only offers exercises whose prerequisite skills you have practised, takes the day's new practice from one or two modules (named at the top of the plan) so a session reads like a lesson, and keeps a small share for consolidating skills you started. It is built from due reviews, your goal tracks, your weak spots, your starting point (modules you already know, asked on first launch), the modules you chose to focus on this week (optional), and the next lab or project milestone. Default 30 minutes; a 10 minute minimum version is always available.
 
 ### Goals and plan
 - Goal tracks with milestones and target dates.
@@ -355,8 +355,8 @@ npm run dev               # start the app at http://localhost:5173 (builds the p
 ```
 
 To open DataDojo like a desktop app on Linux (an icon in your applications, its own window), run
-`npm run desktop:install` once. The icon starts a local server on port 4173 if needed (rebuilding when
-the sources changed) and opens the app in a Chrome or Chromium app window. `npm run desktop:stop` stops
+`npm run desktop:install` once. The icon starts a local server on port 4173 if needed (rebuilding and
+restarting it when the sources changed) and opens the app in a Chrome or Chromium app window. `npm run desktop:stop` stops
 the server. The app on port 4173 keeps its own progress, separate from `npm run dev` on port 5173: to move
 progress between them, export it in Settings on one and import it on the other.
 
