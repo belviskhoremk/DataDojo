@@ -1,0 +1,47 @@
+id: py-f6-unique-001
+title: Counting species
+language: python
+type: write
+module: F6
+skills:
+- np.sorting
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+packages:
+- numpy
+- pandas
+datasets:
+- penguins
+prompt: |
+  `species` holds the species of each penguin. With NumPy only, create:
+
+  - `values` and `counts`: the distinct species (sorted) and how many penguins each has,
+  - `most_common`: the name of the species with the most penguins, as a string.
+setup: |
+  import numpy as np
+  import pandas as pd
+  species = pd.read_csv("/data/penguins/penguins.csv")["species"].to_numpy(dtype=str)
+starter: |
+  values, counts = None, None
+  most_common = None
+solution: |
+  values, counts = np.unique(species, return_counts=True)
+  most_common = str(values[counts.argmax()])
+checks:
+- kind: compare_object
+  name: values
+- kind: compare_object
+  name: counts
+- kind: compare_object
+  name: most_common
+hints:
+- '`np.unique(x, return_counts=True)` returns two arrays.'
+explanation: |
+  `np.unique` sorts the distinct values and, with `return_counts=True`, counts them: the NumPy
+  equivalent of `value_counts()` or `table()`. `argmax` on the counts then points into `values`.
+other_language:
+  r: |
+    counts <- table(species)
+    most_common <- names(which.max(counts))

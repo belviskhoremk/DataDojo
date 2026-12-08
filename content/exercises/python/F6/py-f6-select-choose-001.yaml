@@ -1,0 +1,35 @@
+id: py-f6-select-choose-001
+title: Overlapping conditions in np.select
+language: python
+type: choose
+module: F6
+skills:
+- np.conditional
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 2
+packages:
+- numpy
+prompt: |
+  What is `label` for `x = np.array([15])`?
+
+  ```python
+  label = np.select([x > 0, x > 10], ["positive", "large"], default="other")
+  ```
+choices:
+- text: '`["positive"]`'
+  correct: true
+  why: The conditions are checked in order and the first True wins. 15 > 0 is checked first.
+- text: '`["large"]`'
+  correct: false
+  why: '`np.select` does not pick the most specific condition; put `x > 10` first if you want that.'
+- text: '`["other"]`'
+  correct: false
+  why: The default is used only when no condition is True.
+- text: An error, because two conditions are True
+  correct: false
+  why: Overlapping conditions are allowed; the order decides.
+explanation: |
+  Order the conditions from most specific to most general, as you would an if, elif chain. The same rule
+  holds for `dplyr::case_when` in R.

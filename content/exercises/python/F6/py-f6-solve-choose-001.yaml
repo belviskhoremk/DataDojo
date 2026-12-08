@@ -1,0 +1,32 @@
+id: py-f6-solve-choose-001
+title: Solve, do not invert
+language: python
+type: choose
+module: F6
+skills:
+- np.linalg
+tracks:
+- A
+- C
+difficulty: 3
+estimated_minutes: 2
+packages:
+- numpy
+prompt: To solve the system `A x = b`, why is `np.linalg.solve(A, b)` preferred over `np.linalg.inv(A) @ b`?
+choices:
+- text: It is faster and numerically more accurate, because it never forms the inverse.
+  correct: true
+  why: solve factorises A once (LU decomposition) and substitutes; computing the inverse costs more and adds rounding error,
+    which hurts when A is ill-conditioned.
+- text: '`inv` only works on 2 by 2 matrices.'
+  correct: false
+  why: '`inv` works on any square, non-singular matrix.'
+- text: They give different answers even on well-conditioned problems.
+  correct: false
+  why: On well-behaved problems they agree to many decimals; the difference shows on large or ill-conditioned ones.
+- text: '`solve` also works when A is singular.'
+  correct: false
+  why: Both fail on a singular matrix; use `lstsq` for least-squares solutions.
+explanation: |
+  Write formulas with inverses on paper, but solve them in code. The same reasoning is why regression
+  libraries use QR or Cholesky decompositions instead of inverting X'X.

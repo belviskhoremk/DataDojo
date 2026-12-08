@@ -1,0 +1,37 @@
+id: py-f6-inplace-choose-001
+title: In place or new array
+language: python
+type: choose
+module: F6
+skills:
+- np.performance
+- np.views_copies
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 2
+packages:
+- numpy
+prompt: |
+  `x` is a large float array, and `y = x[:1000]` is a slice of it. What is the difference between
+  `x *= 2` and `x = x * 2`?
+choices:
+- text: '`x *= 2` doubles the values in the existing memory, so `y` sees the change; `x = x * 2` builds a new array and leaves
+    `y` unchanged.'
+  correct: true
+  why: In-place operations write into the same buffer, which saves memory and is visible through every view of it; the other
+    form allocates a new array and rebinds the name.
+- text: They are identical; Python translates one into the other.
+  correct: false
+  why: For NumPy arrays `*=` calls the in-place method, which reuses the buffer.
+- text: '`x *= 2` copies the array first, so it uses more memory.'
+  correct: false
+  why: It is the other way round; the in-place form needs no new array.
+- text: '`x = x * 2` also changes `y`, because `y` is a view.'
+  correct: false
+  why: The view stays tied to the old buffer; rebinding `x` does not modify it.
+explanation: |
+  In-place operations (`+=`, `*=`, `np.multiply(x, 2, out=x)`) matter for very large arrays, where an
+  extra copy may not fit in memory. They also change everything that shares the buffer, which is either
+  what you want or a nasty surprise. An int array also cannot take `*= 0.5` in place: the result would
+  need a float dtype.

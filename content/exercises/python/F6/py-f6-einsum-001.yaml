@@ -1,0 +1,52 @@
+id: py-f6-einsum-001
+title: Row-wise dot products with einsum
+language: python
+type: write
+module: F6
+skills:
+- np.performance
+- np.linalg
+tracks:
+- C
+difficulty: 3
+estimated_minutes: 5
+packages:
+- numpy
+prompt: |
+  `wind` and `heading` each have shape (1000, 2): for 1,000 cyclists, the wind vector and the unit
+  direction they ride in. Create:
+
+  - `along`: the wind component along each cyclist's heading (the dot product of the two rows), with
+    `np.einsum`,
+  - `share_headwind`: the share of cyclists riding into the wind (negative component).
+setup: |
+  import numpy as np
+  rng = np.random.default_rng(8)
+  wind = rng.normal(0, 4, size=(1000, 2))
+  angle = rng.uniform(0, 2 * np.pi, size=1000)
+  heading = np.column_stack([np.cos(angle), np.sin(angle)])
+starter: |
+  along = None
+  share_headwind = None
+solution: |
+  along = np.einsum("ij,ij->i", wind, heading)
+  share_headwind = (along < 0).mean()
+checks:
+- kind: compare_object
+  name: along
+  options:
+    tolerance: 1.0e-09
+- kind: compare_object
+  name: share_headwind
+  options:
+    tolerance: 1.0e-12
+- kind: code_uses
+  pattern: einsum
+  message: Practise `np.einsum` for the dot products.
+hints:
+- In `"ij,ij->i"`, both inputs share i (the cyclist) and j (the coordinate); j is missing from the output, so it is summed.
+explanation: |
+  `einsum` names each axis with a letter: indices repeated in the inputs are multiplied, and indices
+  missing from the output are summed. `"ij,ij->i"` is a row-wise dot product, `"ij,jk->ik"` is matrix
+  multiplication. Here `(wind * heading).sum(axis=1)` is equivalent; einsum pays off for multi-axis
+  products, where it avoids building large intermediate arrays.

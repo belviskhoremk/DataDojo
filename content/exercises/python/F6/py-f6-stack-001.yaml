@@ -1,0 +1,50 @@
+id: py-f6-stack-001
+title: Stack or concatenate
+language: python
+type: write
+module: F6
+skills:
+- np.reshape
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- numpy
+prompt: |
+  `lome` and `lux` each hold five daily maximum temperatures. Create:
+
+  - `both`: a (2, 5) array, Lomé in the first row,
+  - `one_series`: a (10,) array with Lomé's five values followed by Luxembourg's,
+  - `pairs`: a (5, 2) array where each row is one day: Lomé first, then Luxembourg.
+setup: |
+  import numpy as np
+  lome = np.array([31.7, 32.0, 31.4, 31.9, 32.3])
+  lux = np.array([4.2, 6.1, 7.8, 3.5, 2.9])
+starter: |
+  both = None
+  one_series = None
+  pairs = None
+solution: |
+  both = np.stack([lome, lux])
+  one_series = np.concatenate([lome, lux])
+  pairs = np.stack([lome, lux], axis=1)
+checks:
+- kind: compare_object
+  name: both
+- kind: compare_object
+  name: one_series
+- kind: compare_object
+  name: pairs
+hints:
+- '`np.stack` creates a new axis; `np.concatenate` joins along an axis that already exists.'
+- '`axis=1` in `np.stack` puts the new axis second, giving one row per day.'
+explanation: |
+  `stack` needs arrays of the same shape and adds a dimension: two (5,) arrays become (2, 5) with the
+  default `axis=0`, or (5, 2) with `axis=1` (the same as `np.column_stack`). `concatenate` keeps the number
+  of dimensions and makes an existing one longer. Asking "do I want a new axis?" picks the right one.
+other_language:
+  r: |
+    both <- rbind(lome, lux)
+    one_series <- c(lome, lux)
+    pairs <- cbind(lome, lux)

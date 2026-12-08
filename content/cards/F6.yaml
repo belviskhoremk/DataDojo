@@ -1,0 +1,76 @@
+module: F6
+cards:
+  - id: card-f6-001
+    front: What does `-1` mean in `a.reshape(-1, 7)`?
+    back: "Infer that dimension from the total size: 364 values become (52, 7)."
+    skills: [np.reshape]
+  - id: card-f6-002
+    front: When does `reshape(52, 7)` put consecutive values in the same row?
+    back: Always, because it fills row by row (C order). So the data must start at the right place (a Monday) and contain whole rows (whole weeks).
+    skills: [np.reshape]
+  - id: card-f6-003
+    front: "`np.stack` or `np.concatenate`?"
+    back: "`stack` adds a new axis (two (5,) arrays give (2, 5)); `concatenate` joins along an existing axis (two (5,) arrays give (10,))."
+    skills: [np.reshape]
+  - id: card-f6-004
+    front: Why `X - X.mean(axis=1, keepdims=True)` and not `X - X.mean(axis=1)`?
+    back: The row means have shape (n,), which broadcasts against the columns. `keepdims=True` gives (n, 1), which stretches across each row as intended.
+    code_python: centered = X - X.mean(axis=1, keepdims=True)
+    skills: [np.reshape, np.broadcasting]
+  - id: card-f6-005
+    front: In `np.select(conditions, choices, default=...)`, which value wins when several conditions are True?
+    back: The first True condition, in list order. Put the most specific condition first.
+    code_r: dplyr::case_when(x > 10 ~ "large", x > 0 ~ "positive", .default = "other")
+    skills: [np.conditional]
+  - id: card-f6-006
+    front: What does `np.argmax(mask)` return when `mask` has no True value?
+    back: 0, the same as when the first element is True. Check `mask.any()` first.
+    skills: [np.conditional]
+  - id: card-f6-007
+    front: How do you sort several aligned arrays by one of them?
+    back: Compute `order = key.argsort()` once and index every array with it.
+    code_python: |
+      order = scores.argsort()[::-1]
+      names[order], scores[order]
+    code_r: names[order(scores, decreasing = TRUE)]
+    skills: [np.sorting]
+  - id: card-f6-008
+    front: The NumPy equivalent of `value_counts()` or `table()`?
+    back: "`values, counts = np.unique(x, return_counts=True)`"
+    skills: [np.sorting]
+  - id: card-f6-009
+    front: How do you create reproducible random numbers in modern NumPy?
+    back: Create a Generator with `rng = np.random.default_rng(seed)` and draw from it (`rng.normal`, `rng.integers`, `rng.choice`). Avoid the global `np.random.seed`.
+    code_r: set.seed(42); rnorm(5)
+    skills: [np.random]
+  - id: card-f6-010
+    front: Does `rng.integers(1, 6)` ever return 6?
+    back: No. The upper bound is excluded, like `range`. A die is `rng.integers(1, 7)`.
+    skills: [np.random]
+  - id: card-f6-011
+    front: Why is `(x == np.nan).sum()` always 0?
+    back: NaN is not equal to anything, itself included. Use `np.isnan(x).sum()`.
+    code_r: sum(is.na(x))
+    skills: [np.nan_float]
+  - id: card-f6-012
+    front: How do you compare floating-point results?
+    back: With a tolerance, `np.isclose(a, b)` or `np.allclose(a, b)`, never with `==`. `0.1 + 0.2 == 0.3` is False.
+    skills: [np.nan_float]
+  - id: card-f6-013
+    front: "`A * B` versus `A @ B`?"
+    back: "`*` multiplies element by element; `@` is matrix multiplication. Both run on square matrices, so a mix-up gives silent wrong results."
+    code_r: A * B; A %*% B
+    skills: [np.linalg]
+  - id: card-f6-014
+    front: How should you solve `A x = b` in NumPy?
+    back: "`np.linalg.solve(A, b)`, or `np.linalg.lstsq(A, b, rcond=None)` for least squares. Not `inv(A) @ b`: slower and less accurate."
+    code_r: solve(A, b)
+    skills: [np.linalg]
+  - id: card-f6-015
+    front: How do you compute all moving-window sums without a loop?
+    back: "From a cumulative sum starting at 0: `c = np.cumsum(np.r_[0, x])`, then `c[k:] - c[:-k]` are the sums of every window of width k."
+    skills: [np.performance]
+  - id: card-f6-016
+    front: What does `np.einsum("ij,ij->i", A, B)` compute?
+    back: "The row-wise dot products: j appears in both inputs and not in the output, so it is multiplied and summed. `\"ij,jk->ik\"` is matrix multiplication."
+    skills: [np.performance, np.linalg]

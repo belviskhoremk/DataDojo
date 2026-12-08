@@ -1,0 +1,69 @@
+id: py-f6-lstsq-001
+title: Least squares by hand
+language: python
+type: write
+module: F6
+skills:
+- np.linalg
+- np.reshape
+tracks:
+- A
+- C
+difficulty: 4
+estimated_minutes: 7
+packages:
+- numpy
+- pandas
+datasets:
+- bike-sharing
+prompt: |
+  Fit daily bike rentals `y` (`cnt`) on normalised temperature (`temp`) and humidity (`hum`) with an
+  intercept, using only NumPy linear algebra. Create:
+
+  - `X`: the design matrix, shape (731, 3): a column of ones, then `temp`, then `hum`,
+  - `beta`: the three least-squares coefficients (intercept, temperature, humidity),
+  - `r2`: the share of the variance of `y` explained by the fit.
+setup: |
+  import numpy as np
+  import pandas as pd
+  day = pd.read_csv("/data/bike-sharing/day.csv")
+  temp = day["temp"].to_numpy()
+  hum = day["hum"].to_numpy()
+  y = day["cnt"].to_numpy(dtype=float)
+starter: |
+  X = None
+  beta = None
+  r2 = None
+solution: |
+  X = np.column_stack([np.ones_like(temp), temp, hum])
+  beta = np.linalg.lstsq(X, y, rcond=None)[0]
+  residuals = y - X @ beta
+  r2 = 1 - (residuals ** 2).sum() / ((y - y.mean()) ** 2).sum()
+checks:
+- kind: compare_object
+  name: X
+- kind: compare_object
+  name: beta
+  options:
+    tolerance: 0.0001
+- kind: compare_object
+  name: r2
+  options:
+    tolerance: 1.0e-08
+- kind: code_avoids
+  pattern: linalg\.inv
+  message: Solve the system with `np.linalg.lstsq` or `np.linalg.solve` instead of inverting a matrix.
+hints:
+- '`np.column_stack([np.ones_like(temp), temp, hum])` builds the design matrix.'
+- '`np.linalg.lstsq(X, y, rcond=None)[0]` returns the coefficients; `np.linalg.solve(X.T @ X, X.T @ y)` gives the same here.'
+- R² is 1 minus the residual sum of squares over the total sum of squares.
+explanation: |
+  Least squares picks the coefficients that minimise the squared residuals. The normal equations
+  X'X b = X'y solve it, but `lstsq` (based on a QR or SVD decomposition) is more robust when columns are
+  nearly collinear. Temperature carries the effect here: each step from the coldest to the warmest day on
+  the 0 to 1 scale adds about 6,900 rentals, holding humidity fixed. This is what `LinearRegression` and
+  `lm()` compute for you.
+other_language:
+  r: |
+    fit <- lm(cnt ~ temp + hum, data = day)
+    coef(fit); summary(fit)$r.squared

@@ -1,0 +1,53 @@
+id: py-f6-rng-001
+title: Ten thousand dice
+language: python
+type: write
+module: F6
+skills:
+- np.random
+tracks:
+- A
+- C
+difficulty: 1
+estimated_minutes: 3
+packages:
+- numpy
+prompt: |
+  Create a random number generator `rng` with seed 2024 using the modern API, then with one call draw
+  `rolls`: 10,000 rolls of a fair six-sided die (integers 1 to 6). Finally compute `share_six`, the
+  proportion of rolls that are a six.
+setup: |
+  import numpy as np
+starter: |
+  rng = None
+  rolls = None
+  share_six = None
+solution: |
+  rng = np.random.default_rng(2024)
+  rolls = rng.integers(1, 7, size=10_000)
+  share_six = (rolls == 6).mean()
+checks:
+- kind: compare_object
+  name: rolls
+- kind: value_range
+  name: share_six
+  min: 0.15
+  max: 0.185
+  hint: About one roll in six should be a six.
+- kind: code_avoids
+  pattern: np.random.seed
+  message: Use a Generator from `np.random.default_rng`, not the legacy global seed.
+hints:
+- '`np.random.default_rng(2024)` returns a Generator.'
+- '`rng.integers(low, high, size=...)` excludes `high`, so a die needs `integers(1, 7, ...)`.'
+explanation: |
+  A `Generator` carries its own state: the same seed and the same calls give the same numbers on any
+  machine, and other code drawing random numbers cannot disturb it. `integers` excludes the upper bound,
+  like `range`, which is why a die is `integers(1, 7)`.
+pitfalls:
+- '`rng.integers(1, 6)` never returns 6.'
+other_language:
+  r: |
+    set.seed(2024)
+    rolls <- sample(1:6, 10000, replace = TRUE)
+    share_six <- mean(rolls == 6)

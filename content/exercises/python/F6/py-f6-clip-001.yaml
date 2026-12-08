@@ -1,0 +1,52 @@
+id: py-f6-clip-001
+title: Cap impossible sensor readings
+language: python
+type: write
+module: F6
+skills:
+- np.conditional
+tracks:
+- A
+- D
+difficulty: 2
+estimated_minutes: 4
+packages:
+- numpy
+prompt: |
+  `humidity` holds relative humidity readings from a cheap sensor. Values below 0 or above 100 are
+  impossible. Create:
+
+  - `capped`: the readings limited to the range 0 to 100,
+  - `n_changed`: how many readings were changed by capping (an integer),
+  - `first_bad`: the position of the first impossible reading (an integer).
+setup: |
+  import numpy as np
+  humidity = np.array([64.0, 71.5, 103.2, 88.0, -2.0, 55.4, 100.0, 120.0, 0.0, 47.9])
+starter: |
+  capped = None
+  n_changed = None
+  first_bad = None
+solution: |
+  capped = np.clip(humidity, 0, 100)
+  n_changed = int((capped != humidity).sum())
+  first_bad = int(np.argmax((humidity < 0) | (humidity > 100)))
+checks:
+- kind: compare_object
+  name: capped
+- kind: compare_object
+  name: n_changed
+- kind: compare_object
+  name: first_bad
+hints:
+- '`np.clip(x, low, high)` limits values to a range.'
+- '`argmax` on a boolean array returns the position of the first True.'
+explanation: |
+  `np.clip` replaces two `np.where` calls. Comparing the result with the input tells you what changed, and
+  `argmax` on a boolean array finds the first True because True counts as 1. Careful: if no element is
+  True, `argmax` returns 0, so check `.any()` first in real code.
+pitfalls:
+- '`np.argmax(mask)` returns 0 when the mask has no True at all.'
+other_language:
+  r: |
+    capped <- pmin(pmax(humidity, 0), 100)
+    first_bad <- which(humidity < 0 | humidity > 100)[1] - 1  # R positions start at 1

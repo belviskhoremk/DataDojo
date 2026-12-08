@@ -1,0 +1,52 @@
+id: py-f6-digitize-001
+title: Age groups without a loop
+language: python
+type: write
+module: F6
+skills:
+- np.sorting
+- np.vectorization
+tracks:
+- A
+- D
+difficulty: 3
+estimated_minutes: 5
+packages:
+- numpy
+prompt: |
+  `ages` holds the ages of 2,000 survey respondents. The groups are under 18, 18 to 29, 30 to 44, 45 to
+  64, and 65 or older. Create:
+
+  - `group`: for each person, the group number 0 to 4,
+  - `counts`: the number of people in each of the five groups.
+setup: |
+  import numpy as np
+  rng = np.random.default_rng(3)
+  ages = rng.integers(10, 90, size=2000)
+  edges = np.array([18, 30, 45, 65])
+starter: |
+  group = None
+  counts = None
+solution: |
+  group = np.digitize(ages, edges)
+  counts = np.bincount(group, minlength=5)
+checks:
+- kind: compare_object
+  name: group
+- kind: compare_object
+  name: counts
+- kind: code_avoids
+  pattern: 'for '
+  message: Bin the whole array at once, without a loop.
+hints:
+- '`np.digitize(x, edges)` returns, for each value, how many edges are less than or equal to it.'
+- '`np.bincount` counts how often each non-negative integer appears.'
+explanation: |
+  With edges [18, 30, 45, 65], `digitize` gives 0 below 18, 1 from 18 to 29, and so on up to 4 for 65
+  and over: each edge belongs to the group above it. `bincount` then counts each group number;
+  `minlength=5` keeps empty groups as zeros. `np.searchsorted(edges, ages, side="right")` gives the same
+  groups.
+other_language:
+  r: |
+    group <- findInterval(ages, edges)
+    counts <- tabulate(group + 1, nbins = 5)

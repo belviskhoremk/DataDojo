@@ -1,0 +1,58 @@
+id: py-f6-distances-001
+title: Every pairwise distance at once
+language: python
+type: write
+module: F6
+skills:
+- np.linalg
+- np.broadcasting
+- np.performance
+tracks:
+- A
+- C
+difficulty: 4
+estimated_minutes: 7
+packages:
+- numpy
+prompt: |
+  `stations` holds the (x, y) positions in kilometres of six bike stations, one row each. Without a
+  Python loop, create:
+
+  - `D`: the (6, 6) matrix of Euclidean distances, `D[i, j]` between station i and station j,
+  - `nearest`: for each station, the index of the closest other station.
+setup: |
+  import numpy as np
+  stations = np.array([[0.0, 0.0], [1.2, 0.4], [3.5, 2.0], [0.3, 2.8], [2.9, 0.1], [4.0, 3.1]])
+starter: |
+  D = None
+  nearest = None
+solution: |
+  diff = stations[:, np.newaxis, :] - stations[np.newaxis, :, :]
+  D = np.sqrt((diff ** 2).sum(axis=-1))
+  masked = D + np.diag(np.full(len(stations), np.inf))
+  nearest = masked.argmin(axis=1)
+checks:
+- kind: compare_object
+  name: D
+  options:
+    tolerance: 1.0e-09
+- kind: compare_object
+  name: nearest
+- kind: code_avoids
+  pattern: 'for '
+  message: Use broadcasting instead of a loop over stations.
+hints:
+- '`stations[:, np.newaxis, :] - stations[np.newaxis, :, :]` has shape (6, 6, 2): every pair''s difference.'
+- Each station is at distance 0 from itself; put infinity on the diagonal before `argmin`.
+explanation: |
+  Adding axes turns "for every pair" into one subtraction: (6, 1, 2) minus (1, 6, 2) broadcasts to
+  (6, 6, 2). Squaring, summing the last axis and taking the square root gives all distances. The diagonal
+  trick stops each station from being its own nearest neighbour. Memory grows as n², so for many thousands
+  of points use `scipy.spatial.cKDTree` instead.
+pitfalls:
+- Without masking the diagonal, `argmin` returns each station itself.
+other_language:
+  r: |
+    D <- as.matrix(dist(stations))
+    diag(D) <- Inf
+    nearest <- apply(D, 1, which.min) - 1

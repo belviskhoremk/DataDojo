@@ -1,0 +1,24 @@
+id: py-f6-rng-predict-001
+title: Same seed, next draw
+language: python
+type: predict
+module: F6
+skills:
+- np.random
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 2
+prompt: What does this code print?
+code: |
+  import numpy as np
+  rng = np.random.default_rng(1)
+  a = rng.integers(0, 1000, 5)
+  b = np.random.default_rng(1).integers(0, 1000, 5)
+  c = rng.integers(0, 1000, 5)
+  print((a == b).all(), (a == c).all())
+answer: True False
+explanation: |
+  Two Generators created with the same seed produce the same sequence, so `a` and `b` match. But a
+  Generator moves forward with every draw: `c` is the next five numbers of `rng`'s sequence, not a repeat.
+  Reproducibility means "same seed and same calls in the same order", not "every call returns the same".

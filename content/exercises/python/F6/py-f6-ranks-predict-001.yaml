@@ -1,0 +1,22 @@
+id: py-f6-ranks-predict-001
+title: argsort twice
+language: python
+type: predict
+module: F6
+skills:
+- np.sorting
+tracks:
+- A
+difficulty: 3
+estimated_minutes: 3
+prompt: What does this code print?
+code: |
+  import numpy as np
+  a = np.array([30, 10, 20])
+  print(a.argsort().tolist(), a.argsort().argsort().tolist(), np.sort(a)[::-1].tolist())
+answer: '[1, 2, 0] [2, 0, 1] [30, 20, 10]'
+explanation: |
+  `argsort` answers "which position comes first, second, third?": 10 is at position 1, then 20 at 2, then
+  30 at 0. Applying `argsort` again inverts that permutation and gives each element's rank (0 for the
+  smallest): 30 has rank 2, 10 rank 0, 20 rank 1. For ties and other rank methods, use
+  `scipy.stats.rankdata`.

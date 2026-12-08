@@ -1,0 +1,69 @@
+id: py-f6-reshape-001
+title: A year of weeks
+language: python
+type: write
+module: F6
+skills:
+- np.reshape
+- np.aggregation
+tracks:
+- A
+- C
+difficulty: 2
+estimated_minutes: 5
+packages:
+- numpy
+- pandas
+datasets:
+- weather-lome-lux
+sources:
+  pda:
+  - 4
+  - A
+prompt: |
+  `temps` holds the daily mean temperature in Luxembourg for the 364 days from Monday 1 January to
+  Sunday 29 December 2024, in order. Create:
+
+  - `weeks`: the same numbers as a (52, 7) array, one row per week (Monday to Sunday),
+  - `weekly_mean`: the mean of each week (52 values),
+  - `weekday_mean`: the mean of each weekday over the year (7 values, Monday first).
+setup: |
+  import numpy as np
+  import pandas as pd
+  daily = pd.read_csv("/data/weather-lome-lux/daily.csv", parse_dates=["date"])
+  lux = daily[(daily["city"] == "Luxembourg") & daily["date"].between("2024-01-01", "2024-12-29")]
+  temps = lux.sort_values("date")["temperature_2m_mean"].to_numpy()
+starter: |
+  weeks = None
+  weekly_mean = None
+  weekday_mean = None
+solution: |
+  weeks = temps.reshape(52, 7)
+  weekly_mean = weeks.mean(axis=1)
+  weekday_mean = weeks.mean(axis=0)
+checks:
+- kind: compare_object
+  name: weeks
+- kind: compare_object
+  name: weekly_mean
+  options:
+    tolerance: 1.0e-09
+- kind: compare_object
+  name: weekday_mean
+  options:
+    tolerance: 1.0e-09
+hints:
+- '`reshape(52, 7)` fills row by row, so each row is seven consecutive days.'
+- After reshaping, `axis=1` collapses the days of a week and `axis=0` collapses the weeks.
+explanation: |
+  `reshape` reads the numbers in order and fills the new shape row by row (C order), so consecutive days
+  land in the same row. That is why the data must start on a Monday and contain whole weeks. Once the
+  calendar structure is an axis, "per week" and "per weekday" are just aggregations along different axes,
+  with no grouping code. `reshape(-1, 7)` would infer the 52.
+pitfalls:
+- '`reshape(7, 52)` runs without error but puts unrelated days in each row.'
+other_language:
+  r: |
+    weeks <- matrix(temps, nrow = 52, ncol = 7, byrow = TRUE)
+    weekly_mean <- rowMeans(weeks)
+    weekday_mean <- colMeans(weeks)

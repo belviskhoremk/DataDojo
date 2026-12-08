@@ -1,0 +1,49 @@
+id: py-f6-zscore-fix-001
+title: A z-score loop that should not exist
+language: python
+type: fix
+module: F6
+skills:
+- np.performance
+- np.vectorization
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 4
+packages:
+- numpy
+prompt: |
+  This code computes the z-score of every value in `x` correctly, but with a Python loop that is very
+  slow on large data. Rewrite it so `z` is computed with array operations only, with the same result.
+setup: |
+  import numpy as np
+  rng = np.random.default_rng(11)
+  x = rng.gamma(2.0, 3.0, size=50_000)
+broken_code: |
+  mean = sum(x) / len(x)
+  sd = (sum((v - mean) ** 2 for v in x) / len(x)) ** 0.5
+  z = np.empty_like(x)
+  for i in range(len(x)):
+      z[i] = (x[i] - mean) / sd
+solution: |
+  z = (x - x.mean()) / x.std()
+checks:
+- kind: compare_object
+  name: z
+  options:
+    tolerance: 1.0e-09
+- kind: code_avoids
+  pattern: 'for '
+  message: Replace the loops with whole-array operations.
+hints:
+- '`x.mean()` and `x.std()` work on the whole array; subtraction and division broadcast.'
+- '`x.std()` uses the population formula (`ddof=0`), like the loop.'
+explanation: |
+  The vectorized version runs the arithmetic in compiled code, typically 50 to 100 times faster than the
+  loop on 50,000 values. Note `ddof`: NumPy's `std` divides by n by default, while pandas and R divide by
+  n - 1. Pick deliberately, and say which one you used.
+pitfalls:
+- '`np.std(x)` and `pd.Series(x).std()` differ: `ddof=0` versus `ddof=1`.'
+other_language:
+  r: z <- (x - mean(x)) / sqrt(mean((x - mean(x))^2))

@@ -1,0 +1,52 @@
+id: py-f6-moving-average-001
+title: A 7-day moving average without a loop
+language: python
+type: write
+module: F6
+skills:
+- np.performance
+tracks:
+- A
+- C
+- D
+difficulty: 3
+estimated_minutes: 6
+packages:
+- numpy
+- pandas
+datasets:
+- weather-lome-lux
+prompt: |
+  `temps` holds Luxembourg's 366 daily mean temperatures of 2024. Create `ma7`, the 7-day moving average:
+  `ma7[i]` is the mean of `temps[i]` to `temps[i + 6]`, so `ma7` has 360 values. Do it without a Python
+  loop.
+setup: |
+  import numpy as np
+  import pandas as pd
+  daily = pd.read_csv("/data/weather-lome-lux/daily.csv", parse_dates=["date"])
+  lux = daily[(daily["city"] == "Luxembourg") & (daily["date"].dt.year == 2024)]
+  temps = lux.sort_values("date")["temperature_2m_mean"].to_numpy()
+starter: |
+  ma7 = None
+solution: |
+  c = np.cumsum(np.concatenate([[0.0], temps]))
+  ma7 = (c[7:] - c[:-7]) / 7
+checks:
+- kind: compare_object
+  name: ma7
+  options:
+    tolerance: 1.0e-09
+- kind: code_avoids
+  pattern: 'for '
+  message: Compute the window sums from a cumulative sum (or a convolution), not a loop.
+hints:
+- The sum of a window is the difference of two cumulative sums.
+- Prepend a 0 to the cumulative sum, then `(c[7:] - c[:-7]) / 7`. `np.convolve(temps, np.ones(7) / 7, mode="valid")` also
+  works.
+explanation: |
+  With c the cumulative sum starting at 0, the sum of `temps[i:i + 7]` is `c[i + 7] - c[i]`: one
+  subtraction of two shifted arrays gives every window at once, in O(n) whatever the window width.
+  `np.lib.stride_tricks.sliding_window_view(temps, 7).mean(axis=1)` is the most readable alternative; in
+  pandas, `.rolling(7).mean()`.
+other_language:
+  r: ma7 <- stats::filter(temps, rep(1 / 7, 7), sides = 1)[7:366]

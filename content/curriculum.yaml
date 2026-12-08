@@ -45,6 +45,7 @@ course:
     title: NumPy arrays and vectorization
     modules:
     - F4
+    - F6
   - id: L08
     title: Importing data in R and Python
     modules:
@@ -298,6 +299,7 @@ books:
     title: 'NumPy Basics: Arrays and Vectorized Computation'
     modules:
     - F4
+    - F6
   - n: 5
     title: Getting Started with pandas
     modules:
@@ -342,6 +344,7 @@ books:
     title: Advanced NumPy
     modules:
     - F4
+    - F6
   - n: B
     title: More on the IPython System
     modules:
@@ -898,6 +901,98 @@ modules:
     - py.functions_basic
     summary: '`yield` produces values lazily, one at a time, which keeps memory flat for large streams.'
     python: "def chunks(xs, n):\n    for i in range(0, len(xs), n):\n        yield xs[i:i+n]"
+- id: F6
+  title: NumPy in depth
+  group: foundations
+  description: Reshaping and combining arrays, conditional selection, sorting and counting, reproducible random
+    numbers, missing values and floating point, linear algebra, and writing fast array code.
+  tracks:
+  - A
+  - B
+  - C
+  status: complete
+  beyond_course: true
+  local_only: false
+  sources:
+    pda:
+    - 4
+    - A
+    docs:
+    - https://numpy.org/doc/stable/user/basics.html
+  skills:
+  - id: np.reshape
+    title: Reshaping and combining
+    prereqs:
+    - np.indexing
+    - np.broadcasting
+    summary: '`reshape` changes the shape without copying when it can (`-1` infers one dimension); `np.newaxis`
+      adds a size-1 axis; `stack` adds a new axis while `concatenate` joins along an existing one.'
+    python: 'a.reshape(52, 7)
+
+      x[:, np.newaxis]
+
+      np.stack([a, b]), np.concatenate([a, b])'
+    pitfalls:
+    - '`keepdims=True` keeps an aggregated axis as size 1, so the result still broadcasts against the original.'
+  - id: np.conditional
+    title: Conditional values and selection
+    prereqs:
+    - np.boolean_masks
+    summary: '`np.where(cond, a, b)` picks element-wise; `np.select` handles several conditions, first match
+      wins; `np.clip` caps values; `argmax`, `flatnonzero` find positions.'
+    python: 'np.where(x > 0, x, 0)
+
+      np.select([x < 5, x >= 25], ["cold", "hot"], default="mild")'
+  - id: np.sorting
+    title: Sorting, ranking and counting
+    prereqs:
+    - np.indexing
+    summary: '`argsort` returns the order that sorts an array, so it can reorder other arrays the same way;
+      `unique(return_counts=True)` counts values; `digitize` and `bincount` bin and count.'
+    python: 'order = scores.argsort()[::-1]
+
+      values, counts = np.unique(x, return_counts=True)'
+  - id: np.random
+    title: Reproducible random numbers
+    prereqs:
+    - np.arrays
+    summary: Create a `Generator` with `np.random.default_rng(seed)` and draw from it (`integers`, `normal`,
+      `choice`, `permutation`). It keeps its own state, unlike the legacy global `np.random.seed`.
+    python: 'rng = np.random.default_rng(42)
+
+      rng.integers(1, 7, size=10)'
+  - id: np.nan_float
+    title: Missing values and floating point
+    prereqs:
+    - np.dtypes
+    - np.aggregation
+    summary: NaN propagates through arithmetic and is not equal to itself; use `np.isnan` and the `nan*`
+      functions. Compare floats with `np.isclose`, not `==`.
+    python: 'np.isnan(x).sum()
+
+      np.nanmean(x)
+
+      np.isclose(0.1 + 0.2, 0.3)'
+  - id: np.linalg
+    title: Linear algebra
+    prereqs:
+    - np.broadcasting
+    - np.aggregation
+    summary: '`@` is matrix multiplication (`*` is element-wise). Solve systems with `np.linalg.solve` or
+      `lstsq` instead of inverting matrices.'
+    python: 'beta = np.linalg.solve(X.T @ X, X.T @ y)
+
+      np.linalg.lstsq(X, y, rcond=None)[0]'
+  - id: np.performance
+    title: Fast array code
+    prereqs:
+    - np.vectorization
+    - np.views_copies
+    summary: Replace Python loops with whole-array operations, cumulative sums and `einsum`; in-place
+      operations avoid allocating new arrays.
+    python: 'c = np.cumsum(x); (c[7:] - c[:-7]) / 7
+
+      np.einsum("ij,ij->i", A, B)'
 - id: D1
   title: Import
   group: processing

@@ -1,0 +1,39 @@
+id: py-f6-nan-fix-001
+title: Counting gaps the wrong way
+language: python
+type: fix
+module: F6
+skills:
+- np.nan_float
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 3
+packages:
+- numpy
+prompt: |
+  This code should count the missing temperatures in `t` and compute the average of the recorded ones,
+  but it reports 0 missing values and a NaN average. Fix it.
+setup: |
+  import numpy as np
+  t = np.array([21.4, np.nan, 23.0, 22.1, np.nan, 24.8])
+broken_code: |
+  n_missing = (t == np.nan).sum()
+  average = t.mean()
+solution: |
+  n_missing = np.isnan(t).sum()
+  average = np.nanmean(t)
+checks:
+- kind: compare_object
+  name: n_missing
+- kind: compare_object
+  name: average
+  options:
+    tolerance: 1.0e-09
+hints:
+- NaN is not equal to itself, so `== np.nan` is False everywhere.
+explanation: |
+  Comparisons with NaN are always False, so `t == np.nan` counts nothing. And because a NaN makes the
+  sum unknown, `t.mean()` is NaN. `np.isnan` and `np.nanmean` handle missing values on purpose. pandas
+  hides this by skipping NaN in `.mean()` by default, which is why the same code behaves differently on a
+  Series and on an array.

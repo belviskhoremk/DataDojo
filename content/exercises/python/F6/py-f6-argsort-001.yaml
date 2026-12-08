@@ -1,0 +1,46 @@
+id: py-f6-argsort-001
+title: Top three by score
+language: python
+type: write
+module: F6
+skills:
+- np.sorting
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 4
+packages:
+- numpy
+prompt: |
+  `students` and `scores` are aligned arrays: `scores[i]` belongs to `students[i]`. Create:
+
+  - `ranking`: the student names ordered from highest to lowest score,
+  - `top3_scores`: the three highest scores, highest first.
+setup: |
+  import numpy as np
+  students = np.array(["Ama", "Bruno", "Chloé", "Dede", "Elif", "Femi", "Gaspard"])
+  scores = np.array([71.5, 88.0, 64.2, 91.3, 79.9, 58.4, 85.1])
+starter: |
+  ranking = None
+  top3_scores = None
+solution: |
+  order = scores.argsort()[::-1]
+  ranking = students[order]
+  top3_scores = scores[order][:3]
+checks:
+- kind: compare_object
+  name: ranking
+- kind: compare_object
+  name: top3_scores
+hints:
+- '`scores.argsort()` gives the positions that would sort the scores in increasing order.'
+- Reverse with `[::-1]`, then use the same positions on `students`.
+explanation: |
+  `np.sort` would sort the scores and lose the link to the names. `argsort` returns positions instead, and
+  applying the same positions to every aligned array keeps rows together: the array version of sorting a
+  table by one column.
+other_language:
+  r: |
+    order <- order(scores, decreasing = TRUE)
+    ranking <- students[order]

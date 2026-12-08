@@ -1,0 +1,34 @@
+id: py-f6-rng-choose-001
+title: Why default_rng
+language: python
+type: choose
+module: F6
+skills:
+- np.random
+tracks:
+- A
+- C
+difficulty: 2
+estimated_minutes: 2
+packages:
+- numpy
+prompt: Why do NumPy's documentation and modern code prefer `rng = np.random.default_rng(42)` over `np.random.seed(42)` followed
+  by `np.random.normal(...)`?
+choices:
+- text: The Generator keeps its own state, so other code drawing random numbers cannot shift your results, and you can pass
+    it around explicitly.
+  correct: true
+  why: The legacy functions share one global state; any library call that draws from it changes what your next call returns.
+- text: '`np.random.seed` no longer exists in recent NumPy versions.'
+  correct: false
+  why: It still exists for backward compatibility; it is legacy, not removed.
+- text: '`default_rng` gives truly random numbers instead of pseudo-random ones.'
+  correct: false
+  why: Both are pseudo-random and reproducible from a seed.
+- text: Seeds only work with `default_rng`.
+  correct: false
+  why: Both accept seeds. The difference is shared global state versus an object you own.
+explanation: |
+  Treat randomness like any other dependency: create one Generator at the top of an analysis, seed it,
+  and pass it to the functions that need it (scikit-learn accepts it as `random_state` in many places).
+  The default Generator also uses a better algorithm (PCG64) than the legacy Mersenne Twister.

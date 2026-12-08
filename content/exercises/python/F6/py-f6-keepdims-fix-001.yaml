@@ -1,0 +1,49 @@
+id: py-f6-keepdims-fix-001
+title: Centre each row
+language: python
+type: fix
+module: F6
+skills:
+- np.reshape
+- np.broadcasting
+tracks:
+- A
+- C
+difficulty: 3
+estimated_minutes: 4
+packages:
+- numpy
+prompt: |
+  `X` has one row per patient and one column per measurement (4 patients, 3 measurements). The code
+  should subtract each patient's own mean from their row, giving `centered`, but it fails. Fix it.
+setup: |
+  import numpy as np
+  X = np.array([[120.0, 80.0, 70.0], [135.0, 85.0, 64.0], [110.0, 75.0, 72.0], [150.0, 95.0, 80.0]])
+broken_code: |
+  centered = X - X.mean(axis=1)
+solution: |
+  centered = X - X.mean(axis=1, keepdims=True)
+checks:
+- kind: compare_object
+  name: centered
+  options:
+    tolerance: 1.0e-09
+- kind: custom
+  name: Each row has mean zero
+  code: |
+    import numpy as np
+    c = getattr(user, "centered", None)
+    passed = c is not None and np.shape(c) == (4, 3) and np.allclose(np.asarray(c).mean(axis=1), 0)
+    message = "Every row now has mean 0." if passed else "`centered` should be (4, 3) with each row averaging 0."
+hints:
+- '`X.mean(axis=1)` has shape (4,). Shapes are matched from the right: (4, 3) against (4,) compares 3 with 4.'
+- Keep the averaged axis as size 1, with `keepdims=True` or `[:, np.newaxis]`.
+explanation: |
+  Broadcasting aligns shapes from the right, so a (4,) vector lines up with the columns, not the rows.
+  With 4 patients and 3 measurements that fails loudly. With a square array it would run and silently
+  subtract the wrong means, which is worse. `keepdims=True` returns shape (4, 1), which stretches across
+  the columns as intended.
+pitfalls:
+- On a square array, `X - X.mean(axis=1)` runs without error and gives wrong numbers.
+other_language:
+  r: centered <- X - rowMeans(X)

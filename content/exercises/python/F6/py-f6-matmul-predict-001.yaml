@@ -1,0 +1,22 @@
+id: py-f6-matmul-predict-001
+title: Star or at
+language: python
+type: predict
+module: F6
+skills:
+- np.linalg
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 2
+prompt: What does this code print?
+code: |
+  import numpy as np
+  A = np.array([[1, 2], [3, 4]])
+  I = np.eye(2, dtype=int)
+  print((A * I).tolist(), (A @ I).tolist())
+answer: '[[1, 0], [0, 4]] [[1, 2], [3, 4]]'
+explanation: |
+  `*` multiplies element by element, so multiplying by the identity keeps only the diagonal. `@` is matrix
+  multiplication, and the identity leaves `A` unchanged. Mixing them up is a classic silent bug, because
+  both run without error on square matrices.

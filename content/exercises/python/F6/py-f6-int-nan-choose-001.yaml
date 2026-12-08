@@ -1,0 +1,38 @@
+id: py-f6-int-nan-choose-001
+title: NaN in an integer array
+language: python
+type: choose
+module: F6
+skills:
+- np.nan_float
+- np.dtypes
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 2
+packages:
+- numpy
+prompt: |
+  What happens here?
+
+  ```python
+  counts = np.array([3, 5, 2])
+  counts[0] = np.nan
+  ```
+choices:
+- text: 'A ValueError: NaN cannot be converted to an integer.'
+  correct: true
+  why: NaN is a floating-point value; an int64 array has no way to store it and keeps its dtype.
+- text: The array becomes float64 and holds NaN.
+  correct: false
+  why: Assigning into an existing array never changes its dtype.
+- text: counts[0] becomes 0.
+  correct: false
+  why: NumPy refuses the conversion instead of guessing.
+- text: counts[0] becomes None.
+  correct: false
+  why: Numeric arrays cannot hold None.
+explanation: |
+  Integer arrays cannot represent missing values. Convert first (`counts = counts.astype(float)`), or use
+  pandas' nullable `Int64` dtype when integers with gaps matter. This is also why a pandas integer column
+  turns into floats as soon as one value is missing.

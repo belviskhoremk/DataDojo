@@ -1,0 +1,62 @@
+id: py-f6-nan-001
+title: A sensor with gaps
+language: python
+type: write
+module: F6
+skills:
+- np.nan_float
+tracks:
+- A
+- C
+difficulty: 2
+estimated_minutes: 4
+packages:
+- numpy
+prompt: |
+  `pm25` holds hourly PM2.5 readings; NaN marks hours when the sensor was offline. Create:
+
+  - `n_missing`: the number of missing hours (an integer),
+  - `mean_ok`: the mean of the readings that exist,
+  - `filled`: a copy of `pm25` where each missing value is replaced by the median of the existing values.
+setup: |
+  import numpy as np
+  pm25 = np.array([12.1, 14.0, np.nan, 18.5, 22.3, np.nan, np.nan, 16.8, 11.2, 9.7, np.nan, 13.4])
+starter: |
+  n_missing = None
+  mean_ok = None
+  filled = None
+solution: |
+  n_missing = int(np.isnan(pm25).sum())
+  mean_ok = np.nanmean(pm25)
+  filled = np.where(np.isnan(pm25), np.nanmedian(pm25), pm25)
+checks:
+- kind: compare_object
+  name: n_missing
+- kind: compare_object
+  name: mean_ok
+  options:
+    tolerance: 1.0e-09
+- kind: compare_object
+  name: filled
+  options:
+    tolerance: 1.0e-09
+- kind: custom
+  name: pm25 unchanged
+  code: |
+    import numpy as np
+    p = getattr(user, "pm25", None)
+    passed = p is not None and int(np.isnan(p).sum()) == 4
+    message = "The original array still has its 4 gaps." if passed else "`filled` should be a new array; `pm25` itself should keep its NaN values."
+hints:
+- '`np.isnan` finds missing values; `x == np.nan` is always False.'
+- '`np.nanmean` and `np.nanmedian` ignore NaN.'
+explanation: |
+  NaN means "unknown", and an unknown value makes most arithmetic unknown too: `pm25.mean()` is NaN. The
+  `nan*` functions skip missing values explicitly, which is the honest choice when you report it.
+  Filling with the median is a simple imputation that hides the gaps in later steps, so keep `n_missing`
+  next to any result built on `filled`.
+other_language:
+  r: |
+    n_missing <- sum(is.na(pm25))
+    mean_ok <- mean(pm25, na.rm = TRUE)
+    filled <- ifelse(is.na(pm25), median(pm25, na.rm = TRUE), pm25)

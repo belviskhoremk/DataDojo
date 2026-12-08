@@ -1,0 +1,48 @@
+id: py-f6-select-001
+title: Cold, mild or hot days
+language: python
+type: write
+module: F6
+skills:
+- np.conditional
+tracks:
+- A
+difficulty: 2
+estimated_minutes: 4
+packages:
+- numpy
+- pandas
+datasets:
+- weather-lome-lux
+prompt: |
+  `temps` holds Luxembourg's daily mean temperatures from 2015 to 2024. Create:
+
+  - `category`: an array of strings, `"cold"` below 5 °C, `"hot"` at 20 °C or more, `"mild"` otherwise,
+  - `n_hot`: the number of hot days, as an integer.
+setup: |
+  import numpy as np
+  import pandas as pd
+  daily = pd.read_csv("/data/weather-lome-lux/daily.csv")
+  temps = daily.loc[daily["city"] == "Luxembourg", "temperature_2m_mean"].to_numpy()
+starter: |
+  category = None
+  n_hot = None
+solution: |
+  category = np.select([temps < 5, temps >= 20], ["cold", "hot"], default="mild")
+  n_hot = int((category == "hot").sum())
+checks:
+- kind: compare_object
+  name: category
+- kind: compare_object
+  name: n_hot
+hints:
+- '`np.select(conditions, choices, default=...)` takes lists of conditions and matching values.'
+- 'Count with a boolean array: `(category == "hot").sum()`.'
+explanation: |
+  `np.select` is the array version of an if, elif, else chain: for each element it takes the value of the
+  first condition that is True, and the default when none is. Nested `np.where` calls work too but become
+  hard to read beyond two cases.
+other_language:
+  r: |
+    category <- dplyr::case_when(temps < 5 ~ "cold", temps >= 20 ~ "hot", .default = "mild")
+    n_hot <- sum(category == "hot")

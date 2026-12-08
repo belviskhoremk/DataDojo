@@ -1,0 +1,72 @@
+id: py-f6-bootstrap-001
+title: Bootstrap a mean in one line
+language: python
+type: write
+module: F6
+skills:
+- np.random
+- np.reshape
+tracks:
+- A
+- C
+difficulty: 3
+estimated_minutes: 6
+packages:
+- numpy
+- pandas
+datasets:
+- penguins
+prompt: |
+  `flipper` holds the flipper lengths of the Gentoo penguins (missing values removed). With
+  `rng = np.random.default_rng(1)`, draw 2,000 bootstrap resamples (each the size of the data, with
+  replacement) without a Python loop and create:
+
+  - `boot_means`: the 2,000 resample means,
+  - `ci_low` and `ci_high`: the 2.5th and 97.5th percentiles of `boot_means`.
+setup: |
+  import numpy as np
+  import pandas as pd
+  penguins = pd.read_csv("/data/penguins/penguins.csv")
+  flipper = penguins.loc[penguins["species"] == "Gentoo", "flipper_length_mm"].dropna().to_numpy()
+starter: |
+  rng = np.random.default_rng(1)
+  boot_means = None
+  ci_low, ci_high = None, None
+solution: |
+  rng = np.random.default_rng(1)
+  samples = rng.choice(flipper, size=(2000, flipper.size), replace=True)
+  boot_means = samples.mean(axis=1)
+  ci_low, ci_high = np.percentile(boot_means, [2.5, 97.5])
+checks:
+- kind: custom
+  name: 2,000 resample means
+  code: |
+    import numpy as np
+    b = getattr(user, "boot_means", None)
+    passed = b is not None and np.shape(b) == (2000,)
+    message = "2,000 means." if passed else "`boot_means` should be an array of 2,000 resample means."
+- kind: value_range
+  name: ci_low
+  min: 215.6
+  max: 216.8
+  hint: The lower bound should sit about 1.1 mm below the sample mean.
+- kind: value_range
+  name: ci_high
+  min: 217.6
+  max: 218.8
+  hint: The upper bound should sit about 1.1 mm above the sample mean.
+- kind: code_avoids
+  pattern: 'for '
+  message: Draw all resamples at once with `size=(2000, n)` instead of looping.
+hints:
+- '`rng.choice(x, size=(2000, x.size), replace=True)` draws every resample at once, one per row.'
+- Then take the mean along `axis=1` and `np.percentile(..., [2.5, 97.5])`.
+explanation: |
+  A (2000, n) draw puts one resample per row, so the means are one aggregation along `axis=1`: no loop.
+  The percentile interval is the simplest bootstrap interval. Its width (about 2.2 mm here) tracks the
+  standard error of the mean, roughly the standard deviation divided by the square root of 123.
+other_language:
+  r: |
+    set.seed(1)
+    boot_means <- replicate(2000, mean(sample(flipper, replace = TRUE)))
+    quantile(boot_means, c(0.025, 0.975))

@@ -104,6 +104,7 @@ The curriculum is a **skill graph**: small, testable skills with prerequisites, 
 | F3 Python core | types, lists, dicts, sets, tuples, comprehensions, files, modules, exceptions, classes basics |
 | F4 Arrays and vectorization | NumPy arrays, dtypes, broadcasting, views vs copies, boolean masks, why loops are slow, R vectorization |
 | F5 Functions and iteration | writing functions, scoping, functional style, purrr, map/apply, lambdas, generators |
+| F6 NumPy in depth (beyond the course) | reshaping and stacking, `where` and `select`, sorting and counting, reproducible random numbers with `default_rng`, NaN and floating point, linear algebra (`@`, `solve`, least squares), fast array code (cumulative sums, `einsum`, in-place operations) |
 
 ### 4.2 Data processing
 | Module | Content |
