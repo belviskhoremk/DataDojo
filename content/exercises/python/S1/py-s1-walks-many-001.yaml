@@ -1,0 +1,99 @@
+id: py-s1-walks-many-001
+title: Five thousand walkers at once
+language: python
+type: write
+module: S1
+skills:
+- stats.random_walk
+- np.reshape
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 5
+packages:
+- numpy
+prompt: |
+  One walk tells you little; to see what is typical, simulate many. With the generator `rng`, create:
+
+  - `walks`: 5,000 independent walks of 100 steps each, as a (5000, 100) array, one walk per row (row
+    `i`, column `k` is walker i's position after k + 1 steps),
+  - `final`: the 5,000 final positions,
+  - `mean_final` and `sd_final`: their mean and standard deviation,
+  - `share_within_10`: the share of walkers who end at most 10 steps from the start.
+
+  No Python loop.
+setup: |
+  import numpy as np
+  rng = np.random.default_rng(3)
+starter: |
+  walks = None
+  final = None
+  mean_final, sd_final = None, None
+  share_within_10 = None
+solution: |
+  walks = rng.choice([-1, 1], size=(5000, 100)).cumsum(axis=1)
+  final = walks[:, -1]
+  mean_final = final.mean()
+  sd_final = final.std()
+  share_within_10 = (np.abs(final) <= 10).mean()
+checks:
+- kind: custom
+  name: (5000, 100) running totals
+  code: |
+    import numpy as np
+    w = getattr(user, "walks", None)
+    if w is None or np.shape(w) != (5000, 100):
+        passed, message = False, "`walks` should have shape (5000, 100): one row per walker."
+    else:
+        steps = np.diff(np.asarray(w), axis=1)
+        first = np.asarray(w)[:, 0]
+        passed = set(np.unique(steps).tolist()) <= {-1, 1} and set(np.unique(first).tolist()) <= {-1, 1}
+        message = "Each row is a walk." if passed else "Consecutive positions in a row should differ by exactly 1. Did you `cumsum` along `axis=1`? Without it, NumPy flattens the array into one long walk."
+- kind: custom
+  name: final positions
+  code: |
+    import numpy as np
+    w, f = getattr(user, "walks", None), getattr(user, "final", None)
+    passed = w is not None and f is not None and np.shape(f) == (5000,) and np.array_equal(f, np.asarray(w)[:, -1])
+    message = "5,000 final positions." if passed else "`final` should be the last column of `walks`."
+- kind: value_range
+  name: mean_final
+  min: -0.6
+  max: 0.6
+  hint: A fair coin has no preferred direction, so the average final position is close to 0.
+- kind: value_range
+  name: sd_final
+  min: 9.6
+  max: 10.4
+  hint: The spread of the final positions is the standard deviation of `final`.
+- kind: value_range
+  name: share_within_10
+  min: 0.69
+  max: 0.76
+  hint: Count the walkers with `np.abs(final) <= 10`, then take the mean of that boolean array.
+- kind: code_avoids
+  pattern: 'for '
+  message: Draw all the steps as one (5000, 100) array instead of looping over walkers.
+hints:
+- '`rng.choice([-1, 1], size=(5000, 100))` draws every step of every walker: one row per walker.'
+- '`cumsum(axis=1)` adds up along each row, so each row becomes a walk.'
+- 'The final positions are the last column: `walks[:, -1]`.'
+explanation: |
+  Look at the two numbers you got. The mean final position is about 0: on average a walker goes nowhere,
+  because left and right are equally likely. But the standard deviation is about 10: a typical walker
+  ends roughly 10 steps from the start, to one side or the other. "On average zero" and "typically ten
+  away" are both true; they describe different things. About 73% of walkers end within 10 steps.
+
+  Why 10 after 100 steps? Each step has variance 1 (it is +1 or -1 around a mean of 0). The steps are
+  independent, so variances add: after 100 steps the variance is 100 and the standard deviation is the
+  square root, 10. The next exercise checks that this square-root rule holds at every step.
+pitfalls:
+- '`cumsum()` with no axis flattens a 2D array, so one walker would continue another''s walk.'
+other_language:
+  r: |
+    set.seed(3)
+    steps <- matrix(sample(c(-1, 1), 5000 * 100, replace = TRUE), nrow = 5000)
+    walks <- t(apply(steps, 1, cumsum))
+    final <- walks[, 100]
+    c(mean(final), sd(final), mean(abs(final) <= 10))

@@ -1,0 +1,36 @@
+id: py-s1-walk-predict-001
+title: Positions are running totals
+language: python
+type: predict
+module: S1
+skills:
+- stats.random_walk
+tracks:
+- A
+- B
+difficulty: 1
+estimated_minutes: 2
+prompt: |
+  Someone stands at 0 on a line and takes seven steps: +1 means one step right, -1 one step left. What
+  does this code print?
+code: |
+  import numpy as np
+  steps = np.array([1, 1, -1, 1, -1, -1, -1])
+  walk = steps.cumsum()
+  print(walk.tolist(), walk.max(), np.argmax(walk < 0))
+answer: '[1, 2, 1, 2, 1, 0, -1] 2 6'
+explanation: |
+  This is the whole idea of a random walk, before any randomness. After each step, your position is the
+  sum of all steps so far: after one step you are at 1, after two at 1 + 1 = 2, after three at
+  2 - 1 = 1, and so on. A cumulative sum computes exactly that: entry k is the total of the first k + 1
+  steps, so `walk` lists the position after every step.
+
+  The farthest right you got is 2. `walk < 0` is True only at the last position (-1), and `argmax` on a
+  boolean array returns the first True, so you first went left of the start at index 6, the seventh step.
+
+  A random walk is the same thing with steps chosen by a coin: you never simulate the positions one by
+  one, you draw all the steps and take `cumsum`.
+other_language:
+  r: |
+    walk <- cumsum(c(1, 1, -1, 1, -1, -1, -1))
+    which(walk < 0)[1]  # 7: R counts positions from 1

@@ -2,7 +2,8 @@ module: S1
 cards:
 - id: card-s1-lln-clt
   front: Law of large numbers versus central limit theorem?
-  back: 'LLN: the sample mean converges to the true mean. CLT: the distribution of the sample mean becomes approximately normal, with spread sigma / sqrt(n).'
+  back: 'LLN: the sample mean converges to the true mean. CLT: the distribution of the sample mean becomes approximately normal,
+    with spread sigma / sqrt(n).'
   skills:
   - stats.lln_clt
   tracks: &id001
@@ -10,13 +11,15 @@ cards:
   - B
 - id: card-s1-sd-se
   front: Standard deviation versus standard error?
-  back: SD describes the spread of individual values. SE describes the spread of an estimate (such as the mean) across repeated samples; for a mean it is SD / sqrt(n).
+  back: SD describes the spread of individual values. SE describes the spread of an estimate (such as the mean) across repeated
+    samples; for a mean it is SD / sqrt(n).
   skills:
   - stats.se
   tracks: *id001
 - id: card-s1-skew-mean
   front: In a right-skewed distribution, how do mean and median compare?
-  back: 'The mean is above the median: the long right tail pulls the mean up. Report the median (or both) for incomes, delays, prices.'
+  back: 'The mean is above the median: the long right tail pulls the mean up. Report the median (or both) for incomes, delays,
+    prices.'
   skills:
   - stats.descriptive
   tracks: *id001
@@ -28,20 +31,22 @@ cards:
   tracks: *id001
 - id: card-s1-poisson
   front: When does a Poisson model fit a count, and what is its signature?
-  back: Independent events at a constant rate in a fixed window. Mean equals variance; a variance much larger than the mean (overdispersion) means it does not fit.
+  back: Independent events at a constant rate in a fixed window. Mean equals variance; a variance much larger than the mean
+    (overdispersion) means it does not fit.
   skills:
   - stats.distributions
   tracks: *id001
 - id: card-s1-zscore
   front: What is a z-score?
-  back: '(x - mean) / sd: how many standard deviations a value lies from the mean. For roughly normal data, |z| > 2 happens about 5% of the time.'
+  back: '(x - mean) / sd: how many standard deviations a value lies from the mean. For roughly normal data, |z| > 2 happens
+    about 5% of the time.'
   skills:
   - stats.descriptive
   tracks: *id001
 - id: card-s1-simulate
   front: Why simulate instead of deriving a probability?
-  back: Simulation answers questions with awkward or no closed form (birthday problem variants, coupon collector) and checks derivations. Set a seed and use enough repetitions
-    for the precision you need.
+  back: Simulation answers questions with awkward or no closed form (birthday problem variants, coupon collector) and checks
+    derivations. Set a seed and use enough repetitions for the precision you need.
   skills:
   - stats.simulation
   tracks: *id001
@@ -51,3 +56,40 @@ cards:
   skills:
   - stats.distributions
   tracks: *id001
+- id: card-s1-walk-cumsum
+  front: How do you simulate a random walk in NumPy?
+  back: 'Draw all the steps, then take the running total: `rng.choice([-1, 1], size=n).cumsum()`. Position k is the sum of
+    the first k + 1 steps.'
+  skills:
+  - stats.random_walk
+  tracks:
+  - A
+  - B
+  code_r: walk <- cumsum(sample(c(-1, 1), n, replace = TRUE))
+- id: card-s1-walk-sqrt
+  front: After n fair ±1 steps, how far from the start is a walker typically?
+  back: 'About sqrt(n): 10 after 100 steps, 20 after 400. The average position stays 0, but each walker drifts. Twice as far
+    takes four times as long.'
+  skills:
+  - stats.random_walk
+  tracks:
+  - A
+  - B
+- id: card-s1-walk-why-sqrt
+  front: Why does a random walk's spread grow like sqrt(n)?
+  back: 'Each step has variance 1 and the steps are independent, so variances add: n steps have variance n and standard deviation
+    sqrt(n). The same fact gives the standard error sigma / sqrt(n).'
+  skills:
+  - stats.random_walk
+  tracks:
+  - A
+  - B
+- id: card-s1-gamblers-ruin
+  front: 'Starting with 10, betting 1 per round until 0 or 20: chance of ruin in a fair game, and at roulette (p = 18/37)?'
+  back: 'Fair: 1/2 (start / goal = 10/20 of reaching 20). Roulette: about 63%. A 2.7% edge per bet acts on about 100 rounds
+    and becomes a steady drift toward 0.'
+  skills:
+  - stats.random_walk
+  tracks:
+  - A
+  - B

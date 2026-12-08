@@ -2185,6 +2185,25 @@ modules:
     python: 'rng = np.random.default_rng(1)
 
       (rng.integers(1, 7, (10_000, 2)).sum(1) == 7).mean()'
+  - id: stats.random_walk
+    title: Random walks
+    prereqs:
+    - stats.simulation
+    summary: 'A random walk is a running total of random steps: flip a coin, step +1 or -1, repeat. The
+      position after n steps is the sum of the first n steps, so `cumsum` builds the whole path at once.
+      Its average position stays at the start, but its typical distance from the start grows like the
+      square root of n: four times as many steps, twice as far. Many prices and other "level" series
+      behave like walks, which is why they look trending when nothing drives them, and why "tomorrow
+      equals today" is hard to beat as a forecast.'
+    python: 'steps = rng.choice([-1, 1], size=1000)
+
+      walk = steps.cumsum()
+
+      walks = rng.choice([-1, 1], size=(5000, 100)).cumsum(axis=1)'
+    r: 'walk <- cumsum(sample(c(-1, 1), 1000, replace = TRUE))'
+    pitfalls:
+    - '`cumsum` on a 2D array without `axis=1` flattens it and joins all the walks into one.'
+    - A walk that drifts far from its start is not evidence of a trend; drifting is what walks do.
   - id: stats.lln_clt
     title: LLN and CLT
     prereqs:

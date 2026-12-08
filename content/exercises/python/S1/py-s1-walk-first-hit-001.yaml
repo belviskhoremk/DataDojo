@@ -1,0 +1,76 @@
+id: py-s1-walk-first-hit-001
+title: When does a walker first get 10 away?
+language: python
+type: write
+module: S1
+skills:
+- stats.random_walk
+- np.conditional
+tracks:
+- A
+- C
+difficulty: 4
+estimated_minutes: 7
+packages:
+- numpy
+prompt: |
+  `walks` holds 5,000 walks of 200 steps (one per row, column `k` is the position after k + 1 steps).
+  For each walker, find the first time they are 10 or more steps from the start, in either direction.
+  Create:
+
+  - `reached`: a boolean array, True for walkers who got 10 away within the 200 steps,
+  - `first_step`: the number of steps it took (1 to 200), or -1 for walkers who never got there,
+  - `share_reached`: the share of walkers who got there,
+  - `median_steps`: the median number of steps among those who got there.
+setup: |
+  import numpy as np
+  rng = np.random.default_rng(11)
+  walks = rng.choice([-1, 1], size=(5000, 200)).cumsum(axis=1)
+starter: |
+  far = np.abs(walks) >= 10
+  reached = None
+  first_step = None
+  share_reached = None
+  median_steps = None
+solution: |
+  far = np.abs(walks) >= 10
+  reached = far.any(axis=1)
+  first_step = np.where(reached, far.argmax(axis=1) + 1, -1)
+  share_reached = reached.mean()
+  median_steps = np.median(first_step[reached])
+checks:
+- kind: compare_object
+  name: reached
+- kind: compare_object
+  name: first_step
+- kind: compare_object
+  name: share_reached
+  options:
+    tolerance: 1.0e-12
+- kind: compare_object
+  name: median_steps
+hints:
+- '`far` is True wherever a walker is 10 or more away. `far.any(axis=1)` says, per row, whether that ever happens.'
+- '`far.argmax(axis=1)` gives the column of the first True in each row. Add 1 to turn a column index into a number of steps.'
+- For rows with no True at all, `argmax` returns 0, which looks like an answer. Replace those with -1 using `np.where(reached,
+  ..., -1)`.
+explanation: |
+  About 89% of walkers get 10 away within 200 steps, and the median walker takes 68 steps to do it.
+  Compare with the square-root rule: a typical walker is 10 away after about 100 steps, so it is no
+  surprise that most of them touch that distance at some earlier moment on the way.
+
+  The technical trap is `argmax` on a row with no True. It returns 0, which reads as "reached on the
+  first step", a wrong answer that does not raise an error. Computing `reached` first and using
+  `np.where` keeps the walkers who never got there visible as -1 instead of silently counted as fast.
+
+  Questions of the form "when does a random process first cross a line?" (first passage times) are
+  everywhere: when a stock hits a stop-loss, when a queue overflows, when a sequential A/B test crosses
+  significance by chance.
+pitfalls:
+- '`argmax` returns 0 for a row with no True, so walkers who never reached the line look like they reached it immediately.'
+other_language:
+  r: |
+    far <- abs(walks) >= 10
+    reached <- rowSums(far) > 0
+    first_step <- ifelse(reached, max.col(far, ties.method = "first"), -1)
+    median(first_step[reached])

@@ -1,0 +1,37 @@
+id: py-s7-walk-trend-choose-001
+title: A chart that trends by chance
+language: python
+type: choose
+module: S7
+skills:
+- stats.random_walk
+- ts.baseline
+tracks:
+- A
+- B
+difficulty: 3
+estimated_minutes: 3
+packages:
+- numpy
+prompt: |
+  A colleague shows a chart of a share price over 500 days: it climbs steadily for months in the
+  second half. They propose a model that extrapolates this upward trend. You then learn the series was
+  generated as `100 + rng.normal(0, 1, 500).cumsum()`: pure random steps. What is the lesson?
+choices:
+- text: Random walks routinely produce long runs that look like trends; a rise in the past says nothing about the next step.
+  correct: true
+  why: Each step is independent of the past, so the best guess for tomorrow's change is 0, however clear the past trend looks.
+- text: The trend is real because it lasted for hundreds of days.
+  correct: false
+  why: A walk has no pull back to its start, so it can drift in one direction for a long time; duration alone is no evidence.
+- text: The rise must come from a mistake in the random number generator.
+  correct: false
+  why: Long excursions are exactly what correct random walks do; you saw in S1 that the typical distance grows like sqrt(n).
+- text: The series should be forecast by its historical mean.
+  correct: false
+  why: A walk does not return to its mean. Forecasting the historical mean is far worse than forecasting the last value.
+explanation: |
+  Your eye looks for patterns, and walks hand it convincing ones. This is why analysts test a trend
+  against a random walk before believing it, and why "tomorrow equals today" (the naive forecast) is the
+  baseline every price forecast must beat. The next exercise shows how to look at the steps instead of
+  the levels.

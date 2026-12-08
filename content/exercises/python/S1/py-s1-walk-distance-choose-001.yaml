@@ -1,0 +1,35 @@
+id: py-s1-walk-distance-choose-001
+title: Where will the walker be?
+language: python
+type: choose
+module: S1
+skills:
+- stats.random_walk
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 2
+packages:
+- numpy
+prompt: |
+  A walker takes 100 fair steps of +1 or -1, starting at 0. Which statement is right?
+choices:
+- text: The most likely single end point is 0, but most walkers end somewhere else, typically about 10 steps away.
+  correct: true
+  why: 0 is the single most likely end point, yet only about 8% of walkers land exactly on it. The typical distance is sqrt(100)
+    = 10.
+- text: Most walkers end at 0, because the steps cancel out.
+  correct: false
+  why: The steps cancel on average across walkers, not for each walker. Only about 8% end exactly at 0.
+- text: A typical walker ends about 50 steps away, half of the 100 steps.
+  correct: false
+  why: Distance grows with the square root of the number of steps, not in proportion to it.
+- text: Nobody can say anything, because the walk is random.
+  correct: false
+  why: Each walk is unpredictable, but the distribution of end points is very predictable, with mean 0 and standard deviation
+    10.
+explanation: |
+  Two levels are worth keeping apart. One walk is unpredictable. Many walks follow tight rules: their
+  average position is 0 and their spread is the square root of the number of steps. Simulation is how you
+  check such rules when you do not trust the algebra.

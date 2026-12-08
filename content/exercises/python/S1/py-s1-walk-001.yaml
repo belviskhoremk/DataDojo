@@ -1,0 +1,89 @@
+id: py-s1-walk-001
+title: One random walk
+language: python
+type: write
+module: S1
+skills:
+- stats.random_walk
+- stats.simulation
+tracks:
+- A
+- B
+difficulty: 2
+estimated_minutes: 4
+packages:
+- numpy
+prompt: |
+  Simulate a walker who flips a fair coin 1,000 times and steps +1 for heads, -1 for tails, starting
+  at 0. Create:
+
+  - `steps`: the 1,000 steps (each +1 or -1),
+  - `walk`: the position after each step (1,000 values),
+  - `final`: where the walker ends,
+  - `farthest`: the largest distance from 0 reached at any point (a positive number).
+
+  Use the generator `rng` that is already created.
+setup: |
+  import numpy as np
+  rng = np.random.default_rng(7)
+starter: |
+  steps = None
+  walk = None
+  final = None
+  farthest = None
+solution: |
+  steps = rng.choice([-1, 1], size=1000)
+  walk = steps.cumsum()
+  final = walk[-1]
+  farthest = np.abs(walk).max()
+checks:
+- kind: custom
+  name: 1,000 steps of +1 or -1
+  code: |
+    import numpy as np
+    s = getattr(user, "steps", None)
+    passed = s is not None and np.shape(s) == (1000,) and set(np.unique(s).tolist()) <= {-1, 1}
+    message = "1,000 steps, each +1 or -1." if passed else "`steps` should be 1,000 values, each +1 or -1."
+- kind: custom
+  name: walk is the running total of steps
+  code: |
+    import numpy as np
+    s, w = getattr(user, "steps", None), getattr(user, "walk", None)
+    passed = s is not None and w is not None and np.shape(w) == (1000,) and np.array_equal(w, np.cumsum(s))
+    message = "Each position is the sum of the steps so far." if passed else "`walk[k]` should be the sum of `steps[0]` to `steps[k]`: a cumulative sum."
+- kind: custom
+  name: final and farthest
+  code: |
+    import numpy as np
+    w = getattr(user, "walk", None)
+    f, m = getattr(user, "final", None), getattr(user, "farthest", None)
+    ok_f = w is not None and f is not None and f == w[-1]
+    ok_m = w is not None and m is not None and m == np.abs(w).max()
+    passed = ok_f and ok_m
+    if passed:
+        message = f"The walker ends at {int(f)} and once got {int(m)} steps away from the start."
+    elif not ok_f:
+        message = "`final` should be the last position of `walk`."
+    else:
+        message = "`farthest` should be the largest absolute position in `walk`; positions left of 0 count too."
+hints:
+- '`rng.choice([-1, 1], size=1000)` flips the 1,000 coins at once.'
+- 'The position after each step is a running total: `steps.cumsum()`.'
+- 'Distance from 0 ignores the direction: take `np.abs(walk)` before `max()`.'
+explanation: |
+  Two lines build the whole walk: draw every step, then take the running total. With this seed the walker
+  ends 32 steps right of the start and was 46 steps away at the farthest point.
+
+  That may surprise you: the coin is fair, so why did the walker not stay near 0? Because nothing pulls
+  it back. Each step is independent of where you are, so once you drift to +20, the coin is just as
+  likely to take you to +21 as to +19. Drifting far is normal behaviour, not a sign that something pushes
+  the walker. The next exercises measure how far walks typically go.
+pitfalls:
+- '`rng.integers(0, 2, size=1000)` gives 0 and 1, not -1 and +1; use `2 * x - 1` or `choice([-1, 1])`.'
+other_language:
+  r: |
+    set.seed(7)
+    steps <- sample(c(-1, 1), 1000, replace = TRUE)
+    walk <- cumsum(steps)
+    final <- walk[1000]
+    farthest <- max(abs(walk))

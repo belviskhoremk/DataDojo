@@ -1,0 +1,92 @@
+id: py-s7-walk-differences-001
+title: Look at the steps, not the level
+language: python
+type: write
+module: S7
+skills:
+- stats.random_walk
+- ts.baseline
+tracks:
+- A
+- B
+- C
+difficulty: 3
+estimated_minutes: 7
+packages:
+- numpy
+prompt: |
+  `price` is a 500-day series built as a random walk. Create:
+
+  - `changes`: the day-to-day changes (499 values),
+  - `corr_level`: the correlation between each day's price and the next day's price,
+  - `corr_change`: the same for the changes: each change against the next change,
+  - `mae_naive`: over the last 100 days (indexes 400 to 499), the mean absolute error of forecasting
+    each day's price with the previous day's price,
+  - `mae_mean`: over the same days, the mean absolute error of forecasting with the mean of the first
+    400 prices.
+setup: |
+  import numpy as np
+  rng = np.random.default_rng(4)
+  price = 100 + rng.normal(0, 1, 500).cumsum()
+starter: |
+  changes = None
+  corr_level = None
+  corr_change = None
+  mae_naive = None
+  mae_mean = None
+solution: |
+  changes = np.diff(price)
+  corr_level = np.corrcoef(price[:-1], price[1:])[0, 1]
+  corr_change = np.corrcoef(changes[:-1], changes[1:])[0, 1]
+  test = price[400:]
+  mae_naive = np.abs(test - price[399:499]).mean()
+  mae_mean = np.abs(test - price[:400].mean()).mean()
+checks:
+- kind: compare_object
+  name: changes
+  options:
+    tolerance: 1.0e-09
+- kind: compare_object
+  name: corr_level
+  options:
+    tolerance: 1.0e-09
+- kind: compare_object
+  name: corr_change
+  options:
+    tolerance: 1.0e-09
+- kind: compare_object
+  name: mae_naive
+  options:
+    tolerance: 1.0e-09
+- kind: compare_object
+  name: mae_mean
+  options:
+    tolerance: 1.0e-09
+hints:
+- '`np.diff(price)` subtracts each value from the next one: it undoes the `cumsum` that built the walk.'
+- To pair each value with the next one, compare `x[:-1]` (all but the last) with `x[1:]` (all but the first). `np.corrcoef(a,
+  b)[0, 1]` is their correlation.
+- 'The previous-day forecasts for days 400 to 499 are the prices of days 399 to 498: `price[399:499]`.'
+explanation: |
+  Compare the two correlations. Prices correlate with the next day's price at about 0.996: today's level
+  tells you almost exactly where tomorrow starts. The changes correlate with the next change at about
+  -0.05, which is noise: yesterday's move tells you nothing about today's. Both describe the same series.
+  A walk is predictable in level and unpredictable in direction.
+
+  Differencing turns the walk back into the independent steps it was built from (`diff` undoes
+  `cumsum`). That is why time series analysts difference a series before looking for patterns: high
+  correlations between levels are mostly the walk remembering where it was.
+
+  The forecasts make it concrete. Using yesterday's price misses by about 0.8 per day; using the
+  historical mean misses by about 5.9, because the walk has wandered away from that mean and has no
+  reason to come back. On series like this, the naive forecast is the one to beat.
+pitfalls:
+- A high correlation between two trending series (levels) is often spurious; check the correlation of their changes.
+other_language:
+  r: |
+    changes <- diff(price)
+    corr_level <- cor(head(price, -1), price[-1])
+    corr_change <- cor(head(changes, -1), changes[-1])
+    test <- price[401:500]
+    mae_naive <- mean(abs(test - price[400:499]))
+    mae_mean <- mean(abs(test - mean(price[1:400])))

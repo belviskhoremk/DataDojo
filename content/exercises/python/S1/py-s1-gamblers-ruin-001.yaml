@@ -1,0 +1,100 @@
+id: py-s1-gamblers-ruin-001
+title: Why the casino wins
+language: python
+type: write
+module: S1
+skills:
+- stats.random_walk
+- stats.simulation
+tracks:
+- A
+- B
+- C
+difficulty: 4
+estimated_minutes: 10
+packages:
+- numpy
+prompt: |
+  A player arrives with 10 € and bets 1 € per round. They leave when they are broke (0 €) or have
+  doubled their money (20 €). Their wallet is a random walk that starts at 10 and stops at 0 or 20.
+
+  Write a function `p_ruin(p_win, rng, games=4000)` that simulates `games` players, each winning a round
+  with probability `p_win`, and returns the share who go broke. Play at most 600 rounds per player
+  (practically every game ends long before). Then create:
+
+  - `ruin_fair`: the estimate for a fair coin (`p_win = 0.5`),
+  - `ruin_roulette`: the estimate for betting on red at European roulette (`p_win = 18 / 37`).
+
+  Use `rng` for both.
+setup: |
+  import numpy as np
+  rng = np.random.default_rng(21)
+starter: |
+  def p_ruin(p_win, rng, games=4000):
+      # 1. steps: +1 with probability p_win, otherwise -1, shape (games, 600)
+      # 2. wallet: 10 plus the running total of the steps, per row
+      # 3. for each player, the first round where the wallet is 0, and the first where it is 20
+      # 4. ruined if they hit 0 before 20
+      return None
+
+  ruin_fair = None
+  ruin_roulette = None
+solution: |
+  def p_ruin(p_win, rng, games=4000, rounds=600):
+      steps = np.where(rng.random((games, rounds)) < p_win, 1, -1)
+      wallet = 10 + steps.cumsum(axis=1)
+      broke, rich = wallet <= 0, wallet >= 20
+      first_broke = np.where(broke.any(axis=1), broke.argmax(axis=1), rounds)
+      first_rich = np.where(rich.any(axis=1), rich.argmax(axis=1), rounds)
+      return (first_broke < first_rich).mean()
+
+  ruin_fair = p_ruin(0.5, rng)
+  ruin_roulette = p_ruin(18 / 37, rng)
+checks:
+- kind: value_range
+  name: ruin_fair
+  min: 0.465
+  max: 0.535
+  hint: With a fair coin and the goal as far up as broke is down, the player is ruined about half the time.
+- kind: value_range
+  name: ruin_roulette
+  min: 0.595
+  max: 0.67
+  hint: The exact answer is about 0.632. If you are near 0.5, check that wins happen with probability `p_win`, not 0.5.
+- kind: custom
+  name: p_ruin is a function
+  code: |
+    f = getattr(user, "p_ruin", None)
+    passed = callable(f)
+    message = "`p_ruin` is defined." if passed else "Define a function `p_ruin(p_win, rng, games=4000)`."
+hints:
+- 'A win with probability `p_win`: `np.where(rng.random((games, 600)) < p_win, 1, -1)`.'
+- 'The wallet is `10 + steps.cumsum(axis=1)`. A player may hit 0 and later 20 in this simulated path, but only the first event
+  counts: compare the first round of each.'
+- For players who never hit 0, use 600 ("never") as their first broke round, with `np.where(mask.any(axis=1), mask.argmax(axis=1),
+  600)`; the same for 20.
+explanation: |
+  With a fair coin, about half the players go broke and half double their money. That matches the exact
+  answer: in a fair game your expected wallet never changes, so the chance of reaching 20 from 10 must be
+  10 / 20 = 1/2.
+
+  At roulette the player wins 18 times in 37 instead of 18.5. That edge is only 2.7% per bet, yet the
+  ruin rate jumps from 50% to about 63%. The reason is that a game lasts about 100 rounds, and the small
+  edge acts on every one of them: the walk gets a steady drift toward 0. The exact formula, with
+  r = q / p = 19 / 18, is P(ruin) = 1 - 1 / (1 + r^10), which is 0.632.
+
+  The longer you play a game with a negative edge, the surer the drift wins over the randomness. That is
+  the business model of a casino, and the reason "I will just play until I am ahead" is a bad plan.
+pitfalls:
+- Checking only the final wallet misses players who went broke and, in the simulated path, climbed back; once broke, the game
+  is over.
+other_language:
+  r: |
+    p_ruin <- function(p_win, games = 4000, rounds = 600) {
+      ruined <- replicate(games, {
+        wallet <- 10 + cumsum(ifelse(runif(rounds) < p_win, 1, -1))
+        broke <- which(wallet <= 0)[1]; rich <- which(wallet >= 20)[1]
+        !is.na(broke) && (is.na(rich) || broke < rich)
+      })
+      mean(ruined)
+    }

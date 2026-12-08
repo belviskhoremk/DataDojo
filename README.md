@@ -137,13 +137,13 @@ The curriculum is a **skill graph**: small, testable skills with prerequisites, 
 ### 4.4 Statistics and modeling
 | Module | Content |
 |---|---|
-| S1 Distributions and simulation | descriptive statistics, common distributions, simulation, LLN and CLT by simulation (supports the probability course) |
+| S1 Distributions and simulation | descriptive statistics, common distributions, simulation, random walks (square-root spread, first passage, gambler's ruin), LLN and CLT by simulation (supports the probability course) |
 | S2 Estimation | sampling, standard errors, bootstrap, confidence intervals |
 | S3 Testing and experiments | hypothesis tests, p-values done right, power, multiple testing, A/B test analysis |
 | S4 Regression | linear and logistic regression with `lm`/`glm` and statsmodels, interpretation, diagnostics, interactions |
 | S5 ML workflow | train/validation/test, cross-validation, pipelines, preprocessing, leakage, metrics, calibration (scikit-learn, tidymodels) |
 | S6 Core models | k-NN, trees, random forests, gradient boosting, k-means, hierarchical clustering, PCA |
-| S7 Time series | resampling, rolling windows, seasonality, decomposition, baseline forecasting, evaluation over time |
+| S7 Time series | resampling, rolling windows, seasonality, decomposition, baseline forecasting (why random walks look trending and the naive forecast is hard to beat), evaluation over time |
 | S8 Text data | tokenisation, word counts, tf-idf, n-grams, simple classifiers, corpus statistics |
 | S9 Networks | graphs in igraph and networkx, degree, centrality, communities (supports the networks course) |
 | S10 Signals | sampling, FFT, filtering, spectrograms with NumPy and SciPy (supports the signal processing course and speech work) |

@@ -2,8 +2,8 @@ module: S7
 cards:
 - id: card-s7-resample
   front: What must you decide when resampling hourly data to daily?
-  back: The aggregation (sum for counts, mean for levels, last for stocks), how to treat incomplete days, and the
-    time zone that defines a day.
+  back: The aggregation (sum for counts, mean for levels, last for stocks), how to treat incomplete days, and the time zone
+    that defines a day.
   code_python: df.resample("D", on="time")["count"].sum()
   skills:
   - ts.resample
@@ -13,8 +13,8 @@ cards:
   - D
 - id: card-s7-rolling
   front: Trailing versus centered rolling mean?
-  back: A trailing window uses only the past, so it is usable for forecasting and monitoring but lags. A centered
-    window is better for describing a trend, but uses the future.
+  back: A trailing window uses only the past, so it is usable for forecasting and monitoring but lags. A centered window is
+    better for describing a trend, but uses the future.
   skills:
   - ts.rolling
   tracks:
@@ -23,8 +23,8 @@ cards:
   - D
 - id: card-s7-seasonal-naive
   front: What is the seasonal naive forecast?
-  back: Predict each value with the value one season earlier (same hour yesterday, same day last week). Any forecasting
-    model must beat it to be worth using.
+  back: Predict each value with the value one season earlier (same hour yesterday, same day last week). Any forecasting model
+    must beat it to be worth using.
   code_r: snaive(y, h = 7)
   code_python: y.shift(7)
   skills:
@@ -35,8 +35,8 @@ cards:
   - D
 - id: card-s7-stl
   front: What does STL decomposition give?
-  back: A trend, a seasonal component and a remainder. Large remainders flag unusual periods; a changing seasonal
-    component shows that the pattern itself evolves.
+  back: A trend, a seasonal component and a remainder. Large remainders flag unusual periods; a changing seasonal component
+    shows that the pattern itself evolves.
   skills:
   - ts.seasonality
   tracks:
@@ -45,8 +45,8 @@ cards:
   - D
 - id: card-s7-backtest
   front: How do you evaluate a forecast honestly?
-  back: 'Rolling-origin backtesting: fit on data up to a cut-off, forecast the next horizon, move the cut-off forward,
-    repeat. Never shuffle time series in cross-validation.'
+  back: 'Rolling-origin backtesting: fit on data up to a cut-off, forecast the next horizon, move the cut-off forward, repeat.
+    Never shuffle time series in cross-validation.'
   skills:
   - ts.evaluation
   tracks:
@@ -55,11 +55,21 @@ cards:
   - D
 - id: card-s7-mape
   front: When is MAPE a bad error metric?
-  back: When actual values can be near zero (it explodes) and when over- and under-forecasting cost differently.
-    Use MAE, RMSE or a scaled error (MASE) instead.
+  back: When actual values can be near zero (it explodes) and when over- and under-forecasting cost differently. Use MAE,
+    RMSE or a scaled error (MASE) instead.
   skills:
   - ts.evaluation
   tracks:
   - A
   - B
   - D
+- id: card-s7-walk-diff
+  front: Prices correlate 0.99 with the next day's price. Does that make them predictable?
+  back: 'Only their level: tomorrow starts near today. For a random walk the day-to-day changes are uncorrelated, so the direction
+    is unpredictable. Difference the series (`np.diff`) to see this; the naive forecast is the baseline to beat.'
+  skills:
+  - stats.random_walk
+  - ts.baseline
+  tracks:
+  - A
+  - B
