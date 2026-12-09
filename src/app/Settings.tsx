@@ -5,7 +5,7 @@ import { PageHeader } from "../components/ui";
 import { applyTheme, getThemeChoice, type ThemeChoice } from "../lib/theme";
 import { useSettingsOrDefault } from "../lib/progress";
 import { weekStart } from "../planner/weekly";
-import { downloadJson, exportAll, importAll } from "../store/backup";
+import { downloadJson, exportAll, importAll, resetProgress } from "../store/backup";
 import { saveSettings, type CourseWeek } from "../store/db";
 
 export function SettingsPage() {
@@ -29,6 +29,13 @@ export function SettingsPage() {
     } catch (e) {
       setMsg((e as Error).message);
     }
+  };
+
+  const doReset = async () => {
+    if (!confirm("Start over? This deletes all attempts, review schedules, plans, labs, projects, goal progress and your own cards in this browser. Your preferences stay. Export a backup first if you might want them back.")) return;
+    await resetProgress();
+    setMsg("Progress deleted. Today starts from scratch.");
+    window.location.assign(`${import.meta.env.BASE_URL}`);
   };
 
   return (
@@ -208,6 +215,17 @@ export function SettingsPage() {
             <input type="file" accept="application/json,.json" className="sr-only" data-testid="import" onChange={(e) => e.target.files?.[0] && doImport(e.target.files[0])} />
           </label>
         </div>
+      </section>
+
+      <section className="panel space-y-3 p-4">
+        <h2 className="font-semibold">Start over</h2>
+        <p className="muted text-sm">
+          Delete all progress in this browser and begin again from today: attempts, review schedules, daily plans, labs, projects, goal progress and your own cards. Your
+          preferences (session length, languages, tracks, theme, AI tutor) stay. You will be asked for your starting point again.
+        </p>
+        <button className="btn" onClick={doReset} data-testid="reset-progress">
+          Delete all progress
+        </button>
       </section>
 
       <section className="panel space-y-3 p-4">

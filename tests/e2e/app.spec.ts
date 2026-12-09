@@ -183,3 +183,37 @@ test("set a starting point on first launch and see the day's modules", async ({ 
   await expect(line).toBeVisible();
   await expect(line).not.toContainText(/F[1-4] /);
 });
+
+test("collapse the navigation and start over from Settings", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/settings");
+  const nav = page.getByRole("complementary", { name: "Main navigation" });
+  await expect(nav).toBeVisible();
+  await page.getByTestId("nav-hide").click();
+  await expect(nav).toBeHidden();
+  await page.reload();
+  await expect(nav).toBeHidden(); // the choice is remembered
+  await page.getByTestId("nav-show").click();
+  await expect(nav).toBeVisible();
+
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve, reject) => {
+        const req = indexedDB.open("datadojo");
+        req.onerror = () => reject(req.error);
+        req.onsuccess = () => {
+          const tx = req.result.transaction("attempts", "readwrite");
+          tx.objectStore("attempts").add({ itemId: "py-sets-001", kind: "item", timestamp: Date.now(), passed: true, hintsUsed: 0 });
+          tx.oncomplete = () => {
+            req.result.close();
+            resolve();
+          };
+        };
+      }),
+  );
+  expect(await countAttempts(page)).toBe(1);
+  page.once("dialog", (d) => d.accept());
+  await page.getByTestId("reset-progress").click();
+  await expect(page.getByTestId("starting-point-prompt")).toBeVisible();
+  expect(await countAttempts(page)).toBe(0);
+});

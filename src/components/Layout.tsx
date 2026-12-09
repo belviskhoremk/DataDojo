@@ -21,8 +21,16 @@ const NAV: { to: string; label: string; group: string }[] = [
   { to: "/settings", label: "Settings", group: "You" },
 ];
 
+const COLLAPSED_KEY = "dojo-nav-collapsed";
+const isWide = () => window.matchMedia("(min-width: 1024px)").matches;
+
 export function Layout() {
   const [open, setOpen] = useState(false);
+  // On wide screens the sidebar is part of the page; collapsing hides it and remembers the choice.
+  const [collapsed, setCollapsed] = useState(() => localStorage.getItem(COLLAPSED_KEY) === "1");
+  useEffect(() => localStorage.setItem(COLLAPSED_KEY, collapsed ? "1" : "0"), [collapsed]);
+  const hideNav = () => (isWide() ? setCollapsed(true) : setOpen(false));
+  const showNav = () => (isWide() ? setCollapsed(false) : setOpen(true));
   const loc = useLocation();
   useEffect(() => setOpen(false), [loc.pathname]);
   const groups = [...new Set(NAV.map((n) => n.group))];
@@ -32,12 +40,23 @@ export function Layout() {
         Skip to content
       </a>
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-60 shrink-0 flex-col overflow-y-auto border-r border-[var(--border)] bg-[var(--panel)] px-3 py-5 transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full"}`}
+        className={`fixed inset-y-0 left-0 z-40 flex w-60 shrink-0 flex-col overflow-y-auto border-r border-[var(--border)] bg-[var(--panel)] px-3 py-5 transition-transform duration-200 ${collapsed ? "lg:hidden" : "lg:sticky lg:top-0 lg:h-screen lg:translate-x-0"} ${open ? "translate-x-0" : "-translate-x-full"}`}
         aria-label="Main navigation"
       >
-        <NavLink to="/" className="display mb-7 flex items-center gap-2.5 px-2 text-[1.2rem] font-bold">
-          <img src="/favicon.svg" alt="" className="h-7 w-7" /> DataDojo
-        </NavLink>
+        <div className="mb-7 flex items-center justify-between gap-2">
+          <NavLink to="/" className="display flex items-center gap-2.5 px-2 text-[1.2rem] font-bold">
+            <img src="/favicon.svg" alt="" className="h-7 w-7" /> DataDojo
+          </NavLink>
+          <button
+            className="rounded-[var(--r-ctl)] px-2 py-1 text-lg leading-none text-[var(--muted)] hover:bg-[var(--panel-2)] hover:text-[var(--text)]"
+            onClick={hideNav}
+            aria-label="Hide navigation"
+            title="Hide navigation"
+            data-testid="nav-hide"
+          >
+            «
+          </button>
+        </div>
         <nav className="flex-1 space-y-5">
           {groups.map((g) => (
             <div key={g}>
@@ -67,8 +86,8 @@ export function Layout() {
       </aside>
       {open && <div className="fixed inset-0 z-30 bg-black/30 lg:hidden" onClick={() => setOpen(false)} aria-hidden />}
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2 border-b border-[var(--border)] bg-[var(--panel)] px-4 py-2 lg:hidden">
-          <button className="btn" onClick={() => setOpen(true)} aria-label="Open navigation" aria-expanded={open}>
+        <div className={`flex items-center gap-2 border-b border-[var(--border)] bg-[var(--panel)] px-4 py-2 ${collapsed ? "" : "lg:hidden"}`}>
+          <button className="btn" onClick={showNav} aria-label="Show navigation" aria-expanded={open} data-testid="nav-show">
             Menu
           </button>
           <span className="display font-bold">DataDojo</span>

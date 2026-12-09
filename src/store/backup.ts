@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { db, type DojoDB } from "./db";
+import { db, getSettings, type DojoDB } from "./db";
 
 /** Version 2 added `myCards`; version 1 backups import with an empty deck of own cards. */
 export const BACKUP_VERSION = 2;
@@ -35,6 +35,19 @@ export async function importAll(json: unknown, d: DojoDB = db): Promise<{ counts
     }
   });
   return { counts };
+}
+
+/**
+ * Starts over: deletes every attempt, review schedule, plan, lab, project, goal edit, draft and own card.
+ * Preferences (session length, language balance, tracks, theme, AI tutor) are kept; the starting point is
+ * cleared so the first-launch question comes back.
+ */
+export async function resetProgress(d: DojoDB = db): Promise<void> {
+  const keep = await getSettings(d);
+  await d.transaction("rw", TABLES.map((t) => d.table(t)), async () => {
+    for (const t of TABLES) await d.table(t).clear();
+    await d.settings.put({ ...keep, id: "settings", knownModules: [], startingPointSet: false });
+  });
 }
 
 export function downloadJson(data: unknown, filename: string) {
